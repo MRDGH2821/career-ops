@@ -49,6 +49,9 @@ every PR as a required check.
 
 ## Running
 
+The [migration baseline](migration-baseline.md) records the workspace fixtures,
+representative workflow checks, and starting test results for the CLI rearchitecture.
+
 ```bash
 node test-all.mjs                            # full suite — run before pushing
 node test-all.mjs --quick                    # full suite, skip dashboard build

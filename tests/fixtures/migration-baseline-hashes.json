@@ -1,0 +1,14 @@
+{
+  "cv.md": "b709c5e659e18f7ceb458e3beb186eec621f0e23c53d292f77d41c2595d282b8",
+  "config/profile.yml": "8357bc777c99a1e3cbc468cd3262867e2f49f316b31c4d21fc09eeca79a24395",
+  "config/plugins.yml": "3d2a93cded7b5fce693102cd6cb2b89175e3f8ed9c1adc405ab11e3a7d9cb87e",
+  "data/applications.md": "ca63a0ffa49773272284e559ef35987403c299734ce4a255f24373619136b0e3",
+  "reports/001-fixture.md": "c310f170ba2a4e501930cbee01e24b3746e1dca553e93a9ac2602acff922b05b",
+  ".career-ops-web/runs/fixture.md": "67647837a5cf0d5bc9ea8724a8e500044d459dc2fd55be002533b49c382b239a",
+  ".career-ops-web/chats/fixture.json": "967f89089aeadc7e90a8ecac9d3c9aca28ee83f59003525afa418983f5afd4b3",
+  ".career-ops-web/cv-studio/fixture.json": "5c8e1dd0220b1f2e63464c98f15c1e58e4944d125d13f042625112960989ffdb",
+  "plugins.local/example/manifest.json": "65cb1d06d411408b2d6b09fa79554459de938559f5c5c1e713ec14accdedc7dd",
+  "plugins.lock": "512bc81cb9f83d93d1e3a6668087087468e3c199ed5122a9c7c035b3fef4f65d",
+  "config/cv-facts.json": "ea8f8aa764cc08b3a61c9716dceb60e995c3b27eae17e4d1d9fefa169f53029a",
+  "batch/tracker-additions/fixture.tsv": "bcdea748d8a412c96aea91fdaebaf29dcb326bfc45b42c93ded57d1742e96370"
+}
