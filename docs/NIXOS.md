@@ -2,7 +2,7 @@
 
 career-ops runs on NixOS through the repository's flake dev shell. Most of it is plain Node and works anywhere. The exception is Playwright, which renders PDFs and verifies postings: the browsers it downloads link against library paths that don't exist on NixOS, so they fail to start with errors such as `libglib-2.0.so.0: cannot open shared object file`.
 
-The dev shell replaces those downloads with browsers that nixpkgs builds for NixOS.
+The dev shell replaces those downloads with browsers that nixpkgs builds for NixOS. It also includes Go for the dashboard and Google Chrome on x86-64 Linux and macOS. Chrome is unfree software.
 
 ## Checklist
 
@@ -81,7 +81,6 @@ These features need tools that aren't in the dev shell. To use one, run it with 
 
 | Feature | Needs | Example |
 |---------|-------|---------|
-| Go dashboard (`dashboard/`) | `go` | `nix shell nixpkgs#go -c node build-dashboard.mjs` |
 | LaTeX CV modes (`latex`, `latex-tex`) | `tectonic` or `pdflatex` | `nix shell nixpkgs#tectonic`, then run the mode |
 
 The HTML-to-PDF CV path (`generate-pdf.mjs`) needs only the dev shell.

@@ -17,6 +17,17 @@
 
   outputs =
     { flakelight, nixpkgs, nixpkgs-pi, ... }:
+    let
+      chromeSupported = pkgs: builtins.elem pkgs.stdenv.hostPlatform.system [
+        "x86_64-linux"
+        "aarch64-darwin"
+        "x86_64-darwin"
+      ];
+      chromeFor = pkgs: (import nixpkgs {
+        system = pkgs.stdenv.hostPlatform.system;
+        config.allowUnfreePredicate = package: pkgs.lib.getName package == "google-chrome";
+      }).google-chrome;
+    in
     flakelight ./. {
 
       inputs.nixpkgs = nixpkgs;
@@ -38,6 +49,7 @@
 
           nodejs
           bun
+          go
 
           # Pi coding agent host (docs/SUPPORTED_CLIS.md), in the shell so the
           # integration runs without a global npm install:
@@ -62,7 +74,7 @@
           # pdftotext / pdftoppm, for reading a PDF CV during onboarding.
           poppler-utils
 
-        ];
+        ] ++ pkgs.lib.optional (chromeSupported pkgs) (chromeFor pkgs);
 
       # No PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS: the nixpkgs browsers are
       # patched, so host validation passes on its own, and with the variable
@@ -72,6 +84,8 @@
       devShell.env = pkgs: {
         PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers}";
         PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1";
+      } // pkgs.lib.optionalAttrs (chromeSupported pkgs) {
+        CAREER_OPS_TEST_CHROME_PATH = "${chromeFor pkgs}/bin/google-chrome-stable";
       };
 
       # nixpkgs builds one Playwright browser revision, and each npm Playwright

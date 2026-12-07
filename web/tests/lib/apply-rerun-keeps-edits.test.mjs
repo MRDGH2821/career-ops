@@ -27,7 +27,7 @@ test("a second fill keeps a salary the person changed by hand", async () => {
   });
   let browser;
   try {
-    browser = await chromium.launch({ channel: "chrome", headless: true });
+    browser = await chromium.launch({ channel: "chrome", executablePath: process.env.CAREER_OPS_TEST_CHROME_PATH, headless: true });
     const page = await browser.newPage();
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "domcontentloaded" });
     const { extractForm } = await import("../../src/lib/apply/extract.ts");

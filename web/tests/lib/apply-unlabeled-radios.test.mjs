@@ -27,7 +27,7 @@ test("unlabeled radios check Yes, and labeled radios keep their words", async (t
     server.listen(PORT, "127.0.0.1", resolve);
   });
   t.after(() => new Promise((resolve) => server.close(resolve)));
-  const browser = await chromium.launch({ channel: "chrome", headless: true });
+  const browser = await chromium.launch({ channel: "chrome", executablePath: process.env.CAREER_OPS_TEST_CHROME_PATH, headless: true });
   try {
     const page = await browser.newPage();
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "domcontentloaded" });
