@@ -2,7 +2,7 @@
 // drops is counted in the per-source table.
 //
 // The per-source table promises that every row adds up: fetched = source +
-// title + location + age + other + seen + new (docs/SCAN_SUMMARY_TABLE.md).
+// title + location + age + other + seen + new (docs/scanning/SCAN_SUMMARY_TABLE.md).
 // #7099 booked every filter's rejections into one of those columns, and the
 // workplace filter, added three days before, was the one it missed: a dropped
 // posting counted as fetched and landed in no column, so its row came up short.
