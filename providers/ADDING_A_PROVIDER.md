@@ -843,7 +843,7 @@ Notes:
   under the first one it fails, so the columns still add up.
 - `Total jobs found` and the `--json` receipt's `found` count the returned list,
   so they exclude these drops, while the table's `fetched` includes them. See
-  [Per-source table](../docs/SCAN_SUMMARY_TABLE.md).
+  [Per-source table](../docs/scanning/SCAN_SUMMARY_TABLE.md).
 
 ## 4. Reference modules
 
