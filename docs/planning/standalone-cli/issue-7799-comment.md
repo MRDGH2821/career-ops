@@ -1,0 +1,19 @@
+I reviewed the current code at `3d27151a` before moving files. I’d start upstream with one docs move. For the architecture work, I’d first pin down how an installed runtime finds the user’s workspace.
+
+**What I found**
+
+- The root is crowded (317 tracked entries, 201 of them `.mjs`), and those paths are used by more than direct shell commands. The web builds script paths from the code root, and the Go dashboard finds the checkout using `path-resolver.mjs` and looks for scripts alongside it. The updater also uses the target release’s system-path manifest. This is the compatibility concern behind #1386. [Web lookup](https://github.com/career-ops-hq/career-ops/blob/3d27151a/web/src/lib/core/code-root.mjs#L25-L44) · [Dashboard lookup](https://github.com/career-ops-hq/career-ops/blob/3d27151a/dashboard/internal/data/status_writer.go#L95-L114)
+- The npm package is already an installer. On the reviewed commit, `init` makes a shallow Git clone of the release, installs dependencies, and bootstraps skill entry points. The Claude Code plugin already uses a separate data root. The canonical skill uses `AGENTS.md` and `modes/` to find the project, and user instructions already have a home in `modes/_profile.md` and `modes/_custom.md`. A smaller install can build on that existing separation. [Installer](https://github.com/career-ops-hq/career-ops/blob/3d27151a/scaffolder/bin/cli.mjs#L83-L133) · [Skill discovery](https://github.com/career-ops-hq/career-ops/blob/3d27151a/.agents/skills/career-ops/SKILL.md#L14-L31) · [Data Contract](https://github.com/career-ops-hq/career-ops/blob/3d27151a/DATA_CONTRACT.md#custom-data-directory)
+- There’s a concrete path-policy mismatch to cover first. When the canonical tracker cannot be inspected, the Go dashboard keeps that path and surfaces the error. The CLI and web use existence checks that can select the legacy tracker instead. Moving files would carry this mismatch forward. [Go](https://github.com/career-ops-hq/career-ops/blob/3d27151a/dashboard/internal/data/career.go#L157-L178) · [CLI](https://github.com/career-ops-hq/career-ops/blob/3d27151a/path-resolver.mjs#L293-L300) · [Web](https://github.com/career-ops-hq/career-ops/blob/3d27151a/web/src/lib/core/tracker-files.mjs#L5-L18)
+
+**Proposed sequence**
+
+1. **Standalone docs PR.** Move `docs/SCAN_SUMMARY_TABLE.md` to `docs/scanning/`, update the provider guide link, and leave a pointer at the old URL. I’d base this directly on upstream `main` so it can land independently.
+2. **First technical PR.** Extend the existing path fixtures for the CLI, web, and dashboard. Cover a relative data-root override, a separate checkout and data folder, and a genuinely absent versus inaccessible canonical tracker. Agree on the expected fallback behavior in this issue before changing it. Keep using the current entry points in the tests so they remain useful if the implementation moves.
+3. **Fork prototype, then a direction decision.** Try a separate runtime and data directory with one workflow, `doctor --json`. Compare the resolved roots and onboarding status to a standard checkout. Replace the prototype runtime and verify the synthetic CV, profile, tracker, and reports retain their hashes. If that works, bring back the result and ask whether a smaller install should be an additional supported distribution. Confirm update, rollback, and skill discovery before any upstream migration. The final package layout can follow that decision.
+
+Nine focused test files passed locally. Two checks stopped with subprocess permission errors. The prototype and fresh-install/upgrade checks are proposed work.
+
+Does the single-doc move sound like the right first PR, and is an optional smaller install a direction you’d consider if the prototype demonstrates compatibility?
+
+assisted by GPT-6 via Codex

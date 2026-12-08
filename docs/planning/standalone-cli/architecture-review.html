@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>career-ops architecture review · #7799</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ef;color:#17262c;font:16px/1.55 system-ui,sans-serif}main{max-width:1010px;margin:auto;padding:36px 20px 60px}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.07;margin:.4em 0}h2{font-size:1.4rem;margin:.35em 0;color:#153f46}h3{font-size:1rem;margin:.15em 0 .45em}article,footer{background:white;border:1px solid #d5dcd7;border-radius:12px;margin:18px 0;padding:22px}header{margin-bottom:25px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid>div{background:#edf2ef;border-radius:7px;padding:13px}.grid>div+div{background:#e4f0ed}.flow{display:block;margin:4px 0;padding:7px 10px;background:white;border:1px solid #b9ccc6;border-radius:5px}.arrow{display:block;text-align:center;color:#385b55}.meta,small{color:#47605e}.badge{color:#114b40;background:#dcece6;padding:3px 8px;border-radius:4px;font-weight:600}.source{font-size:.88rem}a{color:#155b66}code{overflow-wrap:anywhere}p{margin:.7em 0}li{margin:.26em 0}@media(max-width:620px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="meta">career-ops · Issue #7799 · Reviewed at 3d27151a</span><h1>Architecture review</h1><p>The checkout has 317 tracked root entries, including 201 <code>.mjs</code> files. The architecture question is how much of that checkout a new installation needs and which paths existing callers depend on.</p></header>
+<article id="layout">
+<span class="badge">Strong · Local dependencies</span><h2>Make installation layouts testable through existing entry points</h2>
+<div class="grid">
+<div><h3>Today</h3><span class="flow">Node resolver · Skill router · Web UI · Go dashboard</span><span class="arrow">↓</span><span class="flow">Each locates the checkout and user data through its own entry point</span></div>
+<div><h3>Proposed</h3><span class="flow">One synthetic checkout and data folder per scenario</span><span class="arrow">↓</span><span class="flow">Existing entry points prove they resolve the same intended workspace</span></div>
+</div>
+<p>Relative overrides, the marker, and plugin defaults are part of the interface. The web resolver documents earlier drift with the CLI and has parity tests. The dashboard also reports an inaccessible canonical tracker where the CLI and web can select the legacy path. Extend the existing fixtures to exercise the same layouts across entry points before changing packaging. Give special attention to the dashboard's repository marker and root-script lookups.</p>
+<p class="source"><a href="https://github.com/career-ops-hq/career-ops/blob/3d27151a222700ce6ba848615512a9a24a85702c/path-resolver.mjs#L122-L155">Core resolver</a> · <a href="https://github.com/career-ops-hq/career-ops/blob/3d27151a222700ce6ba848615512a9a24a85702c/web/src/lib/core/data-root.mjs#L6-L47">Web parity rationale</a> · <a href="https://github.com/career-ops-hq/career-ops/blob/3d27151a222700ce6ba848615512a9a24a85702c/dashboard/internal/data/status_writer.go#L95-L114">Dashboard script lookup</a></p>
+</article>
+<article id="delivery">
+<span class="badge">Worth exploring · Local release fixture</span><h2>Prototype a smaller workspace behind the existing distribution</h2>
+<div class="grid">
+<div><h3>Today</h3><span class="flow">npm installer → shallow release checkout</span><span class="arrow">↓</span><span class="flow">Current updater and direct script paths</span></div>
+<div><h3>Proposed experiment</h3><span class="flow">Replaceable runtime · separately backed-up user data</span><span class="arrow">↓</span><span class="flow">One read-only workflow exercised from both install layouts</span></div>
+</div>
+<p>The npm package ships the installer. The runtime arrives via a shallow clone. The updater uses the target release's manifest and carries compatibility for older updaters. A fork-only experiment can run <code>doctor --json</code> from a separate workspace, check reported roots and onboarding state, and replace the runtime while checking that synthetic user files retain their hashes.</p>
+<p class="source"><a href="https://github.com/career-ops-hq/career-ops/blob/3d27151a222700ce6ba848615512a9a24a85702c/scaffolder/bin/cli.mjs#L83-L133">Installer</a> · <a href="https://github.com/career-ops-hq/career-ops/blob/3d27151a222700ce6ba848615512a9a24a85702c/DATA_CONTRACT.md#custom-data-directory">Data Contract</a> · <a href="https://github.com/career-ops-hq/career-ops/issues/1386">Prior decision on root paths</a></p>
+</article>
+<article>
+<span class="badge">Worth exploring · Existing discovery paths</span><h2>Keep the skill router and user instructions reachable</h2>
+<div class="grid">
+<div><h3>Today</h3><span class="flow">Host-specific pointers → canonical skill router</span><span class="arrow">↓</span><span class="flow">Project root sentinels → system modes and user instructions</span></div>
+<div><h3>Proposed</h3><span class="flow">Validate checkout, catalog, and plugin discovery</span><span class="arrow">↓</span><span class="flow">Move internal files only after entry points prove parity</span></div>
+</div>
+<p>The installer and updater share the entry-point bootstrap. The router uses <code>AGENTS.md</code> and <code>modes/</code> as project sentinels, and personalization already lives in <code>modes/_profile.md</code> and <code>modes/_custom.md</code> under the data root. Measure instruction loading through the existing entry points before deciding whether to thin the project instructions or move the canonical skill source.</p>
+<p class="source"><a href="https://github.com/career-ops-hq/career-ops/blob/3d27151a222700ce6ba848615512a9a24a85702c/scaffolder/bin/skill-entrypoints.mjs#L1-L35">Skill bootstrap</a> · <a href="https://github.com/career-ops-hq/career-ops/blob/3d27151a222700ce6ba848615512a9a24a85702c/.agents/skills/career-ops/SKILL.md#L14-L31">Router</a></p>
+</article>
+<footer><h2>Recommended order</h2><ol><li>Move the scan-summary guide into <code>docs/scanning/</code> and keep a pointer at its existing URL. The docs PR can land independently.</li><li>Start technical work with compatibility fixtures for workspace layout.</li><li>Use a fork-only <code>doctor --json</code> prototype to inform a maintainer decision about smaller installs. Let that decision drive any release or directory reorganization.</li></ol><p><strong>Local verification.</strong> Nine focused test files passed across the installer, skills, split roots, updater guards, and web resolvers. A system-layer test and the manifest coverage command stopped with child-process EPERM. Fresh network install, full release upgrade and rollback, host launches, and the Go suite were outside this run.</p></footer>
+</main>
+</body>
+</html>
