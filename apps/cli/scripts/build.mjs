@@ -35,6 +35,7 @@ for (const rel of [
   'src/deps.mjs',
   'src/evaluate.mjs',
   'src/init.mjs',
+  'src/scan.mjs',
   'src/workspace.mjs',
   'scripts/build.mjs',
 ]) {

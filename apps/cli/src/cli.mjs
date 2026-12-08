@@ -12,6 +12,7 @@ import { writeCliConfig } from './config.mjs';
 import { checkOptionalDependencies } from './deps.mjs';
 import { handleEvaluate } from './evaluate.mjs';
 import { createWorkspace } from './init.mjs';
+import { formatScanHelp, handleScan } from './scan.mjs';
 import {
   backupWorkspace,
   discoverWorkspaces,
@@ -40,6 +41,7 @@ function formatHelp(meta) {
     '  init [path]           Create a new workspace, select an agent, set CV & job targets, check deps',
     '  open [path]           Select an existing workspace, inspect paths, optionally back up, and remember it',
     '  evaluate [url]        Evaluate one role end to end (report, tailored CV, tracker update)',
+    '  scan [target]         Run configured portal or ATS scans against the active workspace',
     '  agent [id|check]      Detect agents, select default agent, or check workflow permissions',
     '  deps                  Check optional runtime dependencies (Playwright, Git, Go)',
     '  status                Show CLI version, working directory, active workspace, and active agent',
@@ -60,6 +62,9 @@ function formatHelp(meta) {
     '      --jd-file <path>       File containing job description text to evaluate',
     '      --no-pdf               Skip tailored CV PDF generation during evaluate',
     '      --resume [id]          Resume an interrupted evaluation (latest if id omitted)',
+    '      --dry-run              Preview scan without writing pipeline or history files',
+    '      --company <name>       Scan a single company (with scan)',
+    '      --since <days>         Scan postings from the last N days',
     '  -y, --yes, --confirm       Confirm selection without prompting',
     '      --backup               Create a backup before connecting (with open)',
     '      --no-backup            Skip backup before connecting (with open)',
@@ -69,7 +74,7 @@ function formatHelp(meta) {
   ].join('\n');
 }
 
-const VALUE_OPTIONS = new Map([
+const CORE_VALUE_OPTIONS = [
   ['-w', 'workspace'],
   ['--workspace', 'workspace'],
   ['-a', 'agent'],
@@ -83,10 +88,52 @@ const VALUE_OPTIONS = new Map([
   ['--url', 'url'],
   ['--jd', 'jd'],
   ['--jd-file', 'jdFile'],
+];
+
+const SCAN_VALUE_OPTIONS = [
+  ['--company', 'company'],
+  ['--posted-after', 'postedAfter'],
+  ['--posted-before', 'postedBefore'],
+  ['--since', 'since'],
+  ['--limit', 'limit'],
+  ['--ats', 'ats'],
+  ['--vendors', 'vendors'],
+  ['--skip-vendors', 'skipVendors'],
+  ['--seeds', 'seeds'],
+  ['--md-out', 'mdOut'],
+  ['--tenant', 'tenant'],
+  ['--keyword', 'keyword'],
+  ['--daterange', 'daterange'],
+  ['--pages', 'pages'],
+  ['--max-pages', 'maxPages'],
+  ['--delay-ms', 'delayMs'],
+];
+
+const VALUE_OPTIONS = new Map([...CORE_VALUE_OPTIONS, ...SCAN_VALUE_OPTIONS]);
+
+const SCAN_BOOLEAN_FLAGS = new Set([
+  '--dry-run',
+  '--verify',
+  '--headed-fallback',
+  '--rediscover-404',
+  '--include-blacklisted',
+  '--quiet',
+  '--history-seeds',
+  '--probe-unknown-hosts',
+  '--liveness',
+  '--verbose',
+  '--include-undated',
+  '--shuffle',
+  '--resume-if-compatible',
+  '--debug',
+  '--all',
 ]);
+
+const SCAN_VALUE_FLAGS = new Set(SCAN_VALUE_OPTIONS.map(([flag]) => flag));
 
 function parseArgs(argv) {
   const positionals = [];
+  const scanArgs = [];
   const flags = {
     help: false,
     version: false,
@@ -128,10 +175,28 @@ function parseArgs(argv) {
       flags.backup = false;
     } else if (arg === '--no-pdf') {
       flags.noPdf = true;
+    } else if (SCAN_BOOLEAN_FLAGS.has(arg)) {
+      scanArgs.push(arg);
+    } else if (arg === '--throttle') {
+      scanArgs.push(arg);
+      const next = argv[i + 1];
+      if (next && !next.startsWith('-') && /^\d+$/.test(next)) {
+        scanArgs.push(next);
+        i += 1;
+      }
+    } else if (arg.startsWith('--throttle=')) {
+      const val = arg.slice('--throttle='.length);
+      if (!val) {
+        if (error === null) error = 'Option --throttle= requires a non-empty value';
+      } else {
+        scanArgs.push(arg);
+      }
     } else if (arg === '--resume') {
+      scanArgs.push(arg);
       const next = argv[i + 1];
       if (next && !next.startsWith('-') && !/^https?:\/\//i.test(next)) {
         flags.resume = next;
+        scanArgs.push(next);
         i += 1;
       } else {
         flags.resume = true;
@@ -143,6 +208,9 @@ function parseArgs(argv) {
         if (error === null) error = `Option ${arg} requires a value`;
       } else {
         flags[key] = next;
+        if (SCAN_VALUE_FLAGS.has(arg)) {
+          scanArgs.push(arg, next);
+        }
         i += 1;
       }
     } else if (arg.startsWith('--') && arg.includes('=')) {
@@ -154,6 +222,7 @@ function parseArgs(argv) {
           if (error === null) error = 'Option --resume= requires a non-empty value';
         } else {
           flags.resume = val;
+          scanArgs.push(arg);
         }
         continue;
       }
@@ -164,6 +233,9 @@ function parseArgs(argv) {
         if (error === null) error = `Option ${optName}= requires a non-empty value`;
       } else {
         flags[key] = val;
+        if (SCAN_VALUE_FLAGS.has(optName)) {
+          scanArgs.push(arg);
+        }
       }
     } else if (arg.startsWith('-') && error === null) {
       error = `Unknown option: ${arg}`;
@@ -172,7 +244,7 @@ function parseArgs(argv) {
     }
   }
 
-  return { positionals, flags, error };
+  return { positionals, flags, scanArgs, error };
 }
 
 function writeError(stderr, message, json) {
@@ -688,7 +760,11 @@ export async function runCli(argv, io = {}) {
   let command = positionals[0] ?? null;
 
   if (flags.help || command === 'help') {
-    stdout.write(`${formatHelp(meta)}\n`);
+    if (command === 'scan') {
+      stdout.write(`${formatScanHelp()}\n`);
+    } else {
+      stdout.write(`${formatHelp(meta)}\n`);
+    }
     return 0;
   }
 
@@ -699,6 +775,8 @@ export async function runCli(argv, io = {}) {
     stdout,
     stderr,
     promptFn,
+    scanArgs: parsed.scanArgs,
+    runScan: io.runScan,
     runAgent: io.runAgent,
     renderPdf: io.renderPdf,
     mergeTracker: io.mergeTracker,
@@ -730,6 +808,10 @@ export async function runCli(argv, io = {}) {
 
   if (command === 'evaluate' || command === 'eval') {
     return handleEvaluate(positionals, flags, ctx);
+  }
+
+  if (command === 'scan') {
+    return handleScan(positionals, flags, ctx);
   }
 
   if (command === 'agent') {
