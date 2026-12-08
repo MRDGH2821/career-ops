@@ -1,12 +1,21 @@
 import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
+import {
+  checkAgentPermissions,
+  detectAgents,
+  inspectAgent,
+  resolveActiveAgent,
+} from './agent.mjs';
 import { writeCliConfig } from './config.mjs';
+import { checkOptionalDependencies } from './deps.mjs';
+import { createWorkspace } from './init.mjs';
 import {
   backupWorkspace,
   discoverWorkspaces,
   inspectWorkspaceTarget,
+  pluginDefaultDataRoot,
   resolveActiveWorkspace,
 } from './workspace.mjs';
 
@@ -27,20 +36,44 @@ function formatHelp(meta) {
     '  career-ops [command] [options]',
     '',
     'Commands:',
-    '  open [path]   Select an existing workspace, inspect paths, optionally back up, and remember it',
-    '  status        Show CLI version, working directory, and active workspace',
-    '  help          Show this help message',
+    '  init [path]           Create a new workspace, select an agent, set CV & job targets, check deps',
+    '  open [path]           Select an existing workspace, inspect paths, optionally back up, and remember it',
+    '  agent [id|check]      Detect agents, select default agent, or check workflow permissions',
+    '  deps                  Check optional runtime dependencies (Playwright, Git, Go)',
+    '  status                Show CLI version, working directory, active workspace, and active agent',
+    '  help                  Show this help message',
     '',
     'Options:',
-    '  -w, --workspace <path>  Use a specific workspace for this run only',
-    '  -y, --yes, --confirm    Confirm workspace selection without prompting',
-    '      --backup            Create a backup before connecting (with open)',
-    '      --no-backup         Skip backup before connecting (with open)',
-    '      --json              Output structured JSON where supported',
-    '  -h, --help              Show help',
-    '  -v, --version           Show version',
+    '  -w, --workspace <path>     Use a specific workspace for this run only',
+    '  -a, --agent <id>           Use a specific coding agent for this run only (or set with init/agent)',
+    '      --cv <path>            Import an existing CV file during init',
+    '      --name <name>          Candidate full name for init',
+    '      --target-roles <list>  Comma-separated target roles for init',
+    '      --location <loc>       Target location or remote preference for init',
+    '      --currency <code>      Compensation currency for init (default: USD)',
+    '      --target-range <val>   Compensation target range for init',
+    '      --force                Re-initialize existing workspace files during init',
+    '  -y, --yes, --confirm       Confirm selection without prompting',
+    '      --backup               Create a backup before connecting (with open)',
+    '      --no-backup            Skip backup before connecting (with open)',
+    '      --json                 Output structured JSON where supported',
+    '  -h, --help                 Show help',
+    '  -v, --version              Show version',
   ].join('\n');
 }
+
+const VALUE_OPTIONS = new Map([
+  ['-w', 'workspace'],
+  ['--workspace', 'workspace'],
+  ['-a', 'agent'],
+  ['--agent', 'agent'],
+  ['--cv', 'cv'],
+  ['--name', 'name'],
+  ['--target-roles', 'targetRoles'],
+  ['--location', 'location'],
+  ['--currency', 'currency'],
+  ['--target-range', 'targetRange'],
+]);
 
 function parseArgs(argv) {
   const positionals = [];
@@ -49,8 +82,16 @@ function parseArgs(argv) {
     version: false,
     json: false,
     yes: false,
+    force: false,
     backup: null,
     workspace: null,
+    agent: null,
+    cv: null,
+    name: null,
+    targetRoles: null,
+    location: null,
+    currency: null,
+    targetRange: null,
   };
   let error = null;
 
@@ -64,24 +105,32 @@ function parseArgs(argv) {
       flags.json = true;
     } else if (arg === '-y' || arg === '--yes' || arg === '--confirm') {
       flags.yes = true;
+    } else if (arg === '--force') {
+      flags.force = true;
     } else if (arg === '--backup') {
       flags.backup = true;
     } else if (arg === '--no-backup') {
       flags.backup = false;
-    } else if (arg === '-w' || arg === '--workspace') {
+    } else if (VALUE_OPTIONS.has(arg)) {
+      const key = VALUE_OPTIONS.get(arg);
       const next = argv[i + 1];
       if (!next || next.startsWith('-')) {
-        if (error === null) error = `Option ${arg} requires a path argument`;
+        if (error === null) error = `Option ${arg} requires a value`;
       } else {
-        flags.workspace = next;
+        flags[key] = next;
         i += 1;
       }
-    } else if (arg.startsWith('--workspace=')) {
-      const val = arg.slice('--workspace='.length);
-      if (!val) {
-        if (error === null) error = 'Option --workspace= requires a non-empty path';
+    } else if (arg.startsWith('--') && arg.includes('=')) {
+      const eqIdx = arg.indexOf('=');
+      const optName = arg.slice(0, eqIdx);
+      const val = arg.slice(eqIdx + 1);
+      const key = VALUE_OPTIONS.get(optName);
+      if (!key) {
+        if (error === null) error = `Unknown option: ${optName}`;
+      } else if (!val) {
+        if (error === null) error = `Option ${optName}= requires a non-empty value`;
       } else {
-        flags.workspace = val;
+        flags[key] = val;
       }
     } else if (arg.startsWith('-') && error === null) {
       error = `Unknown option: ${arg}`;
@@ -121,6 +170,19 @@ function formatInspectionLines(inspection) {
   return lines;
 }
 
+function formatDependencyLines(deps) {
+  const lines = ['Optional dependencies:'];
+  for (const dep of deps) {
+    const status = dep.available ? 'ok' : dep.required ? 'missing (required)' : 'missing (optional)';
+    const detail = dep.version ? ` ${dep.version}` : dep.path ? ` (${dep.path})` : '';
+    lines.push(`  - ${dep.name}: ${status}${detail} — ${dep.purpose}`);
+    if (!dep.available && dep.installHint) {
+      lines.push(`    Install: ${dep.installHint}`);
+    }
+  }
+  return lines;
+}
+
 function createPromptFn(io) {
   if (typeof io.prompt === 'function') {
     return io.prompt;
@@ -135,6 +197,167 @@ function createPromptFn(io) {
       rl.close();
     }
   };
+}
+
+function parseTargetRoles(raw) {
+  if (!raw) return [];
+  return String(raw)
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+async function handleInit(positionals, flags, ctx) {
+  const { cwd, env, stdout, stderr, promptFn } = ctx;
+  let targetPath = positionals[1] ?? flags.workspace ?? null;
+
+  if (!targetPath) {
+    if (!promptFn) {
+      writeError(stderr, 'Missing workspace path. Pass "career-ops init <path>" or run interactively.', flags.json);
+      return 1;
+    }
+    const suggested = pluginDefaultDataRoot(env);
+    const answer = (await promptFn(`Workspace directory [${suggested}]: `)).trim();
+    targetPath = answer || suggested;
+  }
+
+  let selectedAgentId = flags.agent ?? null;
+  const detectedAgents = detectAgents(env);
+
+  if (!selectedAgentId && !flags.yes && promptFn) {
+    stdout.write('Detected coding agents:\n');
+    detectedAgents.forEach((a, idx) => {
+      const status = a.installed ? `installed (${a.path})` : 'not installed';
+      stdout.write(`  ${idx + 1}) ${a.id} (${a.name}) — ${status}\n`);
+    });
+    const ans = (await promptFn('Choose an agent (number, id, or blank to skip): ')).trim();
+    if (ans) {
+      const idx = Number.parseInt(ans, 10);
+      if (Number.isInteger(idx) && idx >= 1 && idx <= detectedAgents.length && String(idx) === ans) {
+        selectedAgentId = detectedAgents[idx - 1].id;
+      } else {
+        selectedAgentId = ans;
+      }
+    }
+  }
+
+  let agentDetails = null;
+  let agentCheck = null;
+  if (selectedAgentId) {
+    try {
+      agentDetails = inspectAgent(selectedAgentId, env);
+      agentCheck = checkAgentPermissions(agentDetails.id, 'evaluate', env);
+    } catch (err) {
+      writeError(stderr, err.message, flags.json);
+      return 1;
+    }
+    if (!agentCheck.sufficient && !flags.yes && promptFn && !flags.json) {
+      stdout.write(`Note: ${agentCheck.message}\n`);
+    }
+  }
+
+  let cvPath = flags.cv ?? null;
+  let candidateName = flags.name ?? null;
+  let targetRoles = parseTargetRoles(flags.targetRoles);
+  let location = flags.location ?? null;
+
+  if (!flags.yes && promptFn) {
+    if (!cvPath) {
+      const cvAns = (await promptFn('Path to an existing CV file (leave blank to create starter cv.md): ')).trim();
+      if (cvAns) cvPath = cvAns;
+    }
+    if (!candidateName) {
+      candidateName = (await promptFn('Your full name (optional): ')).trim() || null;
+    }
+    if (targetRoles.length === 0) {
+      const rolesAns = (await promptFn('Target job titles (comma-separated, e.g. Senior Backend Engineer): ')).trim();
+      targetRoles = parseTargetRoles(rolesAns);
+    }
+    if (!location) {
+      location = (await promptFn('Preferred location / remote policy (e.g. Remote, United States): ')).trim() || null;
+    }
+  }
+
+  const dependencies = checkOptionalDependencies(env);
+
+  if (!flags.yes && promptFn) {
+    if (!flags.json) {
+      stdout.write(`${formatDependencyLines(dependencies).join('\n')}\n`);
+    }
+    const confirmAns = (await promptFn(`Create workspace at ${resolve(cwd, targetPath)}? [Y/n] `)).trim().toLowerCase();
+    if (confirmAns !== '' && confirmAns !== 'y' && confirmAns !== 'yes') {
+      if (flags.json) {
+        stdout.write(`${JSON.stringify({ ok: false, cancelled: true }, null, 2)}\n`);
+      } else {
+        stdout.write('Cancelled. No workspace was created.\n');
+      }
+      return 1;
+    }
+  }
+
+  let result;
+  try {
+    result = createWorkspace({
+      targetPath,
+      cwd,
+      cvPath,
+      name: candidateName,
+      targetRoles,
+      location,
+      currency: flags.currency,
+      targetRange: flags.targetRange,
+      force: flags.force,
+    }, env);
+  } catch (err) {
+    writeError(stderr, err.message, flags.json);
+    return 1;
+  }
+
+  const now = new Date().toISOString();
+  writeCliConfig({
+    defaultWorkspace: {
+      path: result.workspace.path,
+      source: 'cli-init',
+      resolutionBase: result.workspace.resolutionBase,
+      configuredAt: now,
+    },
+    ...(agentDetails ? { defaultAgent: { id: agentDetails.id, configuredAt: now } } : {}),
+  }, env);
+
+  const payload = {
+    ok: true,
+    workspace: result.workspace,
+    resolved: result.resolved,
+    created: result.created,
+    skipped: result.skipped,
+    agent: agentDetails
+      ? {
+          id: agentDetails.id,
+          name: agentDetails.name,
+          installed: agentDetails.installed,
+          path: agentDetails.path,
+          permissions: agentDetails.permissions,
+          check: agentCheck,
+        }
+      : null,
+    dependencies,
+  };
+
+  if (flags.json) {
+    stdout.write(`${JSON.stringify(payload, null, 2)}\n`);
+  } else {
+    const lines = [
+      ...formatInspectionLines(result),
+      `Created files: ${result.created.join(', ') || 'none'}`,
+      agentDetails
+        ? `Agent: ${agentDetails.name} (${agentDetails.id}) — ${agentDetails.installed ? `installed at ${agentDetails.path}` : 'not installed'}`
+        : 'Agent: not configured yet (run "career-ops agent" later)',
+      ...formatDependencyLines(dependencies),
+      'Workspace initialized. Runtime and credentials remain outside the workspace.',
+    ];
+    stdout.write(`${lines.join('\n')}\n`);
+  }
+  return 0;
 }
 
 async function handleOpen(positionals, flags, ctx) {
@@ -241,6 +464,154 @@ async function handleOpen(positionals, flags, ctx) {
   return 0;
 }
 
+async function handleAgent(positionals, flags, ctx) {
+  const { env, stdout, stderr, promptFn } = ctx;
+  const sub = positionals[1] ?? null;
+
+  if (sub === 'check') {
+    const workflow = positionals[2] ?? 'general';
+    let active;
+    try {
+      active = resolveActiveAgent(env, flags.agent);
+    } catch (err) {
+      writeError(stderr, err.message, flags.json);
+      return 1;
+    }
+    if (!active.agentId) {
+      const msg = 'No agent configured. Run "career-ops agent <id>" or pass "--agent <id>".';
+      writeError(stderr, msg, flags.json);
+      return 1;
+    }
+    const check = checkAgentPermissions(active.agentId, workflow, env);
+    if (flags.json) {
+      stdout.write(`${JSON.stringify(check, null, 2)}\n`);
+    } else {
+      stdout.write(`${check.message}\n`);
+      for (const w of check.warnings) {
+        stdout.write(`Warning: ${w}\n`);
+      }
+    }
+    return check.sufficient ? 0 : 1;
+  }
+
+  if (sub === 'list' || (!sub && !promptFn && !flags.agent)) {
+    const agents = detectAgents(env);
+    let active;
+    try {
+      active = resolveActiveAgent(env, flags.agent);
+    } catch (err) {
+      writeError(stderr, err.message, flags.json);
+      return 1;
+    }
+    if (flags.json) {
+      stdout.write(`${JSON.stringify({ ok: true, active, agents }, null, 2)}\n`);
+    } else {
+      stdout.write('Supported coding agents:\n');
+      for (const a of agents) {
+        const marker = active.agentId === a.id ? '*' : ' ';
+        const status = a.installed ? `installed (${a.path})` : 'not installed';
+        stdout.write(`${marker} ${a.id.padEnd(12)} ${a.name.padEnd(20)} ${status}\n`);
+        stdout.write(`    ${a.permissions.summary}\n`);
+      }
+    }
+    return 0;
+  }
+
+  let targetAgent = sub === 'select' ? (positionals[2] ?? flags.agent ?? null) : (sub ?? flags.agent ?? null);
+  const agents = detectAgents(env);
+
+  if (!targetAgent && promptFn) {
+    stdout.write('Available coding agents:\n');
+    agents.forEach((a, idx) => {
+      const status = a.installed ? `installed (${a.path})` : 'not installed';
+      stdout.write(`  ${idx + 1}) ${a.id} (${a.name}) — ${status}\n`);
+    });
+    const ans = (await promptFn('Select agent number or id: ')).trim();
+    const idx = Number.parseInt(ans, 10);
+    if (Number.isInteger(idx) && idx >= 1 && idx <= agents.length && String(idx) === ans) {
+      targetAgent = agents[idx - 1].id;
+    } else {
+      targetAgent = ans;
+    }
+  }
+
+  if (!targetAgent) {
+    writeError(stderr, 'No agent selected.', flags.json);
+    return 1;
+  }
+
+  let details;
+  try {
+    details = inspectAgent(targetAgent, env);
+  } catch (err) {
+    writeError(stderr, err.message, flags.json);
+    return 1;
+  }
+
+  const check = checkAgentPermissions(details.id, 'evaluate', env);
+
+  if (!flags.yes && promptFn) {
+    if (!flags.json) {
+      stdout.write(`Agent: ${details.name} (${details.id})\n`);
+      stdout.write(`Status: ${details.installed ? `installed at ${details.path}` : 'not installed'}\n`);
+      stdout.write(`Permissions: ${details.permissions.summary}\n`);
+      if (!check.sufficient) {
+        stdout.write(`Notice: ${check.message}\n`);
+      }
+    }
+    const confirmAns = (await promptFn('Save this agent as your default? [Y/n] ')).trim().toLowerCase();
+    if (confirmAns !== '' && confirmAns !== 'y' && confirmAns !== 'yes') {
+      if (flags.json) {
+        stdout.write(`${JSON.stringify({ ok: false, cancelled: true, agent: details }, null, 2)}\n`);
+      } else {
+        stdout.write('Cancelled. No changes were saved.\n');
+      }
+      return 1;
+    }
+  }
+
+  writeCliConfig({
+    defaultAgent: {
+      id: details.id,
+      configuredAt: new Date().toISOString(),
+    },
+  }, env);
+
+  const payload = {
+    ok: true,
+    agent: details,
+    check,
+  };
+
+  if (flags.json) {
+    stdout.write(`${JSON.stringify(payload, null, 2)}\n`);
+  } else {
+    stdout.write(`Saved default agent: ${details.name} (${details.id}).\n`);
+    if (!check.sufficient) {
+      stdout.write(`Note: ${check.message}\n`);
+    }
+  }
+  return 0;
+}
+
+async function handleMenu(flags, ctx) {
+  const { stdout, stderr, promptFn } = ctx;
+  stdout.write([
+    'career-ops setup & workspace menu:',
+    '  1) Create a new workspace (init)',
+    '  2) Open an existing workspace (open)',
+    '  3) Select coding agent (agent)',
+    '  4) Show status (status)',
+  ].join('\n') + '\n');
+  const choice = (await promptFn('Choose an option [1-4]: ')).trim();
+  if (choice === '1' || choice === 'init') return handleInit(['init'], flags, ctx);
+  if (choice === '2' || choice === 'open') return handleOpen(['open'], flags, ctx);
+  if (choice === '3' || choice === 'agent') return handleAgent(['agent'], flags, ctx);
+  if (choice === '4' || choice === 'status') return 'status';
+  writeError(stderr, `Invalid menu option: "${choice}".`, flags.json);
+  return 1;
+}
+
 /**
  * Execute the career-ops CLI with the given argument vector.
  *
@@ -279,32 +650,60 @@ export async function runCli(argv, io = {}) {
     return 0;
   }
 
-  const command = positionals[0] ?? null;
+  let command = positionals[0] ?? null;
 
   if (flags.help || command === 'help') {
     stdout.write(`${formatHelp(meta)}\n`);
     return 0;
   }
 
+  const promptFn = createPromptFn(io);
+  const ctx = { cwd, env, stdout, stderr, promptFn };
+
   if (command === null) {
-    stdout.write(
-      [
-        `${meta.name} v${meta.version}`,
-        'Run "career-ops --help" for available commands and options.',
-      ].join('\n') + '\n',
-    );
-    return 0;
+    if (promptFn) {
+      const menuResult = await handleMenu(flags, ctx);
+      if (menuResult !== 'status') return menuResult;
+      command = 'status';
+    } else {
+      stdout.write(
+        [
+          `${meta.name} v${meta.version}`,
+          'Run "career-ops --help" for available commands and options.',
+        ].join('\n') + '\n',
+      );
+      return 0;
+    }
+  }
+
+  if (command === 'init' || command === 'new') {
+    return handleInit(positionals, flags, ctx);
   }
 
   if (command === 'open') {
-    const promptFn = createPromptFn(io);
-    return handleOpen(positionals, flags, { cwd, env, stdout, stderr, promptFn });
+    return handleOpen(positionals, flags, ctx);
+  }
+
+  if (command === 'agent') {
+    return handleAgent(positionals, flags, ctx);
+  }
+
+  if (command === 'deps') {
+    const dependencies = checkOptionalDependencies(env);
+    if (flags.json) {
+      stdout.write(`${JSON.stringify({ ok: true, dependencies }, null, 2)}\n`);
+    } else {
+      stdout.write(`${formatDependencyLines(dependencies).join('\n')}\n`);
+    }
+    return 0;
   }
 
   if (command === 'status') {
     let active;
+    let activeAgent;
     try {
       active = resolveActiveWorkspace(cwd, env, flags.workspace);
+      activeAgent = resolveActiveAgent(env, flags.agent);
     } catch (err) {
       writeError(stderr, err.message, flags.json);
       return 1;
@@ -317,6 +716,7 @@ export async function runCli(argv, io = {}) {
       workspace: active.workspace,
       resolved: active.resolved,
       conflicts: active.conflicts,
+      agent: activeAgent,
     };
 
     if (flags.json) {
@@ -325,10 +725,14 @@ export async function runCli(argv, io = {}) {
       const wsLine = active.workspace.exists
         ? `${active.workspace.path} (${active.workspace.source}${active.workspace.remembered ? ', remembered' : ''})`
         : 'not configured';
+      const agentLine = activeAgent.agentId
+        ? `${activeAgent.agentId} (${activeAgent.source}${activeAgent.remembered ? ', remembered' : ''}, ${activeAgent.installed ? 'installed' : 'not installed'})`
+        : 'not configured';
       const lines = [
         `${meta.name} v${meta.version}`,
         `cwd: ${cwd}`,
         `workspace: ${wsLine}`,
+        `agent: ${agentLine}`,
       ];
       if (active.resolved) {
         lines.push(`tracker: ${active.resolved.tracker}`);
