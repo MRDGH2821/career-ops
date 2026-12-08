@@ -432,4 +432,229 @@ describe('career-ops evaluate', () => {
       rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
+
+  it('reports failed agent step, preserves checkpoint, and resumes safely with --resume', async () => {
+    const base = makeTempDir('co-eval-resume-agent-');
+    try {
+      const { env, binDir } = makeTempEnv(base);
+      createFakeBin(binDir, 'claude');
+      const wsDir = await setupSyntheticWorkspace(base, env, 'claude');
+
+      let agentCalls = 0;
+      const io1 = createIo();
+      io1.runAgent = async () => {
+        agentCalls += 1;
+        throw new Error('simulated agent timeout');
+      };
+
+      const code1 = await runCli(
+        ['evaluate', '--jd', 'Staff Backend Engineer at Acme Corp', '--no-pdf', '--json'],
+        { cwd: base, env, ...io1 },
+      );
+      assert.equal(code1, 1);
+      const err1 = JSON.parse(io1.getErr());
+      assert.equal(err1.ok, false);
+      assert.equal(err1.failedStep, 'agent');
+      assert.ok(err1.runId);
+      assert.ok(existsSync(err1.statePath));
+      assert.deepEqual(err1.completedSteps, ['gates', 'posting-guard']);
+      assert.match(err1.resumeCommand, new RegExp(`--resume ${err1.runId}`));
+
+      // Resume the failed run; agent now succeeds
+      const io2 = createIo();
+      io2.runAgent = async () => {
+        agentCalls += 1;
+        return makeSampleEvaluation({ company: 'Acme Corp', role: 'Staff Backend Engineer', score: '4.4' });
+      };
+      const code2 = await runCli(
+        ['evaluate', '--resume', err1.runId, '--no-pdf', '--json'],
+        { cwd: base, env, ...io2 },
+      );
+      assert.equal(code2, 0, io2.getErr());
+      const p2 = JSON.parse(io2.getOut());
+      assert.equal(p2.ok, true);
+      assert.equal(p2.resumedFrom, 'agent');
+      assert.equal(agentCalls, 2);
+      assert.ok(existsSync(p2.artifacts.reportPath));
+      const trackerText = readFileSync(p2.artifacts.trackerPath, 'utf8');
+      assert.match(trackerText, /Acme Corp/);
+    } finally {
+      rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    }
+  });
+
+  it('preserves HTML and agent output when artifacts step fails and resumes without re-running agent', async () => {
+    const base = makeTempDir('co-eval-resume-artifacts-');
+    try {
+      const { env, binDir } = makeTempEnv(base);
+      createFakeBin(binDir, 'claude');
+      await setupSyntheticWorkspace(base, env, 'claude');
+
+      let agentCalls = 0;
+      const io1 = createIo();
+      io1.runAgent = async () => {
+        agentCalls += 1;
+        return makeSampleEvaluation({ company: 'Delta AI', role: 'Principal Engineer', score: '4.6' });
+      };
+      io1.renderPdf = async () => {
+        throw new Error('chromium crashed during PDF render');
+      };
+
+      const code1 = await runCli(
+        ['evaluate', '--jd', 'Principal Engineer at Delta AI', '--json'],
+        { cwd: base, env, ...io1 },
+      );
+      assert.equal(code1, 1);
+      const err1 = JSON.parse(io1.getErr());
+      assert.equal(err1.ok, false);
+      assert.equal(err1.failedStep, 'artifacts');
+      assert.deepEqual(err1.completedSteps, ['gates', 'posting-guard', 'agent']);
+      assert.ok(err1.preservedArtifacts.htmlPath);
+      assert.ok(existsSync(err1.preservedArtifacts.htmlPath));
+      assert.equal(agentCalls, 1);
+
+      // Resume with working PDF renderer; agent must NOT be called again
+      const io2 = createIo();
+      io2.runAgent = async () => {
+        agentCalls += 1;
+        throw new Error('agent should not be called on resume from artifacts');
+      };
+      io2.renderPdf = async ({ outputPdfPath }) => {
+        writeFileSync(outputPdfPath, '%PDF-1.4\n%fake\n', 'utf8');
+        return { ok: true, pdfPath: outputPdfPath };
+      };
+
+      const code2 = await runCli(
+        ['evaluate', '--resume', err1.runId, '--json'],
+        { cwd: base, env, ...io2 },
+      );
+      assert.equal(code2, 0, io2.getErr());
+      const p2 = JSON.parse(io2.getOut());
+      assert.equal(p2.ok, true);
+      assert.equal(p2.resumedFrom, 'artifacts');
+      assert.equal(agentCalls, 1);
+      assert.equal(p2.artifacts.pdfGenerated, true);
+      assert.ok(existsSync(p2.artifacts.reportPath));
+      assert.ok(existsSync(p2.artifacts.pdfPath));
+      assert.match(p2.artifacts.htmlPath, /001-delta-ai-cv-ada-lovelace-\d{4}-\d{2}-\d{2}\.html$/);
+      assert.match(p2.artifacts.pdfPath, /001-delta-ai-cv-ada-lovelace-\d{4}-\d{2}-\d{2}\.pdf$/);
+      // Only one HTML file exists (the preserved one was reused, not orphaned)
+      assert.equal(readdirSync(join(base, 'ws', 'output')).filter((f) => f.endsWith('.html')).length, 1);
+      const trackerText = readFileSync(p2.artifacts.trackerPath, 'utf8');
+      assert.match(trackerText, /Delta AI/);
+    } finally {
+      rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    }
+  });
+
+  it('rejects --resume when explicit job input does not match the checkpointed run', async () => {
+    const base = makeTempDir('co-eval-resume-mismatch-');
+    try {
+      const { env, binDir } = makeTempEnv(base);
+      createFakeBin(binDir, 'claude');
+      await setupSyntheticWorkspace(base, env, 'claude');
+
+      const io1 = createIo();
+      io1.runAgent = async () => {
+        throw new Error('agent failed');
+      };
+      const code1 = await runCli(
+        ['evaluate', '--jd', 'Role A at Company A', '--no-pdf', '--json'],
+        { cwd: base, env, ...io1 },
+      );
+      assert.equal(code1, 1);
+      const err1 = JSON.parse(io1.getErr());
+
+      const io2 = createIo();
+      const code2 = await runCli(
+        ['evaluate', '--resume', err1.runId, '--jd', 'Different Role B at Company B', '--json'],
+        { cwd: base, env, ...io2 },
+      );
+      assert.equal(code2, 1);
+      const err2 = JSON.parse(io2.getErr());
+      assert.equal(err2.ok, false);
+      assert.match(err2.error, /does not match/i);
+    } finally {
+      rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    }
+  });
+
+  it('resumes failed tracker merge without duplicating tracker entries or reserving a second report number', async () => {
+    const base = makeTempDir('co-eval-resume-tracker-');
+    try {
+      const { env, binDir } = makeTempEnv(base);
+      createFakeBin(binDir, 'claude');
+      const wsDir = await setupSyntheticWorkspace(base, env, 'claude');
+
+      // Place an unrelated user file in output/ to verify it is never overwritten
+      const unrelatedOutput = join(wsDir, 'output', 'unrelated-user-cv.html');
+      writeFileSync(unrelatedOutput, '<html>unrelated user work</html>', 'utf8');
+
+      let agentCalls = 0;
+      const io1 = createIo();
+      io1.runAgent = async () => {
+        agentCalls += 1;
+        return makeSampleEvaluation({
+          company: 'Echo Systems',
+          role: 'Staff Systems Engineer',
+          score: '4.5',
+          url: 'https://jobs.echo.example/roles/42',
+        });
+      };
+      io1.renderPdf = async ({ outputPdfPath }) => {
+        writeFileSync(outputPdfPath, '%PDF-1.4\n%fake\n', 'utf8');
+        return { ok: true, pdfPath: outputPdfPath };
+      };
+      io1.mergeTracker = async () => ({ status: 1, stderr: 'simulated tracker lock timeout' });
+
+      const code1 = await runCli(
+        ['evaluate', '--jd', 'Staff Systems Engineer at Echo Systems', '--url', 'https://jobs.echo.example/roles/42', '--json'],
+        { cwd: base, env, ...io1 },
+      );
+      assert.equal(code1, 1);
+      const err1 = JSON.parse(io1.getErr());
+      assert.equal(err1.ok, false);
+      assert.equal(err1.failedStep, 'tracker');
+      assert.deepEqual(err1.completedSteps, ['gates', 'posting-guard', 'agent', 'artifacts']);
+      assert.ok(existsSync(err1.preservedArtifacts.reportPath));
+      assert.ok(existsSync(err1.preservedArtifacts.htmlPath));
+      assert.ok(existsSync(err1.preservedArtifacts.pdfPath));
+      assert.ok(existsSync(err1.preservedArtifacts.trackerAdditionPath));
+
+      // Resume without passing --run-id (auto-picks latest interrupted run)
+      const io2 = createIo();
+      io2.runAgent = async () => {
+        agentCalls += 1;
+        throw new Error('agent should not be called on resume from tracker');
+      };
+
+      const code2 = await runCli(['evaluate', '--resume', '--json'], { cwd: base, env, ...io2 });
+      assert.equal(code2, 0, io2.getErr());
+      const p2 = JSON.parse(io2.getOut());
+      assert.equal(p2.ok, true);
+      assert.equal(p2.runId, err1.runId);
+      assert.equal(p2.resumedFrom, 'tracker');
+      assert.equal(agentCalls, 1);
+
+      // Only one report was created, and only one tracker row was added
+      assert.equal(readdirSync(join(wsDir, 'reports')).filter((f) => f.endsWith('.md')).length, 1);
+      const trackerRows = readFileSync(p2.artifacts.trackerPath, 'utf8')
+        .split(/\r?\n/)
+        .filter((line) => line.includes('Echo Systems'));
+      assert.equal(trackerRows.length, 1);
+
+      // Unrelated user file is untouched
+      assert.equal(readFileSync(unrelatedOutput, 'utf8'), '<html>unrelated user work</html>');
+
+      // Resuming an already completed run fails cleanly
+      const io3 = createIo();
+      const code3 = await runCli(['evaluate', '--resume', err1.runId, '--json'], { cwd: base, env, ...io3 });
+      assert.equal(code3, 1);
+      const err3 = JSON.parse(io3.getErr());
+      assert.equal(err3.ok, false);
+      assert.match(err3.error, /already completed/i);
+    } finally {
+      rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    }
+  });
 });
