@@ -27,7 +27,16 @@ if ((mode & 0o111) === 0) {
   throw new Error(`CLI entrypoint is not executable: ${binAbs}`);
 }
 
-for (const rel of ['bin/career-ops.mjs', 'src/cli.mjs', 'src/config.mjs', 'src/workspace.mjs', 'scripts/build.mjs']) {
+for (const rel of [
+  'bin/career-ops.mjs',
+  'src/agent.mjs',
+  'src/cli.mjs',
+  'src/config.mjs',
+  'src/deps.mjs',
+  'src/init.mjs',
+  'src/workspace.mjs',
+  'scripts/build.mjs',
+]) {
   execFileSync(process.execPath, ['--check', join(PKG_DIR, rel)], { stdio: 'inherit' });
 }
 
