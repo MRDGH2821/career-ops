@@ -59,6 +59,7 @@ function formatHelp(meta) {
     '      --jd <text>            Job description text to evaluate',
     '      --jd-file <path>       File containing job description text to evaluate',
     '      --no-pdf               Skip tailored CV PDF generation during evaluate',
+    '      --resume [id]          Resume an interrupted evaluation (latest if id omitted)',
     '  -y, --yes, --confirm       Confirm selection without prompting',
     '      --backup               Create a backup before connecting (with open)',
     '      --no-backup            Skip backup before connecting (with open)',
@@ -105,6 +106,7 @@ function parseArgs(argv) {
     jd: null,
     jdFile: null,
     noPdf: false,
+    resume: null,
   };
   let error = null;
 
@@ -126,6 +128,14 @@ function parseArgs(argv) {
       flags.backup = false;
     } else if (arg === '--no-pdf') {
       flags.noPdf = true;
+    } else if (arg === '--resume') {
+      const next = argv[i + 1];
+      if (next && !next.startsWith('-') && !/^https?:\/\//i.test(next)) {
+        flags.resume = next;
+        i += 1;
+      } else {
+        flags.resume = true;
+      }
     } else if (VALUE_OPTIONS.has(arg)) {
       const key = VALUE_OPTIONS.get(arg);
       const next = argv[i + 1];
@@ -139,6 +149,14 @@ function parseArgs(argv) {
       const eqIdx = arg.indexOf('=');
       const optName = arg.slice(0, eqIdx);
       const val = arg.slice(eqIdx + 1);
+      if (optName === '--resume') {
+        if (!val) {
+          if (error === null) error = 'Option --resume= requires a non-empty value';
+        } else {
+          flags.resume = val;
+        }
+        continue;
+      }
       const key = VALUE_OPTIONS.get(optName);
       if (!key) {
         if (error === null) error = `Unknown option: ${optName}`;
@@ -683,6 +701,7 @@ export async function runCli(argv, io = {}) {
     promptFn,
     runAgent: io.runAgent,
     renderPdf: io.renderPdf,
+    mergeTracker: io.mergeTracker,
   };
 
   if (command === null) {
