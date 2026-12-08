@@ -595,7 +595,7 @@ async function handleAgent(positionals, flags, ctx) {
 }
 
 async function handleMenu(flags, ctx) {
-  const { stdout, promptFn } = ctx;
+  const { stdout, stderr, promptFn } = ctx;
   stdout.write([
     'career-ops setup & workspace menu:',
     '  1) Create a new workspace (init)',
@@ -608,7 +608,8 @@ async function handleMenu(flags, ctx) {
   if (choice === '2' || choice === 'open') return handleOpen(['open'], flags, ctx);
   if (choice === '3' || choice === 'agent') return handleAgent(['agent'], flags, ctx);
   if (choice === '4' || choice === 'status') return 'status';
-  return 0;
+  writeError(stderr, `Invalid menu option: "${choice}".`, flags.json);
+  return 1;
 }
 
 /**

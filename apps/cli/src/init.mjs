@@ -4,18 +4,36 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  realpathSync,
   statSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inspectWorkspaceTarget, isPluginInstallCopy, pluginDefaultDataRoot } from './workspace.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const CLI_RUNTIME_DIR = resolve(__dirname, '..');
 
+function realSpelling(targetPath) {
+  let current = resolve(targetPath);
+  const missing = [];
+  for (;;) {
+    try {
+      return join(realpathSync(current), ...missing);
+    } catch {
+      const parent = dirname(current);
+      if (parent === current) return resolve(targetPath);
+      missing.unshift(basename(current));
+      current = parent;
+    }
+  }
+}
+
 function isSameOrWithin(target, parent) {
-  const rel = relative(resolve(parent), resolve(target));
+  const realTarget = realSpelling(target);
+  const realParent = realSpelling(parent);
+  const rel = relative(realParent, realTarget);
   return rel === '' || (rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
 }
 
