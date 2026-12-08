@@ -1,14 +1,17 @@
+import { createHash, randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   checkAgentPermissions,
@@ -49,6 +52,7 @@ async function loadCoreModules(runtimeRoot) {
     persistMod,
     yamlMod,
     agentLaunchMod,
+    dirLockMod,
   ] = await Promise.all([
     load('lib/score-action.mjs'),
     load('lib/tracker-addition.mjs'),
@@ -59,6 +63,7 @@ async function loadCoreModules(runtimeRoot) {
     load('persist-evaluation-report.mjs'),
     load('lib/yaml-document.mjs'),
     load('lib/agent-launch.mjs'),
+    load('lib/dir-lock.mjs'),
   ]);
   return {
     scoreAction,
@@ -72,6 +77,8 @@ async function loadCoreModules(runtimeRoot) {
     writeEvaluationArtifacts: persistMod.writeEvaluationArtifacts,
     loadYaml: yamlMod.loadYaml,
     resolveCliLaunch: agentLaunchMod.resolveCliLaunch,
+    tryAcquireDirLockSync: dirLockMod.tryAcquireDirLockSync,
+    releaseOrWarn: dirLockMod.releaseOrWarn,
   };
 }
 
@@ -547,6 +554,139 @@ async function acquireJobInput(positionals, flags, ctx, isPostingUrl) {
   return { mode: 'text', url: '', rawText: combined };
 }
 
+const EVAL_STEPS = ['gates', 'posting-guard', 'agent', 'artifacts', 'tracker'];
+const TOTAL_STEPS = EVAL_STEPS.length;
+
+function evalRunsDirFor(workspacePath) {
+  return join(workspacePath, 'data', 'eval-runs');
+}
+
+function computeInputHash(jobInput) {
+  return createHash('sha256')
+    .update(`${jobInput.mode || ''}\0${jobInput.url || ''}\0${jobInput.rawText || ''}`)
+    .digest('hex');
+}
+
+function generateRunId() {
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  return `eval-${stamp}-${process.pid}-${randomUUID().slice(0, 8)}`;
+}
+
+function writeRunStateAtomic(statePath, state) {
+  mkdirSync(dirname(statePath), { recursive: true });
+  state.updatedAt = new Date().toISOString();
+  const tmpPath = `${statePath}.tmp-${process.pid}-${randomUUID().slice(0, 6)}`;
+  writeFileSync(tmpPath, `${JSON.stringify(state, null, 2)}\n`, 'utf8');
+  renameSync(tmpPath, statePath);
+}
+
+function readRunState(statePath) {
+  const raw = readFileSync(statePath, 'utf8');
+  const parsed = JSON.parse(raw);
+  if (!parsed || typeof parsed !== 'object' || !parsed.runId) {
+    throw new Error(`Invalid evaluation state file: ${statePath}`);
+  }
+  if (!Array.isArray(parsed.completedSteps)) parsed.completedSteps = [];
+  if (!parsed.checkpoint || typeof parsed.checkpoint !== 'object') parsed.checkpoint = {};
+  return parsed;
+}
+
+function resolveResumeState(workspacePath, cwd, resumeFlag, optionalInputHash) {
+  const runsDir = evalRunsDirFor(workspacePath);
+  if (typeof resumeFlag === 'string') {
+    const byId = join(runsDir, `${resumeFlag}.json`);
+    const byPath = resolve(cwd, resumeFlag);
+    const statePath = existsSync(byId) ? byId : existsSync(byPath) ? byPath : null;
+    if (!statePath) {
+      throw new Error(`Evaluation run not found: ${resumeFlag}`);
+    }
+    const state = readRunState(statePath);
+    if (state.status === 'completed') {
+      throw new Error(`Evaluation run ${state.runId} is already completed.`);
+    }
+    return { state, statePath };
+  }
+
+  if (!existsSync(runsDir)) {
+    throw new Error('No interrupted evaluation found to resume.');
+  }
+
+  const candidates = [];
+  for (const name of readdirSync(runsDir)) {
+    if (!name.endsWith('.json')) continue;
+    const candidatePath = join(runsDir, name);
+    try {
+      const state = readRunState(candidatePath);
+      if (state.status !== 'completed') {
+        candidates.push({ state, statePath: candidatePath });
+      }
+    } catch {
+      // Ignore corrupt or non-state JSON files.
+    }
+  }
+
+  if (candidates.length === 0) {
+    throw new Error('No interrupted evaluation found to resume.');
+  }
+
+  const matching = optionalInputHash
+    ? candidates.filter((c) => c.state.input?.inputHash === optionalInputHash)
+    : [];
+  if (optionalInputHash && matching.length === 0) {
+    throw new Error('No interrupted evaluation found matching the provided job input.');
+  }
+  const pool = optionalInputHash ? matching : candidates;
+  pool.sort((a, b) => {
+    const tA = Date.parse(a.state.updatedAt || a.state.createdAt || '') || 0;
+    const tB = Date.parse(b.state.updatedAt || b.state.createdAt || '') || 0;
+    return tB - tA;
+  });
+  return pool[0];
+}
+
+function patchTrackerAdditionTsv(tsvPath, { pdfGenerated, scoreCell }) {
+  if (!tsvPath || !existsSync(tsvPath)) return;
+  const tsvLines = readFileSync(tsvPath, 'utf8').split(/\r?\n/);
+  if (tsvLines.length < 2) return;
+  const headers = tsvLines[0].split('\t');
+  const cells = tsvLines[1].split('\t');
+  const pdfIdx = headers.indexOf('pdf');
+  const statusIdx = headers.indexOf('status');
+  const scoreIdx = headers.indexOf('score');
+  if (pdfIdx >= 0) cells[pdfIdx] = pdfGenerated ? '✅' : '❌';
+  if (statusIdx >= 0) cells[statusIdx] = 'Evaluated';
+  if (scoreIdx >= 0 && scoreCell === 'N/A') cells[scoreIdx] = 'N/A';
+  tsvLines[1] = cells.join('\t');
+  writeFileSync(tsvPath, tsvLines.join('\n'), 'utf8');
+}
+
+function collectPreservedArtifacts(checkpoint) {
+  const preserved = {};
+  if (checkpoint?.reportPath && existsSync(checkpoint.reportPath)) {
+    preserved.reportPath = checkpoint.reportPath;
+  }
+  if (checkpoint?.htmlPath && existsSync(checkpoint.htmlPath)) {
+    preserved.htmlPath = checkpoint.htmlPath;
+  }
+  if (checkpoint?.pdfPath && existsSync(checkpoint.pdfPath)) {
+    preserved.pdfPath = checkpoint.pdfPath;
+  }
+  if (checkpoint?.tsvPath && existsSync(checkpoint.tsvPath)) {
+    preserved.trackerAdditionPath = checkpoint.tsvPath;
+  }
+  return preserved;
+}
+
+function markStepCompleted(state, step) {
+  if (!state.completedSteps.includes(step)) {
+    state.completedSteps.push(step);
+  }
+}
+
+function nextIncompleteStep(completedSteps) {
+  return EVAL_STEPS.find((s) => !completedSteps.includes(s)) || EVAL_STEPS[EVAL_STEPS.length - 1];
+}
+
 function logProgress(ctx, flags, step, total, message) {
   if (!flags.json) {
     ctx.stdout.write(`[${step}/${total}] ${message}\n`);
@@ -566,6 +706,7 @@ function logProgress(ctx, flags, step, total, message) {
  *   promptFn: ((q: string) => Promise<string>) | null,
  *   runAgent?: (opts: object) => Promise<string>,
  *   renderPdf?: (opts: object) => Promise<{ ok: boolean, pdfPath?: string, error?: string }>,
+ *   mergeTracker?: (opts: object) => Promise<{ status: number, stderr?: string, stdout?: string }>,
  * }} ctx
  * @returns {Promise<number>}
  */
@@ -608,297 +749,541 @@ export async function handleEvaluate(positionals, flags, ctx) {
     return emitError(err.message);
   }
 
-  let jobInput;
-  try {
-    jobInput = await acquireJobInput(positionals, flags, ctx, core.trackerAddition.isPostingUrl);
-  } catch (err) {
-    return emitError(err.message);
-  }
-
   const workspacePath = active.workspace.path;
-  const childEnv = {
-    ...env,
-    CAREER_OPS_DATA_DIR: workspacePath,
-    CAREER_OPS_ROOT: workspacePath,
-    CAREER_OPS_TRACKER: active.resolved.tracker,
-  };
+  const hasExplicitInput = Boolean(flags.url || flags.jd || flags.jdFile || positionals[1]?.trim());
 
-  logProgress(ctx, flags, 1, 5, `Checking posting & candidate gates (${activeAgent.agentId})...`);
-
-  let rawPostingText = jobInput.rawText;
-  if (jobInput.mode === 'url' && !rawPostingText) {
-    const liveness = checkUrlLiveness(jobInput.url, runtimeRoot, childEnv);
-    if (liveness && liveness.status === 'expired' && ['http_gone', 'expired_url', 'expired_body', 'listing_page'].includes(liveness.code)) {
-      return emitError(`Posting appears closed or expired (${liveness.code}): ${jobInput.url}`);
-    }
-    const fetched = fetchUrlPosting(jobInput.url, runtimeRoot, childEnv);
-    if (fetched) {
-      rawPostingText = fetched;
-    }
-  }
-
-  let cleanedJdText = '';
-  let postingGuardSummary = {
-    checked: false,
-    flagged: false,
-    verdict: 'not_checked',
-    instructionLinesCount: 0,
-    mixedScriptCount: 0,
-    invisibleTampering: false,
-  };
-  let postingGuardFindings = null;
-
-  if (rawPostingText) {
-    logProgress(ctx, flags, 2, 5, 'Running deterministic posting-guard...');
-    const guarded = core.guardPosting(rawPostingText);
-    cleanedJdText = guarded.clean;
-    postingGuardFindings = guarded.findings;
-    const instructionLinesCount = (guarded.findings.instruction_shaped || []).length;
-    const mixedScriptCount = (guarded.findings.mixed_script || []).length;
-    const invisibleTampering = Boolean(guarded.findings.invisible?.tampering);
-    postingGuardSummary = {
-      checked: true,
-      flagged: String(guarded.findings.verdict || '').startsWith('⚠'),
-      verdict: guarded.findings.verdict,
-      instructionLinesCount,
-      mixedScriptCount,
-      invisibleTampering,
-    };
-  } else {
-    logProgress(ctx, flags, 2, 5, 'Delegating URL fetch to selected agent (read-only)...');
-  }
-
-  const blacklistText = readOptionalFile(join(workspacePath, 'data', 'blacklist.md'));
-  const blacklistHit = checkBlacklistHit(blacklistText, {
-    company: '',
-    url: jobInput.url,
-    text: cleanedJdText || rawPostingText,
-  });
-  if (blacklistHit && !flags.force) {
-    return emitError(
-      `${blacklistHit.company} is on your blacklist (since ${blacklistHit.since || 'unknown'}): ${blacklistHit.reason}. Re-run with --force to evaluate anyway.`,
-    );
-  }
-
-  const cvText = readFileSync(active.resolved.cv, 'utf8');
-  const profileText = readOptionalFile(active.resolved.profile);
-  const profileObj = parseProfileConfig(active.resolved.profile, core.loadYaml);
-  const profileModeText = readOptionalFile(join(workspacePath, 'modes', '_profile.md'));
-  const customModeText = readOptionalFile(join(workspacePath, 'modes', '_custom.md'));
-  const articleDigestText = readOptionalFile(join(workspacePath, 'article-digest.md'));
-  const outputLanguage = profileObj?.language?.output || 'en';
-
-  const prompt = buildEvaluationPrompt({
-    inputMode: jobInput.mode,
-    url: jobInput.url,
-    cleanedJdText,
-    postingGuardFindings,
-    cvText,
-    profileText,
-    profileModeText,
-    customModeText,
-    articleDigestText,
-    outputLanguage,
-  });
-
-  logProgress(ctx, flags, 3, 5, `Evaluating role with ${activeAgent.details.name}...`);
-  let rawAgentOutput;
-  try {
-    if (typeof ctx.runAgent === 'function') {
-      rawAgentOutput = await ctx.runAgent({
-        agent: activeAgent.details,
-        prompt,
-        workspacePath,
-        env: childEnv,
-      });
-    } else {
-      rawAgentOutput = invokeSelectedAgent({
-        agentDetails: activeAgent.details,
-        prompt,
-        workspacePath,
-        env: childEnv,
-        resolveCliLaunch: core.resolveCliLaunch,
-      });
-    }
-  } catch (err) {
-    return emitError(`Agent evaluation failed: ${err.message}`);
-  }
-
-  const { markdown: extractedMarkdown, cvPayload: agentCvPayload } = extractCvPayloadAndMarkdown(rawAgentOutput);
-  const validation = validateReportText(extractedMarkdown);
-  if (!validation.ok) {
-    return emitError(validation.reason);
-  }
-
-  const meta = extractReportMetadata(extractedMarkdown, {
-    fallbackUrl: jobInput.url,
-    fallbackCompany: '',
-    fallbackRole: '',
-    normalizedTrackerScore: core.trackerAddition.normalizedTrackerScore,
-  });
-
-  const postBlacklistHit = checkBlacklistHit(blacklistText, {
-    company: meta.company,
-    url: jobInput.url,
-    text: '',
-  });
-  if (postBlacklistHit && !flags.force) {
-    return emitError(
-      `${postBlacklistHit.company} is on your blacklist (since ${postBlacklistHit.since || 'unknown'}): ${postBlacklistHit.reason}. Re-run with --force to evaluate anyway.`,
-    );
-  }
-
-  const warnings = [];
-  const band = meta.scoreNumeric !== null ? core.scoreAction.bandForScore(meta.scoreNumeric) : null;
-  const suspicious = postingGuardSummary.flagged || /^suspicious$/i.test(meta.legitimacy);
-  const decision = meta.scoreNumeric !== null
-    ? core.scoreAction.recommendationFor(meta.scoreNumeric, { suspicious })
-    : 'Consider';
-  const lowFit = meta.scoreNumeric !== null && meta.scoreNumeric < core.scoreAction.APPLY_MIN;
-
-  if (lowFit) {
-    warnings.push(
-      `Low-fit role: score ${meta.scoreCell} is below ${core.scoreAction.APPLY_MIN.toFixed(1)}/5 — career-ops recommends against applying unless you have a specific reason.`,
-    );
-  }
-  if (postingGuardSummary.flagged) {
-    warnings.push(`Posting Guard flagged potential prompt injection or tampering (${postingGuardSummary.verdict}).`);
-  }
-
-  const pdfThreshold = profileObj?.auto_pdf_score_threshold ?? core.scoreAction.PDF_GATE_DEFAULT;
-  const pdfAllowedByScore = meta.scoreNumeric === null
-    ? true
-    : core.scoreAction.pdfGateAllows(meta.scoreNumeric, pdfThreshold);
-
-  logProgress(ctx, flags, 4, 5, 'Saving evaluation report and generating tailored CV...');
-  const reportsDir = active.resolved.reportsDir || join(workspacePath, 'reports');
-  const outputDir = join(workspacePath, 'output');
-  mkdirSync(reportsDir, { recursive: true });
-  mkdirSync(outputDir, { recursive: true });
-
-  let reservedNumbers;
-  try {
-    reservedNumbers = await core.reserveReportNumbers(1, {
-      rootDir: workspacePath,
-      reportsDir,
-      trackerPath: active.resolved.tracker,
-    });
-  } catch (err) {
-    return emitError(`Could not reserve report number: ${err.message}`);
-  }
-
-  try {
-    const num = reservedNumbers[0];
-    const numStr = core.formatReportNumber(num);
-    const today = core.localToday();
-    const slug = core.trackerAddition.slugifyCompany(meta.company);
-    const reportFile = `${numStr}-${slug}-${today}.md`;
-    const reportPath = join(reportsDir, reportFile);
-
-    const archiveSource = cleanedJdText || rawPostingText || jobInput.url || '(pasted)';
-    const fullReportMarkdown = core.jdArchive.withJdArchiveSection(extractedMarkdown, archiveSource);
-
-    // Build tailored CV HTML first
-    const htmlPath = join(outputDir, `${slug}-${today}.html`);
-    const pdfPath = join(outputDir, `${slug}-${today}.pdf`);
-    const cvPayload = normalizeCvPayload(agentCvPayload, cvText, profileObj, meta.role);
-    const payloadTmpDir = mkdtempSync(join(tmpdir(), 'co-eval-payload-'));
-    const payloadPath = join(payloadTmpDir, `${slug}-${today}.payload.json`);
-    let htmlBuild;
+  let jobInput = null;
+  if (hasExplicitInput || !flags.resume) {
     try {
-      writeFileSync(payloadPath, JSON.stringify(cvPayload, null, 2), 'utf8');
-      const buildHtmlScript = join(runtimeRoot, 'build-cv-html.mjs');
-      htmlBuild = spawnSync(process.execPath, [buildHtmlScript, payloadPath, htmlPath], {
-        cwd: runtimeRoot,
-        env: childEnv,
-        encoding: 'utf8',
-      });
-    } finally {
-      rmSync(payloadTmpDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+      jobInput = await acquireJobInput(positionals, flags, ctx, core.trackerAddition.isPostingUrl);
+    } catch (err) {
+      return emitError(err.message);
     }
-    if (htmlBuild.status !== 0) {
-      warnings.push(`Tailored CV HTML generation warning: ${String(htmlBuild.stderr || htmlBuild.stdout || '').trim()}`);
-    }
+  }
 
-    let pdfGenerated = false;
-    let pdfError = null;
-    if (flags.noPdf) {
-      pdfError = 'Skipped (--no-pdf).';
-    } else if (!pdfAllowedByScore) {
-      pdfError = `Skipped (score ${meta.scoreCell} is below PDF threshold ${pdfThreshold}).`;
-    } else if (existsSync(htmlPath)) {
-      if (typeof ctx.renderPdf === 'function') {
-        const pdfRes = await ctx.renderPdf({ htmlPath, outputPdfPath: pdfPath, reportNum: numStr });
-        if (pdfRes?.ok && existsSync(pdfPath)) {
-          pdfGenerated = true;
-        } else {
-          pdfError = pdfRes?.error || 'PDF renderer failed.';
-          warnings.push(`Tailored CV PDF failed (report and tracker still saved): ${pdfError}`);
-        }
-      } else {
-        const genPdfScript = join(runtimeRoot, 'generate-pdf.mjs');
-        const pdfRes = spawnSync(
-          process.execPath,
-          [genPdfScript, htmlPath, pdfPath, `--report=${numStr}`],
-          { cwd: runtimeRoot, env: childEnv, encoding: 'utf8', timeout: 60_000 },
+  let state;
+  let statePath;
+  let resumedFrom = null;
+  if (flags.resume) {
+    try {
+      const optionalHash = jobInput ? computeInputHash(jobInput) : null;
+      const resolved = resolveResumeState(workspacePath, cwd, flags.resume, optionalHash);
+      state = resolved.state;
+      statePath = resolved.statePath;
+      if (optionalHash && state.input?.inputHash && optionalHash !== state.input.inputHash) {
+        return emitError(
+          `Evaluation run ${state.runId} does not match the provided job input. Omit --url/--jd/--jd-file to resume the saved evaluation.`,
         );
-        if (pdfRes.status === 0 && existsSync(pdfPath)) {
-          pdfGenerated = true;
+      }
+      if (!jobInput) {
+        jobInput = state.input;
+      }
+      resumedFrom = state.failedStep || nextIncompleteStep(state.completedSteps);
+    } catch (err) {
+      return emitError(err.message);
+    }
+  } else {
+    const runId = generateRunId();
+    statePath = join(evalRunsDirFor(workspacePath), `${runId}.json`);
+    state = {
+      version: 1,
+      runId,
+      status: 'in_progress',
+      failedStep: null,
+      error: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      input: {
+        mode: jobInput.mode,
+        url: jobInput.url || '',
+        rawText: jobInput.rawText || '',
+        inputHash: computeInputHash(jobInput),
+      },
+      agentId: activeAgent.agentId,
+      completedSteps: [],
+      checkpoint: {},
+    };
+  }
+
+  const runLock = core.tryAcquireDirLockSync(`${statePath}.lock`, {
+    staleMs: 300_000,
+    createParent: true,
+    owner: { runId: state.runId },
+  });
+  if (!runLock) {
+    return emitError(`Evaluation run ${state.runId} is already in progress.`);
+  }
+
+  try {
+    if (state.status !== 'in_progress') {
+      state.status = 'in_progress';
+      state.failedStep = null;
+      state.error = null;
+    }
+    writeRunStateAtomic(statePath, state);
+
+    const emitStepFailure = (failedStep, message) => {
+      const stepNumber = EVAL_STEPS.indexOf(failedStep) + 1;
+      state.status = 'failed';
+      state.failedStep = failedStep;
+      state.error = message;
+      writeRunStateAtomic(statePath, state);
+
+      const preservedArtifacts = collectPreservedArtifacts(state.checkpoint);
+      const resumeCommand = `career-ops evaluate --resume ${state.runId}`;
+      if (flags.json) {
+        stderr.write(`${JSON.stringify({
+          ok: false,
+          error: message,
+          failedStep,
+          stepNumber,
+          totalSteps: TOTAL_STEPS,
+          runId: state.runId,
+          statePath,
+          completedSteps: [...state.completedSteps],
+          preservedArtifacts,
+          resumeCommand,
+        })}\n`);
+      } else {
+        const lines = [
+          `Evaluation failed at step "${failedStep}" (${stepNumber}/${TOTAL_STEPS}): ${message}`,
+        ];
+        const preservedEntries = Object.entries(preservedArtifacts);
+        if (preservedEntries.length > 0) {
+          lines.push('Preserved artifacts:');
+          for (const [k, v] of preservedEntries) {
+            lines.push(`  - ${k}: ${v}`);
+          }
+        }
+        lines.push(`Resume with: ${resumeCommand}`);
+        stderr.write(`${lines.join('\n')}\n`);
+      }
+      return 1;
+    };
+
+    const childEnv = {
+      ...env,
+      CAREER_OPS_DATA_DIR: workspacePath,
+      CAREER_OPS_ROOT: workspacePath,
+      CAREER_OPS_TRACKER: active.resolved.tracker,
+    };
+
+    // Step 1: gates (liveness & URL fetch)
+    let rawPostingText = state.checkpoint.rawPostingText ?? jobInput.rawText ?? '';
+    if (!state.completedSteps.includes('gates')) {
+      logProgress(ctx, flags, 1, TOTAL_STEPS, `Checking posting & candidate gates (${activeAgent.agentId})...`);
+      try {
+        if (jobInput.mode === 'url' && !rawPostingText) {
+          const liveness = checkUrlLiveness(jobInput.url, runtimeRoot, childEnv);
+          if (liveness && liveness.status === 'expired' && ['http_gone', 'expired_url', 'expired_body', 'listing_page'].includes(liveness.code)) {
+            return emitStepFailure('gates', `Posting appears closed or expired (${liveness.code}): ${jobInput.url}`);
+          }
+          const fetched = fetchUrlPosting(jobInput.url, runtimeRoot, childEnv);
+          if (fetched) {
+            rawPostingText = fetched;
+          }
+        }
+        state.checkpoint.rawPostingText = rawPostingText;
+        markStepCompleted(state, 'gates');
+        writeRunStateAtomic(statePath, state);
+      } catch (err) {
+        return emitStepFailure('gates', err.message);
+      }
+    }
+
+    // Step 2: posting-guard & pre-agent blacklist
+    const blacklistText = readOptionalFile(join(workspacePath, 'data', 'blacklist.md'));
+    let cleanedJdText = state.checkpoint.cleanedJdText || '';
+    let postingGuardSummary = state.checkpoint.postingGuardSummary || {
+      checked: false,
+      flagged: false,
+      verdict: 'not_checked',
+      instructionLinesCount: 0,
+      mixedScriptCount: 0,
+      invisibleTampering: false,
+    };
+    let postingGuardFindings = state.checkpoint.postingGuardFindings ?? null;
+
+    if (!state.completedSteps.includes('posting-guard')) {
+      try {
+        if (rawPostingText) {
+          logProgress(ctx, flags, 2, TOTAL_STEPS, 'Running deterministic posting-guard...');
+          const guarded = core.guardPosting(rawPostingText);
+          cleanedJdText = guarded.clean;
+          postingGuardFindings = guarded.findings;
+          const instructionLinesCount = (guarded.findings.instruction_shaped || []).length;
+          const mixedScriptCount = (guarded.findings.mixed_script || []).length;
+          const invisibleTampering = Boolean(guarded.findings.invisible?.tampering);
+          postingGuardSummary = {
+            checked: true,
+            flagged: String(guarded.findings.verdict || '').startsWith('⚠'),
+            verdict: guarded.findings.verdict,
+            instructionLinesCount,
+            mixedScriptCount,
+            invisibleTampering,
+          };
         } else {
-          pdfError = String(pdfRes.stderr || pdfRes.stdout || 'Playwright Chromium unavailable').trim();
-          warnings.push(`Tailored CV PDF could not be rendered (HTML saved at ${htmlPath}): ${pdfError}`);
+          logProgress(ctx, flags, 2, TOTAL_STEPS, 'Delegating URL fetch to selected agent (read-only)...');
+        }
+
+        const blacklistHit = checkBlacklistHit(blacklistText, {
+          company: '',
+          url: jobInput.url,
+          text: cleanedJdText || rawPostingText,
+        });
+        if (blacklistHit && !flags.force) {
+          return emitStepFailure(
+            'posting-guard',
+            `${blacklistHit.company} is on your blacklist (since ${blacklistHit.since || 'unknown'}): ${blacklistHit.reason}. Re-run with --force to evaluate anyway.`,
+          );
+        }
+
+        state.checkpoint.cleanedJdText = cleanedJdText;
+        state.checkpoint.postingGuardFindings = postingGuardFindings;
+        state.checkpoint.postingGuardSummary = postingGuardSummary;
+        markStepCompleted(state, 'posting-guard');
+        writeRunStateAtomic(statePath, state);
+      } catch (err) {
+        return emitStepFailure('posting-guard', err.message);
+      }
+    }
+
+    const cvText = readFileSync(active.resolved.cv, 'utf8');
+    const profileText = readOptionalFile(active.resolved.profile);
+    const profileObj = parseProfileConfig(active.resolved.profile, core.loadYaml);
+    const profileModeText = readOptionalFile(join(workspacePath, 'modes', '_profile.md'));
+    const customModeText = readOptionalFile(join(workspacePath, 'modes', '_custom.md'));
+    const articleDigestText = readOptionalFile(join(workspacePath, 'article-digest.md'));
+    const outputLanguage = profileObj?.language?.output || 'en';
+
+    // Step 3: agent evaluation
+    let extractedMarkdown = state.checkpoint.extractedMarkdown || '';
+    let agentCvPayload = state.checkpoint.agentCvPayload ?? null;
+    let meta = state.checkpoint.meta ?? null;
+    let warnings = Array.isArray(state.checkpoint.warnings) ? [...state.checkpoint.warnings] : [];
+    let band = state.checkpoint.band ?? null;
+    let decision = state.checkpoint.decision ?? 'Consider';
+    let lowFit = Boolean(state.checkpoint.lowFit);
+    let pdfThreshold = state.checkpoint.pdfThreshold ?? profileObj?.auto_pdf_score_threshold ?? core.scoreAction.PDF_GATE_DEFAULT;
+    let pdfAllowedByScore = state.checkpoint.pdfAllowedByScore ?? true;
+
+    if (!state.completedSteps.includes('agent')) {
+      if (!extractedMarkdown || !meta) {
+        const prompt = buildEvaluationPrompt({
+          inputMode: jobInput.mode,
+          url: jobInput.url,
+          cleanedJdText,
+          postingGuardFindings,
+          cvText,
+          profileText,
+          profileModeText,
+          customModeText,
+          articleDigestText,
+          outputLanguage,
+        });
+
+        logProgress(ctx, flags, 3, TOTAL_STEPS, `Evaluating role with ${activeAgent.details.name}...`);
+        let rawAgentOutput;
+        try {
+          if (typeof ctx.runAgent === 'function') {
+            rawAgentOutput = await ctx.runAgent({
+              agent: activeAgent.details,
+              prompt,
+              workspacePath,
+              env: childEnv,
+            });
+          } else {
+            rawAgentOutput = invokeSelectedAgent({
+              agentDetails: activeAgent.details,
+              prompt,
+              workspacePath,
+              env: childEnv,
+              resolveCliLaunch: core.resolveCliLaunch,
+            });
+          }
+        } catch (err) {
+          return emitStepFailure('agent', `Agent evaluation failed: ${err.message}`);
+        }
+
+        const extracted = extractCvPayloadAndMarkdown(rawAgentOutput);
+        extractedMarkdown = extracted.markdown;
+        agentCvPayload = extracted.cvPayload;
+        const validation = validateReportText(extractedMarkdown);
+        if (!validation.ok) {
+          return emitStepFailure('agent', validation.reason);
+        }
+
+        meta = extractReportMetadata(extractedMarkdown, {
+          fallbackUrl: jobInput.url,
+          fallbackCompany: '',
+          fallbackRole: '',
+          normalizedTrackerScore: core.trackerAddition.normalizedTrackerScore,
+        });
+
+        state.checkpoint.extractedMarkdown = extractedMarkdown;
+        state.checkpoint.agentCvPayload = agentCvPayload;
+        state.checkpoint.meta = meta;
+        writeRunStateAtomic(statePath, state);
+      }
+
+      const postBlacklistHit = checkBlacklistHit(blacklistText, {
+        company: meta.company,
+        url: jobInput.url,
+        text: '',
+      });
+      if (postBlacklistHit && !flags.force) {
+        return emitStepFailure(
+          'agent',
+          `${postBlacklistHit.company} is on your blacklist (since ${postBlacklistHit.since || 'unknown'}): ${postBlacklistHit.reason}. Re-run with --force to evaluate anyway.`,
+        );
+      }
+
+      warnings = [];
+      band = meta.scoreNumeric !== null ? core.scoreAction.bandForScore(meta.scoreNumeric) : null;
+      const suspicious = postingGuardSummary.flagged || /^suspicious$/i.test(meta.legitimacy);
+      decision = meta.scoreNumeric !== null
+        ? core.scoreAction.recommendationFor(meta.scoreNumeric, { suspicious })
+        : 'Consider';
+      lowFit = meta.scoreNumeric !== null && meta.scoreNumeric < core.scoreAction.APPLY_MIN;
+
+      if (lowFit) {
+        warnings.push(
+          `Low-fit role: score ${meta.scoreCell} is below ${core.scoreAction.APPLY_MIN.toFixed(1)}/5 — career-ops recommends against applying unless you have a specific reason.`,
+        );
+      }
+      if (postingGuardSummary.flagged) {
+        warnings.push(`Posting Guard flagged potential prompt injection or tampering (${postingGuardSummary.verdict}).`);
+      }
+
+      pdfThreshold = profileObj?.auto_pdf_score_threshold ?? core.scoreAction.PDF_GATE_DEFAULT;
+      pdfAllowedByScore = meta.scoreNumeric === null
+        ? true
+        : core.scoreAction.pdfGateAllows(meta.scoreNumeric, pdfThreshold);
+
+      state.checkpoint.warnings = warnings;
+      state.checkpoint.band = band;
+      state.checkpoint.decision = decision;
+      state.checkpoint.lowFit = lowFit;
+      state.checkpoint.pdfThreshold = pdfThreshold;
+      state.checkpoint.pdfAllowedByScore = pdfAllowedByScore;
+      markStepCompleted(state, 'agent');
+      writeRunStateAtomic(statePath, state);
+    }
+
+    // Step 4: artifacts (reserve report number, build HTML/PDF, persist report & TSV)
+    const reportsDir = active.resolved.reportsDir || join(workspacePath, 'reports');
+    const outputDir = join(workspacePath, 'output');
+    mkdirSync(reportsDir, { recursive: true });
+    mkdirSync(outputDir, { recursive: true });
+
+    let reportNumber = state.checkpoint.reportNum || null;
+    let reportPath = state.checkpoint.reportPath || null;
+    let htmlPath = state.checkpoint.htmlPath || null;
+    let pdfPath = state.checkpoint.pdfPath || null;
+    let pdfGenerated = Boolean(state.checkpoint.pdfGenerated);
+    let pdfError = state.checkpoint.pdfError ?? null;
+    let tsvPath = state.checkpoint.tsvPath || null;
+
+    const mergedTsvPath = tsvPath
+      ? join(workspacePath, 'batch', 'tracker-additions', 'merged', basename(tsvPath))
+      : null;
+    const hasPersistedTsv = Boolean(
+      tsvPath && (existsSync(tsvPath) || (mergedTsvPath && existsSync(mergedTsvPath))),
+    );
+    const hasPersistedReport = Boolean(reportPath && existsSync(reportPath));
+
+    // Recover cleanly if a crash happened right after writeEvaluationArtifacts()
+    // before markStepCompleted(state, 'artifacts') was written.
+    if (!state.completedSteps.includes('artifacts') && hasPersistedReport && hasPersistedTsv) {
+      patchTrackerAdditionTsv(tsvPath, { pdfGenerated, scoreCell: meta.scoreCell });
+      markStepCompleted(state, 'artifacts');
+      writeRunStateAtomic(statePath, state);
+    }
+
+    const artifactsAlreadyPersisted = state.completedSteps.includes('artifacts')
+      && hasPersistedReport
+      && hasPersistedTsv;
+
+    if (!artifactsAlreadyPersisted) {
+      logProgress(ctx, flags, 4, TOTAL_STEPS, 'Saving evaluation report and generating tailored CV...');
+
+      let reservedNumbers;
+      try {
+        reservedNumbers = await core.reserveReportNumbers(1, {
+          rootDir: workspacePath,
+          reportsDir,
+          trackerPath: active.resolved.tracker,
+        });
+      } catch (err) {
+        return emitStepFailure('artifacts', `Could not reserve report number: ${err.message}`);
+      }
+
+      try {
+        const num = reservedNumbers[0];
+        reportNumber = core.formatReportNumber(num);
+        const today = core.localToday();
+        const slug = core.trackerAddition.slugifyCompany(meta.company);
+        const cvPayload = normalizeCvPayload(agentCvPayload, cvText, profileObj, meta.role);
+        const candidateSlug = core.trackerAddition.slugifyCompany(cvPayload.candidate?.name || 'candidate');
+        const reportFile = `${reportNumber}-${slug}-${today}.md`;
+        reportPath = join(reportsDir, reportFile);
+
+        const archiveSource = cleanedJdText || rawPostingText || jobInput.url || '(pasted)';
+        const fullReportMarkdown = core.jdArchive.withJdArchiveSection(extractedMarkdown, archiveSource);
+
+        const previousHtmlPath = htmlPath && existsSync(htmlPath) ? htmlPath : null;
+        htmlPath = join(outputDir, `${reportNumber}-${slug}-cv-${candidateSlug}-${today}.html`);
+        pdfPath = join(outputDir, `${reportNumber}-${slug}-cv-${candidateSlug}-${today}.pdf`);
+
+        if (previousHtmlPath) {
+          if (previousHtmlPath !== htmlPath) {
+            renameSync(previousHtmlPath, htmlPath);
+          }
+          state.checkpoint.htmlPath = htmlPath;
+        } else {
+          const payloadTmpDir = mkdtempSync(join(tmpdir(), 'co-eval-payload-'));
+          const payloadPath = join(payloadTmpDir, `${reportNumber}-${slug}-${today}.payload.json`);
+          let htmlBuild;
+          try {
+            writeFileSync(payloadPath, JSON.stringify(cvPayload, null, 2), 'utf8');
+            const buildHtmlScript = join(runtimeRoot, 'build-cv-html.mjs');
+            htmlBuild = spawnSync(process.execPath, [buildHtmlScript, payloadPath, htmlPath], {
+              cwd: runtimeRoot,
+              env: childEnv,
+              encoding: 'utf8',
+            });
+          } finally {
+            rmSync(payloadTmpDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+          }
+          if (htmlBuild.status !== 0) {
+            warnings.push(`Tailored CV HTML generation warning: ${String(htmlBuild.stderr || htmlBuild.stdout || '').trim()}`);
+          } else if (existsSync(htmlPath)) {
+            state.checkpoint.htmlPath = htmlPath;
+          }
+        }
+
+        pdfGenerated = false;
+        pdfError = null;
+        if (flags.noPdf) {
+          pdfError = 'Skipped (--no-pdf).';
+        } else if (!pdfAllowedByScore) {
+          pdfError = `Skipped (score ${meta.scoreCell} is below PDF threshold ${pdfThreshold}).`;
+        } else if (existsSync(htmlPath)) {
+          if (typeof ctx.renderPdf === 'function') {
+            let pdfRes;
+            try {
+              pdfRes = await ctx.renderPdf({ htmlPath, outputPdfPath: pdfPath, reportNum: reportNumber });
+            } catch (err) {
+              state.checkpoint.warnings = warnings;
+              return emitStepFailure('artifacts', `PDF renderer failed: ${err.message}`);
+            }
+            if (pdfRes?.ok && existsSync(pdfPath)) {
+              pdfGenerated = true;
+              state.checkpoint.pdfPath = pdfPath;
+            } else {
+              pdfError = pdfRes?.error || 'PDF renderer failed.';
+              warnings.push(`Tailored CV PDF failed (report and tracker still saved): ${pdfError}`);
+            }
+          } else {
+            const genPdfScript = join(runtimeRoot, 'generate-pdf.mjs');
+            const pdfRes = spawnSync(
+              process.execPath,
+              [genPdfScript, htmlPath, pdfPath, `--report=${reportNumber}`],
+              { cwd: runtimeRoot, env: childEnv, encoding: 'utf8', timeout: 60_000 },
+            );
+            if (pdfRes.status === 0 && existsSync(pdfPath)) {
+              pdfGenerated = true;
+              state.checkpoint.pdfPath = pdfPath;
+            } else {
+              pdfError = String(pdfRes.stderr || pdfRes.stdout || 'Playwright Chromium unavailable').trim();
+              warnings.push(`Tailored CV PDF could not be rendered (HTML saved at ${htmlPath}): ${pdfError}`);
+            }
+          }
+        }
+
+        const scoreForPersist = meta.scoreCell === 'N/A' ? '0.0/5' : meta.scoreCell;
+        const persistResult = core.writeEvaluationArtifacts(workspacePath, {
+          markdown: fullReportMarkdown,
+          num: reportNumber,
+          today,
+          company: meta.company,
+          role: meta.role,
+          score: scoreForPersist,
+          via: null,
+          url: jobInput.url || '',
+          notes: `${decision}${lowFit ? ' (low-fit < 4.0)' : ''}`,
+          reportFile,
+        });
+        if (!persistResult.ok) {
+          state.checkpoint.warnings = warnings;
+          return emitStepFailure('artifacts', persistResult.error);
+        }
+
+        tsvPath = join(workspacePath, 'batch', 'tracker-additions', `${reportNumber}-${slug}.tsv`);
+        state.checkpoint.reportNum = reportNumber;
+        state.checkpoint.today = today;
+        state.checkpoint.slug = slug;
+        state.checkpoint.reportFile = reportFile;
+        state.checkpoint.reportPath = reportPath;
+        state.checkpoint.htmlPath = existsSync(htmlPath) ? htmlPath : null;
+        state.checkpoint.pdfPath = pdfGenerated ? pdfPath : null;
+        state.checkpoint.pdfGenerated = pdfGenerated;
+        state.checkpoint.pdfError = pdfError;
+        state.checkpoint.tsvPath = tsvPath;
+        state.checkpoint.warnings = warnings;
+        writeRunStateAtomic(statePath, state);
+
+        patchTrackerAdditionTsv(tsvPath, { pdfGenerated, scoreCell: meta.scoreCell });
+        markStepCompleted(state, 'artifacts');
+        writeRunStateAtomic(statePath, state);
+      } finally {
+        try {
+          await core.releaseReportNumbers(reservedNumbers, { rootDir: workspacePath, reportsDir });
+        } catch {
+          // Best-effort cleanup of reservation sentinel.
         }
       }
     }
 
-    const scoreForPersist = meta.scoreCell === 'N/A' ? '0.0/5' : meta.scoreCell;
-    const persistResult = core.writeEvaluationArtifacts(workspacePath, {
-      markdown: fullReportMarkdown,
-      num: numStr,
-      today,
-      company: meta.company,
-      role: meta.role,
-      score: scoreForPersist,
-      via: null,
-      url: jobInput.url || '',
-      notes: `${decision}${lowFit ? ' (low-fit < 4.0)' : ''}`,
-      reportFile,
-    });
-    if (!persistResult.ok) {
-      return emitError(persistResult.error);
-    }
-
-    // Update TSV pdf/status cells accurately before merging
-    const tsvPath = join(workspacePath, 'batch', 'tracker-additions', `${numStr}-${slug}.tsv`);
-    if (existsSync(tsvPath)) {
-      const tsvLines = readFileSync(tsvPath, 'utf8').split(/\r?\n/);
-      if (tsvLines.length >= 2) {
-        const headers = tsvLines[0].split('\t');
-        const cells = tsvLines[1].split('\t');
-        const pdfIdx = headers.indexOf('pdf');
-        const statusIdx = headers.indexOf('status');
-        const scoreIdx = headers.indexOf('score');
-        if (pdfIdx >= 0) cells[pdfIdx] = pdfGenerated ? '✅' : '❌';
-        if (statusIdx >= 0) cells[statusIdx] = 'Evaluated';
-        if (scoreIdx >= 0 && meta.scoreCell === 'N/A') cells[scoreIdx] = 'N/A';
-        tsvLines[1] = cells.join('\t');
-        writeFileSync(tsvPath, tsvLines.join('\n'), 'utf8');
+    // Step 5: tracker merge
+    if (!state.completedSteps.includes('tracker')) {
+      logProgress(ctx, flags, 5, TOTAL_STEPS, 'Updating tracker...');
+      try {
+        let mergeRes;
+        if (typeof ctx.mergeTracker === 'function') {
+          mergeRes = await ctx.mergeTracker({
+            workspacePath,
+            runtimeRoot,
+            env: childEnv,
+            tsvPath,
+          });
+        } else {
+          const mergeScript = join(runtimeRoot, 'merge-tracker.mjs');
+          mergeRes = spawnSync(process.execPath, [mergeScript], {
+            cwd: runtimeRoot,
+            env: childEnv,
+            encoding: 'utf8',
+          });
+        }
+        if (mergeRes && mergeRes.status !== 0) {
+          const msg = String(mergeRes.stderr || mergeRes.stdout || `merge-tracker exited with status ${mergeRes.status}`).trim();
+          return emitStepFailure('tracker', msg);
+        }
+      } catch (err) {
+        return emitStepFailure('tracker', err.message);
       }
-    }
 
-    logProgress(ctx, flags, 5, 5, 'Updating tracker...');
-    const mergeScript = join(runtimeRoot, 'merge-tracker.mjs');
-    const mergeRes = spawnSync(process.execPath, [mergeScript], {
-      cwd: runtimeRoot,
-      env: childEnv,
-      encoding: 'utf8',
-    });
-    if (mergeRes.status !== 0) {
-      warnings.push(`Tracker merge warning: ${String(mergeRes.stderr || mergeRes.stdout || '').trim()}`);
+      markStepCompleted(state, 'tracker');
+      state.status = 'completed';
+      state.failedStep = null;
+      state.error = null;
+      writeRunStateAtomic(statePath, state);
     }
 
     const payload = {
       ok: true,
+      runId: state.runId,
+      ...(resumedFrom ? { resumedFrom } : {}),
       workspace: active.workspace,
       agent: {
         id: activeAgent.agentId,
@@ -921,10 +1306,10 @@ export async function handleEvaluate(positionals, flags, ctx) {
         legitimacy: meta.legitimacy,
       },
       artifacts: {
-        reportNum: numStr,
+        reportNum: reportNumber,
         reportPath,
-        htmlPath: existsSync(htmlPath) ? htmlPath : null,
-        pdfPath: pdfGenerated ? pdfPath : null,
+        htmlPath: htmlPath && existsSync(htmlPath) ? htmlPath : null,
+        pdfPath: pdfGenerated && pdfPath && existsSync(pdfPath) ? pdfPath : null,
         pdfGenerated,
         pdfError,
         trackerPath: active.resolved.tracker,
@@ -941,8 +1326,8 @@ export async function handleEvaluate(positionals, flags, ctx) {
         `Evaluation complete: ${meta.role} @ ${meta.company}`,
         `  Score:   ${meta.scoreCell}${band ? ` (${band.label})` : ''} — Decision: ${decision}`,
         `  Report:  ${reportPath}`,
-        `  CV HTML: ${existsSync(htmlPath) ? htmlPath : '(not generated)'}`,
-        `  CV PDF:  ${pdfGenerated ? pdfPath : `not generated (${pdfError || 'skipped'})`}`,
+        `  CV HTML: ${htmlPath && existsSync(htmlPath) ? htmlPath : '(not generated)'}`,
+        `  CV PDF:  ${pdfGenerated && pdfPath && existsSync(pdfPath) ? pdfPath : `not generated (${pdfError || 'skipped'})`}`,
         `  Tracker: ${active.resolved.tracker}`,
       ].join('\n') + '\n');
       if (warnings.length > 0) {
@@ -954,10 +1339,6 @@ export async function handleEvaluate(positionals, flags, ctx) {
     }
     return 0;
   } finally {
-    try {
-      await core.releaseReportNumbers(reservedNumbers, { rootDir: workspacePath, reportsDir });
-    } catch {
-      // Best-effort cleanup of reservation sentinel.
-    }
+    core.releaseOrWarn(runLock);
   }
 }
