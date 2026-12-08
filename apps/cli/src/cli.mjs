@@ -10,6 +10,7 @@ import {
 } from './agent.mjs';
 import { writeCliConfig } from './config.mjs';
 import { checkOptionalDependencies } from './deps.mjs';
+import { handleEvaluate } from './evaluate.mjs';
 import { createWorkspace } from './init.mjs';
 import {
   backupWorkspace,
@@ -38,6 +39,7 @@ function formatHelp(meta) {
     'Commands:',
     '  init [path]           Create a new workspace, select an agent, set CV & job targets, check deps',
     '  open [path]           Select an existing workspace, inspect paths, optionally back up, and remember it',
+    '  evaluate [url]        Evaluate one role end to end (report, tailored CV, tracker update)',
     '  agent [id|check]      Detect agents, select default agent, or check workflow permissions',
     '  deps                  Check optional runtime dependencies (Playwright, Git, Go)',
     '  status                Show CLI version, working directory, active workspace, and active agent',
@@ -53,6 +55,10 @@ function formatHelp(meta) {
     '      --currency <code>      Compensation currency for init (default: USD)',
     '      --target-range <val>   Compensation target range for init',
     '      --force                Re-initialize existing workspace files during init',
+    '      --url <url>            Job posting URL to evaluate',
+    '      --jd <text>            Job description text to evaluate',
+    '      --jd-file <path>       File containing job description text to evaluate',
+    '      --no-pdf               Skip tailored CV PDF generation during evaluate',
     '  -y, --yes, --confirm       Confirm selection without prompting',
     '      --backup               Create a backup before connecting (with open)',
     '      --no-backup            Skip backup before connecting (with open)',
@@ -73,6 +79,9 @@ const VALUE_OPTIONS = new Map([
   ['--location', 'location'],
   ['--currency', 'currency'],
   ['--target-range', 'targetRange'],
+  ['--url', 'url'],
+  ['--jd', 'jd'],
+  ['--jd-file', 'jdFile'],
 ]);
 
 function parseArgs(argv) {
@@ -92,6 +101,10 @@ function parseArgs(argv) {
     location: null,
     currency: null,
     targetRange: null,
+    url: null,
+    jd: null,
+    jdFile: null,
+    noPdf: false,
   };
   let error = null;
 
@@ -111,6 +124,8 @@ function parseArgs(argv) {
       flags.backup = true;
     } else if (arg === '--no-backup') {
       flags.backup = false;
+    } else if (arg === '--no-pdf') {
+      flags.noPdf = true;
     } else if (VALUE_OPTIONS.has(arg)) {
       const key = VALUE_OPTIONS.get(arg);
       const next = argv[i + 1];
@@ -602,12 +617,14 @@ async function handleMenu(flags, ctx) {
     '  2) Open an existing workspace (open)',
     '  3) Select coding agent (agent)',
     '  4) Show status (status)',
+    '  5) Evaluate one role (evaluate)',
   ].join('\n') + '\n');
-  const choice = (await promptFn('Choose an option [1-4]: ')).trim();
+  const choice = (await promptFn('Choose an option [1-5]: ')).trim();
   if (choice === '1' || choice === 'init') return handleInit(['init'], flags, ctx);
   if (choice === '2' || choice === 'open') return handleOpen(['open'], flags, ctx);
   if (choice === '3' || choice === 'agent') return handleAgent(['agent'], flags, ctx);
   if (choice === '4' || choice === 'status') return 'status';
+  if (choice === '5' || choice === 'evaluate' || choice === 'eval') return handleEvaluate(['evaluate'], flags, ctx);
   writeError(stderr, `Invalid menu option: "${choice}".`, flags.json);
   return 1;
 }
@@ -658,7 +675,15 @@ export async function runCli(argv, io = {}) {
   }
 
   const promptFn = createPromptFn(io);
-  const ctx = { cwd, env, stdout, stderr, promptFn };
+  const ctx = {
+    cwd,
+    env,
+    stdout,
+    stderr,
+    promptFn,
+    runAgent: io.runAgent,
+    renderPdf: io.renderPdf,
+  };
 
   if (command === null) {
     if (promptFn) {
@@ -682,6 +707,10 @@ export async function runCli(argv, io = {}) {
 
   if (command === 'open') {
     return handleOpen(positionals, flags, ctx);
+  }
+
+  if (command === 'evaluate' || command === 'eval') {
+    return handleEvaluate(positionals, flags, ctx);
   }
 
   if (command === 'agent') {
