@@ -11,7 +11,7 @@
 // a machine running a current Node) and make each restatement fail loudly if it
 // drifts from NODE_MIN.
 
-import { readFileSync } from 'fs';
+import { existsSync, readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { pass, fail, ROOT } from './helpers.mjs';
 import { nodeFloor, NODE_MIN, NODE_MIN_23, NODE_ENGINES } from '../lib/node-floor.mjs';
@@ -62,6 +62,19 @@ const floor = NODE_MIN.split('.').slice(0, 2).join('.');
   for (const rel of ['package.json', 'scaffolder/package.json']) {
     const got = engines(rel);
     ok(got === NODE_ENGINES, `${rel} engines.node is "${NODE_ENGINES}" (found ${JSON.stringify(got)})`);
+  }
+
+  // Every npm workspace package under apps/* and packages/* must match NODE_ENGINES.
+  for (const group of ['apps', 'packages']) {
+    const groupDir = join(ROOT, group);
+    if (!existsSync(groupDir)) continue;
+    for (const entry of readdirSync(groupDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (!entry.isDirectory()) continue;
+      const rel = `${group}/${entry.name}/package.json`;
+      if (!existsSync(join(ROOT, rel))) continue;
+      const got = engines(rel);
+      ok(got === NODE_ENGINES, `${rel} engines.node is "${NODE_ENGINES}" (found ${JSON.stringify(got)})`);
+    }
   }
 
   // web/ kept its own ">=22.6.0" for weeks after #4801 raised the floor, because

@@ -1,12 +1,19 @@
 {
-  "name": "career-ops",
+  "name": "career-ops-monorepo",
   "version": "1.41.0",
   "description": "Open-source AI job search that runs locally in your AI coding CLI: scan job portals, evaluate listings into a structured A-H report with a 1-5 score, tailor your CV, track applications",
   "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "engines": {
     "node": "^22.13.0 || >=23.4.0"
   },
   "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm test --workspaces --if-present && node test-all.mjs",
+    "test:workspaces": "npm test --workspaces --if-present",
     "doctor": "node doctor.mjs",
     "ui": "node scripts/ui-server.mjs",
     "or": "node openrouter-runner.mjs",

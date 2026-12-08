@@ -13,15 +13,30 @@
 // had never run in CI. The sibling check for web/'s own discovery glob is
 // tests/web-test-layout.test.mjs; this is the core half, kept in tests/
 // rather than inline in test-all.mjs so `--only` can reach it.
+import { existsSync, readdirSync, readFileSync } from 'fs';
 import { pass, fail, ROOT } from './helpers.mjs';
 import { collectMjsFiles } from '../lib/mjs-files.mjs';
-import { relative, sep } from 'path';
+import { join, relative, sep } from 'path';
 
 console.log('\ncore test layout — every suite lives where a runner can find it');
 
-// The two trees a runner actually discovers: test-all.mjs's discoverTests()
-// over tests/, and web/'s own `npm test` glob over web/tests/.
-const DISCOVERED_ROOTS = ['tests/', 'web/tests/'];
+// The trees a runner actually discovers: test-all.mjs's discoverTests()
+// over tests/, web/'s own `npm test` glob over web/tests/, and any npm
+// workspace under apps/* or packages/* whose package.json defines scripts.test
+// (invoked by root `npm test`).
+const workspaceTestRoots = [];
+for (const group of ['apps', 'packages']) {
+  const groupDir = join(ROOT, group);
+  if (!existsSync(groupDir)) continue;
+  for (const entry of readdirSync(groupDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const pkgPath = join(groupDir, entry.name, 'package.json');
+    if (!existsSync(pkgPath)) continue;
+    const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
+    if (pkg.scripts?.test) workspaceTestRoots.push(`${group}/${entry.name}/tests/`);
+  }
+}
+const DISCOVERED_ROOTS = ['tests/', 'web/tests/', ...workspaceTestRoots.sort()];
 
 // collectMjsFiles() skips node_modules, output/, data/ and any nested checkout
 // (a linked worktree marks itself with a `.git` FILE, #3499), so a developer
