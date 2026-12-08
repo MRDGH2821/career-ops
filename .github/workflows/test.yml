@@ -142,6 +142,11 @@ jobs:
         run: |
           out="$(cd "$RUNNER_TEMP" && pwd)"
           nohup bash -c 'go test ./... > "$1/go-test.log" 2>&1; echo "$?" > "$1/go-test.exit"' _ "$out" > /dev/null 2>&1 &
+      - name: Build and test npm workspaces
+        if: ${{ matrix.shard == 1 }}
+        run: |
+          npm run build
+          npm run test:workspaces
       - run: node test-all.mjs --quick --shard "${{ matrix.shard }}/2"
       # Waits for the run started above and reports it as its own step. Runs
       # after a red suite too (!cancelled()), so one failure does not hide the
@@ -269,6 +274,11 @@ jobs:
         run: |
           out="$(cd "$RUNNER_TEMP" && pwd)"
           nohup bash -c 'go test ./... > "$1/go-test.log" 2>&1; echo "$?" > "$1/go-test.exit"' _ "$out" > /dev/null 2>&1 &
+      - name: Build and test npm workspaces
+        if: ${{ matrix.shard == 1 }}
+        run: |
+          npm run build
+          npm run test:workspaces
       - run: node test-all.mjs --quick --shard "${{ matrix.shard }}/2"
       # Waits for the run started above and reports it as its own step. Runs
       # after a red suite too (!cancelled()), so one failure does not hide the
@@ -370,6 +380,11 @@ jobs:
         run: |
           out="$(cd "$RUNNER_TEMP" && pwd)"
           nohup bash -c 'go test ./... > "$1/go-test.log" 2>&1; echo "$?" > "$1/go-test.exit"' _ "$out" > /dev/null 2>&1 &
+      - name: Build and test npm workspaces
+        if: ${{ matrix.shard == 1 }}
+        run: |
+          npm run build
+          npm run test:workspaces
       - run: node test-all.mjs --quick --shard "${{ matrix.shard }}/3"
       # Waits for the run started above and reports it as its own step. Runs
       # after a red suite too (!cancelled()), so one failure does not hide the

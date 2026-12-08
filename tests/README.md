@@ -33,9 +33,13 @@ Node.js (`tests/helpers.mjs`).
   `test-all.mjs`'s `scripts` list or invoked by a workflow, and
   `root-tests-registration.test.mjs` asserts every one of them is reachable.
 
-**Web tests do not live here.** `web/` runs its own `npm test` over
-`web/tests/**/*.test.mjs` (see [../web/README.md](../web/README.md)); this
-directory is for the core. Web suites use `node:test`. Suites here may use
+**Web and workspace tests do not live here.** `web/` runs its own `npm test` over
+`web/tests/**/*.test.mjs` (see [../web/README.md](../web/README.md)), and npm
+workspaces under `apps/*` / `packages/*` run their own `npm test` via
+`npm run test:workspaces` (for example `apps/cli/tests/**/*.test.mjs`). This
+directory is for the core and cross-package/migration tests. Workspace packages
+such as `apps/cli` must remain self-contained when packed with `npm pack`. Web
+and workspace suites use `node:test`. Suites here may use
 either the `pass`/`fail` helpers or `node:test`, which ships with Node, so both
 run on a bare clone: `test-all.mjs` imports a `pass`/`fail` suite and runs a
 `node:test` suite in a child process under `node --test`, folding its exit code
