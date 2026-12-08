@@ -33,6 +33,7 @@ for (const rel of [
   'src/cli.mjs',
   'src/config.mjs',
   'src/deps.mjs',
+  'src/evaluate.mjs',
   'src/init.mjs',
   'src/workspace.mjs',
   'scripts/build.mjs',
