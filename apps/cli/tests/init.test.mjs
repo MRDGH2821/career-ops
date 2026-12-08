@@ -186,4 +186,17 @@ describe('career-ops init (new workspace + agent setup)', () => {
       rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
+
+  it('exits non-zero on invalid interactive menu option', async () => {
+    const base = mkdtempSync(join(tmpdir(), 'co-menu-invalid-'));
+    try {
+      const { env } = makeTempEnv(base);
+      const io = makeIo(['9']);
+      const code = await runCli([], { cwd: base, env, ...io });
+      assert.equal(code, 1);
+      assert.match(io.getErr(), /Invalid menu option/i);
+    } finally {
+      rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    }
+  });
 });
