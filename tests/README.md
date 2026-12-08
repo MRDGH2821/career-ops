@@ -51,6 +51,8 @@ every PR as a required check.
 
 The [migration baseline](migration-baseline.md) records the workspace fixtures,
 representative workflow checks, and starting test results for the CLI rearchitecture.
+When running outside `nix develop`, set `CAREER_OPS_TEST_CHROME_PATH` to a local
+Chrome binary if the web browser unit suites fail to locate Chrome.
 
 ```bash
 node test-all.mjs                            # full suite — run before pushing
