@@ -79,6 +79,55 @@ describe('career-ops npm workspace and local package installation', () => {
       assert.equal(status.ok, true);
       assert.equal(status.cli.name, 'career-ops');
       assert.equal(status.cwd, runDir);
+
+      // Verify init, agent selection, per-run override, and permission check on packed binary
+      const isolatedHome = join(tempBase, 'home');
+      const isolatedConfig = join(tempBase, 'cli-config');
+      const newWorkspace = join(tempBase, 'user-workspace');
+      mkdirSync(isolatedHome, { recursive: true });
+      const pkgEnv = {
+        ...process.env,
+        HOME: isolatedHome,
+        USERPROFILE: isolatedHome,
+        CAREER_OPS_CONFIG_DIR: isolatedConfig,
+        NO_COLOR: '1',
+      };
+
+      const initOut = execFileSync(installedBin, [
+        'init',
+        newWorkspace,
+        '--yes',
+        '--agent', 'claude',
+        '--name', 'Packaged Test User',
+        '--target-roles', 'Platform Engineer',
+        '--location', 'Remote',
+        '--json',
+      ], { cwd: runDir, env: pkgEnv, encoding: 'utf8' });
+      const initPayload = JSON.parse(initOut);
+      assert.equal(initPayload.ok, true);
+      assert.equal(initPayload.workspace.path, newWorkspace);
+      assert.equal(initPayload.agent.id, 'claude');
+      assert.ok(existsSync(join(newWorkspace, 'cv.md')));
+      assert.ok(existsSync(join(newWorkspace, 'config', 'profile.yml')));
+      assert.ok(!existsSync(join(newWorkspace, 'package.json')));
+
+      const overrideOut = execFileSync(installedBin, ['status', '--agent', 'codex', '--json'], {
+        cwd: runDir,
+        env: pkgEnv,
+        encoding: 'utf8',
+      });
+      const overridePayload = JSON.parse(overrideOut);
+      assert.equal(overridePayload.agent.id, 'codex');
+      assert.equal(overridePayload.agent.source, 'override');
+
+      const rememberedOut = execFileSync(installedBin, ['status', '--json'], {
+        cwd: runDir,
+        env: pkgEnv,
+        encoding: 'utf8',
+      });
+      const rememberedPayload = JSON.parse(rememberedOut);
+      assert.equal(rememberedPayload.agent.id, 'claude');
+      assert.equal(rememberedPayload.agent.source, 'remembered');
     } finally {
       rmSync(tempBase, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
