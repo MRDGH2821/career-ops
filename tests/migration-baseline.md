@@ -24,6 +24,6 @@ The existing `tests/updater-rollback-target-manifest.test.mjs` exercises real ro
 
 ## Full-suite result
 
-The full quick suite was run on the baseline checkout using Node.js 26.14.0 with `node test-all.mjs --quick --jobs 4`. It reported 29,483 passed, one failed, and 28 warnings. The command skips the dashboard build. The new migration fixture was run separately because it was added after this run began.
+On the baseline checkout (`3d27151a`), `node test-all.mjs --quick --jobs 4` (Node.js 26.14.0) reported 29,483 passed, one failed, and 28 warnings (skipping the dashboard build). The single failing check was the web unit-suite check, which reported two failures (`web/tests/lib/apply-rerun-keeps-edits.test.mjs` and `web/tests/lib/apply-unlabeled-radios.test.mjs`) because Google Chrome was absent at `/opt/google/chrome/chrome` in that environment. The new migration fixture was run separately because it was added after that run began.
 
-The web unit-suite check reported two failures. A separate rerun identified `web/tests/lib/apply-rerun-keeps-edits.test.mjs` and `web/tests/lib/apply-unlabeled-radios.test.mjs`. Both require Google Chrome at `/opt/google/chrome/chrome`, which was absent in this environment.
+After adding Go 1.26.1 and Google Chrome 146.0.7680.177 to `flake.nix` and wiring `CAREER_OPS_TEST_CHROME_PATH` into those two web tests, the full suite (`node test-all.mjs --jobs 4`) passed with 29,552 passed, 0 failed, and 16 warnings across 1,742 discovered suites, and `go test ./...` in `dashboard/` passed across all test packages.
