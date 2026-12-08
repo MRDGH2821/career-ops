@@ -18,15 +18,19 @@
   outputs =
     { flakelight, nixpkgs, nixpkgs-pi, ... }:
     let
-      chromeSupported = pkgs: builtins.elem pkgs.stdenv.hostPlatform.system [
+      chromeBySystem = nixpkgs.lib.genAttrs [
         "x86_64-linux"
         "aarch64-darwin"
         "x86_64-darwin"
-      ];
-      chromeFor = pkgs: (import nixpkgs {
-        system = pkgs.stdenv.hostPlatform.system;
-        config.allowUnfreePredicate = package: pkgs.lib.getName package == "google-chrome";
-      }).google-chrome;
+      ] (
+        system:
+        (import nixpkgs {
+          inherit system;
+          config.allowUnfreePredicate = package: nixpkgs.lib.getName package == "google-chrome";
+        }).google-chrome
+      );
+      chromeSupported = pkgs: builtins.hasAttr pkgs.stdenv.hostPlatform.system chromeBySystem;
+      chromeFor = pkgs: chromeBySystem.${pkgs.stdenv.hostPlatform.system};
     in
     flakelight ./. {
 
