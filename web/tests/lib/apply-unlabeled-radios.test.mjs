@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { chromium } from "playwright-core";
+import { launchChrome } from "../helpers/launch-chrome.mjs";
 import "../helpers/web-ts-alias-loader.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -27,7 +27,7 @@ test("unlabeled radios check Yes, and labeled radios keep their words", async (t
     server.listen(PORT, "127.0.0.1", resolve);
   });
   t.after(() => new Promise((resolve) => server.close(resolve)));
-  const browser = await chromium.launch({ channel: "chrome", headless: true });
+  const browser = await launchChrome();
   try {
     const page = await browser.newPage();
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "domcontentloaded" });
