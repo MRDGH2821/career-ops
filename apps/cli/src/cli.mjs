@@ -13,6 +13,7 @@ import { checkOptionalDependencies } from './deps.mjs';
 import { handleEvaluate } from './evaluate.mjs';
 import { createWorkspace } from './init.mjs';
 import { formatScanHelp, handleScan } from './scan.mjs';
+import { formatTrackerHelp, handleTracker } from './tracker.mjs';
 import {
   backupWorkspace,
   discoverWorkspaces,
@@ -42,6 +43,7 @@ function formatHelp(meta) {
     '  open [path]           Select an existing workspace, inspect paths, optionally back up, and remember it',
     '  evaluate [url]        Evaluate one role end to end (report, tailored CV, tracker update)',
     '  scan [target]         Run configured portal or ATS scans against the active workspace',
+    '  tracker [action]      Query, find, inspect, and update applications in the active tracker',
     '  agent [id|check]      Detect agents, select default agent, or check workflow permissions',
     '  deps                  Check optional runtime dependencies (Playwright, Git, Go)',
     '  status                Show CLI version, working directory, active workspace, and active agent',
@@ -109,7 +111,28 @@ const SCAN_VALUE_OPTIONS = [
   ['--delay-ms', 'delayMs'],
 ];
 
-const VALUE_OPTIONS = new Map([...CORE_VALUE_OPTIONS, ...SCAN_VALUE_OPTIONS]);
+const TRACKER_VALUE_OPTIONS = [
+  ['--status', 'trackerStatus'],
+  ['--company', 'company'],
+  ['--role', 'trackerRole'],
+  ['--since', 'since'],
+  ['--min-score', 'trackerMinScore'],
+  ['--id', 'trackerId'],
+  ['--limit', 'limit'],
+  ['--row', 'trackerRow'],
+  ['--report', 'trackerReport'],
+  ['--report-link', 'trackerReportLink'],
+  ['--note', 'trackerNote'],
+  ['--replace-note', 'trackerReplaceNote'],
+  ['--on', 'trackerOn'],
+  ['--source', 'trackerSource'],
+  ['--expect-tracker', 'trackerExpectTracker'],
+  ['--expect-row', 'trackerExpectRow'],
+  ['--expect-status', 'trackerExpectStatus'],
+  ['--num', 'trackerNum'],
+];
+
+const VALUE_OPTIONS = new Map([...CORE_VALUE_OPTIONS, ...SCAN_VALUE_OPTIONS, ...TRACKER_VALUE_OPTIONS]);
 
 const SCAN_BOOLEAN_FLAGS = new Set([
   '--dry-run',
@@ -129,11 +152,24 @@ const SCAN_BOOLEAN_FLAGS = new Set([
   '--all',
 ]);
 
+const TRACKER_BOOLEAN_FLAGS = new Set([
+  '--dry-run',
+  '--force',
+  '--csv',
+  '--check',
+  '--undo',
+  '--repair-status-log',
+  '--repair-followup',
+  '--detach-jd-archive',
+]);
+
 const SCAN_VALUE_FLAGS = new Set(SCAN_VALUE_OPTIONS.map(([flag]) => flag));
+const TRACKER_VALUE_FLAGS = new Set(TRACKER_VALUE_OPTIONS.map(([flag]) => flag));
 
 function parseArgs(argv) {
   const positionals = [];
   const scanArgs = [];
+  const trackerArgs = [];
   const flags = {
     help: false,
     version: false,
@@ -169,14 +205,16 @@ function parseArgs(argv) {
       flags.yes = true;
     } else if (arg === '--force') {
       flags.force = true;
+      trackerArgs.push(arg);
     } else if (arg === '--backup') {
       flags.backup = true;
     } else if (arg === '--no-backup') {
       flags.backup = false;
     } else if (arg === '--no-pdf') {
       flags.noPdf = true;
-    } else if (SCAN_BOOLEAN_FLAGS.has(arg)) {
-      scanArgs.push(arg);
+    } else if (SCAN_BOOLEAN_FLAGS.has(arg) || TRACKER_BOOLEAN_FLAGS.has(arg)) {
+      if (SCAN_BOOLEAN_FLAGS.has(arg)) scanArgs.push(arg);
+      if (TRACKER_BOOLEAN_FLAGS.has(arg)) trackerArgs.push(arg);
     } else if (arg === '--throttle') {
       scanArgs.push(arg);
       const next = argv[i + 1];
@@ -211,6 +249,9 @@ function parseArgs(argv) {
         if (SCAN_VALUE_FLAGS.has(arg)) {
           scanArgs.push(arg, next);
         }
+        if (TRACKER_VALUE_FLAGS.has(arg)) {
+          trackerArgs.push(arg, next);
+        }
         i += 1;
       }
     } else if (arg.startsWith('--') && arg.includes('=')) {
@@ -236,6 +277,9 @@ function parseArgs(argv) {
         if (SCAN_VALUE_FLAGS.has(optName)) {
           scanArgs.push(arg);
         }
+        if (TRACKER_VALUE_FLAGS.has(optName)) {
+          trackerArgs.push(arg);
+        }
       }
     } else if (arg.startsWith('-') && error === null) {
       error = `Unknown option: ${arg}`;
@@ -244,7 +288,7 @@ function parseArgs(argv) {
     }
   }
 
-  return { positionals, flags, scanArgs, error };
+  return { positionals, flags, scanArgs, trackerArgs, error };
 }
 
 function writeError(stderr, message, json) {
@@ -762,6 +806,8 @@ export async function runCli(argv, io = {}) {
   if (flags.help || command === 'help') {
     if (command === 'scan') {
       stdout.write(`${formatScanHelp()}\n`);
+    } else if (command === 'tracker') {
+      stdout.write(`${formatTrackerHelp()}\n`);
     } else {
       stdout.write(`${formatHelp(meta)}\n`);
     }
@@ -776,7 +822,9 @@ export async function runCli(argv, io = {}) {
     stderr,
     promptFn,
     scanArgs: parsed.scanArgs,
+    trackerArgs: parsed.trackerArgs,
     runScan: io.runScan,
+    runTrackerScript: io.runTrackerScript,
     runAgent: io.runAgent,
     renderPdf: io.renderPdf,
     mergeTracker: io.mergeTracker,
@@ -812,6 +860,10 @@ export async function runCli(argv, io = {}) {
 
   if (command === 'scan') {
     return handleScan(positionals, flags, ctx);
+  }
+
+  if (command === 'tracker') {
+    return handleTracker(positionals, flags, ctx);
   }
 
   if (command === 'agent') {
