@@ -1,11 +1,13 @@
-import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import {
+  buildWorkspaceChildEnv,
+  emitScriptError,
+  emitScriptJsonFailure,
+  resolveRuntimeRoot,
+  runRuntimeScript,
+} from './runtime-script.mjs';
 import { resolveActiveWorkspace } from './workspace.mjs';
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const DEFAULT_RUNTIME_ROOT = resolve(__dirname, '..', '..', '..');
 
 const SCAN_TARGETS = new Map([
   ['portals', { script: 'scan.mjs', nativeJson: true, description: 'Configured portals.yml companies and job boards' }],
@@ -21,56 +23,11 @@ const SCAN_TARGETS = new Map([
 
 const CANONICAL_TARGETS = ['portals', 'full', 'hn', 'interamt', 'dayforce', 'topdev', 'seek'];
 
-function resolveRuntimeRoot(env = process.env) {
-  const candidate = env.CAREER_OPS_RUNTIME_DIR?.trim()
-    ? resolve(env.CAREER_OPS_RUNTIME_DIR.trim())
-    : DEFAULT_RUNTIME_ROOT;
-  if (!existsSync(join(candidate, 'scan.mjs'))) {
-    throw new Error(
-      `career-ops runtime scripts not found at ${candidate}. Run from a career-ops checkout or set CAREER_OPS_RUNTIME_DIR.`,
-    );
-  }
-  return candidate;
-}
-
 function normalizeTargetName(rawTarget) {
   if (!rawTarget) return 'portals';
   if (rawTarget === 'default') return 'portals';
   if (rawTarget === 'ats-full') return 'full';
   return rawTarget;
-}
-
-function buildChildEnv(env, active) {
-  const workspacePath = active.workspace.path;
-  return {
-    ...env,
-    CAREER_OPS_DATA_DIR: workspacePath,
-    CAREER_OPS_ROOT: workspacePath,
-    CAREER_OPS_TRACKER: active.resolved.tracker,
-    CAREER_OPS_PORTALS: active.resolved.portals,
-    CAREER_OPS_PROFILE: active.resolved.profile,
-  };
-}
-
-function defaultRunScan({ scriptPath, args, cwd, env }) {
-  const res = spawnSync(process.execPath, [scriptPath, ...args], {
-    cwd,
-    env,
-    encoding: 'utf8',
-    maxBuffer: 32 * 1024 * 1024,
-  });
-  if (res.error) {
-    return {
-      status: 1,
-      stdout: String(res.stdout || ''),
-      stderr: String(res.stderr || '') || res.error.message,
-    };
-  }
-  return {
-    status: typeof res.status === 'number' ? res.status : 1,
-    stdout: String(res.stdout || ''),
-    stderr: String(res.stderr || ''),
-  };
 }
 
 function parseJsonReceipt(stdoutText) {
@@ -89,27 +46,6 @@ function parseJsonReceipt(stdoutText) {
     }
   }
   return null;
-}
-
-function emitJsonFailure(stderr, { target, exitCode, error, workspace, resolved }) {
-  stderr.write(`${JSON.stringify({
-    ok: false,
-    target,
-    exitCode,
-    error,
-    workspace,
-    resolved,
-  }, null, 2)}\n`);
-  return exitCode || 1;
-}
-
-function emitScanError(stderr, message, json) {
-  if (json) {
-    stderr.write(`${JSON.stringify({ ok: false, error: message })}\n`);
-  } else {
-    stderr.write(`${message}\n`);
-  }
-  return 1;
 }
 
 /**
@@ -184,7 +120,7 @@ export async function handleScan(positionals, flags, ctx) {
   const targetSpec = rawTarget ? SCAN_TARGETS.get(rawTarget) : SCAN_TARGETS.get('portals');
 
   if (!targetSpec) {
-    return emitScanError(
+    return emitScriptError(
       stderr,
       `Unknown scan target: "${rawTarget}". Expected one of: ${CANONICAL_TARGETS.join(', ')}.`,
       flags.json,
@@ -195,38 +131,38 @@ export async function handleScan(positionals, flags, ctx) {
 
   let runtimeRoot;
   try {
-    runtimeRoot = resolveRuntimeRoot(env);
+    runtimeRoot = resolveRuntimeRoot(env, 'scan.mjs');
   } catch (err) {
-    return emitScanError(stderr, err.message, flags.json);
+    return emitScriptError(stderr, err.message, flags.json);
   }
 
   const scriptPath = join(runtimeRoot, targetSpec.script);
   if (!existsSync(scriptPath)) {
-    return emitScanError(stderr, `Scan script not found: ${scriptPath}`, flags.json);
+    return emitScriptError(stderr, `Scan script not found: ${scriptPath}`, flags.json);
   }
 
   let active;
   try {
     active = resolveActiveWorkspace(cwd, env, flags.workspace);
   } catch (err) {
-    return emitScanError(stderr, err.message, flags.json);
+    return emitScriptError(stderr, err.message, flags.json);
   }
 
   if (!active.workspace.exists) {
-    return emitScanError(
+    return emitScriptError(
       stderr,
       'No active workspace configured. Run "career-ops init <path>" or pass "--workspace <path>".',
       flags.json,
     );
   }
 
-  const childEnv = buildChildEnv(env, active);
+  const childEnv = buildWorkspaceChildEnv(env, active);
   const childArgs = [...(ctx.scanArgs ?? [])];
   if (flags.json && targetSpec.nativeJson && !childArgs.includes('--json')) {
     childArgs.push('--json');
   }
 
-  const runner = ctx.runScan ?? defaultRunScan;
+  const runner = ctx.runScan ?? runRuntimeScript;
   const result = await runner({
     target,
     scriptPath,
@@ -272,7 +208,7 @@ export async function handleScan(positionals, flags, ctx) {
     }
 
     const message = stderrText.trim() || stdoutText.trim() || `Scan failed with exit status ${exitCode}`;
-    return emitJsonFailure(stderr, {
+    return emitScriptJsonFailure(stderr, {
       target,
       exitCode,
       error: message,
@@ -294,7 +230,7 @@ export async function handleScan(positionals, flags, ctx) {
   }
 
   const message = stderrText.trim() || stdoutText.trim() || `Scan failed with exit status ${exitCode}`;
-  return emitJsonFailure(stderr, {
+  return emitScriptJsonFailure(stderr, {
     target,
     exitCode,
     error: message,
