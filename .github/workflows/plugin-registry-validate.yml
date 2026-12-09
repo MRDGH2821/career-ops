@@ -7,7 +7,7 @@ name: 'Plugin registry validate'
 on:
   pull_request:
     paths:
-      - 'plugins-registry/**'
+      - 'packages/plugins/plugins-registry/**'
       - 'plugins-registry.json'  # legacy single-file location (pre-migration forks)
 
 permissions:
@@ -50,12 +50,12 @@ jobs:
 
       # Deterministic shape gate (no network).
       - name: Validate registry shape
-        run: node base/validate-plugin-registry.mjs
+        run: node base/packages/core/validate-plugin-registry.mjs
 
       # Deep gate: clone each entry at its pinned SHA + static-validate + audit.
       # No secrets are present in this job; nothing the plugin ships is executed.
       - name: Clone + audit each registry entry
-        run: node base/validate-plugin-registry.mjs --deep
+        run: node base/packages/core/validate-plugin-registry.mjs --deep
 
       - name: One plugin per PR
         # base_ref goes through env, never ${{ }}-spliced into the script —
@@ -75,5 +75,5 @@ jobs:
             echo "Migration PR (removes legacy plugins-registry.json) — one-plugin-per-PR gate not applicable."
             exit 0
           fi
-          CHANGED=$(git diff --name-only "origin/$BASE_REF"...HEAD -- 'plugins-registry/*.json' plugins-registry.json | wc -l)
+          CHANGED=$(git diff --name-only "origin/$BASE_REF"...HEAD -- 'packages/plugins/plugins-registry/*.json' plugins-registry.json | wc -l)
           if [ "$CHANGED" -gt 1 ]; then echo "A registry PR may add or bump exactly one plugins-registry/<id>.json file"; exit 1; fi

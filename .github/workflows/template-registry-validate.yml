@@ -7,7 +7,7 @@ name: 'Template registry validate'
 on:
   pull_request:
     paths:
-      - 'templates-registry/**'
+      - 'packages/core/templates-registry/**'
 
 permissions:
   contents: read
@@ -55,10 +55,10 @@ jobs:
       # every registry PR after it is judged by the base copy.
       - name: Validate registry shape
         run: |
-          VALIDATOR=base/validate-template-registry.mjs
+          VALIDATOR=base/packages/core/validate-template-registry.mjs
           if [ ! -f "$VALIDATOR" ]; then
             echo "::notice::validate-template-registry.mjs is not on the base branch yet, so this PR's copy runs"
-            VALIDATOR=validate-template-registry.mjs
+            VALIDATOR=packages/core/validate-template-registry.mjs
           fi
           node "$VALIDATOR" --root .
 
@@ -73,8 +73,8 @@ jobs:
           # PR swap one pack for another.
           # :(glob) keeps * inside one path segment: the registry reads direct
           # children only, so a nested file is not a second pack.
-          CHANGED=$(git diff --no-renames --name-only "origin/$BASE_REF"...HEAD -- ':(glob)templates-registry/*.json' | wc -l)
-          if [ "$CHANGED" -gt 1 ]; then echo "A registry PR may add or bump exactly one templates-registry/<id>.json file"; exit 1; fi
+          CHANGED=$(git diff --no-renames --name-only "origin/$BASE_REF"...HEAD -- ':(glob)packages/core/templates-registry/*.json' | wc -l)
+          if [ "$CHANGED" -gt 1 ]; then echo "A registry PR may add or bump exactly one packages/core/templates-registry/<id>.json file"; exit 1; fi
           # A deletion is not an add or a bump, so a delete-only PR must not pass.
-          DELETED=$(git diff --no-renames --name-only --diff-filter=D "origin/$BASE_REF"...HEAD -- ':(glob)templates-registry/*.json' | wc -l)
-          if [ "$DELETED" -gt 0 ]; then echo "A registry PR may add or bump a templates-registry/<id>.json file, not delete one"; exit 1; fi
+          DELETED=$(git diff --no-renames --name-only --diff-filter=D "origin/$BASE_REF"...HEAD -- ':(glob)packages/core/templates-registry/*.json' | wc -l)
+          if [ "$DELETED" -gt 0 ]; then echo "A registry PR may add or bump a packages/core/templates-registry/<id>.json file, not delete one"; exit 1; fi

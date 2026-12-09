@@ -94,11 +94,14 @@
           # listed. tests/labeler-globs.test.mjs checks this list against the
           # tracked manifests and lockfiles.
           - package.json
-          - dashboard/go.mod
-          - dashboard/go.sum
-          - scaffolder/package.json
-          - web/package.json
-          - web/package-lock.json
+          - apps/cli/package.json
+          - apps/dashboard/go.mod
+          - apps/dashboard/go.sum
+          - apps/web/package.json
+          - apps/web/package-lock.json
+          - packages/core/package.json
+          - packages/plugins/package.json
+          - packages/skills/package.json
 
 "⚙️ ci":
   - changed-files:

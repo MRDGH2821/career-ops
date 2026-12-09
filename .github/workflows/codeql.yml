@@ -35,8 +35,8 @@ jobs:
         if: matrix.language == 'go'
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: dashboard/go.mod
-          cache-dependency-path: dashboard/go.sum
+          go-version-file: apps/dashboard/go.mod
+          cache-dependency-path: apps/dashboard/go.sum
 
       - name: Build Go
         if: matrix.language == 'go'
@@ -45,7 +45,7 @@ jobs:
         # test packages without running them (-run '^$') lets the extractor
         # cover them too. The two windows-tagged files stay out by platform.
         run: |
-          cd dashboard
+          cd apps/dashboard
           go build ./...
           go test -run '^$' ./...
 

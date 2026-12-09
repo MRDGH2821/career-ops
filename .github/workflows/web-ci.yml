@@ -7,12 +7,12 @@ name: Web CI
 on:
   pull_request:
     paths:
-      - 'web/**'
+      - 'apps/web/**'
       - '.github/workflows/web-ci.yml'
   push:
     branches: [main]
     paths:
-      - 'web/**'
+      - 'apps/web/**'
       - '.github/workflows/web-ci.yml'
 
 permissions:
@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: web
+        working-directory: apps/web
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,7 +34,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: apps/web/package-lock.json
       # The doctor parity test runs the real core doctor.mjs, which imports the
       # core's own dependencies (js-yaml, dotenv). Installed the same way as
       # test.yml: no lockfile at the root, and no browser download.

@@ -56,4 +56,4 @@ jobs:
       - name: Check registry pins against latest releases
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node validate-plugin-registry.mjs --check-stale
+        run: node packages/core/validate-plugin-registry.mjs --check-stale

@@ -13,7 +13,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
-import { isMainModule } from '../../lib/is-main-module.mjs';
+import { isMainModule } from '../../packages/core/lib/is-main-module.mjs';
 
 // Root files only: batch/README.md and modes/README.md change what agents and
 // the updater read, so a nested README is not prose here. AGENTS.md, CLAUDE.md,

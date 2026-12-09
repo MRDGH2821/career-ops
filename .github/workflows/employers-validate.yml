@@ -7,10 +7,10 @@ name: 'Employer registry validate'
 on:
   pull_request:
     paths:
-      - 'employers/**'
-      - 'seeds/employers-validate.mjs'
-      - 'seeds/employers-inbox.mjs'
-      - 'lib/ats-board-url.mjs'
+      - 'packages/core/employers/**'
+      - 'packages/core/seeds/employers-validate.mjs'
+      - 'packages/core/seeds/employers-inbox.mjs'
+      - 'packages/core/lib/ats-board-url.mjs'
 
 permissions:
   contents: read
@@ -58,16 +58,16 @@ jobs:
           node-version: '24'
 
       - name: Validate registry (validator from the base branch)
-        if: hashFiles('base/seeds/employers-validate.mjs') != ''
-        run: node base/seeds/employers-validate.mjs --base base
+        if: hashFiles('base/packages/core/seeds/employers-validate.mjs') != ''
+        run: node base/packages/core/seeds/employers-validate.mjs --base base
 
       # Bootstrap: the base branch has no validator only in the PR that adds it
       # (or in a PR against a branch older than that). There is no base copy to
       # trust yet, so the PR's own validator runs; that PR is written and
       # reviewed by maintainers. Every later PR takes the step above.
       - name: Validate registry (bootstrap, validator from this PR)
-        if: hashFiles('base/seeds/employers-validate.mjs') == ''
-        run: node seeds/employers-validate.mjs --base base
+        if: hashFiles('base/packages/core/seeds/employers-validate.mjs') == ''
+        run: node packages/core/seeds/employers-validate.mjs --base base
 
       # Inbox-only check: does the PR do nothing but add new, validly named
       # files to employers/inbox/? Reported in the job summary and as the
@@ -77,10 +77,10 @@ jobs:
       # copy decides, and this PR's copy only when the base has none yet.
       - name: Inbox-only check (from the base branch)
         id: inbox_only
-        if: ${{ !cancelled() && hashFiles('base/seeds/employers-inbox.mjs') != '' }}
-        run: node base/seeds/employers-validate.mjs --inbox-only --base HEAD^1
+        if: ${{ !cancelled() && hashFiles('base/packages/core/seeds/employers-inbox.mjs') != '' }}
+        run: node base/packages/core/seeds/employers-validate.mjs --inbox-only --base HEAD^1
 
       - name: Inbox-only check (bootstrap, from this PR)
         id: inbox_only_bootstrap
-        if: ${{ !cancelled() && hashFiles('base/seeds/employers-inbox.mjs') == '' }}
-        run: node seeds/employers-validate.mjs --inbox-only --base HEAD^1
+        if: ${{ !cancelled() && hashFiles('base/packages/core/seeds/employers-inbox.mjs') == '' }}
+        run: node packages/core/seeds/employers-validate.mjs --inbox-only --base HEAD^1

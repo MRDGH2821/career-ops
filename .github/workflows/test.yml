@@ -126,7 +126,7 @@ jobs:
           go-version: '1.27'
           # The module lives in dashboard/, so without this setup-go looks for
           # go.sum at the root, warns, and caches nothing.
-          cache-dependency-path: dashboard/go.sum
+          cache-dependency-path: apps/dashboard/go.sum
       # The Go dashboard tests take 40-60 s, most of it the cross-compile in
       # cross_compile_test.go. Started here, in the background, they run at the
       # same time as the suite instead of after it. Not earlier: some of them
@@ -138,7 +138,7 @@ jobs:
         id: go_start
         if: ${{ matrix.shard == 1 }}
         shell: bash
-        working-directory: dashboard
+        working-directory: apps/dashboard
         run: |
           out="$(cd "$RUNNER_TEMP" && pwd)"
           nohup bash -c 'go test ./... > "$1/go-test.log" 2>&1; echo "$?" > "$1/go-test.exit"' _ "$out" > /dev/null 2>&1 &
@@ -147,7 +147,7 @@ jobs:
         run: |
           npm run build
           npm run test:workspaces
-      - run: node test-all.mjs --quick --shard "${{ matrix.shard }}/2"
+      - run: node tests/test-all.mjs --quick --shard "${{ matrix.shard }}/2"
       # Waits for the run started above and reports it as its own step. Runs
       # after a red suite too (!cancelled()), so one failure does not hide the
       # other; not when the start step did not run, which would wait for
@@ -258,7 +258,7 @@ jobs:
           go-version: '1.27'
           # The module lives in dashboard/, so without this setup-go looks for
           # go.sum at the root, warns, and caches nothing.
-          cache-dependency-path: dashboard/go.sum
+          cache-dependency-path: apps/dashboard/go.sum
       # The Go dashboard tests take 40-60 s, most of it the cross-compile in
       # cross_compile_test.go. Started here, in the background, they run at the
       # same time as the suite instead of after it. Not earlier: some of them
@@ -270,7 +270,7 @@ jobs:
         id: go_start
         if: ${{ matrix.shard == 1 }}
         shell: bash
-        working-directory: dashboard
+        working-directory: apps/dashboard
         run: |
           out="$(cd "$RUNNER_TEMP" && pwd)"
           nohup bash -c 'go test ./... > "$1/go-test.log" 2>&1; echo "$?" > "$1/go-test.exit"' _ "$out" > /dev/null 2>&1 &
@@ -279,7 +279,7 @@ jobs:
         run: |
           npm run build
           npm run test:workspaces
-      - run: node test-all.mjs --quick --shard "${{ matrix.shard }}/2"
+      - run: node tests/test-all.mjs --quick --shard "${{ matrix.shard }}/2"
       # Waits for the run started above and reports it as its own step. Runs
       # after a red suite too (!cancelled()), so one failure does not hide the
       # other; not when the start step did not run, which would wait for
@@ -364,7 +364,7 @@ jobs:
           go-version: '1.27'
           # The module lives in dashboard/, so without this setup-go looks for
           # go.sum at the root, warns, and caches nothing.
-          cache-dependency-path: dashboard/go.sum
+          cache-dependency-path: apps/dashboard/go.sum
       # The Go dashboard tests take 40-60 s, most of it the cross-compile in
       # cross_compile_test.go. Started here, in the background, they run at the
       # same time as the suite instead of after it. Not earlier: some of them
@@ -376,7 +376,7 @@ jobs:
         id: go_start
         if: ${{ matrix.shard == 1 }}
         shell: bash
-        working-directory: dashboard
+        working-directory: apps/dashboard
         run: |
           out="$(cd "$RUNNER_TEMP" && pwd)"
           nohup bash -c 'go test ./... > "$1/go-test.log" 2>&1; echo "$?" > "$1/go-test.exit"' _ "$out" > /dev/null 2>&1 &
@@ -385,7 +385,7 @@ jobs:
         run: |
           npm run build
           npm run test:workspaces
-      - run: node test-all.mjs --quick --shard "${{ matrix.shard }}/3"
+      - run: node tests/test-all.mjs --quick --shard "${{ matrix.shard }}/3"
       # Waits for the run started above and reports it as its own step. Runs
       # after a red suite too (!cancelled()), so one failure does not hide the
       # other; not when the start step did not run, which would wait for
@@ -529,7 +529,7 @@ jobs:
           docker run --rm --init --ipc=host --platform linux/amd64 \
             --volume "$PWD:/work" --volume /work/node_modules \
             career-ops-cv-visual \
-            sh -c 'npm install --ignore-scripts --package-lock=false && node install-latex-engine.mjs && node test-all.mjs --needs browser,latex'
+            sh -c 'npm install --ignore-scripts --package-lock=false && node packages/core/install-latex-engine.mjs && node tests/test-all.mjs --needs browser,latex'
   upgrade-gate:
     name: Upgrade regression gate
     # Skipped in the merge queue for cv-visual's reason above.
@@ -550,28 +550,28 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27'   # old updaters rebuild the dashboard during apply
-          cache-dependency-path: dashboard/go.sum
+          cache-dependency-path: apps/dashboard/go.sum
       - run: npm install --ignore-scripts
       - name: Upgrade PR gate (newest old release -> this commit)
-        run: node upgrade-tests.mjs --pr-gate
+        run: node tests/upgrade-tests.mjs --pr-gate
       - name: Canary (harness must be able to fail)
-        run: node upgrade-tests.mjs --canary
+        run: node tests/upgrade-tests.mjs --canary
       - name: Local-paths declaration survives a real apply (#2421)
-        run: node upgrade-tests.mjs --local-paths
+        run: node tests/upgrade-tests.mjs --local-paths
       - name: User-layer manifest entry is refused, not fatal (#3782)
-        run: node upgrade-tests.mjs --user-layer-refusal
+        run: node tests/upgrade-tests.mjs --user-layer-refusal
       - name: Failed npm install is reported, rollback reinstalls
-        run: node upgrade-tests.mjs --failed-install
+        run: node tests/upgrade-tests.mjs --failed-install
       - name: A locally edited system file is kept, and replaced only with --force (#2337)
-        run: node upgrade-tests.mjs --local-edit
+        run: node tests/upgrade-tests.mjs --local-edit
       - name: Local-edit canary (an inverted --force branch must go red)
-        run: node upgrade-tests.mjs --local-edit-canary
+        run: node tests/upgrade-tests.mjs --local-edit-canary
       - name: A failed later fallback batch aborts and restores the earlier writes (#3825)
-        run: node upgrade-tests.mjs --fallback-batch-failure
+        run: node tests/upgrade-tests.mjs --fallback-batch-failure
       - name: A blocked restore still removes the failed path's additions (#3825)
-        run: node upgrade-tests.mjs --fallback-persistent-rewrite-blocker
+        run: node tests/upgrade-tests.mjs --fallback-persistent-rewrite-blocker
       - name: A file/directory collision is refused, earlier fallback writes restored (#7250)
-        run: node upgrade-tests.mjs --fallback-collision-refusal
+        run: node tests/upgrade-tests.mjs --fallback-collision-refusal
 
   dependency-audit:
     name: Dependency audit
