@@ -33,8 +33,25 @@ import {
 import { formatPipelineHelp, handlePipeline } from './pipeline.mjs';
 import { formatPluginsHelp, handlePlugins } from './plugins.mjs';
 import { formatPortalsHelp, handlePortals } from './portals.mjs';
+import { formatProfileHelp, handleProfile } from './profile.mjs';
 import { formatScanHelp, handleScan } from './scan.mjs';
 import { formatSkillHelp, handleSkill } from './skill.mjs';
+import {
+  formatCommunityAsksHelp,
+  formatIdeasHelp,
+  formatManifestoHelp,
+  formatProjectHelp,
+  formatTitlesHelp,
+  formatTrainingHelp,
+  formatUpskillHelp,
+  handleCommunityAsks,
+  handleIdeas,
+  handleManifesto,
+  handleProject,
+  handleTitles,
+  handleTraining,
+  handleUpskill,
+} from './strategy.mjs';
 import { formatTrackerHelp, handleTracker } from './tracker.mjs';
 import { formatTriageHelp, handleTriage } from './triage.mjs';
 import {
@@ -89,6 +106,14 @@ function formatHelp(meta) {
     '  liveness [urls...]    Check posting liveness across ATS APIs and Playwright',
     '  extract <url>         Extract JD or listing content via browser or fetch-jd',
     '  tracker [action]      Query, find, inspect, and update applications in the active tracker',
+    '  profile <subcommand>  Profile interview, master-profile, intake, add, expand, skill-proof',
+    '  training [course]     Evaluate a course or certification across 6 dimensions',
+    '  project [idea]        Evaluate a portfolio project across 6 weighted dimensions',
+    '  ideas [jd]            Propose project & certification ideas for a JD\'s skill gaps',
+    '  titles                Propose adjacent job titles (Lateral, Stretch, Pivot) from cv.md',
+    '  upskill [action]      Analyze skill gaps from tracker/reports or a single JD',
+    '  manifesto             Read the CareerOps Manifesto and open the signing page',
+    '  community-asks <act>  Manage local community-ask prompts (next, open, status, off)',
     '  skill [list|run]      List or run a coding-agent skill mode with the active workspace',
     '  plugins [action]      Discover, enable, install, and run plugins against the active workspace',
     '  ui [options]          Launch the local web UI against the active workspace',
@@ -196,6 +221,7 @@ const TRACKER_VALUE_OPTIONS = [
   ['--num', 'trackerNum'],
 ];
 
+<<<<<<< HEAD
 const CV_VALUE_OPTIONS = [
   ['--format', 'format'],
   ['--country', 'country'],
@@ -254,12 +280,27 @@ const PASSTHROUGH_VALUE_OPTIONS = [
   ['--release', 'release'],
 ];
 
+const PROFILE_STRATEGY_VALUE_OPTIONS = [
+  ['--payload', 'payload'],
+  ['--selection', 'selection'],
+  ['--prepared', 'prepared'],
+  ['--profile', 'profile'],
+  ['--text', 'text'],
+  ['--diff', 'diff'],
+  ['--skills', 'skills'],
+  ['--repo', 'repo'],
+  ['--max-repos', 'maxRepos'],
+  ['--min-reports', 'minReports'],
+  ['--url-text', 'urlText'],
+];
+
 const VALUE_OPTIONS = new Map([
   ...CORE_VALUE_OPTIONS,
   ...SCAN_VALUE_OPTIONS,
   ...TRACKER_VALUE_OPTIONS,
   ...CV_VALUE_OPTIONS,
   ...PASSTHROUGH_VALUE_OPTIONS,
+  ...PROFILE_STRATEGY_VALUE_OPTIONS,
 ]);
 
 const CV_VALUE_FLAGS = new Set([
@@ -329,6 +370,14 @@ const OUTREACH_BOOLEAN_FLAGS = new Map([
   ['--tracker-only', 'trackerOnly'],
   ['--portals-only', 'portalsOnly'],
   ['--tsv', 'tsv'],
+]);
+
+const PROFILE_STRATEGY_BOOLEAN_FLAGS = new Set([
+  '--review',
+  '--stdin',
+  '--summary',
+  '--commit',
+  '--gaps-only',
 ]);
 
 const SCAN_VALUE_FLAGS = new Set(SCAN_VALUE_OPTIONS.map(([flag]) => flag));
@@ -444,7 +493,6 @@ function parseArgs(argv) {
     thesis: null,
     variant: null,
     list: false,
-    summary: false,
     callerId: false,
     greeting: false,
     includeWeak: false,
@@ -453,6 +501,24 @@ function parseArgs(argv) {
     tsv: false,
     vcf: null,
     csvPath: null,
+    since: null,
+    all: false,
+    payload: null,
+    selection: null,
+    prepared: null,
+    profile: null,
+    text: null,
+    diff: null,
+    skills: null,
+    repo: null,
+    maxRepos: null,
+    minReports: null,
+    urlText: null,
+    review: false,
+    stdin: false,
+    summary: false,
+    commit: false,
+    gapsOnly: false,
   };
   let error = null;
 
@@ -531,9 +597,16 @@ function parseArgs(argv) {
       if (arg === '--buildlist') flags.buildlist = true;
       if (arg === '--from-history') flags.fromHistory = true;
       if (arg === '--one' || arg === '-1') flags.one = true;
+      if (arg === '--all') flags.all = true;
       if (SCAN_BOOLEAN_FLAGS.has(arg)) scanArgs.push(arg);
       if (TRACKER_BOOLEAN_FLAGS.has(arg)) trackerArgs.push(arg);
       if (PASSTHROUGH_BOOLEAN_FLAGS.has(arg)) passthroughArgs.push(arg);
+    } else if (PROFILE_STRATEGY_BOOLEAN_FLAGS.has(arg)) {
+      if (arg === '--review') flags.review = true;
+      else if (arg === '--stdin') flags.stdin = true;
+      else if (arg === '--summary') flags.summary = true;
+      else if (arg === '--commit') flags.commit = true;
+      else if (arg === '--gaps-only') flags.gapsOnly = true;
     } else if (arg === '--throttle') {
       scanArgs.push(arg);
       passthroughArgs.push(arg);
@@ -1175,6 +1248,22 @@ export async function runCli(argv, io = {}) {
       stdout.write(`${formatSkillHelp()}\n`);
     } else if (command === 'plugins') {
       stdout.write(`${formatPluginsHelp()}\n`);
+    } else if (command === 'profile') {
+      stdout.write(`${formatProfileHelp()}\n`);
+    } else if (command === 'training') {
+      stdout.write(`${formatTrainingHelp()}\n`);
+    } else if (command === 'project') {
+      stdout.write(`${formatProjectHelp()}\n`);
+    } else if (command === 'ideas') {
+      stdout.write(`${formatIdeasHelp()}\n`);
+    } else if (command === 'titles') {
+      stdout.write(`${formatTitlesHelp()}\n`);
+    } else if (command === 'upskill') {
+      stdout.write(`${formatUpskillHelp()}\n`);
+    } else if (command === 'manifesto') {
+      stdout.write(`${formatManifestoHelp()}\n`);
+    } else if (command === 'community-asks') {
+      stdout.write(`${formatCommunityAsksHelp()}\n`);
     } else if (command === 'ui' || command === 'web') {
       stdout.write(`${formatUiHelp()}\n`);
     } else if (command === 'dashboard' || command === 'tui') {
@@ -1219,6 +1308,8 @@ export async function runCli(argv, io = {}) {
     runTrackerScript: io.runTrackerScript,
     runCvScript: io.runCvScript,
     runPluginScript: io.runPluginScript,
+    runProfileScript: io.runProfileScript,
+    runStrategyScript: io.runStrategyScript,
     runSkillAgent: io.runSkillAgent,
     runApplyScript: io.runApplyScript,
     runOutreachScript: io.runOutreachScript,
@@ -1335,6 +1426,38 @@ export async function runCli(argv, io = {}) {
 
   if (command === 'plugins') {
     return handlePlugins(positionals, flags, ctx);
+  }
+
+  if (command === 'profile') {
+    return handleProfile(positionals, flags, ctx);
+  }
+
+  if (command === 'training') {
+    return handleTraining(positionals, flags, ctx);
+  }
+
+  if (command === 'project') {
+    return handleProject(positionals, flags, ctx);
+  }
+
+  if (command === 'ideas') {
+    return handleIdeas(positionals, flags, ctx);
+  }
+
+  if (command === 'titles') {
+    return handleTitles(positionals, flags, ctx);
+  }
+
+  if (command === 'upskill') {
+    return handleUpskill(positionals, flags, ctx);
+  }
+
+  if (command === 'manifesto') {
+    return handleManifesto(positionals, flags, ctx);
+  }
+
+  if (command === 'community-asks') {
+    return handleCommunityAsks(positionals, flags, ctx);
   }
 
   if (command === 'ui' || command === 'web') {
