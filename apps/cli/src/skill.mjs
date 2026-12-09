@@ -25,7 +25,7 @@ for (const entry of MODE_INVENTORY) {
   }
 }
 
-function resolveModeFile(runtimeRoot, mode) {
+export function resolveModeFile(runtimeRoot, mode) {
   if (mode === 'discovery') {
     return join(runtimeRoot, '.agents', 'skills', 'career-ops', 'SKILL.md');
   }
@@ -37,7 +37,7 @@ function resolveModeFile(runtimeRoot, mode) {
   return null;
 }
 
-async function readProfileLanguage(runtimeRoot, profilePath) {
+export async function readProfileLanguage(runtimeRoot, profilePath) {
   if (!profilePath || !existsSync(profilePath)) {
     return { outputLanguage: 'en', marketOverlays: [] };
   }
@@ -77,7 +77,7 @@ function buildSkillArgs(agentId, prompt, outputFile, runtimeRoot) {
   }
 }
 
-async function invokeSkillAgent({ agent, prompt, workspacePath, runtimeRoot, env }) {
+export async function invokeSkillAgent({ agent, prompt, workspacePath, runtimeRoot, env }) {
   const { resolveCliLaunch } = await import(pathToFileURL(join(runtimeRoot, 'lib', 'agent-launch.mjs')).href);
   const tmpDir = mkdtempSync(join(tmpdir(), 'co-skill-agent-'));
   const outputFile = join(tmpDir, 'last-message.txt');
@@ -107,7 +107,7 @@ async function invokeSkillAgent({ agent, prompt, workspacePath, runtimeRoot, env
   }
 }
 
-function buildSkillPrompt({
+export function buildSkillPrompt({
   runtimeRoot,
   workspacePath,
   skillEntrypoint,
