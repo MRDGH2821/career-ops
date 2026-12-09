@@ -23,7 +23,7 @@ The machine-checkable source of truth lives in [apps/cli/src/workflow-inventory.
 | `outreach-apply` | Application assistant, draft-only emails/proposals, outreach, and gambit | Implemented | #28 |
 | `profile-skills` | Profile onboarding/intake, portfolio additions, upskilling, and ideas | Implemented | #29 |
 | `interview-offers` | Company research, interview prep/practice/debrief, red flags, and offers | Implemented | #30 |
-| `analytics-lifecycle` | Patterns, calibration, follow-up, reply-watch, outcome, retro, privacy, backup | Planned | #31 |
+| `analytics-lifecycle` | Patterns, calibration, follow-up, reply-watch, outcome, retro, privacy, backup | Implemented | #31 |
 
 ## Mode Mapping
 
@@ -72,13 +72,13 @@ The machine-checkable source of truth lives in [apps/cli/src/workflow-inventory.
 | `interview-redflag` | — | `career-ops interview redflag` | `interview-offers` | Implemented | #30 |
 | `ofertas` | — | `career-ops compare` | `interview-offers` | Implemented | #30 |
 | `offer-prep` | — | `career-ops offer-prep` | `interview-offers` | Implemented | #30 |
-| `patterns` | — | `career-ops patterns` | `analytics-lifecycle` | Planned | #31 |
-| `calibrate` | — | `career-ops calibrate` | `analytics-lifecycle` | Planned | #31 |
-| `followup` | — | `career-ops followup` | `analytics-lifecycle` | Planned | #31 |
-| `reply-watch` | — | `career-ops reply-watch` | `analytics-lifecycle` | Planned | #31 |
-| `outcome` | — | `career-ops outcome` | `analytics-lifecycle` | Planned | #31 |
-| `retro` | — | `career-ops retro` | `analytics-lifecycle` | Planned | #31 |
-| `regional/eu-swe` | `eu-swe` | `career-ops regional eu-swe` | `analytics-lifecycle` | Planned | #31 |
+| `patterns` | — | `career-ops patterns` | `analytics-lifecycle` | Implemented | #31 |
+| `calibrate` | — | `career-ops calibrate` | `analytics-lifecycle` | Implemented | #31 |
+| `followup` | — | `career-ops followup` | `analytics-lifecycle` | Implemented | #31 |
+| `reply-watch` | — | `career-ops reply-watch` | `analytics-lifecycle` | Implemented | #31 |
+| `outcome` | — | `career-ops outcome` | `analytics-lifecycle` | Implemented | #31 |
+| `retro` | — | `career-ops retro` | `analytics-lifecycle` | Implemented | #31 |
+| `regional/eu-swe` | `eu-swe` | `career-ops regional eu-swe` | `analytics-lifecycle` | Implemented | #31 |
 
 ## Market Mode Overlays
 
