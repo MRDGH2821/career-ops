@@ -50,7 +50,7 @@ export const WORKFLOW_FAMILIES = [
     id: 'cv-docs',
     title: 'CV and document generation workflows',
     issue: 26,
-    status: 'planned',
+    status: 'implemented',
   },
   {
     id: 'pipeline-discovery',
@@ -95,13 +95,13 @@ export const MODE_INVENTORY = [
   { mode: 'update', family: 'release-updates', status: 'planned', command: 'career-ops update', issue: 16 },
 
   // #26 — CV & Document Generation
-  { mode: 'pdf', family: 'cv-docs', status: 'planned', command: 'career-ops cv pdf', issue: 26 },
-  { mode: 'pdf/hm-audit', family: 'cv-docs', status: 'planned', command: 'career-ops cv pdf --hm-audit', issue: 26 },
-  { mode: 'ats', family: 'cv-docs', status: 'planned', command: 'career-ops cv ats', issue: 26 },
-  { mode: 'text', family: 'cv-docs', status: 'planned', command: 'career-ops cv text', issue: 26 },
-  { mode: 'latex', family: 'cv-docs', status: 'planned', command: 'career-ops cv latex', issue: 26 },
-  { mode: 'latex-tex', family: 'cv-docs', status: 'planned', command: 'career-ops cv latex-tex', issue: 26 },
-  { mode: 'cover', family: 'cv-docs', status: 'planned', command: 'career-ops cover', issue: 26 },
+  { mode: 'pdf', family: 'cv-docs', status: 'implemented', command: 'career-ops cv pdf', issue: 26 },
+  { mode: 'pdf/hm-audit', family: 'cv-docs', status: 'implemented', command: 'career-ops cv pdf --hm-audit', issue: 26 },
+  { mode: 'ats', family: 'cv-docs', status: 'implemented', command: 'career-ops cv ats', issue: 26 },
+  { mode: 'text', family: 'cv-docs', status: 'implemented', command: 'career-ops cv text', issue: 26 },
+  { mode: 'latex', family: 'cv-docs', status: 'implemented', command: 'career-ops cv latex', issue: 26 },
+  { mode: 'latex-tex', family: 'cv-docs', status: 'implemented', command: 'career-ops cv latex-tex', issue: 26 },
+  { mode: 'cover', family: 'cv-docs', status: 'implemented', command: 'career-ops cover', issue: 26 },
 
   // #27 — Pipeline, Triage, Batch & Portal Discovery
   { mode: 'pipeline', family: 'pipeline-discovery', status: 'planned', command: 'career-ops pipeline', issue: 27 },
@@ -222,18 +222,18 @@ export const SCRIPT_INVENTORY = [
   { script: 'update', status: 'planned', command: 'career-ops update', issue: 16 },
   { script: 'rollback', status: 'planned', command: 'career-ops update --rollback', issue: 16 },
 
-  // Planned: #26 CV & document generation
-  { script: 'pdf', status: 'planned', command: 'career-ops cv pdf', issue: 26 },
-  { script: 'jd:similarity', status: 'planned', command: 'career-ops cv similarity', issue: 26 },
-  { script: 'img-to-pdf', status: 'planned', command: 'career-ops cv img-to-pdf', issue: 26 },
-  { script: 'cover-letter', status: 'planned', command: 'career-ops cover', issue: 26 },
-  { script: 'cv:verify-facts', status: 'planned', command: 'career-ops cv verify --facts', issue: 26 },
-  { script: 'cv:verify-ats', status: 'planned', command: 'career-ops cv ats', issue: 26 },
-  { script: 'cv:verify-all', status: 'planned', command: 'career-ops cv verify', issue: 26 },
-  { script: 'sync-check', status: 'planned', command: 'career-ops cv sync-check', issue: 26 },
-  { script: 'attach-pdf', status: 'planned', command: 'career-ops cv attach', issue: 26 },
-  { script: 'keyword-match', status: 'planned', command: 'career-ops cv keywords', issue: 26 },
-  { script: 'openai:tailor', status: 'planned', command: 'career-ops cv pdf --agent openai', issue: 26 },
+  // Implemented: #26 CV & document generation
+  { script: 'pdf', status: 'implemented', command: 'career-ops cv pdf', issue: 26 },
+  { script: 'jd:similarity', status: 'implemented', command: 'career-ops cv similarity', issue: 26 },
+  { script: 'img-to-pdf', status: 'implemented', command: 'career-ops cv img-to-pdf', issue: 26 },
+  { script: 'cover-letter', status: 'implemented', command: 'career-ops cover', issue: 26 },
+  { script: 'cv:verify-facts', status: 'implemented', command: 'career-ops cv verify --facts', issue: 26 },
+  { script: 'cv:verify-ats', status: 'implemented', command: 'career-ops cv ats', issue: 26 },
+  { script: 'cv:verify-all', status: 'implemented', command: 'career-ops cv verify', issue: 26 },
+  { script: 'sync-check', status: 'implemented', command: 'career-ops cv sync-check', issue: 26 },
+  { script: 'attach-pdf', status: 'implemented', command: 'career-ops cv attach', issue: 26 },
+  { script: 'keyword-match', status: 'implemented', command: 'career-ops cv keywords', issue: 26 },
+  { script: 'openai:tailor', status: 'implemented', command: 'career-ops cv pdf --agent openai', issue: 26 },
 
   // Planned: #27 pipeline, triage, batch & portal discovery
   { script: 'or:scan', status: 'planned', command: 'career-ops scan --agent openrouter', issue: 27 },
