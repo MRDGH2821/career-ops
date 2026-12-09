@@ -114,6 +114,13 @@ function parseJsonPayload(text) {
  * @returns {Promise<number>}
  */
 export async function executeWorkspaceScript(opts) {
+  if (opts && typeof opts.scriptFile === 'string' && opts.scriptFile.length > 0) {
+    return executeWorkspaceScriptByFile(opts);
+  }
+  return executeWorkspaceScriptByName(opts);
+}
+
+async function executeWorkspaceScriptByName(opts) {
   const {
     command,
     action = null,
@@ -337,7 +344,7 @@ export function parseScriptJson(text) {
  * }} opts
  * @returns {Promise<number>}
  */
-export async function executeWorkspaceScript(opts) {
+async function executeWorkspaceScriptByFile(opts) {
   const {
     command,
     action,

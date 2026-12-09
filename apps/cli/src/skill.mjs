@@ -309,8 +309,13 @@ export async function handleSkill(positionals, flags, ctx) {
  * }} ctx
  * @returns {Promise<number>}
  */
-export async function executeSkillMode(rawMode, inputText, flags, ctx) {
-  const { cwd, env, stdout, stderr } = ctx;
+export async function executeSkillMode(modeOrOpts, inputText = '', flags, ctx) {
+  if (typeof modeOrOpts === 'object' && modeOrOpts !== null) {
+    return executeSkillModeOpts(modeOrOpts);
+  }
+
+  const rawMode = modeOrOpts;
+  const { env, stderr } = ctx;
 
   let runtimeRoot;
   try {
@@ -337,12 +342,7 @@ export async function executeSkillMode(rawMode, inputText, flags, ctx) {
     );
   }
 
-  const inputParts = [...positionals.slice(3)];
-  if (flags.url) inputParts.push(`URL: ${flags.url}`);
-  if (flags.jd) inputParts.push(flags.jd);
-  const inputText = inputParts.join('\n').trim();
-
-  return executeSkillMode({
+  return executeSkillModeOpts({
     mode: modeEntry.mode,
     inputText,
     flags,
@@ -371,7 +371,7 @@ export async function executeSkillMode(rawMode, inputText, flags, ctx) {
  * }} opts
  * @returns {Promise<number>}
  */
-export async function executeSkillMode({
+async function executeSkillModeOpts({
   mode,
   inputText = '',
   flags,

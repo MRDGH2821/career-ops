@@ -26,7 +26,6 @@ import { formatExtractHelp, handleExtract } from './extract.mjs';
 import { formatInboxHelp, handleInbox } from './inbox.mjs';
 import { createWorkspace } from './init.mjs';
 import {
-import {
   formatCompareHelp,
   formatInterviewHelp,
   formatOfferPrepHelp,
@@ -684,8 +683,19 @@ function parseArgs(argv) {
       flags.noOpen = true;
     } else if (arg === '--install') {
       flags.install = true;
+    } else if (isCvCommand && CV_BOOLEAN_FLAGS.has(arg)) {
+      if (arg === '--dry-run') flags.dryRun = true;
+      if (arg === '--hm-audit') flags.hmAudit = true;
+      if (arg === '--ats') flags.ats = true;
+      if (arg === '--facts') flags.facts = true;
+      if (arg === '--structure') flags.structure = true;
+      if (arg === '--titles') flags.titles = true;
+      if (arg === '--summary') flags.summary = true;
+      cvArgs.push(arg);
     } else if (OUTREACH_BOOLEAN_FLAGS.has(arg)) {
       flags[OUTREACH_BOOLEAN_FLAGS.get(arg)] = true;
+      if (TRACKER_BOOLEAN_FLAGS.has(arg)) trackerArgs.push(arg);
+      if (PASSTHROUGH_BOOLEAN_FLAGS.has(arg)) passthroughArgs.push(arg);
     } else if (arg === '--csv') {
       trackerArgs.push(arg);
       const next = argv[i + 1];
@@ -705,8 +715,6 @@ function parseArgs(argv) {
       flags.ics = true;
     } else if (arg === '--relocation') {
       flags.relocation = true;
-    } else if (arg === '--summary') {
-      flags.summary = true;
     } else if (isCvCommand && CV_BOOLEAN_FLAGS.has(arg)) {
       if (arg === '--dry-run') flags.dryRun = true;
       if (arg === '--hm-audit') flags.hmAudit = true;
@@ -714,6 +722,7 @@ function parseArgs(argv) {
       if (arg === '--facts') flags.facts = true;
       if (arg === '--structure') flags.structure = true;
       if (arg === '--titles') flags.titles = true;
+      if (arg === '--summary') flags.summary = true;
       cvArgs.push(arg);
     } else if (arg === '--pipeline') {
       const next = argv[i + 1];
@@ -740,6 +749,8 @@ function parseArgs(argv) {
       if (arg === '--from-history') flags.fromHistory = true;
       if (arg === '--one' || arg === '-1') flags.one = true;
       if (arg === '--all') flags.all = true;
+      if (arg === '--commit') flags.commit = true;
+      if (arg === '--summary') flags.summary = true;
       if (EXTRA_BOOLEAN_FLAGS.has(arg)) flags[EXTRA_BOOLEAN_FLAGS.get(arg)] = true;
       if (SCAN_BOOLEAN_FLAGS.has(arg)) scanArgs.push(arg);
       if (TRACKER_BOOLEAN_FLAGS.has(arg)) trackerArgs.push(arg);
