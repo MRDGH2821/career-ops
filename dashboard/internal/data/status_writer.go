@@ -93,9 +93,20 @@ func mergeIdentities(have, add []trackerIdentity) []trackerIdentity {
 }
 
 // CheckoutScriptPath resolves system scripts, even when --path points at a data-only root.
-// The executable fallback also supports launching the built TUI from elsewhere.
+// Explicit CAREER_OPS_CODE_ROOT / CAREER_OPS_RUNTIME_DIR overrides are checked first so an
+// installed dashboard binary outside the checkout still resolves the installed core.
 func CheckoutScriptPath(name string) (string, error) {
-	roots := []string{getRepoRoot()}
+	roots := []string{}
+	for _, envName := range []string{"CAREER_OPS_CODE_ROOT", "CAREER_OPS_RUNTIME_DIR"} {
+		if val := strings.TrimSpace(os.Getenv(envName)); val != "" {
+			if filepath.IsAbs(val) {
+				roots = append(roots, filepath.Clean(val))
+			} else if cwd, err := os.Getwd(); err == nil {
+				roots = append(roots, filepath.Clean(filepath.Join(cwd, val)))
+			}
+		}
+	}
+	roots = append(roots, getRepoRoot())
 	if executable, err := os.Executable(); err == nil {
 		if resolved, err := filepath.EvalSymlinks(executable); err == nil {
 			executable = resolved

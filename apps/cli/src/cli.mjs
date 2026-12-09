@@ -15,6 +15,12 @@ import { createWorkspace } from './init.mjs';
 import { formatScanHelp, handleScan } from './scan.mjs';
 import { formatTrackerHelp, handleTracker } from './tracker.mjs';
 import {
+  formatDashboardHelp,
+  formatUiHelp,
+  handleDashboard,
+  handleUi,
+} from './ui-dashboard.mjs';
+import {
   backupWorkspace,
   discoverWorkspaces,
   inspectWorkspaceTarget,
@@ -44,6 +50,8 @@ function formatHelp(meta) {
     '  evaluate [url]        Evaluate one role end to end (report, tailored CV, tracker update)',
     '  scan [target]         Run configured portal or ATS scans against the active workspace',
     '  tracker [action]      Query, find, inspect, and update applications in the active tracker',
+    '  ui [options]          Launch the local web UI against the active workspace',
+    '  dashboard [options]   Launch the terminal dashboard against the active workspace',
     '  agent [id|check]      Detect agents, select default agent, or check workflow permissions',
     '  deps                  Check optional runtime dependencies (Playwright, Git, Go)',
     '  status                Show CLI version, working directory, active workspace, and active agent',
@@ -90,6 +98,9 @@ const CORE_VALUE_OPTIONS = [
   ['--url', 'url'],
   ['--jd', 'jd'],
   ['--jd-file', 'jdFile'],
+  ['--port', 'port'],
+  ['--host', 'host'],
+  ['--lang', 'lang'],
 ];
 
 const SCAN_VALUE_OPTIONS = [
@@ -189,6 +200,11 @@ function parseArgs(argv) {
     jd: null,
     jdFile: null,
     noPdf: false,
+    noOpen: false,
+    install: false,
+    port: null,
+    host: null,
+    lang: null,
     resume: null,
   };
   let error = null;
@@ -212,6 +228,10 @@ function parseArgs(argv) {
       flags.backup = false;
     } else if (arg === '--no-pdf') {
       flags.noPdf = true;
+    } else if (arg === '--no-open' || arg === '--noopen') {
+      flags.noOpen = true;
+    } else if (arg === '--install') {
+      flags.install = true;
     } else if (SCAN_BOOLEAN_FLAGS.has(arg) || TRACKER_BOOLEAN_FLAGS.has(arg)) {
       if (SCAN_BOOLEAN_FLAGS.has(arg)) scanArgs.push(arg);
       if (TRACKER_BOOLEAN_FLAGS.has(arg)) trackerArgs.push(arg);
@@ -752,13 +772,17 @@ async function handleMenu(flags, ctx) {
     '  3) Select coding agent (agent)',
     '  4) Show status (status)',
     '  5) Evaluate one role (evaluate)',
+    '  6) Launch web UI (ui)',
+    '  7) Launch terminal dashboard (dashboard)',
   ].join('\n') + '\n');
-  const choice = (await promptFn('Choose an option [1-5]: ')).trim();
+  const choice = (await promptFn('Choose an option [1-7]: ')).trim();
   if (choice === '1' || choice === 'init') return handleInit(['init'], flags, ctx);
   if (choice === '2' || choice === 'open') return handleOpen(['open'], flags, ctx);
   if (choice === '3' || choice === 'agent') return handleAgent(['agent'], flags, ctx);
   if (choice === '4' || choice === 'status') return 'status';
   if (choice === '5' || choice === 'evaluate' || choice === 'eval') return handleEvaluate(['evaluate'], flags, ctx);
+  if (choice === '6' || choice === 'ui' || choice === 'web') return handleUi(['ui'], flags, ctx);
+  if (choice === '7' || choice === 'dashboard' || choice === 'tui') return handleDashboard(['dashboard'], flags, ctx);
   writeError(stderr, `Invalid menu option: "${choice}".`, flags.json);
   return 1;
 }
@@ -808,6 +832,10 @@ export async function runCli(argv, io = {}) {
       stdout.write(`${formatScanHelp()}\n`);
     } else if (command === 'tracker') {
       stdout.write(`${formatTrackerHelp()}\n`);
+    } else if (command === 'ui' || command === 'web') {
+      stdout.write(`${formatUiHelp()}\n`);
+    } else if (command === 'dashboard' || command === 'tui') {
+      stdout.write(`${formatDashboardHelp()}\n`);
     } else {
       stdout.write(`${formatHelp(meta)}\n`);
     }
@@ -828,6 +856,8 @@ export async function runCli(argv, io = {}) {
     runAgent: io.runAgent,
     renderPdf: io.renderPdf,
     mergeTracker: io.mergeTracker,
+    launchApp: io.launchApp,
+    installApp: io.installApp,
   };
 
   if (command === null) {
@@ -864,6 +894,14 @@ export async function runCli(argv, io = {}) {
 
   if (command === 'tracker') {
     return handleTracker(positionals, flags, ctx);
+  }
+
+  if (command === 'ui' || command === 'web') {
+    return handleUi(positionals, flags, ctx);
+  }
+
+  if (command === 'dashboard' || command === 'tui') {
+    return handleDashboard(positionals, flags, ctx);
   }
 
   if (command === 'agent') {
