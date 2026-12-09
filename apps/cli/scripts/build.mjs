@@ -39,6 +39,7 @@ for (const rel of [
   'src/scan.mjs',
   'src/tracker.mjs',
   'src/ui-dashboard.mjs',
+  'src/workflow-inventory.mjs',
   'src/workspace.mjs',
   'scripts/build.mjs',
 ]) {
