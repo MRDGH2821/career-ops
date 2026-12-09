@@ -68,7 +68,7 @@ export const WORKFLOW_FAMILIES = [
     id: 'profile-skills',
     title: 'Profile, portfolio, and skill-strategy workflows',
     issue: 29,
-    status: 'planned',
+    status: 'implemented',
   },
   {
     id: 'interview-offers',
@@ -119,16 +119,16 @@ export const MODE_INVENTORY = [
   { mode: 'gambit', family: 'outreach-apply', status: 'implemented', command: 'career-ops gambit', issue: 28 },
 
   // #29 — Profile, Portfolio & Skill Strategy
-  { mode: 'interview', family: 'profile-skills', status: 'planned', command: 'career-ops profile interview', issue: 29 },
-  { mode: 'master-profile', family: 'profile-skills', status: 'planned', command: 'career-ops profile master', issue: 29 },
-  { mode: 'intake', family: 'profile-skills', status: 'planned', command: 'career-ops profile intake', issue: 29 },
-  { mode: 'add', family: 'profile-skills', status: 'planned', command: 'career-ops profile add', issue: 29 },
-  { mode: 'expand', family: 'profile-skills', status: 'planned', command: 'career-ops profile expand', issue: 29 },
-  { mode: 'training', family: 'profile-skills', status: 'planned', command: 'career-ops training', issue: 29 },
-  { mode: 'project', family: 'profile-skills', status: 'planned', command: 'career-ops project', issue: 29 },
-  { mode: 'ideas', family: 'profile-skills', status: 'planned', command: 'career-ops ideas', issue: 29 },
-  { mode: 'titles', family: 'profile-skills', status: 'planned', command: 'career-ops titles', issue: 29 },
-  { mode: 'upskill', family: 'profile-skills', status: 'planned', command: 'career-ops upskill', issue: 29 },
+  { mode: 'interview', family: 'profile-skills', status: 'implemented', command: 'career-ops profile interview', issue: 29 },
+  { mode: 'master-profile', family: 'profile-skills', status: 'implemented', command: 'career-ops profile master', issue: 29 },
+  { mode: 'intake', family: 'profile-skills', status: 'implemented', command: 'career-ops profile intake', issue: 29 },
+  { mode: 'add', family: 'profile-skills', status: 'implemented', command: 'career-ops profile add', issue: 29 },
+  { mode: 'expand', family: 'profile-skills', status: 'implemented', command: 'career-ops profile expand', issue: 29 },
+  { mode: 'training', family: 'profile-skills', status: 'implemented', command: 'career-ops training', issue: 29 },
+  { mode: 'project', family: 'profile-skills', status: 'implemented', command: 'career-ops project', issue: 29 },
+  { mode: 'ideas', family: 'profile-skills', status: 'implemented', command: 'career-ops ideas', issue: 29 },
+  { mode: 'titles', family: 'profile-skills', status: 'implemented', command: 'career-ops titles', issue: 29 },
+  { mode: 'upskill', family: 'profile-skills', status: 'implemented', command: 'career-ops upskill', issue: 29 },
 
   // #30 — Interview Prep, Company Research & Offer Prep
   { mode: 'deep', family: 'interview-offers', status: 'planned', command: 'career-ops research', issue: 30 },
@@ -257,12 +257,12 @@ export const SCRIPT_INVENTORY = [
   { script: 'prepare:application', status: 'implemented', command: 'career-ops apply prepare', issue: 28 },
   { script: 'application:init', status: 'implemented', command: 'career-ops apply init', issue: 28 },
 
-  // Planned: #29 profile, portfolio & skill strategy
-  { script: 'skill-proof', status: 'planned', command: 'career-ops profile skill-proof', issue: 29 },
-  { script: 'upskill', status: 'planned', command: 'career-ops upskill', issue: 29 },
-  { script: 'career-profile', status: 'planned', command: 'career-ops profile master', issue: 29 },
-  { script: 'add', status: 'planned', command: 'career-ops profile add', issue: 29 },
-  { script: 'manifesto', status: 'planned', command: 'career-ops manifesto', issue: 29 },
+  // Implemented: #29 profile, portfolio & skill strategy
+  { script: 'skill-proof', status: 'implemented', command: 'career-ops profile skill-proof', issue: 29 },
+  { script: 'upskill', status: 'implemented', command: 'career-ops upskill', issue: 29 },
+  { script: 'career-profile', status: 'implemented', command: 'career-ops profile master', issue: 29 },
+  { script: 'add', status: 'implemented', command: 'career-ops profile add', issue: 29 },
+  { script: 'manifesto', status: 'implemented', command: 'career-ops manifesto', issue: 29 },
 
   // Planned: #30 interview prep, research & offer prep
   { script: 'digest', status: 'planned', command: 'career-ops interview digest', issue: 30 },
