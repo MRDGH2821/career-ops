@@ -74,7 +74,7 @@ export const WORKFLOW_FAMILIES = [
     id: 'interview-offers',
     title: 'Interview prep, company research, and offer-prep workflows',
     issue: 30,
-    status: 'planned',
+    status: 'implemented',
   },
   {
     id: 'analytics-lifecycle',
@@ -131,14 +131,14 @@ export const MODE_INVENTORY = [
   { mode: 'upskill', family: 'profile-skills', status: 'implemented', command: 'career-ops upskill', issue: 29 },
 
   // #30 — Interview Prep, Company Research & Offer Prep
-  { mode: 'deep', family: 'interview-offers', status: 'planned', command: 'career-ops research', issue: 30 },
-  { mode: 'interview-prep', family: 'interview-offers', status: 'planned', command: 'career-ops interview prep', issue: 30 },
-  { mode: 'interview/plan', family: 'interview-offers', status: 'planned', command: 'career-ops interview plan', issue: 30 },
-  { mode: 'interview/practice', family: 'interview-offers', status: 'planned', command: 'career-ops interview practice', issue: 30 },
-  { mode: 'interview/debrief', family: 'interview-offers', status: 'planned', command: 'career-ops interview debrief', issue: 30 },
-  { mode: 'interview-redflag', family: 'interview-offers', status: 'planned', command: 'career-ops interview redflag', issue: 30 },
-  { mode: 'ofertas', family: 'interview-offers', status: 'planned', command: 'career-ops compare', issue: 30 },
-  { mode: 'offer-prep', family: 'interview-offers', status: 'planned', command: 'career-ops offer-prep', issue: 30 },
+  { mode: 'deep', family: 'interview-offers', status: 'implemented', command: 'career-ops research', issue: 30 },
+  { mode: 'interview-prep', family: 'interview-offers', status: 'implemented', command: 'career-ops interview prep', issue: 30 },
+  { mode: 'interview/plan', family: 'interview-offers', status: 'implemented', command: 'career-ops interview plan', issue: 30 },
+  { mode: 'interview/practice', family: 'interview-offers', status: 'implemented', command: 'career-ops interview practice', issue: 30 },
+  { mode: 'interview/debrief', family: 'interview-offers', status: 'implemented', command: 'career-ops interview debrief', issue: 30 },
+  { mode: 'interview-redflag', family: 'interview-offers', status: 'implemented', command: 'career-ops interview redflag', issue: 30 },
+  { mode: 'ofertas', family: 'interview-offers', status: 'implemented', command: 'career-ops compare', issue: 30 },
+  { mode: 'offer-prep', family: 'interview-offers', status: 'implemented', command: 'career-ops offer-prep', issue: 30 },
 
   // #31 — Analytics, Calibration, Reply-Watch & Lifecycle
   { mode: 'patterns', family: 'analytics-lifecycle', status: 'planned', command: 'career-ops patterns', issue: 31 },
@@ -264,12 +264,12 @@ export const SCRIPT_INVENTORY = [
   { script: 'add', status: 'implemented', command: 'career-ops profile add', issue: 29 },
   { script: 'manifesto', status: 'implemented', command: 'career-ops manifesto', issue: 29 },
 
-  // Planned: #30 interview prep, research & offer prep
-  { script: 'digest', status: 'planned', command: 'career-ops interview digest', issue: 30 },
-  { script: 'role-clarity', status: 'planned', command: 'career-ops research clarity', issue: 30 },
-  { script: 'ics-interview', status: 'planned', command: 'career-ops interview ics', issue: 30 },
-  { script: 'panelist-roles', status: 'planned', command: 'career-ops interview panelists', issue: 30 },
-  { script: 'plan-ics', status: 'planned', command: 'career-ops interview plan --ics', issue: 30 },
+  // #30 interview prep, research & offer prep
+  { script: 'digest', status: 'implemented', command: 'career-ops interview digest', issue: 30 },
+  { script: 'role-clarity', status: 'implemented', command: 'career-ops research clarity', issue: 30 },
+  { script: 'ics-interview', status: 'implemented', command: 'career-ops interview ics', issue: 30 },
+  { script: 'panelist-roles', status: 'implemented', command: 'career-ops interview panelists', issue: 30 },
+  { script: 'plan-ics', status: 'implemented', command: 'career-ops interview plan --ics', issue: 30 },
 
   // Planned: #31 analytics, calibration, reply-watch & lifecycle
   { script: 'verify', status: 'planned', command: 'career-ops tracker verify', issue: 31 },
