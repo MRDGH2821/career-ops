@@ -5,15 +5,27 @@ import http from "node:http";
 import { createRequire } from "node:module";
 import net from "node:net";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { getCareerOpsRoot } from "../path-resolver.mjs";
-import { isWildcardAddress, planNextRun } from "../web/src/lib/bind-host.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, "..");
-const webDir = path.join(rootDir, "web");
+const webDir = process.env.CAREER_OPS_WEB_DIR?.trim()
+  ? path.resolve(process.env.CAREER_OPS_WEB_DIR.trim())
+  : path.join(rootDir, "web");
+
+const bindHostCandidates = [
+  path.join(webDir, "src", "lib", "bind-host.mjs"),
+  path.join(rootDir, "web", "src", "lib", "bind-host.mjs"),
+];
+const bindHostPath = bindHostCandidates.find((p) => fs.existsSync(p));
+if (!bindHostPath) {
+  console.error(`\x1b[31mError:\x1b[0m bind-host.mjs not found in ${webDir} or ${rootDir}.`);
+  process.exit(1);
+}
+const { isWildcardAddress, planNextRun } = await import(pathToFileURL(bindHostPath).href);
 
 // Port and host validation helpers
 function parsePort(val) {
@@ -221,6 +233,7 @@ const childEnv = {
   PORT: String(port),
   HOSTNAME: bindHost,
   CAREER_OPS_ROOT: dataRoot,
+  CAREER_OPS_CODE_ROOT: process.env.CAREER_OPS_CODE_ROOT?.trim() || rootDir,
 };
 
 // Spawn Next.js server directly via node executable (no shell parsing, avoiding shell escaping issues)

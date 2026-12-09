@@ -421,3 +421,27 @@ test("the bypass check actually fires", () => {
   assert.equal(CALLS_NEXT_DIRECTLY.test("rm -rf .next && next start -H 0.0.0.0"), true);
   assert.equal(CALLS_NEXT_DIRECTLY.test("node server.mjs dev"), false);
 });
+
+test("server.mjs resolves generate-pdf.mjs via CAREER_OPS_CODE_ROOT when web lives outside core", () => {
+  const coreRoot = mkdtempSync(join(tmpdir(), "career-ops-core-"));
+  const marker = join(coreRoot, "painter-ran.json");
+  writeFileSync(
+    join(coreRoot, "generate-pdf.mjs"),
+    `import { writeFileSync } from "node:fs";\nwriteFileSync(${JSON.stringify(marker)}, JSON.stringify(process.argv.slice(2)));\n`,
+  );
+  try {
+    const out = launch({
+      env: { CAREER_OPS_CODE_ROOT: coreRoot },
+      body: `import { existsSync } from "node:fs";
+for (let i = 0; i < 40 && !existsSync(${JSON.stringify(marker)}); i++) {
+  await new Promise((r) => setTimeout(r, 50));
+}
+console.log(JSON.stringify(process.argv.slice(2)));`,
+    });
+    assert.equal(out.status, 0);
+    const painterArgs = JSON.parse(readFileSync(marker, "utf8"));
+    assert.deepEqual(painterArgs, ["--pdf-server"]);
+  } finally {
+    rmSync(coreRoot, { recursive: true, force: true });
+  }
+});

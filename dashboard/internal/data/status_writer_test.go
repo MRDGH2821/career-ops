@@ -371,3 +371,39 @@ func TestDashboardStatusDetachesJDArchive(t *testing.T) {
 		t.Fatalf("status writer must pass --detach-jd-archive, got %s", argv)
 	}
 }
+
+func TestCheckoutScriptPathResolvesExplicitCoreEnv(t *testing.T) {
+	for _, envName := range []string{"CAREER_OPS_CODE_ROOT", "CAREER_OPS_RUNTIME_DIR"} {
+		t.Run(envName, func(t *testing.T) {
+			coreDir := t.TempDir()
+			unrelatedCwd := t.TempDir()
+			writeStatusTarget(t, filepath.Join(coreDir, "path-resolver.mjs"), "")
+			writeStatusTarget(t, filepath.Join(coreDir, "set-status.mjs"), "")
+			t.Setenv("CAREER_OPS_CODE_ROOT", "")
+			t.Setenv("CAREER_OPS_RUNTIME_DIR", "")
+			t.Setenv(envName, coreDir)
+
+			prev, err := os.Getwd()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Chdir(unrelatedCwd); err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() {
+				if err := os.Chdir(prev); err != nil {
+					t.Error(err)
+				}
+			})
+
+			got, err := CheckoutScriptPath("set-status.mjs")
+			if err != nil {
+				t.Fatalf("CheckoutScriptPath failed: %v", err)
+			}
+			want := filepath.Join(coreDir, "set-status.mjs")
+			if got != want {
+				t.Fatalf("got %s, want %s", got, want)
+			}
+		})
+	}
+}
