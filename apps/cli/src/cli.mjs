@@ -9,6 +9,7 @@ import {
   resolveActiveAgent,
 } from './agent.mjs';
 import { writeCliConfig } from './config.mjs';
+import { formatCoverHelp, formatCvHelp, handleCover, handleCv } from './cv.mjs';
 import { checkOptionalDependencies } from './deps.mjs';
 import { handleEvaluate } from './evaluate.mjs';
 import { createWorkspace } from './init.mjs';
@@ -50,6 +51,8 @@ function formatHelp(meta) {
     '  init [path]           Create a new workspace, select an agent, set CV & job targets, check deps',
     '  open [path]           Select an existing workspace, inspect paths, optionally back up, and remember it',
     '  evaluate [url]        Evaluate one role end to end (report, tailored CV, tracker update)',
+    '  cv <subcommand>       Generate, tailor, verify, and manage CVs (pdf, ats, text, latex, verify, ...)',
+    '  cover [input]         Draft or render a tailored cover letter',
     '  scan [target]         Run configured portal or ATS scans against the active workspace',
     '  tracker [action]      Query, find, inspect, and update applications in the active tracker',
     '  skill [list|run]      List or run a coding-agent skill mode with the active workspace',
@@ -148,7 +151,62 @@ const TRACKER_VALUE_OPTIONS = [
   ['--num', 'trackerNum'],
 ];
 
-const VALUE_OPTIONS = new Map([...CORE_VALUE_OPTIONS, ...SCAN_VALUE_OPTIONS, ...TRACKER_VALUE_OPTIONS]);
+const CV_VALUE_OPTIONS = [
+  ['--format', 'format'],
+  ['--country', 'country'],
+  ['--kind', 'kind'],
+  ['--max-pages', 'maxPages'],
+  ['--allow-ask', 'allowAsk'],
+  ['--upload-role', 'uploadRole'],
+  ['--batch', 'batch'],
+  ['--template', 'template'],
+  ['--source', 'source'],
+  ['--keywords', 'keywords'],
+  ['--min-score', 'minScore'],
+  ['--jd-text', 'jdText'],
+  ['--payload', 'payload'],
+  ['--out', 'out'],
+  ['--model', 'model'],
+  ['--key', 'key'],
+  ['--date', 'date'],
+];
+
+const VALUE_OPTIONS = new Map([
+  ...CORE_VALUE_OPTIONS,
+  ...SCAN_VALUE_OPTIONS,
+  ...TRACKER_VALUE_OPTIONS,
+  ...CV_VALUE_OPTIONS,
+]);
+
+const CV_VALUE_FLAGS = new Set([
+  ...CV_VALUE_OPTIONS.map(([flag]) => flag),
+  '--cv',
+  '--report',
+  '--role',
+]);
+
+const CV_BOOLEAN_FLAGS = new Set([
+  '--hm-audit',
+  '--ats',
+  '--facts',
+  '--structure',
+  '--titles',
+  '--all',
+  '--links',
+  '--strict',
+  '--self-test',
+  '--summary',
+  '--compile-only',
+  '--skip-fact-check',
+  '--strict-fact-check',
+  '--allow-reorder',
+  '--allow-nonchronological',
+  '--strict-pages',
+  '--upload-copy',
+  '--missing',
+  '--dry-run',
+  '--force',
+]);
 
 const SCAN_BOOLEAN_FLAGS = new Set([
   '--dry-run',
@@ -186,6 +244,7 @@ function parseArgs(argv) {
   const positionals = [];
   const scanArgs = [];
   const trackerArgs = [];
+  const cvArgs = [];
   const flags = {
     help: false,
     version: false,
@@ -208,6 +267,14 @@ function parseArgs(argv) {
     noOpen: false,
     install: false,
     dryRun: false,
+    hmAudit: false,
+    ats: false,
+    facts: false,
+    structure: false,
+    titles: false,
+    jdText: null,
+    payload: null,
+    report: null,
     port: null,
     host: null,
     lang: null,
@@ -218,6 +285,7 @@ function parseArgs(argv) {
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
+    const isCvCommand = positionals[0] === 'cv' || positionals[0] === 'cover';
     if (arg === '-h' || arg === '--help') {
       flags.help = true;
     } else if (arg === '-v' || arg === '--version') {
@@ -229,6 +297,7 @@ function parseArgs(argv) {
     } else if (arg === '--force') {
       flags.force = true;
       trackerArgs.push(arg);
+      cvArgs.push(arg);
     } else if (arg === '--backup') {
       flags.backup = true;
     } else if (arg === '--no-backup') {
@@ -239,6 +308,14 @@ function parseArgs(argv) {
       flags.noOpen = true;
     } else if (arg === '--install') {
       flags.install = true;
+    } else if (isCvCommand && CV_BOOLEAN_FLAGS.has(arg)) {
+      if (arg === '--dry-run') flags.dryRun = true;
+      if (arg === '--hm-audit') flags.hmAudit = true;
+      if (arg === '--ats') flags.ats = true;
+      if (arg === '--facts') flags.facts = true;
+      if (arg === '--structure') flags.structure = true;
+      if (arg === '--titles') flags.titles = true;
+      cvArgs.push(arg);
     } else if (SCAN_BOOLEAN_FLAGS.has(arg) || TRACKER_BOOLEAN_FLAGS.has(arg)) {
       if (arg === '--dry-run') flags.dryRun = true;
       if (SCAN_BOOLEAN_FLAGS.has(arg)) scanArgs.push(arg);
@@ -280,6 +357,9 @@ function parseArgs(argv) {
         if (TRACKER_VALUE_FLAGS.has(arg)) {
           trackerArgs.push(arg, next);
         }
+        if (CV_VALUE_FLAGS.has(arg)) {
+          cvArgs.push(arg, next);
+        }
         i += 1;
       }
     } else if (arg.startsWith('--') && arg.includes('=')) {
@@ -308,15 +388,18 @@ function parseArgs(argv) {
         if (TRACKER_VALUE_FLAGS.has(optName)) {
           trackerArgs.push(arg);
         }
+        if (CV_VALUE_FLAGS.has(optName)) {
+          cvArgs.push(arg);
+        }
       }
-    } else if (arg.startsWith('-') && error === null) {
+    } else if (arg !== '-' && arg.startsWith('-') && error === null) {
       error = `Unknown option: ${arg}`;
-    } else if (!arg.startsWith('-')) {
+    } else if (arg === '-' || !arg.startsWith('-')) {
       positionals.push(arg);
     }
   }
 
-  return { positionals, flags, scanArgs, trackerArgs, error };
+  return { positionals, flags, scanArgs, trackerArgs, cvArgs, error };
 }
 
 function writeError(stderr, message, json) {
@@ -838,6 +921,10 @@ export async function runCli(argv, io = {}) {
   if (flags.help || command === 'help') {
     if (command === 'scan') {
       stdout.write(`${formatScanHelp()}\n`);
+    } else if (command === 'cv') {
+      stdout.write(`${formatCvHelp()}\n`);
+    } else if (command === 'cover') {
+      stdout.write(`${formatCoverHelp()}\n`);
     } else if (command === 'tracker') {
       stdout.write(`${formatTrackerHelp()}\n`);
     } else if (command === 'skill') {
@@ -863,8 +950,10 @@ export async function runCli(argv, io = {}) {
     promptFn,
     scanArgs: parsed.scanArgs,
     trackerArgs: parsed.trackerArgs,
+    cvArgs: parsed.cvArgs,
     runScan: io.runScan,
     runTrackerScript: io.runTrackerScript,
+    runCvScript: io.runCvScript,
     runPluginScript: io.runPluginScript,
     runSkillAgent: io.runSkillAgent,
     runAgent: io.runAgent,
@@ -900,6 +989,14 @@ export async function runCli(argv, io = {}) {
 
   if (command === 'evaluate' || command === 'eval') {
     return handleEvaluate(positionals, flags, ctx);
+  }
+
+  if (command === 'cv') {
+    return handleCv(positionals, flags, ctx);
+  }
+
+  if (command === 'cover') {
+    return handleCover(positionals, flags, ctx);
   }
 
   if (command === 'scan') {
