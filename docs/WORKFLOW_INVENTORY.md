@@ -22,7 +22,7 @@ The machine-checkable source of truth lives in [apps/cli/src/workflow-inventory.
 | `pipeline-discovery` | Inbox/pipeline processing, capture, triage, batch, and portal discovery | Implemented | #27 |
 | `outreach-apply` | Application assistant, draft-only emails/proposals, outreach, and gambit | Implemented | #28 |
 | `profile-skills` | Profile onboarding/intake, portfolio additions, upskilling, and ideas | Implemented | #29 |
-| `interview-offers` | Company research, interview prep/practice/debrief, red flags, and offers | Planned | #30 |
+| `interview-offers` | Company research, interview prep/practice/debrief, red flags, and offers | Implemented | #30 |
 | `analytics-lifecycle` | Patterns, calibration, follow-up, reply-watch, outcome, retro, privacy, backup | Planned | #31 |
 
 ## Mode Mapping
@@ -64,14 +64,14 @@ The machine-checkable source of truth lives in [apps/cli/src/workflow-inventory.
 | `ideas` | — | `career-ops ideas` | `profile-skills` | Implemented | #29 |
 | `titles` | — | `career-ops titles` | `profile-skills` | Implemented | #29 |
 | `upskill` | — | `career-ops upskill` | `profile-skills` | Implemented | #29 |
-| `deep` | — | `career-ops research` | `interview-offers` | Planned | #30 |
-| `interview-prep` | — | `career-ops interview prep` | `interview-offers` | Planned | #30 |
-| `interview/plan` | — | `career-ops interview plan` | `interview-offers` | Planned | #30 |
-| `interview/practice` | — | `career-ops interview practice` | `interview-offers` | Planned | #30 |
-| `interview/debrief` | — | `career-ops interview debrief` | `interview-offers` | Planned | #30 |
-| `interview-redflag` | — | `career-ops interview redflag` | `interview-offers` | Planned | #30 |
-| `ofertas` | — | `career-ops compare` | `interview-offers` | Planned | #30 |
-| `offer-prep` | — | `career-ops offer-prep` | `interview-offers` | Planned | #30 |
+| `deep` | — | `career-ops research` | `interview-offers` | Implemented | #30 |
+| `interview-prep` | — | `career-ops interview prep` | `interview-offers` | Implemented | #30 |
+| `interview/plan` | — | `career-ops interview plan` | `interview-offers` | Implemented | #30 |
+| `interview/practice` | — | `career-ops interview practice` | `interview-offers` | Implemented | #30 |
+| `interview/debrief` | — | `career-ops interview debrief` | `interview-offers` | Implemented | #30 |
+| `interview-redflag` | — | `career-ops interview redflag` | `interview-offers` | Implemented | #30 |
+| `ofertas` | — | `career-ops compare` | `interview-offers` | Implemented | #30 |
+| `offer-prep` | — | `career-ops offer-prep` | `interview-offers` | Implemented | #30 |
 | `patterns` | — | `career-ops patterns` | `analytics-lifecycle` | Planned | #31 |
 | `calibrate` | — | `career-ops calibrate` | `analytics-lifecycle` | Planned | #31 |
 | `followup` | — | `career-ops followup` | `analytics-lifecycle` | Planned | #31 |
