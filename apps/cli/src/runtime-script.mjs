@@ -51,12 +51,13 @@ export function buildWorkspaceChildEnv(env, active) {
  * @param {{ scriptPath: string, args: string[], cwd: string, env: NodeJS.ProcessEnv }} opts
  * @returns {{ status: number, stdout: string, stderr: string }}
  */
-export function runRuntimeScript({ scriptPath, args, cwd, env }) {
+export function runRuntimeScript({ scriptPath, args, cwd, env, interactive = false }) {
   const res = spawnSync(process.execPath, [scriptPath, ...args], {
     cwd,
     env,
     encoding: 'utf8',
     maxBuffer: 32 * 1024 * 1024,
+    ...(interactive ? { stdio: 'inherit' } : {}),
   });
   if (res.error) {
     return {
@@ -70,6 +71,202 @@ export function runRuntimeScript({ scriptPath, args, cwd, env }) {
     stdout: String(res.stdout || ''),
     stderr: String(res.stderr || ''),
   };
+}
+
+function parseJsonPayload(text) {
+  const trimmed = String(text || '').trim();
+  if (!trimmed) return null;
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    const lines = trimmed.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    for (let i = lines.length - 1; i >= 0; i -= 1) {
+      try {
+        return JSON.parse(lines[i]);
+      } catch {
+        // continue scanning backwards
+      }
+    }
+    return null;
+  }
+}
+
+/**
+ * Execute a workspace-anchored runtime script and format text or JSON output.
+ *
+ * jsonMode:
+ * - 'native-json': passes `--json` when flags.json is true; optionally passes `--summary` when !flags.json (if summaryFlagWhenText)
+ * - 'json-default': passes `--summary` when !flags.json; parses JSON without passing `--json`
+ * - 'text-only': never passes `--json`; wraps stdout in JSON when flags.json is true
+ *
+ * @param {{
+ *   command: string,
+ *   action?: string,
+ *   scriptName: string,
+ *   args?: string[],
+ *   flags: Record<string, any>,
+ *   ctx: Record<string, any>,
+ *   jsonMode?: 'native-json' | 'json-default' | 'text-only',
+ *   summaryFlagWhenText?: boolean,
+ *   interactive?: boolean,
+ *   runner?: Function,
+ * }} opts
+ * @returns {Promise<number>}
+ */
+export async function executeWorkspaceScript(opts) {
+  if (opts && typeof opts.scriptFile === 'string' && opts.scriptFile.length > 0) {
+    return executeWorkspaceScriptByFile(opts);
+  }
+  return executeWorkspaceScriptByName(opts);
+}
+
+async function executeWorkspaceScriptByName(opts) {
+  const {
+    command,
+    action = null,
+    scriptName,
+    args = [],
+    flags,
+    ctx,
+    jsonMode = 'text-only',
+    summaryFlagWhenText = false,
+    interactive = false,
+    runner = ctx.runScript ?? runRuntimeScript,
+  } = opts;
+  const { cwd, env, stdout, stderr } = ctx;
+
+  let runtimeRoot;
+  try {
+    runtimeRoot = resolveRuntimeRoot(env, scriptName);
+  } catch (err) {
+    return emitScriptError(stderr, err.message, flags.json);
+  }
+
+  const scriptPath = join(runtimeRoot, scriptName);
+  if (!existsSync(scriptPath)) {
+    return emitScriptError(stderr, `Runtime script not found: ${scriptPath}`, flags.json);
+  }
+
+  let active;
+  try {
+    active = resolveActiveWorkspace(cwd, env, flags.workspace);
+  } catch (err) {
+    return emitScriptError(stderr, err.message, flags.json);
+  }
+
+  if (!active.workspace.exists) {
+    return emitScriptError(
+      stderr,
+      'No active workspace configured. Run "career-ops init <path>" or pass "--workspace <path>".',
+      flags.json,
+    );
+  }
+
+  const childEnv = {
+    ...buildWorkspaceChildEnv(env, active),
+    CAREER_OPS_RUNTIME_DIR: runtimeRoot,
+  };
+
+  const childArgs = [...args];
+  if (jsonMode === 'native-json') {
+    if (flags.json && !childArgs.includes('--json')) {
+      childArgs.push('--json');
+    } else if (!flags.json && summaryFlagWhenText && !childArgs.includes('--summary')) {
+      childArgs.push('--summary');
+    }
+  } else if (jsonMode === 'json-default') {
+    if (!flags.json && !childArgs.includes('--summary')) {
+      childArgs.push('--summary');
+    }
+  }
+
+  const result = await runner({
+    command,
+    action,
+    scriptPath,
+    args: childArgs,
+    cwd: active.workspace.path,
+    env: childEnv,
+    interactive: Boolean(interactive && !flags.json),
+  });
+
+  const exitCode = typeof result.status === 'number' ? result.status : 1;
+  const stdoutText = String(result.stdout || '');
+  const stderrText = String(result.stderr || '');
+
+  if (!flags.json) {
+    if (stdoutText) stdout.write(stdoutText);
+    if (stderrText) stderr.write(stderrText);
+    return exitCode;
+  }
+
+  const workspaceInfo = {
+    path: active.workspace.path,
+    source: active.workspace.source,
+  };
+  const resolvedPaths = {
+    tracker: active.resolved.tracker,
+    dataRoot: active.resolved.dataRoot,
+    reportsDir: active.resolved.reportsDir,
+    profile: active.resolved.profile,
+  };
+
+  if (jsonMode === 'native-json' || jsonMode === 'json-default') {
+    const parsed = parseJsonPayload(stdoutText);
+    if (parsed !== null) {
+      if (exitCode === 0) {
+        stdout.write(`${JSON.stringify({
+          ok: true,
+          command,
+          ...(action ? { action } : {}),
+          exitCode: 0,
+          workspace: workspaceInfo,
+          resolved: resolvedPaths,
+          ...(Array.isArray(parsed) ? { count: parsed.length } : {}),
+          data: parsed,
+        }, null, 2)}\n`);
+        return 0;
+      }
+      const message = (!Array.isArray(parsed) && parsed.error)
+        || stderrText.trim()
+        || `${command}${action ? ` ${action}` : ''} failed with exit status ${exitCode}`;
+      return emitScriptJsonFailure(stderr, {
+        command,
+        ...(action ? { action } : {}),
+        exitCode,
+        error: message,
+        workspace: workspaceInfo,
+        resolved: resolvedPaths,
+        data: parsed,
+      });
+    }
+  }
+
+  if (exitCode === 0) {
+    stdout.write(`${JSON.stringify({
+      ok: true,
+      command,
+      ...(action ? { action } : {}),
+      exitCode: 0,
+      workspace: workspaceInfo,
+      resolved: resolvedPaths,
+      output: stdoutText.trim(),
+      ...(stderrText.trim() ? { warnings: stderrText.trim() } : {}),
+    }, null, 2)}\n`);
+    return 0;
+  }
+
+  const message = stderrText.trim()
+    || stdoutText.trim()
+    || `${command}${action ? ` ${action}` : ''} failed with exit status ${exitCode}`;
+  return emitScriptJsonFailure(stderr, {
+    command,
+    ...(action ? { action } : {}),
+    exitCode,
+    error: message,
+    workspace: workspaceInfo,
+    resolved: resolvedPaths,
+  });
 }
 
 /**
@@ -147,7 +344,7 @@ export function parseScriptJson(text) {
  * }} opts
  * @returns {Promise<number>}
  */
-export async function executeWorkspaceScript(opts) {
+async function executeWorkspaceScriptByFile(opts) {
   const {
     command,
     action,

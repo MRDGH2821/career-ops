@@ -80,7 +80,7 @@ export const WORKFLOW_FAMILIES = [
     id: 'analytics-lifecycle',
     title: 'Analytics, calibration, reply-watch, and lifecycle workflows',
     issue: 31,
-    status: 'planned',
+    status: 'implemented',
   },
 ];
 
@@ -141,13 +141,13 @@ export const MODE_INVENTORY = [
   { mode: 'offer-prep', family: 'interview-offers', status: 'implemented', command: 'career-ops offer-prep', issue: 30 },
 
   // #31 — Analytics, Calibration, Reply-Watch & Lifecycle
-  { mode: 'patterns', family: 'analytics-lifecycle', status: 'planned', command: 'career-ops patterns', issue: 31 },
-  { mode: 'calibrate', family: 'analytics-lifecycle', status: 'planned', command: 'career-ops calibrate', issue: 31 },
-  { mode: 'followup', family: 'analytics-lifecycle', status: 'planned', command: 'career-ops followup', issue: 31 },
-  { mode: 'reply-watch', family: 'analytics-lifecycle', status: 'planned', command: 'career-ops reply-watch', issue: 31 },
-  { mode: 'outcome', family: 'analytics-lifecycle', status: 'planned', command: 'career-ops outcome', issue: 31 },
-  { mode: 'retro', family: 'analytics-lifecycle', status: 'planned', command: 'career-ops retro', issue: 31 },
-  { mode: 'regional/eu-swe', aliases: ['eu-swe'], family: 'analytics-lifecycle', status: 'planned', command: 'career-ops regional eu-swe', issue: 31 },
+  { mode: 'patterns', family: 'analytics-lifecycle', status: 'implemented', command: 'career-ops patterns', issue: 31 },
+  { mode: 'calibrate', family: 'analytics-lifecycle', status: 'implemented', command: 'career-ops calibrate', issue: 31 },
+  { mode: 'followup', family: 'analytics-lifecycle', status: 'implemented', command: 'career-ops followup', issue: 31 },
+  { mode: 'reply-watch', family: 'analytics-lifecycle', status: 'implemented', command: 'career-ops reply-watch', issue: 31 },
+  { mode: 'outcome', family: 'analytics-lifecycle', status: 'implemented', command: 'career-ops outcome', issue: 31 },
+  { mode: 'retro', family: 'analytics-lifecycle', status: 'implemented', command: 'career-ops retro', issue: 31 },
+  { mode: 'regional/eu-swe', aliases: ['eu-swe'], family: 'analytics-lifecycle', status: 'implemented', command: 'career-ops regional eu-swe', issue: 31 },
 ];
 
 export const MARKET_MODE_SETS = [
@@ -271,24 +271,24 @@ export const SCRIPT_INVENTORY = [
   { script: 'panelist-roles', status: 'implemented', command: 'career-ops interview panelists', issue: 30 },
   { script: 'plan-ics', status: 'implemented', command: 'career-ops interview plan --ics', issue: 30 },
 
-  // Planned: #31 analytics, calibration, reply-watch & lifecycle
-  { script: 'verify', status: 'planned', command: 'career-ops tracker verify', issue: 31 },
-  { script: 'patterns', status: 'planned', command: 'career-ops patterns', issue: 31 },
-  { script: 'calibrate', status: 'planned', command: 'career-ops calibrate', issue: 31 },
-  { script: 'interview-jd-terms', status: 'planned', command: 'career-ops portals interview-jd-terms', issue: 31 },
-  { script: 'freshness', status: 'planned', command: 'career-ops tracker freshness', issue: 31 },
-  { script: 'jd-archive', status: 'planned', command: 'career-ops tracker jd-archive', issue: 31 },
-  { script: 'rejection-latency', status: 'planned', command: 'career-ops tracker rejection-latency', issue: 31 },
-  { script: 'closing-soon', status: 'planned', command: 'career-ops tracker closing-soon', issue: 31 },
-  { script: 'close-stale', status: 'planned', command: 'career-ops tracker close-stale', issue: 31 },
-  { script: 'import-tracker', status: 'planned', command: 'career-ops tracker import', issue: 31 },
-  { script: 'reeval-candidates', status: 'planned', command: 'career-ops tracker reeval', issue: 31 },
-  { script: 'invite-match', status: 'planned', command: 'career-ops reply-watch invite-match', issue: 31 },
-  { script: 'paste-reply', status: 'planned', command: 'career-ops reply-watch paste', issue: 31 },
-  { script: 'pii:scrub', status: 'planned', command: 'career-ops privacy scrub', issue: 31 },
-  { script: 'pii:restore', status: 'planned', command: 'career-ops privacy restore', issue: 31 },
-  { script: 'pii:status', status: 'planned', command: 'career-ops privacy status', issue: 31 },
-  { script: 'privacy:status', status: 'planned', command: 'career-ops privacy status', issue: 31 },
+  // Implemented: #31 analytics, calibration, reply-watch & lifecycle
+  { script: 'verify', status: 'implemented', command: 'career-ops tracker verify', issue: 31 },
+  { script: 'patterns', status: 'implemented', command: 'career-ops patterns', issue: 31 },
+  { script: 'calibrate', status: 'implemented', command: 'career-ops calibrate', issue: 31 },
+  { script: 'interview-jd-terms', status: 'implemented', command: 'career-ops tracker interview-jd-terms', issue: 31 },
+  { script: 'freshness', status: 'implemented', command: 'career-ops tracker freshness', issue: 31 },
+  { script: 'jd-archive', status: 'implemented', command: 'career-ops tracker jd-archive', issue: 31 },
+  { script: 'rejection-latency', status: 'implemented', command: 'career-ops tracker rejection-latency', issue: 31 },
+  { script: 'closing-soon', status: 'implemented', command: 'career-ops tracker closing-soon', issue: 31 },
+  { script: 'close-stale', status: 'implemented', command: 'career-ops tracker close-stale', issue: 31 },
+  { script: 'import-tracker', status: 'implemented', command: 'career-ops tracker import', issue: 31 },
+  { script: 'reeval-candidates', status: 'implemented', command: 'career-ops tracker reeval', issue: 31 },
+  { script: 'invite-match', status: 'implemented', command: 'career-ops reply-watch invite-match', issue: 31 },
+  { script: 'paste-reply', status: 'implemented', command: 'career-ops reply-watch paste', issue: 31 },
+  { script: 'pii:scrub', status: 'implemented', command: 'career-ops privacy scrub', issue: 31 },
+  { script: 'pii:restore', status: 'implemented', command: 'career-ops privacy restore', issue: 31 },
+  { script: 'pii:status', status: 'implemented', command: 'career-ops privacy status', issue: 31 },
+  { script: 'privacy:status', status: 'implemented', command: 'career-ops privacy status', issue: 31 },
 ];
 
 export function getWorkflowCoverageSummary() {

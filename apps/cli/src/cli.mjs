@@ -11,6 +11,12 @@ import {
 import { formatBatchHelp, handleBatch } from './batch.mjs';
 import { formatCaptureHelp, handleCapture } from './capture.mjs';
 import { writeCliConfig } from './config.mjs';
+import {
+  formatCalibrateHelp,
+  formatPatternsHelp,
+  handleCalibrate,
+  handlePatterns,
+} from './analytics.mjs';
 import { formatCoverHelp, formatCvHelp, handleCover, handleCv } from './cv.mjs';
 import { checkOptionalDependencies } from './deps.mjs';
 import { formatDiscoverHelp, handleDiscover } from './discover.mjs';
@@ -29,6 +35,18 @@ import {
   handleOfferPrep,
   handleResearch,
 } from './interview-offers.mjs';
+import {
+  formatFollowupHelp,
+  formatOutcomeHelp,
+  formatRegionalHelp,
+  formatReplyWatchHelp,
+  formatRetroHelp,
+  handleFollowup,
+  handleOutcome,
+  handleRegional,
+  handleReplyWatch,
+  handleRetro,
+} from './lifecycle.mjs';
 import { formatLivenessHelp, handleLiveness } from './liveness.mjs';
 import {
   formatEmailHelp,
@@ -43,6 +61,12 @@ import {
 import { formatPipelineHelp, handlePipeline } from './pipeline.mjs';
 import { formatPluginsHelp, handlePlugins } from './plugins.mjs';
 import { formatPortalsHelp, handlePortals } from './portals.mjs';
+import {
+  formatBackupHelp,
+  formatPrivacyHelp,
+  handleBackup,
+  handlePrivacy,
+} from './privacy-backup.mjs';
 import { formatProfileHelp, handleProfile } from './profile.mjs';
 import { formatScanHelp, handleScan } from './scan.mjs';
 import { formatSkillHelp, handleSkill } from './skill.mjs';
@@ -128,6 +152,15 @@ function formatHelp(meta) {
     '  upskill [action]      Analyze skill gaps from tracker/reports or a single JD',
     '  manifesto             Read the CareerOps Manifesto and open the signing page',
     '  community-asks <act>  Manage local community-ask prompts (next, open, status, off)',
+    '  patterns [action]     Analyze rejection/interview patterns, velocity, latency, and company history',
+    '  calibrate [action]    Check whether evaluation scores predict real interview/offer outcomes',
+    '  followup [action]     Track follow-up cadence and seed follow-up schedules',
+    '  reply-watch [action]  Classify employer replies, paste emails, and match interview invites',
+    '  outcome <sel> <type>  Record application outcome, archive artifacts, and update tracker',
+    '  retro [check|apply]   Review session lessons into confirmed rule edits',
+    '  regional <region>     Run regional application calibration (e.g. eu-swe)',
+    '  privacy <action>      Inspect privacy guard status and scrub/restore workspace PII',
+    '  backup [options]      Back up the active workspace with contact-sync safeguards',
     '  skill [list|run]      List or run a coding-agent skill mode with the active workspace',
     '  plugins [action]      Discover, enable, install, and run plugins against the active workspace',
     '  ui [options]          Launch the local web UI against the active workspace',
@@ -233,6 +266,17 @@ const TRACKER_VALUE_OPTIONS = [
   ['--expect-row', 'trackerExpectRow'],
   ['--expect-status', 'trackerExpectStatus'],
   ['--num', 'trackerNum'],
+  ['--days', 'days'],
+  ['--today', 'today'],
+  ['--max-age-months', 'maxAgeMonths'],
+  ['--threshold', 'threshold'],
+  ['--silence-window', 'silenceWindow'],
+  ['--top', 'top'],
+  ['--tracker', 'trackerPath'],
+  ['--within', 'within'],
+  ['--jds', 'jds'],
+  ['--clash-min', 'clashMin'],
+  ['--interviews', 'interviews'],
 ];
 
 const CV_VALUE_OPTIONS = [
@@ -328,6 +372,34 @@ const INTERVIEW_OFFERS_VALUE_OPTIONS = [
   ['--story-bank', 'storyBank'],
 ];
 
+const EXTRA_VALUE_OPTIONS = [
+  ['--min-threshold', 'minThreshold'],
+  ['--min-vendor-n', 'minVendorN'],
+  ['--min-family-n', 'minFamilyN'],
+  ['--min-band-n', 'minBandN'],
+  ['--benchmarks', 'benchmarks'],
+  ['--applied-days', 'appliedDays'],
+  ['--date', 'date'],
+  ['--file', 'file'],
+  ['--stage', 'stage'],
+  ['--feedback', 'feedback'],
+  ['--cover', 'cover'],
+  ['--anonymity', 'anonymity'],
+  ['--story', 'story'],
+  ['--weeks', 'weeks'],
+  ['--feature', 'feature'],
+  ['--root', 'root'],
+  ['--accept', 'accept'],
+  ['--reject', 'reject'],
+  ['--reply', 'reply'],
+  ['--reply-file', 'replyFile'],
+  ['--dest', 'dest'],
+  ['--provider', 'provider'],
+  ['--account', 'account'],
+  ['--folder', 'folder'],
+  ['--claude-memory-dir', 'claudeMemoryDir'],
+];
+
 const VALUE_OPTIONS = new Map([
   ...CORE_VALUE_OPTIONS,
   ...SCAN_VALUE_OPTIONS,
@@ -336,6 +408,7 @@ const VALUE_OPTIONS = new Map([
   ...PASSTHROUGH_VALUE_OPTIONS,
   ...PROFILE_STRATEGY_VALUE_OPTIONS,
   ...INTERVIEW_OFFERS_VALUE_OPTIONS,
+  ...EXTRA_VALUE_OPTIONS,
 ]);
 
 const CV_VALUE_FLAGS = new Set([
@@ -394,6 +467,31 @@ const TRACKER_BOOLEAN_FLAGS = new Set([
   '--repair-status-log',
   '--repair-followup',
   '--detach-jd-archive',
+  '--summary',
+  '--day-first',
+  '--no-hints',
+  '--prune',
+  '--no-tracker',
+  '--include-stale',
+  '--emit-signal',
+  '--clashes',
+]);
+
+const EXTRA_BOOLEAN_FLAGS = new Map([
+  ['--summary', 'summary'],
+  ['--overdue-only', 'overdueOnly'],
+  ['--backfill', 'backfill'],
+  ['--apply', 'apply'],
+  ['--no-clarification-draft', 'noClarificationDraft'],
+  ['--clean-output', 'cleanOutput'],
+  ['--open', 'openFlag'],
+  ['--mark', 'mark'],
+  ['--include-contacts', 'includeContacts'],
+  ['--allow-synced-contacts', 'allowSyncedContacts'],
+  ['--include-claude-memory', 'includeClaudeMemory'],
+  ['--quiet', 'quiet'],
+  ['--include-stale', 'includeStale'],
+  ['--emit-signal', 'emitSignal'],
 ]);
 
 const OUTREACH_BOOLEAN_FLAGS = new Map([
@@ -585,8 +683,19 @@ function parseArgs(argv) {
       flags.noOpen = true;
     } else if (arg === '--install') {
       flags.install = true;
+    } else if (isCvCommand && CV_BOOLEAN_FLAGS.has(arg)) {
+      if (arg === '--dry-run') flags.dryRun = true;
+      if (arg === '--hm-audit') flags.hmAudit = true;
+      if (arg === '--ats') flags.ats = true;
+      if (arg === '--facts') flags.facts = true;
+      if (arg === '--structure') flags.structure = true;
+      if (arg === '--titles') flags.titles = true;
+      if (arg === '--summary') flags.summary = true;
+      cvArgs.push(arg);
     } else if (OUTREACH_BOOLEAN_FLAGS.has(arg)) {
       flags[OUTREACH_BOOLEAN_FLAGS.get(arg)] = true;
+      if (TRACKER_BOOLEAN_FLAGS.has(arg)) trackerArgs.push(arg);
+      if (PASSTHROUGH_BOOLEAN_FLAGS.has(arg)) passthroughArgs.push(arg);
     } else if (arg === '--csv') {
       trackerArgs.push(arg);
       const next = argv[i + 1];
@@ -606,8 +715,6 @@ function parseArgs(argv) {
       flags.ics = true;
     } else if (arg === '--relocation') {
       flags.relocation = true;
-    } else if (arg === '--summary') {
-      flags.summary = true;
     } else if (isCvCommand && CV_BOOLEAN_FLAGS.has(arg)) {
       if (arg === '--dry-run') flags.dryRun = true;
       if (arg === '--hm-audit') flags.hmAudit = true;
@@ -615,6 +722,7 @@ function parseArgs(argv) {
       if (arg === '--facts') flags.facts = true;
       if (arg === '--structure') flags.structure = true;
       if (arg === '--titles') flags.titles = true;
+      if (arg === '--summary') flags.summary = true;
       cvArgs.push(arg);
     } else if (arg === '--pipeline') {
       const next = argv[i + 1];
@@ -631,7 +739,7 @@ function parseArgs(argv) {
       } else {
         passthroughArgs.push(arg);
       }
-    } else if (SCAN_BOOLEAN_FLAGS.has(arg) || TRACKER_BOOLEAN_FLAGS.has(arg) || PASSTHROUGH_BOOLEAN_FLAGS.has(arg)) {
+    } else if (SCAN_BOOLEAN_FLAGS.has(arg) || TRACKER_BOOLEAN_FLAGS.has(arg) || PASSTHROUGH_BOOLEAN_FLAGS.has(arg) || EXTRA_BOOLEAN_FLAGS.has(arg)) {
       if (arg === '--dry-run') flags.dryRun = true;
       if (arg === '--server') flags.server = true;
       if (arg === '--archive') flags.archive = true;
@@ -641,6 +749,9 @@ function parseArgs(argv) {
       if (arg === '--from-history') flags.fromHistory = true;
       if (arg === '--one' || arg === '-1') flags.one = true;
       if (arg === '--all') flags.all = true;
+      if (arg === '--commit') flags.commit = true;
+      if (arg === '--summary') flags.summary = true;
+      if (EXTRA_BOOLEAN_FLAGS.has(arg)) flags[EXTRA_BOOLEAN_FLAGS.get(arg)] = true;
       if (SCAN_BOOLEAN_FLAGS.has(arg)) scanArgs.push(arg);
       if (TRACKER_BOOLEAN_FLAGS.has(arg)) trackerArgs.push(arg);
       if (PASSTHROUGH_BOOLEAN_FLAGS.has(arg)) passthroughArgs.push(arg);
@@ -1287,6 +1398,24 @@ export async function runCli(argv, io = {}) {
       stdout.write(`${formatExtractHelp()}\n`);
     } else if (command === 'tracker') {
       stdout.write(`${formatTrackerHelp()}\n`);
+    } else if (command === 'patterns') {
+      stdout.write(`${formatPatternsHelp()}\n`);
+    } else if (command === 'calibrate') {
+      stdout.write(`${formatCalibrateHelp()}\n`);
+    } else if (command === 'followup' || command === 'follow-up') {
+      stdout.write(`${formatFollowupHelp()}\n`);
+    } else if (command === 'reply-watch') {
+      stdout.write(`${formatReplyWatchHelp()}\n`);
+    } else if (command === 'outcome') {
+      stdout.write(`${formatOutcomeHelp()}\n`);
+    } else if (command === 'retro') {
+      stdout.write(`${formatRetroHelp()}\n`);
+    } else if (command === 'regional' || command === 'eu-swe') {
+      stdout.write(`${formatRegionalHelp()}\n`);
+    } else if (command === 'privacy') {
+      stdout.write(`${formatPrivacyHelp()}\n`);
+    } else if (command === 'backup') {
+      stdout.write(`${formatBackupHelp()}\n`);
     } else if (command === 'skill') {
       stdout.write(`${formatSkillHelp()}\n`);
     } else if (command === 'plugins') {
@@ -1362,6 +1491,7 @@ export async function runCli(argv, io = {}) {
     runPluginScript: io.runPluginScript,
     runProfileScript: io.runProfileScript,
     runStrategyScript: io.runStrategyScript,
+    runScript: io.runScript,
     runSkillAgent: io.runSkillAgent,
     runApplyScript: io.runApplyScript,
     runOutreachScript: io.runOutreachScript,
@@ -1486,6 +1616,46 @@ export async function runCli(argv, io = {}) {
 
   if (command === 'tracker') {
     return handleTracker(positionals, flags, ctx);
+  }
+
+  if (command === 'patterns') {
+    return handlePatterns(positionals, flags, ctx);
+  }
+
+  if (command === 'calibrate') {
+    return handleCalibrate(positionals, flags, ctx);
+  }
+
+  if (command === 'followup' || command === 'follow-up') {
+    return handleFollowup(positionals, flags, ctx);
+  }
+
+  if (command === 'reply-watch') {
+    return handleReplyWatch(positionals, flags, ctx);
+  }
+
+  if (command === 'outcome') {
+    return handleOutcome(positionals, flags, ctx);
+  }
+
+  if (command === 'retro') {
+    return handleRetro(positionals, flags, ctx);
+  }
+
+  if (command === 'regional') {
+    return handleRegional(positionals, flags, ctx);
+  }
+
+  if (command === 'eu-swe') {
+    return handleRegional(['regional', 'eu-swe', ...positionals.slice(1)], flags, ctx);
+  }
+
+  if (command === 'privacy') {
+    return handlePrivacy(positionals, flags, ctx);
+  }
+
+  if (command === 'backup') {
+    return handleBackup(positionals, flags, ctx);
   }
 
   if (command === 'skill') {
