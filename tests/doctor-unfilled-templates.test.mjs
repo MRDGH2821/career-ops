@@ -10,13 +10,13 @@
 import { pass, fail, NODE, ROOT } from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'fs';
-import { sectionState, SECTIONS } from '../lib/personalization.mjs';
+import { sectionState, SECTIONS } from '../packages/core/lib/personalization.mjs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 
 console.log('\ndoctor.mjs — unfilled personalization templates');
 
-const DOCTOR = join(ROOT, 'doctor.mjs');
+const DOCTOR = join(ROOT, 'packages/core/doctor.mjs');
 const dirs = [];
 
 function runDoctor(cwd, args = []) {
@@ -38,7 +38,7 @@ function fixture(label, { seedPrereqs = false } = {}) {
   mkdirSync(join(dir, 'modes'), { recursive: true });
   mkdirSync(join(dir, 'config'), { recursive: true });
   for (const f of ['_profile.template.md', '_brief.template.md', '_custom.template.md']) {
-    writeFileSync(join(dir, 'modes', f), readFileSync(join(ROOT, 'modes', f), 'utf-8'));
+    writeFileSync(join(dir, 'modes', f), readFileSync(join(ROOT, 'packages/skills/modes', f), 'utf-8'));
   }
   // The prerequisites doctor gates onboarding on. Only the non-blocking case
   // needs them, and it needs them for a specific reason: without cv.md,
@@ -146,7 +146,7 @@ try {
   //    still on template. Doctor must flag it as unpersonalized and list unfilled ids.
   {
     const dir = fixture('half-filled');
-    const tpl = readFileSync(join(ROOT, 'modes', '_profile.template.md'), 'utf-8');
+    const tpl = readFileSync(join(ROOT, 'packages/skills/modes', '_profile.template.md'), 'utf-8');
     const fromComp = tpl.indexOf('## Your Comp Targets');
     const toNext = tpl.indexOf('## Your Negotiation Scripts');
     const halfFilled = tpl.slice(0, fromComp) +
@@ -190,7 +190,7 @@ try {
   // 8. Section with empty body under heading is flagged as unfilled/missing (#5126).
   {
     const dir = fixture('empty-section');
-    const tpl = readFileSync(join(ROOT, 'modes', '_profile.template.md'), 'utf-8');
+    const tpl = readFileSync(join(ROOT, 'packages/skills/modes', '_profile.template.md'), 'utf-8');
     const fromComp = tpl.indexOf('## Your Comp Targets');
     const toNext = tpl.indexOf('## Your Negotiation Scripts');
     const userProfile = tpl.slice(0, fromComp) +
@@ -273,7 +273,7 @@ try {
   //     stale copy it would read as customized.
   {
     const dir = fixture('stale-template');
-    const real = readFileSync(join(ROOT, 'modes', '_profile.template.md'), 'utf-8');
+    const real = readFileSync(join(ROOT, 'packages/skills/modes', '_profile.template.md'), 'utf-8');
     writeFileSync(join(dir, 'modes', '_profile.template.md'), '# Old template\n\n## Your Target Roles\nsomething else\n');
     writeFileSync(join(dir, 'modes', '_profile.md'), real);
     writeFileSync(join(dir, 'modes', '_brief.md'),

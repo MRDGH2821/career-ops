@@ -183,7 +183,7 @@ try {
       + '| 1 | 2026-01-01 | Acme | Engineer | 4.0/5 | Evaluated | ❌ | — | n |\n');
     const log = join(dataDir, 'status-log.tsv');
     writeFileSync(log, '7\t2026-01-05\t-\tEvaluated\tcorrection\t');
-    const r = spawnSync(NODE, [join(ROOT, 'set-status.mjs'), '--row', '1', 'Applied'], {
+    const r = spawnSync(NODE, [join(ROOT, 'packages/core/set-status.mjs'), '--row', '1', 'Applied'], {
       cwd: root, encoding: 'utf-8', env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: '' },
     });
     assert.equal(r.status, 0, describeSpawn(r));

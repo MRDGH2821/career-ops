@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { loadSessions } from '../weekly-digest.mjs';
+import { loadSessions } from '../packages/core/weekly-digest.mjs';
 
 const SESSION = [
   '---',

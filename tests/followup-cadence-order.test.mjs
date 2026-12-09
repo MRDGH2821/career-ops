@@ -73,7 +73,7 @@ try {
     CAREER_OPS_PROFILE: DEFAULT_CADENCE_PROFILE,
   };
   const out = execFileSync(process.execPath,
-    ['--import', pathToFileURL(freeze).href, join(ROOT, 'followup-cadence.mjs'), '--json'],
+    ['--import', pathToFileURL(freeze).href, join(ROOT, 'packages/core/followup-cadence.mjs'), '--json'],
     { cwd: ROOT, env, encoding: 'utf-8', timeout: 30000 });
   const result = JSON.parse(out);
 

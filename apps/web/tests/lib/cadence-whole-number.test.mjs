@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import path from "node:path";
 import * as yaml from "js-yaml";
-import { loadProfileCadence } from "../../../followup-cadence.mjs";
+import { loadProfileCadence } from "../../../../packages/core/followup-cadence.mjs";
 import "../helpers/web-ts-alias-loader.mjs";
 
 const { GET, POST } = await import("../../src/app/api/followups/cadence/route.ts");

@@ -35,7 +35,7 @@ import { pathToFileURL } from 'url';
 const LINK_TYPE = process.platform === 'win32' ? 'junction' : 'dir';
 const linkPlugin = (target, linkPath) => symlinkSync(target, linkPath, LINK_TYPE);
 
-const { discoverPlugins, pluginRoots, loadPlugins } = await import(pathToFileURL(join(ROOT, 'plugins/_engine.mjs')).href);
+const { discoverPlugins, pluginRoots, loadPlugins } = await import(pathToFileURL(join(ROOT, 'packages/plugins/_engine.mjs')).href);
 
 console.log('\nplugins/_engine.mjs — symlinked plugin discovery (#3140)');
 

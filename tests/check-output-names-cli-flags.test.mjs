@@ -15,7 +15,7 @@ import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { ROOT, NODE } from './helpers.mjs';
 
-const run = (...args) => spawnSync(NODE, [join(ROOT, 'check-output-names.mjs'), ...args], {
+const run = (...args) => spawnSync(NODE, [join(ROOT, 'packages/core/check-output-names.mjs'), ...args], {
   cwd: ROOT, encoding: 'utf-8', timeout: 60000,
 });
 

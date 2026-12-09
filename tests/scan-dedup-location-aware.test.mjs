@@ -39,7 +39,7 @@ import { mkdtempSync, writeFileSync, readFileSync, existsSync, mkdirSync } from 
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { execFileSync } from 'child_process';
-import { companyRoleDedupKey, collectSeenCompanyRoles, loadSeenCompanyRoles } from '../scan.mjs';
+import { companyRoleDedupKey, collectSeenCompanyRoles, loadSeenCompanyRoles } from '../packages/core/scan.mjs';
 
 console.log('\nscan.mjs — opt-in location-aware company+role dedupe');
 
@@ -372,7 +372,7 @@ tracked_companies:
       script: tests/fixtures/three-city-board.mjs
 `);
 
-    const scan = () => execFileSync(NODE, [join(ROOT, 'scan.mjs')], {
+    const scan = () => execFileSync(NODE, [join(ROOT, 'packages/core/scan.mjs')], {
       cwd: dir,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals },
       encoding: 'utf-8',
@@ -443,7 +443,7 @@ tracked_companies:
       script: ${script}
 `);
 
-    const scan = (relist) => execFileSync(NODE, [join(ROOT, 'scan.mjs')], {
+    const scan = (relist) => execFileSync(NODE, [join(ROOT, 'packages/core/scan.mjs')], {
       cwd: dir,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals, FIXTURE_RELIST: relist },
       encoding: 'utf-8',

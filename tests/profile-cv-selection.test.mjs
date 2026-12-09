@@ -7,9 +7,9 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
-import { loadValidatedProfile, validateProfile } from '../lib/career-profile.mjs';
-import { prepareCvSelection, verifyCvSelection, selectionDigest, SelectionError } from '../lib/profile-cv-selection.mjs';
-import { validatePayload } from '../lib/cv-payload-schema.mjs';
+import { loadValidatedProfile, validateProfile } from '../packages/core/lib/career-profile.mjs';
+import { prepareCvSelection, verifyCvSelection, selectionDigest, SelectionError } from '../packages/core/lib/profile-cv-selection.mjs';
+import { validatePayload } from '../packages/core/lib/cv-payload-schema.mjs';
 
 const fixture = JSON.parse(readFileSync(join(ROOT, 'tests/fixtures/profile-cv-selection.json'), 'utf8'));
 function input() {
@@ -164,7 +164,7 @@ http.request = http.get = https.request = https.get = net.connect = net.createCo
 syncBuiltinESMExports();
 `);
 function cli(script, args, status = 0, overrides = {}) {
-  const result = spawnSync(NODE, ['--import', pathToFileURL(networkGuard).href, join(ROOT, script), ...args], {
+  const result = spawnSync(NODE, ['--import', pathToFileURL(networkGuard).href, join(ROOT, 'packages/core', script), ...args], {
     cwd: root, env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_PROFILE: '', ...overrides }, encoding: 'utf8', timeout: 30_000,
   });
   assert.equal(result.status, status, describeSpawn(result));

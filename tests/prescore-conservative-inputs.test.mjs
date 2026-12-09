@@ -5,8 +5,8 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { prescore, configuredThreshold, extractJdComp, scoreComp, profileFloor } from '../prescore.mjs';
-import { extractJdSkillsByClass, extractJdSkills } from '../jd-skill-gap.mjs';
+import { prescore, configuredThreshold, extractJdComp, scoreComp, profileFloor } from '../packages/core/prescore.mjs';
+import { extractJdSkillsByClass, extractJdSkills } from '../packages/core/jd-skill-gap.mjs';
 
 const profile = {
   target_roles: { primary: ['Backend Developer'] },
@@ -93,7 +93,7 @@ test('CLI leaves an audit row only for a real skip and warns on malformed thresh
   writeFileSync(join(root, 'cv.md'), 'Python\n');
   const cli = (jdText, settings = profile) => {
     writeFileSync(selected, JSON.stringify(settings));
-    return spawnSync(process.execPath, [fileURLToPath(new URL('../prescore.mjs', import.meta.url)), '-', '--log'], {
+    return spawnSync(process.execPath, [fileURLToPath(new URL('../packages/core/prescore.mjs', import.meta.url)), '-', '--log'], {
       input: jdText, encoding: 'utf8', timeout: 10000, windowsHide: true,
       env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: '', CAREER_OPS_PROFILE: selected },
     });

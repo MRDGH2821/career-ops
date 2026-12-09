@@ -13,7 +13,7 @@ const tmp = realpathSync(mkdtempSync(join(tmpdir(), 'co-backup-')));
 const ambientProfile = process.env.CAREER_OPS_PROFILE;
 delete process.env.CAREER_OPS_PROFILE;
 try {
-  const b = await import(pathToFileURL(join(ROOT, 'backup.mjs')).href);
+  const b = await import(pathToFileURL(join(ROOT, 'packages/core/backup.mjs')).href);
   const put = (base, rel, text = 'x') => {
     mkdirSync(join(base, rel, '..'), { recursive: true });
     writeFileSync(join(base, rel), text);
@@ -453,7 +453,7 @@ try {
 
   // CLI: JSON result and exit codes, against the fixture root.
   const env = { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_BACKUP_DIR: '' };
-  const cli = (...args) => spawnSync(NODE, ['backup.mjs', ...args], { cwd: ROOT, env, encoding: 'utf8' });
+  const cli = (...args) => spawnSync(NODE, ['packages/core/backup.mjs', ...args], { cwd: ROOT, env, encoding: 'utf8' });
   const ok = cli('--dest', join(tmp, 'backup', 'cli'), '--json');
   assert.equal(ok.status, 0);
   assert.equal(JSON.parse(ok.stdout).ok, true);
@@ -473,7 +473,7 @@ try {
   assert.equal(blocked.status, 2);
   assert.equal(JSON.parse(blocked.stdout).ok, false);
   // An empty data root is exit 1 with a message.
-  const emptyRun = spawnSync(NODE, ['backup.mjs', '--dest', join(tmp, 'backup', 'e2')], {
+  const emptyRun = spawnSync(NODE, ['packages/core/backup.mjs', '--dest', join(tmp, 'backup', 'e2')], {
     cwd: ROOT, env: { ...env, CAREER_OPS_ROOT: empty }, encoding: 'utf8',
   });
   assert.equal(emptyRun.status, 1);
@@ -486,22 +486,22 @@ try {
   mkdirSync(join(fakeHome, 'Dropbox', 'Backups'), { recursive: true });
   const homeEnv = { ...env, HOME: fakeHome, USERPROFILE: fakeHome };
   const syncedDest = join(fakeHome, 'Dropbox', 'Backups', 'career-ops');
-  const synced = spawnSync(NODE, ['backup.mjs', '--dest', syncedDest, '--include-contacts', '--json'], { cwd: ROOT, env: homeEnv, encoding: 'utf8' });
+  const synced = spawnSync(NODE, ['packages/core/backup.mjs', '--dest', syncedDest, '--include-contacts', '--json'], { cwd: ROOT, env: homeEnv, encoding: 'utf8' });
   assert.equal(synced.status, 2);
   assert.match(JSON.parse(synced.stdout).error, /inside dropbox/);
   assert.equal(existsSync(syncedDest), false);
-  const mixedCase = spawnSync(NODE, ['backup.mjs', '--dest', join(fakeHome, 'dropbox', 'Backups', 'career-ops'), '--include-contacts', '--json'], { cwd: ROOT, env: homeEnv, encoding: 'utf8' });
+  const mixedCase = spawnSync(NODE, ['packages/core/backup.mjs', '--dest', join(fakeHome, 'dropbox', 'Backups', 'career-ops'), '--include-contacts', '--json'], { cwd: ROOT, env: homeEnv, encoding: 'utf8' });
   assert.equal(mixedCase.status, 2);
   assert.match(JSON.parse(mixedCase.stdout).error, /inside dropbox/);
   // Without the flag the same destination is fine, and a non-synced one is fine with it.
-  const syncedOk = spawnSync(NODE, ['backup.mjs', '--dest', syncedDest, '--json'], { cwd: ROOT, env: homeEnv, encoding: 'utf8' });
+  const syncedOk = spawnSync(NODE, ['packages/core/backup.mjs', '--dest', syncedDest, '--json'], { cwd: ROOT, env: homeEnv, encoding: 'utf8' });
   assert.equal(syncedOk.status, 0);
-  const localOk = spawnSync(NODE, ['backup.mjs', '--dest', join(tmp, 'backup', 'local-contacts'), '--include-contacts', '--json'], { cwd: ROOT, env: homeEnv, encoding: 'utf8' });
+  const localOk = spawnSync(NODE, ['packages/core/backup.mjs', '--dest', join(tmp, 'backup', 'local-contacts'), '--include-contacts', '--json'], { cwd: ROOT, env: homeEnv, encoding: 'utf8' });
   assert.equal(localOk.status, 0);
   // A fresh drive with no Backups/ folder yet works with --provider.
   const freshHome = join(tmp, 'fresh-home');
   mkdirSync(join(freshHome, 'Dropbox'), { recursive: true });
-  const fresh = spawnSync(NODE, ['backup.mjs', '--provider', 'dropbox', '--json'], { cwd: ROOT, env: { ...env, HOME: freshHome, USERPROFILE: freshHome }, encoding: 'utf8' });
+  const fresh = spawnSync(NODE, ['packages/core/backup.mjs', '--provider', 'dropbox', '--json'], { cwd: ROOT, env: { ...env, HOME: freshHome, USERPROFILE: freshHome }, encoding: 'utf8' });
   assert.equal(fresh.status, 0, fresh.stdout + fresh.stderr);
   assert.equal(existsSync(join(freshHome, 'Dropbox', 'Backups', 'career-ops', 'cv.md')), true);
   pass('CLI exits 0 on success, 1 for a failed or empty run, 2 for a bad destination or option');
@@ -638,7 +638,7 @@ try {
   put(cliMemory, 'MEMORY.md', '- cli');
   const memEnv = { ...homeEnv, CLAUDE_CONFIG_DIR: cfg };
   const memSyncedDest = join(fakeHome, 'Dropbox', 'Backups', 'with-memory');
-  const memCli = spawnSync(NODE, ['backup.mjs', '--dest', memSyncedDest, '--include-claude-memory', '--json'], { cwd: ROOT, env: memEnv, encoding: 'utf8' });
+  const memCli = spawnSync(NODE, ['packages/core/backup.mjs', '--dest', memSyncedDest, '--include-claude-memory', '--json'], { cwd: ROOT, env: memEnv, encoding: 'utf8' });
   assert.equal(memCli.status, 0, memCli.stdout + memCli.stderr);
   assert.equal(JSON.parse(memCli.stdout).claudeMemory, 1);
   assert.equal(readFileSync(join(memSyncedDest, 'claude-memory', 'MEMORY.md'), 'utf8'), '- cli');
@@ -646,29 +646,29 @@ try {
   const namedDir = join(tmp, 'named-memory');
   put(namedDir, 'MEMORY.md', '- named');
   const namedDest = join(tmp, 'backup', 'named');
-  const named = spawnSync(NODE, ['backup.mjs', '--dest', namedDest, '--claude-memory-dir', namedDir, '--json'], { cwd: ROOT, env: memEnv, encoding: 'utf8' });
+  const named = spawnSync(NODE, ['packages/core/backup.mjs', '--dest', namedDest, '--claude-memory-dir', namedDir, '--json'], { cwd: ROOT, env: memEnv, encoding: 'utf8' });
   assert.equal(named.status, 0, named.stdout + named.stderr);
   assert.equal(readFileSync(join(namedDest, 'claude-memory', 'MEMORY.md'), 'utf8'), '- named');
-  const namedMissing = spawnSync(NODE, ['backup.mjs', '--dest', namedDest, '--claude-memory-dir', join(tmp, 'nope'), '--json'], { cwd: ROOT, env: memEnv, encoding: 'utf8' });
+  const namedMissing = spawnSync(NODE, ['packages/core/backup.mjs', '--dest', namedDest, '--claude-memory-dir', join(tmp, 'nope'), '--json'], { cwd: ROOT, env: memEnv, encoding: 'utf8' });
   assert.equal(namedMissing.status, 1);
-  const namedOverlap = spawnSync(NODE, ['backup.mjs', '--dest', join(namedDir, 'b'), '--claude-memory-dir', namedDir, '--json'], { cwd: ROOT, env: memEnv, encoding: 'utf8' });
+  const namedOverlap = spawnSync(NODE, ['packages/core/backup.mjs', '--dest', join(namedDir, 'b'), '--claude-memory-dir', namedDir, '--json'], { cwd: ROOT, env: memEnv, encoding: 'utf8' });
   assert.equal(namedOverlap.status, 2);
   // A blank --claude-memory-dir is a usage error, in either spelling, not a silent "no memory".
   for (const blank of [['--claude-memory-dir', ''], ['--claude-memory-dir', '   '], ['--claude-memory-dir=']]) {
-    const blankRun = spawnSync(NODE, ['backup.mjs', '--dest', join(tmp, 'backup', 'blank'), ...blank, '--json'], { cwd: ROOT, env: memEnv, encoding: 'utf8' });
+    const blankRun = spawnSync(NODE, ['packages/core/backup.mjs', '--dest', join(tmp, 'backup', 'blank'), ...blank, '--json'], { cwd: ROOT, env: memEnv, encoding: 'utf8' });
     assert.equal(blankRun.status, 2, JSON.stringify(blank) + blankRun.stdout + blankRun.stderr);
     // The `=` spelling is already refused by the shared flag check, which reports on stderr.
     assert.match(blank.length === 1 ? blankRun.stderr : JSON.parse(blankRun.stdout).error, blank.length === 1 ? /requires a value/ : /needs a folder/);
   }
   assert.equal(existsSync(join(tmp, 'backup', 'blank')), false);
   // Memory files do not hide an empty data root.
-  const emptyWithMem = spawnSync(NODE, ['backup.mjs', '--dest', join(tmp, 'backup', 'e3'), '--include-claude-memory', '--json'], {
+  const emptyWithMem = spawnSync(NODE, ['packages/core/backup.mjs', '--dest', join(tmp, 'backup', 'e3'), '--include-claude-memory', '--json'], {
     cwd: ROOT, env: { ...memEnv, CAREER_OPS_ROOT: empty }, encoding: 'utf8',
   });
   assert.equal(emptyWithMem.status, 1);
   assert.equal(JSON.parse(emptyWithMem.stdout).ok, false);
   // A destination inside the memory folder is exit 2.
-  const overlap = spawnSync(NODE, ['backup.mjs', '--dest', join(cliMemory, 'b'), '--include-claude-memory', '--json'], { cwd: ROOT, env: memEnv, encoding: 'utf8' });
+  const overlap = spawnSync(NODE, ['packages/core/backup.mjs', '--dest', join(cliMemory, 'b'), '--include-claude-memory', '--json'], { cwd: ROOT, env: memEnv, encoding: 'utf8' });
   assert.equal(overlap.status, 2);
   assert.match(JSON.parse(overlap.stdout).error, /overlaps the Claude memory folder/);
   pass('CLI --include-claude-memory works with a synced destination and keeps the empty-root check');

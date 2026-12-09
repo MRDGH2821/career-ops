@@ -10,7 +10,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
-import { toolRequired } from "../../../tests/required-tools.mjs";
+import { toolRequired } from "../../../../tests/required-tools.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const html = readFileSync(join(here, "../fixtures/apply-star-required.html"), "utf8");

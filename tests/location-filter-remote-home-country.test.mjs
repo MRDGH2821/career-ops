@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildLocationFilter } from '../scan.mjs';
+import { buildLocationFilter } from '../packages/core/scan.mjs';
 
 // No country keyword: Illinois is the only home signal. "IL" stays a state.
 const chicagoOrRemoteUs = {

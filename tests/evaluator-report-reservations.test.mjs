@@ -38,7 +38,7 @@ function prepareCode(codeRoot, engine) {
   // Shared evaluator dependencies now include privacy/outbound guards and
   // tracker-addition helpers. Match the existing evaluator fixture pattern:
   // copy lib/ together so newly shared imports do not silently stale this test.
-  cpSync(join(ROOT, 'lib'), join(codeRoot, 'lib'), { recursive: true });
+  cpSync(join(ROOT, 'packages/core/lib'), join(codeRoot, 'lib'), { recursive: true });
   const files = [
     `${engine}-eval.mjs`, 'path-resolver.mjs', 'profile-language.mjs',
     'reserve-report-num.mjs', 'tracker-parse.mjs', 'tracker-aliases.json',
@@ -48,7 +48,7 @@ function prepareCode(codeRoot, engine) {
   for (const file of files) {
     const dest = join(codeRoot, file);
     mkdirSync(dirname(dest), { recursive: true });
-    copyFileSync(join(ROOT, file), dest);
+    copyFileSync(join(ROOT, file.startsWith('modes/') ? 'packages/skills' : 'packages/core', file), dest);
   }
   linkRepoPackage(codeRoot, 'js-yaml');
   write(join(codeRoot, 'data/applications.md'), trackerText(7, 7));

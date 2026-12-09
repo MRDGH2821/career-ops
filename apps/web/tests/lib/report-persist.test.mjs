@@ -20,8 +20,8 @@ import {
   trackerTsvLine,
   persistEvaluation,
 } from "../../src/lib/report-persist.mjs";
-import { writeEvaluationArtifacts } from "../../../persist-evaluation-report.mjs";
-import { resolveTsvColumns, TSV_ADDITION_HEADER } from "../../../tracker-parse.mjs";
+import { writeEvaluationArtifacts } from "../../../../packages/core/persist-evaluation-report.mjs";
+import { resolveTsvColumns, TSV_ADDITION_HEADER } from "../../../../packages/core/tracker-parse.mjs";
 import { applyLineLabel } from "../../src/lib/report-sections.mjs";
 
 function fakeChild({ stdout = "", stderr = "", exitCode = 0, spawnError = null, onStdin = null } = {}) {
@@ -302,7 +302,7 @@ test("persistEvaluation: writes report + TSV, reserves, merges, releases", async
 - [ ] https://acme.com/jobs/8 | Acme | Engineer
 `;
   writeFileSync(join(root, "data", "pipeline.md"), pipeline);
-  writeFileSync(join(root, "pipeline-lock.mjs"), `export { withPipelineLock } from ${JSON.stringify(new URL("../../../pipeline-lock.mjs", import.meta.url).href)};\n`);
+  writeFileSync(join(root, "pipeline-lock.mjs"), `export { withPipelineLock } from ${JSON.stringify(new URL("../../../../packages/core/pipeline-lock.mjs", import.meta.url).href)};\n`);
   const { spawnFn, calls } = makeRouterSpawn({
     "reserve-report-num.mjs": (args) => args.includes("--release")
       ? { exitCode: 0 }
@@ -359,7 +359,7 @@ for (const secondRole of ["Staff Analyst", "Senior Engineer"]) {
   test("overlapping evaluations retain their own report when the second role is " + secondRole, { timeout: 30_000 }, async (t) => {
     const root = mkdtempSync(join(tmpdir(), "co-evalpersist-overlap-"));
     t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5 }));
-    const coreRoot = fileURLToPath(new URL("../../../", import.meta.url));
+    const coreRoot = fileURLToPath(new URL("../../../../packages/core/", import.meta.url));
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("CAREER_OPS_")));
     env.CAREER_OPS_ROOT = root;
     const rows = [
@@ -390,7 +390,7 @@ for (const secondRole of ["Staff Analyst", "Senior Engineer"]) {
 test("persistEvaluation: with a separate checkout, every step runs from it with the data root as cwd", async () => {
   const root = mkdtempSync(join(tmpdir(), "co-evalpersist-data-"));
   const coreRoot = mkdtempSync(join(tmpdir(), "co-evalpersist-code-"));
-  writeFileSync(join(coreRoot, "pipeline-lock.mjs"), `export { withPipelineLock } from ${JSON.stringify(new URL("../../../pipeline-lock.mjs", import.meta.url).href)};\n`);
+  writeFileSync(join(coreRoot, "pipeline-lock.mjs"), `export { withPipelineLock } from ${JSON.stringify(new URL("../../../../packages/core/pipeline-lock.mjs", import.meta.url).href)};\n`);
   const { spawnFn, calls } = makeRouterSpawn({
     "reserve-report-num.mjs": (args) => args.includes("--release")
       ? { exitCode: 0 }

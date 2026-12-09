@@ -11,11 +11,11 @@ import { mkdtempSync, writeFileSync, readFileSync, mkdirSync, existsSync } from 
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { parseFollowups, analyzeFromContent } from '../followup-cadence.mjs';
-import { recordFollowupRedirects } from '../followup-seed.mjs';
-import { rekeyContacts } from '../lib/contacts-rekey.mjs';
+import { parseFollowups, analyzeFromContent } from '../packages/core/followup-cadence.mjs';
+import { recordFollowupRedirects } from '../packages/core/followup-seed.mjs';
+import { rekeyContacts } from '../packages/core/lib/contacts-rekey.mjs';
 
-const DEDUP = join(ROOT, 'dedup-tracker.mjs');
+const DEDUP = join(ROOT, 'packages/core/dedup-tracker.mjs');
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 
 const HEADER = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |';
@@ -130,7 +130,7 @@ ok('tracker delete names the follow-ups it leaves behind, dry run and real', () 
       '| 1 | 9 | 2026-01-10 | Acme | Platform Engineer | Email | Jo | nudge |', ''].join('\n'));
     writeFileSync(join(dir, 'contacts.tsv'), 'Jo Lee\tAcme\trecruiter\t\t\t\t\t9\t\n');
     const env = { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_FOLLOWUPS: '', CAREER_OPS_TRACKER_DB: join(dir, 'a.db') };
-    const go = (...a) => { const r = spawnSync(process.execPath, [join(ROOT, 'tracker.mjs'), 'delete', '--num', '9', ...a], { encoding: 'utf-8', env }); return `${r.stdout}${r.stderr}`; };
+    const go = (...a) => { const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/tracker.mjs'), 'delete', '--num', '9', ...a], { encoding: 'utf-8', env }); return `${r.stdout}${r.stderr}`; };
     assert.match(go('--dry-run'), /1 follow-up entry for #9 .* and 1 contact for #9 .* will belong to no application/);
     assert.match(go(), /1 follow-up entry for #9 .* and 1 contact for #9 .* will belong to no application/);
   } finally {
@@ -149,7 +149,7 @@ ok('a follow-up notice that cannot be built is reported apart from the delete', 
       '| 1 | 9 | 2026-01-10 | Acme | Platform Engineer | Email | Jo | nudge |', ''].join('\n'));
     mkdirSync(join(dir, 'contacts.tsv')); // reading it as a file fails
     const env = { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_FOLLOWUPS: '', CAREER_OPS_TRACKER_DB: join(dir, 'a.db') };
-    const r = spawnSync(process.execPath, [join(ROOT, 'tracker.mjs'), 'delete', '--num', '9'], { encoding: 'utf-8', env });
+    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/tracker.mjs'), 'delete', '--num', '9'], { encoding: 'utf-8', env });
     const out = `${r.stdout}${r.stderr}`;
     assert.strictEqual(r.status, 0, out);
     assert.match(out, /Removed application 9/);
@@ -264,7 +264,7 @@ ok('tracker delete counts follow-ups inherited via redirect and skips reused num
       '- moved #8 → #9 (2026-01-09)',
       ''].join('\n'));
     const env = { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_FOLLOWUPS: '', CAREER_OPS_TRACKER_DB: join(dir, 'a.db') };
-    const go = (...a) => { const r = spawnSync(process.execPath, [join(ROOT, 'tracker.mjs'), 'delete', '--num', '9', ...a], { encoding: 'utf-8', env }); return `${r.stdout}${r.stderr}`; };
+    const go = (...a) => { const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/tracker.mjs'), 'delete', '--num', '9', ...a], { encoding: 'utf-8', env }); return `${r.stdout}${r.stderr}`; };
     assert.match(go('--dry-run'), /3 follow-up entries for #9 .* will belong to no application/);
     assert.match(go(), /3 follow-up entries for #9 .* will belong to no application/);
   } finally {

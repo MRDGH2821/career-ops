@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 
-const { captureSlug, findCaptureForReport } = await import(pathToFileURL(join(ROOT, 'jd-capture.mjs')).href);
+const { captureSlug, findCaptureForReport } = await import(pathToFileURL(join(ROOT, 'packages/core/jd-capture.mjs')).href);
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 
 ok('a long non-Latin name is cut to the byte budget of an ASCII slug, and the whole filename stays under 255 bytes', () => {

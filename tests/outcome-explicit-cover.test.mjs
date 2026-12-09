@@ -39,7 +39,7 @@ function workspace() {
   // environment names are case-insensitive on Windows.
   for (const key of Object.keys(env)) if (key.toUpperCase().startsWith('CAREER_OPS_')) delete env[key];
   env.CAREER_OPS_ROOT = root;
-  const run = (...args) => spawnSync(process.execPath, [join(ROOT, 'outcome.mjs'), '1', 'rejected', '--json', ...args], { cwd, env, encoding: 'utf8', timeout: 15000 });
+  const run = (...args) => spawnSync(process.execPath, [join(ROOT, 'packages/core/outcome.mjs'), '1', 'rejected', '--json', ...args], { cwd, env, encoding: 'utf8', timeout: 15000 });
   return { root, run };
 }
 

@@ -6,7 +6,7 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — instahyre');
 
 try {
-  const instahyreModule = await import(pathToFileURL(join(ROOT, 'providers/instahyre.mjs')).href);
+  const instahyreModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/instahyre.mjs')).href);
   const instahyre = instahyreModule.default;
   const { normalizeInstahyreJob } = instahyreModule;
 
@@ -363,7 +363,7 @@ try {
   // listingIdentity: the payload id becomes the strong identity, and the same
   // posting under a different public_url slug is already seen.
   {
-    const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+    const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
     const fetchJobs = (items) => instahyre.fetch({ name: 'Instahyre' }, ctxWith(async () => page(items, null)));
     const [row] = await fetchJobs([mk(0)]);
     const identity = row?.listingIdentity;

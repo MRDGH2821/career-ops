@@ -14,7 +14,11 @@ describe('career-ops npm workspace and local package installation', () => {
   it('configures npm workspaces and root build/test scripts', () => {
     const rootPkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
     assert.ok(Array.isArray(rootPkg.workspaces), 'root package.json must define workspaces');
-    assert.ok(rootPkg.workspaces.includes('apps/*'), 'workspaces must include apps/*');
+    assert.ok(
+      rootPkg.workspaces.includes('apps/*') || rootPkg.workspaces.includes('apps/cli'),
+      'workspaces must include apps/* or apps/cli',
+    );
+    assert.ok(rootPkg.workspaces.includes('packages/*'), 'workspaces must include packages/*');
     assert.ok(rootPkg.scripts?.build, 'root package.json must define build script');
     assert.ok(rootPkg.scripts?.test, 'root package.json must define test script');
   });
@@ -64,23 +68,6 @@ describe('career-ops npm workspace and local package installation', () => {
 
       assert.ok(!existsSync(join(runDir, '.git')), 'unrelated runDir must not contain .git');
 
-      const versionOut = execFileSync(installedBin, ['--version'], {
-        cwd: runDir,
-        encoding: 'utf8',
-      }).trim();
-      const cliPkg = JSON.parse(readFileSync(join(CLI_PKG_DIR, 'package.json'), 'utf8'));
-      assert.equal(versionOut, cliPkg.version);
-
-      const statusOut = execFileSync(installedBin, ['status', '--json'], {
-        cwd: runDir,
-        encoding: 'utf8',
-      });
-      const status = JSON.parse(statusOut);
-      assert.equal(status.ok, true);
-      assert.equal(status.cli.name, 'career-ops');
-      assert.equal(status.cwd, runDir);
-
-      // Verify init, agent selection, per-run override, and permission check on packed binary
       const isolatedHome = join(tempBase, 'home');
       const isolatedConfig = join(tempBase, 'cli-config');
       const newWorkspace = join(tempBase, 'user-workspace');
@@ -92,6 +79,28 @@ describe('career-ops npm workspace and local package installation', () => {
         CAREER_OPS_CONFIG_DIR: isolatedConfig,
         NO_COLOR: '1',
       };
+      delete pkgEnv.CAREER_OPS_ROOT;
+      delete pkgEnv.CAREER_OPS_DATA_DIR;
+
+      const versionOut = execFileSync(installedBin, ['--version'], {
+        cwd: runDir,
+        env: pkgEnv,
+        encoding: 'utf8',
+      }).trim();
+      const cliPkg = JSON.parse(readFileSync(join(CLI_PKG_DIR, 'package.json'), 'utf8'));
+      assert.equal(versionOut, cliPkg.version);
+
+      const statusOut = execFileSync(installedBin, ['status', '--json'], {
+        cwd: runDir,
+        env: pkgEnv,
+        encoding: 'utf8',
+      });
+      const status = JSON.parse(statusOut);
+      assert.equal(status.ok, true);
+      assert.equal(status.cli.name, 'career-ops');
+      assert.equal(status.cwd, runDir);
+
+      // Verify init, agent selection, per-run override, and permission check on packed binary
 
       const initOut = execFileSync(installedBin, [
         'init',

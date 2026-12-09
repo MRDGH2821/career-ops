@@ -33,7 +33,7 @@ writeFileSync(experienceGoodFile, `experience_filter:\n  enabled: true\n  stretc
 // data path at the temp dir so a developer's own files never feed the run.
 function run(script, args, extraEnv) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('CAREER_OPS_')));
-  const r = spawnSync(process.execPath, [join(ROOT, script), ...args], {
+  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core', script), ...args], {
     cwd: ROOT,
     encoding: 'utf-8',
     timeout: 30_000,

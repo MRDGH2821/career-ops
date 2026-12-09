@@ -9,7 +9,7 @@ import { pathToFileURL } from 'url';
 
 console.log('\nProvider — _html-entities (shared HTML entity decoder)');
 try {
-  const { decodeEntities } = await import(pathToFileURL(join(ROOT, 'providers/_html-entities.mjs')).href);
+  const { decodeEntities } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_html-entities.mjs')).href);
 
   if (decodeEntities('Program &amp; Release') === 'Program & Release') pass('decodeEntities decodes named entities (&amp;)');
   else fail(`named entity wrong: ${JSON.stringify(decodeEntities('Program &amp; Release'))}`);
@@ -119,7 +119,7 @@ try {
   eq('bareNumeric still leaves a name outside the legacy set without its semicolon', decodeEntities('&bsol&lpar', { bareNumeric: true }), '&bsol&lpar');
   eq('bareNumeric is case-sensitive: &Bsol; is not in the table', decodeEntities('&Bsol;&BSOL;', { bareNumeric: true }), '&Bsol;&BSOL;');
   {
-    const { ENTITIES, LEGACY_NAMES } = await import(pathToFileURL(join(ROOT, 'providers/_html-entity-table.mjs')).href);
+    const { ENTITIES, LEGACY_NAMES } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_html-entity-table.mjs')).href);
     // The spec's table has 2125 names ending in a semicolon, 106 of which also work without one.
     eq('the table holds the 2125 semicolon names of the WHATWG table', Object.keys(ENTITIES).length, 2125);
     eq('the table marks the 106 legacy names', LEGACY_NAMES.size, 106);

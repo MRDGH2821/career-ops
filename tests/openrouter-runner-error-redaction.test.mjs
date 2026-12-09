@@ -44,7 +44,7 @@ after(() => {
 });
 
 async function loadRunner(label) {
-  const url = `${pathToFileURL(join(ROOT, 'openrouter-runner.mjs')).href}?redact=${label}`;
+  const url = `${pathToFileURL(join(ROOT, 'packages/core/openrouter-runner.mjs')).href}?redact=${label}`;
   return await import(url);
 }
 

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { listTree } from "../../../lib/walk-tree.mjs";
+import { listTree } from "../../../../packages/core/lib/walk-tree.mjs";
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SRC = join(WEB, "src");

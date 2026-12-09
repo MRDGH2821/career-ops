@@ -4,7 +4,7 @@
 // the filters that read its description.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { stripMarkup } from '../lib/jd-parse.mjs';
+import { stripMarkup } from '../packages/core/lib/jd-parse.mjs';
 
 const flat = (markup) => stripMarkup(markup).replace(/\s+/g, ' ').trim();
 

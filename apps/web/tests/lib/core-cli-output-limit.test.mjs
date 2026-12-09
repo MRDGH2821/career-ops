@@ -8,7 +8,7 @@ import '../helpers/web-ts-alias-loader.mjs';
 
 test('core CLI bounds stdout and stderr by default and honors an explicit larger limit', async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'core-cli-output-'));
-  const codeRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../');
+  const codeRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../packages/core');
   const probeName = `output-probe-${process.pid}`;
   const probePath = path.join(codeRoot, `${probeName}.mjs`);
   const env = { CAREER_OPS_ROOT: root, CAREER_OPS_CODE_ROOT: codeRoot };

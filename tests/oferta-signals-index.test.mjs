@@ -7,8 +7,8 @@ function check(label, ok, detail) {
   else fail(`${label}: ${detail}`);
 }
 
-const oferta = readFileSync(join(ROOT, 'modes', 'oferta.md'), 'utf8');
-const dir = join(ROOT, 'modes', 'oferta-signals');
+const oferta = readFileSync(join(ROOT, 'packages/skills/modes', 'oferta.md'), 'utf8');
+const dir = join(ROOT, 'packages/skills/modes', 'oferta-signals');
 const files = existsSync(dir) ? readdirSync(dir).sort() : [];
 const indexed = [...oferta.matchAll(/^\*\*(\d+)\. .+?\*\*\. Read `modes\/oferta-signals\/([^`]+)` when .+\.$/gm)];
 

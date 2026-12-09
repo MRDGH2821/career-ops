@@ -67,7 +67,7 @@ test('runs the validator only from the base copy', () => {
   const invocations = runs.flatMap(s => s.run.split('\n')).filter(l => l.includes('validate-plugin-registry.mjs'));
   assert.ok(invocations.length >= 2, 'expected the shape run and the --deep run');
   for (const line of invocations) {
-    assert.match(line.trim(), /^node base\/validate-plugin-registry\.mjs(\s|$)/, `must run the base copy: ${line.trim()}`);
+    assert.match(line.trim(), /^node base\/packages\/core\/validate-plugin-registry\.mjs(\s|$)/, `must run the base copy: ${line.trim()}`);
   }
   assert.ok(invocations.some(l => l.includes('--deep')), 'the --deep run must also use the base copy');
 });
@@ -90,15 +90,15 @@ test('pins every action to a full commit SHA', () => {
 
 // ── 2. The validator behaves as the workflow assumes ─────────────────────
 
-const VALIDATOR = join(ROOT, 'validate-plugin-registry.mjs');
+const VALIDATOR = join(ROOT, 'packages/core/validate-plugin-registry.mjs');
 
 /** A stand-in for the PR checkout: the real registry, plus whatever the case adds. */
 function prCheckout(mutate) {
   const dir = mkdtempSync(join(tmpdir(), 'co-registry-pr-'));
-  cpSync(join(ROOT, 'plugins-registry'), join(dir, 'plugins-registry'), { recursive: true });
+  cpSync(join(ROOT, 'packages/plugins/plugins-registry'), join(dir, 'plugins-registry'), { recursive: true });
   // The PR checkout also carries the bundled plugins, which a supersedesBundled
   // entry is checked against.
-  cpSync(join(ROOT, 'plugins'), join(dir, 'plugins'), { recursive: true });
+  cpSync(join(ROOT, 'packages/plugins'), join(dir, 'plugins'), { recursive: true });
   if (mutate) mutate(dir);
   return dir;
 }

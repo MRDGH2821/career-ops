@@ -11,7 +11,7 @@ import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
 import {
   buildEvidence, withNamedActivity, namedWithNewActivity, findPreviousScan, sinceFromFlag,
   startOfLocalDay, renderMarkdown, runCli,
-} from '../github-evidence.mjs';
+} from '../packages/core/github-evidence.mjs';
 
 console.log('\ngithub-evidence.mjs — new activity on repos cv.md or article-digest.md already names');
 
@@ -315,6 +315,6 @@ function cli(root, args = ['--json'], runGh = fakeGh().runner) {
     }
     check(!existsSync(join(root, 'output', 'diagnostics', 'github-evidence-2026-10-22.json')), 'a rejected --since writes nothing');
   } finally { rmSync(root, { recursive: true, force: true }); }
-  const missing = spawnSync(NODE, [join(ROOT, 'github-evidence.mjs'), '--since'], { encoding: 'utf8', timeout: 30000 });
+  const missing = spawnSync(NODE, [join(ROOT, 'packages/core/github-evidence.mjs'), '--since'], { encoding: 'utf8', timeout: 30000 });
   check(missing.status === 1 && /--since/.test(missing.stderr), '--since with no value fails fast at the command line');
 }

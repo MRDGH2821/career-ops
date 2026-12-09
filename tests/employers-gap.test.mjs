@@ -10,7 +10,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { collectInstanceUrls, findGap, notPublicReason, shareList, boardsIn, loadRegistryIdentities } from '../employers-gap.mjs';
+import { collectInstanceUrls, findGap, notPublicReason, shareList, boardsIn, loadRegistryIdentities } from '../packages/core/employers-gap.mjs';
 
 const known = new Set(['https://job-boards.greenhouse.io/vercel']);
 const run = (urls, extra = {}) => findGap(urls.map((url) => ({ source: 's', url })), { known, aggregatorDomains: new Set(), ...extra });
@@ -76,13 +76,13 @@ test('an install: portals, pipeline and scan history by default; applications an
 });
 
 test('the real registry loads and a board from it is known', () => {
-  const ids = loadRegistryIdentities(fileURLToPath(new URL('../employers/boards', import.meta.url)));
+  const ids = loadRegistryIdentities(fileURLToPath(new URL('../packages/core/employers/boards', import.meta.url)));
   assert.ok(ids.size > 1000);
   assert.ok(ids.has('https://job-boards.greenhouse.io/vercel'));
 });
 
 test('API URLs from portals.yml read as their board', async () => {
-  const { readBoard } = await import('../employers-gap.mjs');
+  const { readBoard } = await import('../packages/core/employers-gap.mjs');
   const cases = {
     'https://boards-api.greenhouse.io/v1/boards/acme/jobs': 'https://job-boards.greenhouse.io/acme',
     'https://api.lever.co/v0/postings/acme?mode=json': 'https://jobs.lever.co/acme',
@@ -110,7 +110,7 @@ test('a retired row still counts as known, so a board we took out is never propo
 });
 
 test('with checks, only boards that list jobs are shared; empty and gone are set aside', async () => {
-  const { settle } = await import('../employers-gap.mjs');
+  const { settle } = await import('../packages/core/employers-gap.mjs');
   const gap = run(['https://jobs.lever.co/liveco', 'https://jobs.lever.co/emptyco', 'https://jobs.lever.co/goneco', 'https://jobs.lever.co/odd']);
   const checks = new Map([
     ['https://jobs.lever.co/liveco', { status: 'live', jobs: 3 }],
@@ -124,7 +124,7 @@ test('with checks, only boards that list jobs are shared; empty and gone are set
 });
 
 test('offline, a company the registry has on another system is set aside (it moved)', async () => {
-  const { settle } = await import('../employers-gap.mjs');
+  const { settle } = await import('../packages/core/employers-gap.mjs');
   const gap = run(['https://job-boards.greenhouse.io/doctolib', 'https://jobs.lever.co/brandnew']);
   settle(gap, { slugs: new Map([['doctolib', new Set(['ashby'])]]) });
   assert.deepEqual(shareList(gap), ['https://jobs.lever.co/brandnew']);
@@ -132,7 +132,7 @@ test('offline, a company the registry has on another system is set aside (it mov
 });
 
 test('checkBoards asks the provider and reads 404 as gone, other errors as unchecked', async () => {
-  const { checkBoards } = await import('../employers-gap.mjs');
+  const { checkBoards } = await import('../packages/core/employers-gap.mjs');
   const provider = { id: 'fake', fetch: async (e) => {
     if (e.careers_url.endsWith('/live')) return [{}, {}];
     if (e.careers_url.endsWith('/empty')) return [];
@@ -146,7 +146,7 @@ test('checkBoards asks the provider and reads 404 as gone, other errors as unche
 });
 
 test('a board whose own name marks a channel copy or a sourcing board is set aside', async () => {
-  const { settle, NOT_PUBLIC_NAME } = await import('../employers-gap.mjs');
+  const { settle, NOT_PUBLIC_NAME } = await import('../packages/core/employers-gap.mjs');
   for (const n of ['Stone - Linkedin', 'Stone - Indeed', 'Coursera Sourcing', 'Acme Referrals', 'Acme | Glassdoor']) assert.ok(NOT_PUBLIC_NAME.test(n), n);
   for (const n of ['Pulse Healthcare', 'Holonomy', 'LILT', 'Indeed', 'Internal Medicine Partners LLC'.replace('Internal ', ''), 'Seekr']) assert.ok(!NOT_PUBLIC_NAME.test(n), n);
   const gap = run(['https://job-boards.greenhouse.io/stone', 'https://job-boards.greenhouse.io/holonomy']);
@@ -158,14 +158,14 @@ test('a board whose own name marks a channel copy or a sourcing board is set asi
 });
 
 test('a board too large to read in one page counts as live', async () => {
-  const { checkBoards } = await import('../employers-gap.mjs');
+  const { checkBoards } = await import('../packages/core/employers-gap.mjs');
   const provider = { id: 'fake', fetch: async () => { throw new Error('body exceeded maxBytes (5242880)'); } };
   const out = await checkBoards([{ careers_url: 'https://x.test/big' }], { providers: new Map(), ctx: {}, resolveProvider: () => ({ provider }) });
   assert.equal(out.get('https://x.test/big').status, 'live');
 });
 
 test('a ClearCompany board, whose id is always a GUID, is not set aside as a UUID', async () => {
-  const { readBoard } = await import('../employers-gap.mjs');
+  const { readBoard } = await import('../packages/core/employers-gap.mjs');
   const p = readBoard('https://careers-api.clearcompany.com/v1/3f2a9c1e-1234-4abc-9def-0123456789ab');
   assert.ok(!('error' in p), JSON.stringify(p));
   assert.equal(notPublicReason(p), null);
@@ -173,14 +173,14 @@ test('a ClearCompany board, whose id is always a GUID, is not set aside as a UUI
 });
 
 test('the CLI reads the install through the data-root helper, not the working directory', () => {
-  const src = readFileSync(new URL('../employers-gap.mjs', import.meta.url), 'utf8');
+  const src = readFileSync(new URL('../packages/core/employers-gap.mjs', import.meta.url), 'utf8');
   assert.match(src, /getCareerOpsRoot\(\)/);
   assert.doesNotMatch(src, /process\.cwd\(\)/);
 });
 
 test('--extra and --out resolve relative paths from the data root, in both flag forms', async () => {
   const { existsSync } = await import('node:fs');
-  const script = fileURLToPath(new URL('../employers-gap.mjs', import.meta.url));
+  const script = fileURLToPath(new URL('../packages/core/employers-gap.mjs', import.meta.url));
   const base = mkdtempSync(join(tmpdir(), 'employers-gap-root-'));
   try {
     const dataRoot = join(base, 'data');
@@ -209,7 +209,7 @@ test('--extra and --out resolve relative paths from the data root, in both flag 
 });
 
 test('unknown flags reject with USAGE before provider checks while plain --help exits 0', () => {
-  const script = fileURLToPath(new URL('../employers-gap.mjs', import.meta.url));
+  const script = fileURLToPath(new URL('../packages/core/employers-gap.mjs', import.meta.url));
   const bad = spawnSync(process.execPath, [script, '--offlin'], { encoding: 'utf8', timeout: 30_000 });
   assert.equal(bad.status, 1, bad.stdout + bad.stderr);
   assert.match(bad.stderr, /unrecognized flag\(s\): --offlin/);

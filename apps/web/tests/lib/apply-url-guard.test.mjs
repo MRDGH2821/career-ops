@@ -19,7 +19,7 @@ import {
   APPLY_URL_REQUIRED_MESSAGE,
 } from "../../src/lib/apply/url-guard.mjs";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "packages", "core");
 const { setHostResolver } = await import(pathToFileURL(join(ROOT, "liveness-browser.mjs")).href);
 
 const PUBLIC_JOB = "https://boards.greenhouse.io/example/jobs/123";

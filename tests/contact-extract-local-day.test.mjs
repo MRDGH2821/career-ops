@@ -44,7 +44,7 @@ function saveIn(tz) {
       + 'We would like to invite you to interview for the Backend Engineer role.\n');
     const { CAREER_OPS_DATA_DIR: _d, ...env } = process.env;
     const before = dayIn(tz);
-    execFileSync(NODE, [join(ROOT, 'contact-extract.mjs'), '--file', email, '--yes'], {
+    execFileSync(NODE, [join(ROOT, 'packages/core/contact-extract.mjs'), '--file', email, '--yes'], {
       cwd: ROOT, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'pipe'],
       env: { ...env, TZ: tz, CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: tracker },
     });

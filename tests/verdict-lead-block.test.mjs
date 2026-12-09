@@ -11,7 +11,11 @@ import { pass, fail, warn, ROOT } from './helpers.mjs';
 console.log('\nVerdict (lead) block across evaluation modes');
 
 function readFile(path) {
-  const fullPath = join(ROOT, path);
+  const fullPath = path.startsWith('modes/')
+    ? join(ROOT, 'packages/skills', path)
+    : path.startsWith('batch/')
+      ? join(ROOT, 'packages/core', path)
+      : join(ROOT, path);
   let content = readFileSync(fullPath, 'utf-8');
   if (content.trim().startsWith('..') && content.trim().split('\n').length === 1) {
     const target = join(dirname(fullPath), content.trim());
@@ -45,8 +49,8 @@ const leadHeadings = (text) => {
 // reaches checkouts with no web/ at all, where a static import would fail the
 // whole file (#1675 / #1677). Only this check needs the parser, so only this
 // check is skipped; a parser missing under a present web/ is a move and fails.
-const WEB_REPORT_SECTIONS = join(ROOT, 'web', 'src', 'lib', 'report-sections.mjs');
-if (!existsSync(join(ROOT, 'web', 'src'))) {
+const WEB_REPORT_SECTIONS = join(ROOT, 'apps/web', 'src', 'lib', 'report-sections.mjs');
+if (!existsSync(join(ROOT, 'apps/web', 'src'))) {
   warn('web/ not present in this checkout, skipping the lead-heading parser check');
 } else if (!existsSync(WEB_REPORT_SECTIONS)) {
   fail('web/ exists but web/src/lib/report-sections.mjs is missing, so the lead-heading parser check cannot run (moved?)');
@@ -95,9 +99,9 @@ if (!existsSync(join(ROOT, 'web', 'src'))) {
 // allowlist to maintain.
 {
   const modeFiles = ['modes/oferta.md'];
-  for (const d of readdirSync(join(ROOT, 'modes'), { withFileTypes: true })) {
+  for (const d of readdirSync(join(ROOT, 'packages/skills/modes'), { withFileTypes: true })) {
     if (!d.isDirectory()) continue;
-    for (const f of readdirSync(join(ROOT, 'modes', d.name))) {
+    for (const f of readdirSync(join(ROOT, 'packages/skills/modes', d.name))) {
       if (f.endsWith('.md')) modeFiles.push(`modes/${d.name}/${f}`);
     }
   }
@@ -131,7 +135,7 @@ if (!existsSync(join(ROOT, 'web', 'src'))) {
   // entry here costs a whole batch of reports. Assert the same ordering on the
   // list it actually emits from.
   {
-    const emitted = readFile('batch/batch-prompt.md');
+    const emitted = readFile('packages/core/batch/batch-prompt.md');
     const g = emitted.indexOf('- `## G) Posting Legitimacy`');
     const lead = g < 0 ? -1 : emitted.indexOf('- `## Verdict (lead)`', g);
     const rs = lead < 0 ? -1 : emitted.indexOf('- `## Risk Summary`', lead);

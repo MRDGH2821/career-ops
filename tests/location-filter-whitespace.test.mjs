@@ -3,7 +3,7 @@
 // `&#160;` to a raw U+00A0, so a keyword written with a normal space missed it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildLocationFilter } from '../scan.mjs';
+import { buildLocationFilter } from '../packages/core/scan.mjs';
 
 const NBSP = '\u00a0';
 

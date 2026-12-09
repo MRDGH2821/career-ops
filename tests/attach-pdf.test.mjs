@@ -10,11 +10,11 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { attachedName, indexKeyFor, rowsMissingCv } from '../attach-pdf.mjs';
-import { findMatches, parsePdfIndex, parseTrackerRows } from '../find.mjs';
+import { attachedName, indexKeyFor, rowsMissingCv } from '../packages/core/attach-pdf.mjs';
+import { findMatches, parsePdfIndex, parseTrackerRows } from '../packages/core/find.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'attach-pdf.mjs');
+const SCRIPT = join(ROOT, 'packages/core/attach-pdf.mjs');
 
 const TRACKER = [
   '# Applications Tracker', '',

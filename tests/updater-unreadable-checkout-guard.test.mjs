@@ -32,7 +32,7 @@ const curlHome = (dir) => join(dir, '.git', 'co-curl-home');
 
 function makeFixture({ commit = true } = {}) {
   const { dir, g } = makeUpdaterRepo({ prefix: 'co-unreadable-' });
-  copyFileSync(join(ROOT, 'update-system.mjs'), join(dir, 'update-system.mjs'));
+  copyFileSync(join(ROOT, 'packages/core/update-system.mjs'), join(dir, 'update-system.mjs'));
   copyFileSync(join(ROOT, 'VERSION'), join(dir, 'VERSION'));
   mkdirSync(curlHome(dir));
   writeFileSync(join(curlHome(dir), '.curlrc'), '');

@@ -31,7 +31,7 @@ console.log('\n🧪 Testing doctor with dependencies not installed...');
 // name files that do not exist and are skipped.
 function doctorClosure() {
   const files = new Set(['package.json']);
-  const queue = [join(ROOT, 'doctor.mjs')];
+  const queue = [join(ROOT, 'packages/core/doctor.mjs')];
   while (queue.length) {
     const file = queue.pop();
     const rel = relative(ROOT, file);
@@ -56,7 +56,7 @@ function makeCopy(withDeps) {
 }
 
 function runDoctor(dir) {
-  return spawnSync(NODE, ['doctor.mjs', '--json'], {
+  return spawnSync(NODE, ['packages/core/doctor.mjs', '--json'], {
     cwd: dir,
     encoding: 'utf-8',
     timeout: 60000,

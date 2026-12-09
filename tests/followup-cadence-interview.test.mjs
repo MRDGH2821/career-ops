@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const script = new URL('../followup-cadence.mjs', import.meta.url);
+const script = new URL('../packages/core/followup-cadence.mjs', import.meta.url);
 const tracker = `| # | Date | Company | Role | Score | Status | PDF | Report | Notes |
 |---|------|---------|------|-------|--------|-----|--------|-------|
 | 1 | 2020-01-01 | Acme Corp | Software Engineer | 4 | Interview | — | — | Synthetic fixture note |

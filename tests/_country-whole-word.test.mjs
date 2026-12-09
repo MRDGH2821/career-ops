@@ -2,7 +2,7 @@
 // for providers, instead of five copies that can drift.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hasWholeWord } from '../providers/_country.mjs';
+import { hasWholeWord } from '../packages/core/providers/_country.mjs';
 
 test('matches a whole word case-insensitively', () => {
   assert.equal(hasWholeWord('Remote in Berlin', 'berlin'), true);

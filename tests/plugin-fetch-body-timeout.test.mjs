@@ -8,7 +8,7 @@ import { test, before, after } from 'node:test';
 import { listenOnSafePort } from './helpers/listen-safe-port.mjs';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { buildCtx } from '../plugins/_engine.mjs';
+import { buildCtx } from '../packages/plugins/_engine.mjs';
 
 const manifest = { id: 'body-timeout-demo', allowedHosts: ['127.0.0.1'], requiredEnv: [], optionalEnv: [], allowsLocalhost: true };
 let server;

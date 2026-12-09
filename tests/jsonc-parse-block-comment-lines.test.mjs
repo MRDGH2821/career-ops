@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parseJsonc, stripJsoncSyntax } from '../jsonc-parse.mjs';
+import { parseJsonc, stripJsoncSyntax } from '../packages/core/jsonc-parse.mjs';
 
 test('block comments keep their line breaks', () => {
   const source = [

@@ -6,7 +6,7 @@
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { deflateSync, inflateSync } from 'zlib';
-import { listTree } from '../lib/walk-tree.mjs';
+import { listTree } from '../packages/core/lib/walk-tree.mjs';
 import { pass, fail, warn, ROOT, toolUnavailable } from './helpers.mjs';
 
 console.log('\nCV templates — Han text stays Han in the PDF');
@@ -89,7 +89,7 @@ function hanFallbackLast(decl) {
     && (first.includes('Liberation') || first === '"Helvetica"');
 }
 
-const templates = listTree(join(ROOT, 'templates'), { match: /\.html$/ });
+const templates = listTree(join(ROOT, 'packages/core/templates'), { match: /\.html$/ });
 let stacks = 0;
 for (const file of templates) {
   const rel = file.slice(ROOT.length + 1);
@@ -108,14 +108,14 @@ else fail(`expected at least 8 --font-family lines, found ${stacks}`);
 // --font-family at all, so check those stacks by name. A rule that leads with
 // a bare var(--font-family) inherits Arial Unicode MS from the token above.
 const LOCALE_STACK_FILES = [
-  'templates/ats/cv-template.ats.html',
-  'templates/cv-template.compact.html',
-  'templates/cv-template.executive.html',
-  'templates/cv-template.html',
-  'templates/cv-template.jake.html',
-  'templates/cv-template.leadership.html',
-  'templates/cv-template.modern.html',
-  'templates/cv-template.zh-minimal.html',
+  'packages/core/templates/ats/cv-template.ats.html',
+  'packages/core/templates/cv-template.compact.html',
+  'packages/core/templates/cv-template.executive.html',
+  'packages/core/templates/cv-template.html',
+  'packages/core/templates/cv-template.jake.html',
+  'packages/core/templates/cv-template.leadership.html',
+  'packages/core/templates/cv-template.modern.html',
+  'packages/core/templates/cv-template.zh-minimal.html',
 ];
 const CJK_FACE = /Hiragino|PingFang|Noto (?:Sans|Serif) CJK|YaHei|JhengHei|Yu Gothic|Yu Mincho|Source Han|Malgun|Apple SD Gothic/;
 
@@ -143,7 +143,7 @@ for (const rel of LOCALE_STACK_FILES) {
   else if (missing.length === 0) pass(`${rel} lists Arial Unicode MS before the CJK face in its ${localeStacks.length} locale stacks`);
   else fail(`${rel} CJK locale stacks where Arial Unicode MS does not come first: ${missing.join(' | ')}`);
 }
-const zhBody = readFileSync(join(ROOT, 'templates/cv-template.zh-minimal.html'), 'utf8')
+const zhBody = readFileSync(join(ROOT, 'packages/core/templates/cv-template.zh-minimal.html'), 'utf8')
   .match(/html\[lang="zh"\][^{]*\{[^}]*?font-family:\s*([^;]+);/)?.[1].replace(/\s+/g, ' ') ?? '';
 if (zhBody.startsWith("var(--font-family, 'Arial Unicode MS'), 'Arial Unicode MS', 'PingFang SC'")) {
   pass('zh-minimal leads its Simplified Chinese stack with Arial Unicode MS, then PingFang SC');
@@ -180,7 +180,7 @@ const fontFile = FONT_FILES.find((p) => existsSync(p));
 if (!fontFile) {
   warn('Arial Unicode MS is not installed, so the PDF glyph check did not run');
 } else {
-  const decl = readFileSync(join(ROOT, 'templates/cv-template.html'), 'utf8').match(/--font-family:\s*([^;]+);/)[1].trim();
+  const decl = readFileSync(join(ROOT, 'packages/core/templates/cv-template.html'), 'utf8').match(/--font-family:\s*([^;]+);/)[1].trim();
   let browser;
   try {
     const { chromium } = await import('playwright');

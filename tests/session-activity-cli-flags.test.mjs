@@ -27,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
-const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), '..', 'session-activity.mjs');
+const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/session-activity.mjs');
 
 function runCli(args, activityDir) {
   return spawnSync(process.execPath, [SCRIPT, ...args], {

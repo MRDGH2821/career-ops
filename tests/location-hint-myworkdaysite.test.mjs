@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildLocationFilter, locationHintFromUrl } from '../scan.mjs';
+import { buildLocationFilter, locationHintFromUrl } from '../packages/core/scan.mjs';
 
 const SITE = 'https://wd5.myworkdaysite.com/recruiting/acme/external/job/Hyderabad-Telangana-India/Network-Engineer_R-1';
 const JOBS = 'https://acme.wd5.myworkdayjobs.com/en-US/External/job/Hyderabad-Telangana-India/Network-Engineer_R-1';

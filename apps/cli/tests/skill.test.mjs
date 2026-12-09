@@ -8,6 +8,7 @@ import { runCli } from '../src/cli.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, '..', '..', '..');
+const CORE_ROOT = join(REPO_ROOT, 'packages', 'core');
 
 function makeIo() {
   let out = '';
@@ -48,7 +49,7 @@ describe('career-ops skill', () => {
       const parsed = JSON.parse(io.getOut());
       assert.equal(parsed.ok, true);
       assert.equal(parsed.action, 'list');
-      assert.equal(parsed.runtimeRoot, REPO_ROOT);
+      assert.equal(parsed.runtimeRoot, CORE_ROOT);
       assert.equal(parsed.workspace.path, ws);
       assert.ok(parsed.skillEntrypoint.endsWith('SKILL.md'));
       assert.ok(Array.isArray(parsed.modes) && parsed.modes.length > 0);
@@ -117,7 +118,7 @@ describe('career-ops skill', () => {
       assert.equal(parsed.ok, true);
       assert.equal(parsed.dryRun, true);
       assert.equal(parsed.mode, 'deep');
-      assert.equal(parsed.runtimeRoot, REPO_ROOT);
+      assert.equal(parsed.runtimeRoot, CORE_ROOT);
       assert.equal(parsed.workspace.path, ws);
       assert.equal(parsed.agent.id, 'codex');
       assert.equal(parsed.outputLanguage, 'en');
@@ -160,10 +161,10 @@ describe('career-ops skill', () => {
       assert.equal(code, 0, io.getErr());
       assert.equal(calls.length, 1);
       assert.equal(calls[0].workspacePath, ws);
-      assert.equal(calls[0].runtimeRoot, REPO_ROOT);
+      assert.equal(calls[0].runtimeRoot, CORE_ROOT);
       assert.equal(calls[0].env.CAREER_OPS_ROOT, ws);
       assert.equal(calls[0].env.CAREER_OPS_DATA_DIR, ws);
-      assert.equal(calls[0].env.CAREER_OPS_RUNTIME_DIR, REPO_ROOT);
+      assert.equal(calls[0].env.CAREER_OPS_RUNTIME_DIR, CORE_ROOT);
       const parsed = JSON.parse(io.getOut());
       assert.equal(parsed.ok, true);
       assert.equal(parsed.output, 'Tracker summary complete.');

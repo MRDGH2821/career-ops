@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { pass, fail, results } from '../helpers.mjs';
-import himalayas from '../../providers/himalayas.mjs';
+import himalayas from '../../packages/core/providers/himalayas.mjs';
 
 async function check(name, run) {
   try {

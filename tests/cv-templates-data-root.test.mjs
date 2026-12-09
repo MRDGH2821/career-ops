@@ -10,7 +10,7 @@ import {
   DEFAULT_USER_TEMPLATES_DIR,
   listTemplates,
   resolveTemplate,
-} from '../cv-templates.mjs';
+} from '../packages/core/cv-templates.mjs';
 
 const CV = '{{NAME}}{{EXPERIENCE}}{{EDUCATION}}';
 

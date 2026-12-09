@@ -27,8 +27,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const { companyKey, parseTrackerInterviewRows } =
-  await import(pathToFileURL(join(ROOT, 'rejection-latency.mjs')).href);
-const { normalizeTextKey } = await import(pathToFileURL(join(ROOT, 'tracker-parse.mjs')).href);
+  await import(pathToFileURL(join(ROOT, 'packages/core/rejection-latency.mjs')).href);
+const { normalizeTextKey } = await import(pathToFileURL(join(ROOT, 'packages/core/tracker-parse.mjs')).href);
 
 test('a Devanagari name keeps its vowel signs', () => {
   const key = companyKey('कंपनी लिमिटेड');
@@ -157,7 +157,7 @@ test('and no local regex in this file strips marks from an identity', () => {
   // accents deliberately with a documented fallback. That is a separate
   // question with a separate answer, so it is not asserted here — widening this
   // check to the repo would couple this fix to that decision.
-  const src = readFileSync(join(ROOT, 'rejection-latency.mjs'), 'utf-8');
+  const src = readFileSync(join(ROOT, 'packages/core/rejection-latency.mjs'), 'utf-8');
   const offenders = src.split('\n').filter((l) => !/^\s*(\/\/|\*)/.test(l) && /\[\^\\p\{L\}\\p\{N\}\]/.test(l));
   assert.deepEqual(offenders, [], `a mark-stripping alphabet came back:\n${offenders.join('\n')}`);
 });

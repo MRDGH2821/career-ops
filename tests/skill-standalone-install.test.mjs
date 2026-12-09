@@ -16,7 +16,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdir
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SKILL_ENTRYPOINTS } from '../scaffolder/bin/skill-entrypoints.mjs';
+import { SKILL_ENTRYPOINTS } from '../packages/core/scaffolder/bin/skill-entrypoints.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const SOURCE = join(ROOT, '.agents', 'skills', 'career-ops', 'SKILL.md');

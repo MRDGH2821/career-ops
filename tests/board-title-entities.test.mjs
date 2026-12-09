@@ -18,7 +18,7 @@ import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 const { boardTitleOwner, boardIdentityMatches } = await import(
-  pathToFileURL(join(ROOT, 'verify-portals.mjs')).href
+  pathToFileURL(join(ROOT, 'packages/core/verify-portals.mjs')).href
 );
 
 console.log('\nverify-portals.mjs — HTML entities in a board page title (#3155)');

@@ -16,8 +16,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const load = (rel) => import(pathToFileURL(join(ROOT, rel)).href);
-const { verifyCompanies } = await load('verify-portals.mjs');
-const { LEVER_TIMEOUT_MS } = await load('providers/lever.mjs');
+const { verifyCompanies } = await load('packages/core/verify-portals.mjs');
+const { LEVER_TIMEOUT_MS } = await load('packages/core/providers/lever.mjs');
 
 const MB = 1024 * 1024;
 

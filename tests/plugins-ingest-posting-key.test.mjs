@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newPipelineJobs } from '../plugins.mjs';
+import { newPipelineJobs } from '../packages/core/plugins.mjs';
 
 const job = (url, title = 'Senior AI Engineer') => ({ title, url });
 

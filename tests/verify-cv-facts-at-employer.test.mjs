@@ -1,6 +1,6 @@
 import { pass, fail } from './helpers.mjs';
-import { factClaims, verifyFacts } from '../verify-cv-facts.mjs';
-import { buildHtml } from '../generate-cover-letter.mjs';
+import { factClaims, verifyFacts } from '../packages/core/verify-cv-facts.mjs';
+import { buildHtml } from '../packages/core/generate-cover-letter.mjs';
 import { mkdtempSync, writeFileSync, rmSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';

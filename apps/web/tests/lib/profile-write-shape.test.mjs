@@ -127,7 +127,7 @@ for (const route of routes) {
 
 // #5662: a save edits only its own lines, so the profile keeps its comments,
 // including the commented-out opt-in keys profile.example.yml documents.
-const shippedTemplate = readFileSync(new URL("../../../config/profile.example.yml", import.meta.url), "utf8");
+const shippedTemplate = readFileSync(new URL("../../../../config/profile.example.yml", import.meta.url), "utf8");
 const commentLines = (text) => text.split("\n").filter((line) => /^\s*#/.test(line));
 
 for (const route of routes) {

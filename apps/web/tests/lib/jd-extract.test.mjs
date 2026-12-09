@@ -36,7 +36,7 @@ import { MAX_JD_CHARS, MIN_JD_CHARS } from "../../src/lib/jd-source.mjs";
 // The PDF reader script is found from the checkout, which the server takes to
 // be the parent of its working directory (web/). test-all runs these suites
 // from the checkout itself, so name it here.
-process.env.CAREER_OPS_CODE_ROOT ||= fileURLToPath(new URL("../../..", import.meta.url));
+process.env.CAREER_OPS_CODE_ROOT ||= fileURLToPath(new URL("../../../../packages/core", import.meta.url));
 
 // Core CI runs with only root dependencies; web CI must run the real PDF reads.
 let skipPdf = false;

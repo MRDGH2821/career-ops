@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './helpers.mjs';
-import { SCAN_RUNS_HEADER } from '../scan.mjs';
+import { SCAN_RUNS_HEADER } from '../packages/core/scan.mjs';
 
 function documentedColumns() {
   const doc = readFileSync(join(ROOT, 'docs', 'SCRIPTS.md'), 'utf8');

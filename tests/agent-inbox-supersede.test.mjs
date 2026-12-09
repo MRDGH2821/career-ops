@@ -18,11 +18,11 @@ import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
 import { pass, fail, ROOT } from './helpers.mjs';
-import { acquirePipelineLock } from '../pipeline-lock.mjs';
+import { acquirePipelineLock } from '../packages/core/pipeline-lock.mjs';
 
 console.log('\nagent-inbox.mjs: add --supersede');
 const NODE = process.execPath;
-const CLI = join(ROOT, 'agent-inbox.mjs');
+const CLI = join(ROOT, 'packages/core/agent-inbox.mjs');
 
 function check(name, cond, detail = '') {
   if (cond) pass(name);

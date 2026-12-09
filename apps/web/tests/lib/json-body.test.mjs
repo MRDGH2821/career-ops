@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { listTree } from "../../../lib/walk-tree.mjs";
+import { listTree } from "../../../../packages/core/lib/walk-tree.mjs";
 import { readJsonObject } from "../../src/lib/json-body.ts";
 
 const post = (body) => new Request("http://127.0.0.1/api/x", { method: "POST", body });

@@ -14,7 +14,7 @@ import { pass, fail, run, formatRunFailure, NODE, ROOT } from './helpers.mjs';
 import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { companiesMatchIgnoringCorporateForm } from '../tracker-utils.mjs';
+import { companiesMatchIgnoringCorporateForm } from '../packages/core/tracker-utils.mjs';
 
 console.log('\ndedup-tracker.mjs — corporate-form suffix twins (#4421 defect 4)');
 
@@ -68,7 +68,7 @@ function runDedup(rows) {
   const dir = mkdtempSync(join(tmpdir(), 'dedup-corp-'));
   const tracker = join(dir, 'applications.md');
   writeFileSync(tracker, ['# Applications Tracker', '', HEADER, SEP, ...rows, ''].join('\n'));
-  const out = run(NODE, ['dedup-tracker.mjs'], {
+  const out = run(NODE, ['packages/core/dedup-tracker.mjs'], {
     env: { ...process.env, CAREER_OPS_TRACKER: tracker },
   });
   // A crashed child leaves the fixture on disk untouched, so reading the tracker

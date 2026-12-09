@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const CODE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const CODE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../packages/core");
 
 test("keyword match scores the tailored CV when its HTML exists for the report", async () => {
   const root = mkdtempSync(path.join(tmpdir(), "kw-cv-"));

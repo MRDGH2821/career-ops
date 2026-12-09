@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { heuristicSegment } from "../rank-pipeline.mjs";
-import { fitTargetsFromProfile, scorePosting } from "../lib/inbox-rank.mjs";
+import { heuristicSegment } from "../packages/core/rank-pipeline.mjs";
+import { fitTargetsFromProfile, scorePosting } from "../packages/core/lib/inbox-rank.mjs";
 
 const targets = {
   roles: ["Senior Data Analyst"],

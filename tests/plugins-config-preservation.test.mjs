@@ -26,7 +26,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const { parsePluginConfig } = await import(pathToFileURL(join(ROOT, 'plugins.mjs')).href);
+const { parsePluginConfig } = await import(pathToFileURL(join(ROOT, 'packages/core/plugins.mjs')).href);
 
 const FILE = '/somewhere/config/plugins.yml';
 
@@ -139,7 +139,7 @@ import { tmpdir } from 'node:os';
 // An earlier version of this helper passed the env var and read the target
 // correctly on my machine and not on CI's.
 function doctorJson(dir) {
-  const r = spawnSync(process.execPath, [join(ROOT, 'doctor.mjs'), '--json', '--target', dir], {
+  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/doctor.mjs'), '--json', '--target', dir], {
     cwd: dir, encoding: 'utf-8', timeout: 60_000,
     env: { ...process.env, CAREER_OPS_ROOT: dir },
   });

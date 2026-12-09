@@ -62,7 +62,7 @@ fs.writeFileSync = (file, bytes, ...args) => {
 syncBuiltinESMExports();\n`);
 const env = { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: tracker, JOURNAL: journal };
 const record = (feedback, extra = {}, type = 'interview_progress') => new Promise((resolve, reject) => {
-  const child = spawn(process.execPath, ['--import', pathToFileURL(hook).href, join(ROOT, 'outcome.mjs'), '1', type, '--feedback', feedback, '--json'], { env: { ...env, ...extra }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(process.execPath, ['--import', pathToFileURL(hook).href, join(ROOT, 'packages/core/outcome.mjs'), '1', type, '--feedback', feedback, '--json'], { env: { ...env, ...extra }, stdio: ['ignore', 'pipe', 'pipe'] });
   let stdout = '', stderr = '';
   child.stdout.on('data', bytes => stdout += bytes);
   child.stderr.on('data', bytes => stderr += bytes);

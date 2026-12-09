@@ -6,12 +6,12 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
-import { mergeTracker } from '../merge-tracker.mjs';
-import { writeEvaluationArtifacts } from '../persist-evaluation-report.mjs';
-import { trackerTsvLine } from '../lib/tracker-addition.mjs';
-import { listTree } from '../lib/walk-tree.mjs';
-import { parsePdfIndex } from '../find.mjs';
-import { extractTrackerReportLinks } from '../tracker-parse.mjs';
+import { mergeTracker } from '../packages/core/merge-tracker.mjs';
+import { writeEvaluationArtifacts } from '../packages/core/persist-evaluation-report.mjs';
+import { trackerTsvLine } from '../packages/core/lib/tracker-addition.mjs';
+import { listTree } from '../packages/core/lib/walk-tree.mjs';
+import { parsePdfIndex } from '../packages/core/find.mjs';
+import { extractTrackerReportLinks } from '../packages/core/tracker-parse.mjs';
 
 const PRIMARY = 'https://himalayas.app/companies/exampleco/jobs/product-lead-123456';
 const FIRST = 'https://jobs.ashbyhq.com/exampleco/11111111-1111-4111-8111-111111111111';

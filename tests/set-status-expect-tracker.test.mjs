@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { ROOT, rmSync } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
-const SCRIPT = join(ROOT, 'set-status.mjs');
+const SCRIPT = join(ROOT, 'packages/core/set-status.mjs');
 const TRACKER = [
   '# Applications',
   '',

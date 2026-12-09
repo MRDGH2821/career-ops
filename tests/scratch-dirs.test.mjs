@@ -21,8 +21,8 @@ import { pass, fail, warn, ROOT } from './helpers.mjs';
 import {
   SCRATCH_PREFIX, SCRATCH_OWNER_FILE, MIN_SCRATCH_AGE_MS, MAX_SCRATCH_AGE_MS, isScratchDir,
   sweepScratchDirs, markScratchOwner, scratchOwnerAlive,
-} from '../lib/scratch-dirs.mjs';
-import { collectMjsFiles } from '../lib/mjs-files.mjs';
+} from '../packages/core/lib/scratch-dirs.mjs';
+import { collectMjsFiles } from '../packages/core/lib/mjs-files.mjs';
 import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 
@@ -403,7 +403,7 @@ const age = (dir, ms = MIN_SCRATCH_AGE_MS * 2) => {
 {
   // Not this file, which spells the call out to describe it.
   const self = fileURLToPath(import.meta.url);
-  const sources = [join(ROOT, 'test-all.mjs'), ...collectMjsFiles(join(ROOT, 'tests')).filter((f) => f !== self)];
+  const sources = [join(ROOT, 'tests', 'test-all.mjs'), ...collectMjsFiles(join(ROOT, 'tests')).filter((f) => f !== self)];
   const CALL = /mkdtempSync\(\s*join\(\s*(?:REPO_)?ROOT\s*,\s*([^,()]+?)\s*\)\s*\)/g;
   const underPrefix = (arg) => arg === 'SCRATCH_PREFIX'
     || arg.startsWith('`${SCRATCH_PREFIX}')

@@ -41,7 +41,7 @@ function runSweep({ preloadBody, companies = 30, args = [] }) {
   delete env.CAREER_OPS_TRUST_PROXY_EGRESS;
   const result = spawnSync(process.execPath, [
     '--import', pathToFileURL(preload).href,
-    join(ROOT, 'scan-ats-full.mjs'),
+    join(ROOT, 'packages/core/scan-ats-full.mjs'),
     '--ats', 'greenhouse', '--json', ...args,
   ], { cwd: ROOT, env, encoding: 'utf8', timeout: 30_000 });
   return {

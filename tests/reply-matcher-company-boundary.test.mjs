@@ -29,7 +29,7 @@ console.log('\nreply-matcher.mjs — a company signal must name a company');
 
 try {
   const { checkCompanyMatch, matchCandidates } = await import(
-    pathToFileURL(join(ROOT, 'reply-matcher.mjs')).href
+    pathToFileURL(join(ROOT, 'packages/core/reply-matcher.mjs')).href
   );
 
   const check = (label, actual, expected) => {

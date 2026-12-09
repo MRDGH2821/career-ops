@@ -23,8 +23,8 @@ import { pass, fail, ROOT } from './helpers.mjs';
 console.log('\nDead-board memory — a later-page failure is not a miss');
 
 const load = (file) => import(pathToFileURL(join(ROOT, file)).href);
-const { boardKey, recordBoardFailure, recordBoardResult, shouldSkipDeadBoard, DEAD_BOARD_MISSES } = await load('dead-boards.mjs');
-const icims = (await load('providers/icims.mjs')).default;
+const { boardKey, recordBoardFailure, recordBoardResult, shouldSkipDeadBoard, DEAD_BOARD_MISSES } = await load('packages/core/dead-boards.mjs');
+const icims = (await load('packages/core/providers/icims.mjs')).default;
 
 const ORIGIN = 'https://careers-acmefreight.icims.com';
 const entry = { name: 'acmefreight', careers_url: `${ORIGIN}/jobs/search?ss=1&in_iframe=1` };
@@ -127,7 +127,7 @@ try {
   pass('a failure with no status at all creates no record');
 
   // ── the sweep hands over the error, not a status picked off it ──
-  const sweep = readFileSync(join(ROOT, 'scan-ats-full.mjs'), 'utf-8');
+  const sweep = readFileSync(join(ROOT, 'packages/core/scan-ats-full.mjs'), 'utf-8');
   // [^;\n]* rather than [^)]*: one of the two calls has boardKey(entry) inside.
   const byStatus = [...sweep.matchAll(/recordBoardResult\([^;\n]*\berr\??\.status[^;\n]*\)/g)].map((m) => m[0]);
   const byError = [...sweep.matchAll(/recordBoardFailure\(\s*deadBoards\s*,[^;\n]*\berr\s*\)/g)].length;

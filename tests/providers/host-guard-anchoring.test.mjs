@@ -32,7 +32,7 @@ import { pass, fail, ROOT } from '../helpers.mjs';
 
 console.log('\nProvider — SSRF host-guard anchoring (ADDING_A_PROVIDER.md section 2)');
 
-const PROVIDERS_DIR = join(ROOT, 'providers');
+const PROVIDERS_DIR = join(ROOT, 'packages/core/providers');
 
 /** Source with comments removed, so a rule quoted in prose is not a violation. */
 function codeOnly(src) {

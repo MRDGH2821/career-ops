@@ -9,7 +9,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const load = (name) => import(pathToFileURL(join(ROOT, '..', 'providers', name)).href);
+const load = (name) => import(pathToFileURL(join(ROOT, '..', 'packages', 'core', 'providers', name)).href);
 
 const amazonMod = await load('amazon.mjs');
 const bamboohrMod = await load('bamboohr.mjs');

@@ -2,14 +2,14 @@
 // headless modes. This suite catches missing fields or silent parser drops.
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { parseMachineSummary } from '../analyze-patterns.mjs';
+import { parseMachineSummary } from '../packages/core/analyze-patterns.mjs';
 import { pass, fail, ROOT } from './helpers.mjs';
 
 console.log('\nscore evidence confidence — report and parser contract');
 
-const shared = readFileSync(join(ROOT, 'modes/_shared.md'), 'utf8');
-const oferta = readFileSync(join(ROOT, 'modes/oferta.md'), 'utf8');
-const batch = readFileSync(join(ROOT, 'batch/batch-prompt.md'), 'utf8');
+const shared = readFileSync(join(ROOT, 'packages/skills/modes/_shared.md'), 'utf8');
+const oferta = readFileSync(join(ROOT, 'packages/skills/modes/oferta.md'), 'utf8');
+const batch = readFileSync(join(ROOT, 'packages/core/batch/batch-prompt.md'), 'utf8');
 const check = (ok, message) => ok ? pass(message) : fail(message);
 
 check(

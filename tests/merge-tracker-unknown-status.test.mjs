@@ -35,7 +35,7 @@ function run(tsv) {
   mkdirSync(addsDir);
   writeFileSync(tracker, HEADER);
   writeFileSync(join(addsDir, '1-fixture.tsv'), tsv);
-  const r = spawnSync(process.execPath, [join(ROOT, 'merge-tracker.mjs')], {
+  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/merge-tracker.mjs')], {
     encoding: 'utf-8',
     timeout: 30_000,
     env: {

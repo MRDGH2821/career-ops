@@ -7,9 +7,9 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — apple');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/apple.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/apple.mjs')).href);
   const provider = mod.default;
-  const { buildLocationFilter } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+  const { buildLocationFilter } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
 
   if (provider.id === 'apple') pass('apple.id is "apple"');
   else fail(`apple.id is ${JSON.stringify(provider.id)}`);
@@ -324,7 +324,7 @@ try {
       ? pass('apple.fetch() sets no note on a REQ posting or one without a type')
       : fail(`apple REQ/untyped note: ${JSON.stringify([req, untyped])}`);
 
-    const { formatPipelineOffer } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+    const { formatPipelineOffer } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
     const pipeLine = pipe ? formatPipelineOffer(pipe) : '';
     const reqLine = req ? formatPipelineOffer(req) : '';
     pipeLine.endsWith(`| posted: 2026-09-10 | note: ${NOTE}`) && reqLine.endsWith('| posted: 2026-09-10')

@@ -16,7 +16,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'doctor.mjs');
+const SCRIPT = join(ROOT, 'packages/core/doctor.mjs');
 const roots = [];
 after(() => { for (const r of roots) rmSync(r, { recursive: true, force: true, maxRetries: 10 }); });
 

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { boardOfPosting, knownBoards } from '../confirm-at-employer.mjs';
-import { loadProviders, resolveProvider } from '../providers/_registry.mjs';
+import { boardOfPosting, knownBoards } from '../packages/core/confirm-at-employer.mjs';
+import { loadProviders, resolveProvider } from '../packages/core/providers/_registry.mjs';
 
 const HEADER = 'url\tfirst_seen\tportal\ttitle\tcompany\tstatus\tlocation\tfingerprint\tposted_at\ttrust_score\ttrust_flags\tnormalized_company\n';
 
@@ -35,7 +35,7 @@ test('boardOfPosting resolves BambooHR, Breezy, Pinpoint, Rippling, HiBob, HireH
     ['https://acme.zohorecruit.eu/jobs/Careers/100000000001853029', 'https://acme.zohorecruit.eu/jobs/Careers', 'zoho-recruit'],
   ];
 
-  const providers = await loadProviders(fileURLToPath(new URL('../providers', import.meta.url)));
+  const providers = await loadProviders(fileURLToPath(new URL('../packages/core/providers', import.meta.url)));
   for (const [postingUrl, expectedBoard, expectedProvider] of cases) {
     const board = boardOfPosting(postingUrl);
     assert.equal(board, expectedBoard, postingUrl);

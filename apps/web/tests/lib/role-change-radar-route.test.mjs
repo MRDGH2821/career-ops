@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import '../helpers/web-ts-alias-loader.mjs';
 
-const codeRoot = fileURLToPath(new URL('../../../', import.meta.url));
+const codeRoot = fileURLToPath(new URL('../../../../packages/core/', import.meta.url));
 const description = 'Title: Engineer\nCompany: Fictional Labs\nWork arrangement: Remote\nResponsibilities\nBuild reliable systems and maintain service documentation.\nQualifications\nKnowledge of SQL and testing.';
 function fixture(t, reportFile, archived) {
   const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'radar-route-')));

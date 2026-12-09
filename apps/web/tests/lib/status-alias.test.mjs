@@ -17,7 +17,7 @@
 //
 // Imports from status-alias.mjs rather than format.ts because `node --test`
 // has no TS runner. Reading up out of web/ follows clean-chips.test.mjs, which
-// loads ../../../templates/portals.example.yml the same way.
+// loads ../../../../packages/core/templates/portals.example.yml the same way.
 //
 // Run:  node --test tests/lib/status-alias.test.mjs
 
@@ -30,7 +30,7 @@ import * as yaml from "js-yaml";
 import { STATUS_ALIAS, canonStatus } from "../../src/lib/status-alias.mjs";
 
 const states = yaml.load(
-  readFileSync(new URL("../../../templates/states.yml", import.meta.url), "utf8"),
+  readFileSync(new URL("../../../../packages/core/templates/states.yml", import.meta.url), "utf8"),
 ).states;
 const STAGES = states.map((s) => s.label.toUpperCase());
 

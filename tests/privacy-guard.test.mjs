@@ -27,18 +27,18 @@ import {
   loadPrivacyGuard,
   bypassRequested,
   getPrivacyConfigPath,
-} from '../lib/privacy-guard.mjs';
-import { getCareerOpsRoot } from '../path-resolver.mjs';
+} from '../packages/core/lib/privacy-guard.mjs';
+import { getCareerOpsRoot } from '../packages/core/path-resolver.mjs';
 import {
   assertGoogleRequestAllowed,
   assertLlmRequestAllowed,
   checkLlmRequest,
   isLlmRequestUrl,
-} from '../lib/llm-outbound.mjs';
+} from '../packages/core/lib/llm-outbound.mjs';
 import {
   wrapFetch,
   redactModeEnabled,
-} from '../lib/pii-interceptor.mjs';
+} from '../packages/core/lib/pii-interceptor.mjs';
 
 // Fictional values only. None of these belong to a real person.
 const FAKE = Object.freeze({
@@ -897,7 +897,7 @@ test('configured email does not block opt-in redaction when email detection is e
 test('privacy-status renders pattern-only message when patterns are enabled without guarded values', async () => {
   const { execFileSync } = await import('node:child_process');
   withConfigFile('auto_detect:\n  email: true\n', (path) => {
-    const out = execFileSync(process.execPath, [resolve(import.meta.dirname, '../privacy-status.mjs')], {
+    const out = execFileSync(process.execPath, [resolve(import.meta.dirname, '../packages/core/privacy-status.mjs')], {
       env: { ...process.env, CAREER_OPS_PRIVACY: path },
       encoding: 'utf-8',
     });
@@ -909,7 +909,7 @@ test('privacy-status renders pattern-only message when patterns are enabled with
 test('privacy-status renders too-short message when values were actually rejected as too short', async () => {
   const { execFileSync } = await import('node:child_process');
   withConfigFile('protected:\n  short: "abc"\n', (path) => {
-    const out = execFileSync(process.execPath, [resolve(import.meta.dirname, '../privacy-status.mjs')], {
+    const out = execFileSync(process.execPath, [resolve(import.meta.dirname, '../packages/core/privacy-status.mjs')], {
       env: { ...process.env, CAREER_OPS_PRIVACY: path },
       encoding: 'utf-8',
     });
@@ -922,7 +922,7 @@ test('privacy-status error message reflects actual reason for top-level non-mapp
   withConfigFile('- just\n- a list\n', (path) => {
     let err;
     try {
-      execFileSync(process.execPath, [resolve(import.meta.dirname, '../privacy-status.mjs'), '--json'], {
+      execFileSync(process.execPath, [resolve(import.meta.dirname, '../packages/core/privacy-status.mjs'), '--json'], {
         env: { ...process.env, CAREER_OPS_PRIVACY: path },
         encoding: 'utf-8',
       });

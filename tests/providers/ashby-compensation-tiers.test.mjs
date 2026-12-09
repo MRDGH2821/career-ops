@@ -12,7 +12,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { parseCompensation } from '../../providers/ashby.mjs';
+import { parseCompensation } from '../../packages/core/providers/ashby.mjs';
 
 /** One component of a real payload's compensationTiers[0].components[]. */
 const salary = (over = {}) => ({

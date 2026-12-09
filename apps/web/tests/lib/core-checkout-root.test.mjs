@@ -3,7 +3,7 @@ import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { listTree } from "../../../lib/walk-tree.mjs";
+import { listTree } from "../../../../packages/core/lib/walk-tree.mjs";
 
 // careerOpsRoot() is the DATA root. Since #4064 it honors CAREER_OPS_ROOT,
 // CAREER_OPS_DATA_DIR and the `.career-ops-data` marker, so in a split layout it

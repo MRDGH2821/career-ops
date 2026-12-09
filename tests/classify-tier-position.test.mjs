@@ -23,7 +23,7 @@ import { pathToFileURL } from 'url';
 console.log('\nclassify-tier.mjs — the leftmost level marker is the role\'s own');
 
 try {
-  const { classifyTier } = await import(pathToFileURL(join(ROOT, 'classify-tier.mjs')).href);
+  const { classifyTier } = await import(pathToFileURL(join(ROOT, 'packages/core/classify-tier.mjs')).href);
 
   const check = (title, expected) => {
     const got = classifyTier(title);

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import { listenOnSafePort } from '../helpers/listen-safe-port.mjs';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { fetchText, fetchResponse } from '../../providers/_http.mjs';
+import { fetchText, fetchResponse } from '../../packages/core/providers/_http.mjs';
 import { describeSpawn } from '../helpers/describe-spawn.mjs';
 
 async function listening(server) {
@@ -122,7 +122,7 @@ test('direct requests work without undici; opting in explains how to install it'
   const loader = 'data:text/javascript,' + encodeURIComponent(
     'export async function resolve(s, c, next) { if (s === "undici") throw new Error("undici unavailable"); return next(s, c); }',
   );
-  const moduleUrl = new URL('../../providers/_http.mjs', import.meta.url).href;
+  const moduleUrl = new URL('../../packages/core/providers/_http.mjs', import.meta.url).href;
   const script = `
     import assert from 'node:assert/strict';
     const { fetchText } = await import(${JSON.stringify(moduleUrl)});

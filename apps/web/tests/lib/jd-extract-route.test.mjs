@@ -35,7 +35,7 @@ register(`data:text/javascript,${encodeURIComponent(`
 // The PDF reader script is found from the checkout, which the server takes to
 // be the parent of its working directory (web/). test-all runs these suites
 // from the checkout itself, so name it here.
-process.env.CAREER_OPS_CODE_ROOT ||= fileURLToPath(new URL("../../..", import.meta.url));
+process.env.CAREER_OPS_CODE_ROOT ||= fileURLToPath(new URL("../../../../packages/core", import.meta.url));
 
 // A data root the route must never write to.
 const root = mkdtempSync(join(tmpdir(), "co-jd-extract-route-"));

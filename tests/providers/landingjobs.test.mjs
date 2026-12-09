@@ -2,12 +2,12 @@
 import { pass, fail, ROOT } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { boardTruncation } from '../../lib/board-truncation.mjs';
+import { boardTruncation } from '../../packages/core/lib/board-truncation.mjs';
 
 console.log('\nProvider — landingjobs');
 
 try {
-  const ljModule = await import(pathToFileURL(join(ROOT, 'providers/landingjobs.mjs')).href);
+  const ljModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/landingjobs.mjs')).href);
   const landingjobs = ljModule.default;
   const { normalizeLandingJob, companyFromUrl, landingSalary } = ljModule;
 

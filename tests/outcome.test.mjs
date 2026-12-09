@@ -4,9 +4,9 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, mkdtempSync
 import { join, win32 as win32Path, posix as posixPath } from 'path';
 import { tmpdir } from 'os';
 import { execFileSync } from 'child_process';
-import { pathIsInside } from '../tracker-utils.mjs';
+import { pathIsInside } from '../packages/core/tracker-utils.mjs';
 
-const OUTCOME_SCRIPT = join(ROOT, 'outcome.mjs');
+const OUTCOME_SCRIPT = join(ROOT, 'packages/core/outcome.mjs');
 
 console.log('\noutcome.mjs — outcome recording & archiving');
 

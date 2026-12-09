@@ -25,7 +25,7 @@ function runCover(env) {
   }));
   const result = spawnSync(process.execPath, [
     '--import', COVER_PDF_REGISTER,
-    join(ROOT, 'generate-cover-letter.mjs'),
+    join(ROOT, 'packages/core/generate-cover-letter.mjs'),
     '--payload', payloadPath,
   ], {
     cwd: dir,

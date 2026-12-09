@@ -31,7 +31,7 @@ test('build-cv-html self-test does not load Playwright', () => {
   rmSync(marker, { force: true });
   const result = runNode([
     '--import', pathToFileURL(join(ROOT, 'tests/helpers/block-playwright-register.mjs')).href,
-    'build-cv-html.mjs',
+    'packages/core/build-cv-html.mjs',
     '--test',
   ], { PLAYWRIGHT_MARKER: marker });
   const loaded = (() => {
@@ -43,7 +43,7 @@ test('build-cv-html self-test does not load Playwright', () => {
 });
 
 test('one shared browser paints two documents', async () => {
-  const serverMod = await import(new URL('../lib/pdf-server.mjs', import.meta.url));
+  const serverMod = await import(new URL('../packages/core/lib/pdf-server.mjs', import.meta.url));
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-pdf-shared-'));
   const socketPath = testSocket(dir);
   let launches = 0;
@@ -81,8 +81,8 @@ test('one shared browser paints two documents', async () => {
 });
 
 test('renderHtmlToPdf uses the shared browser when the batch asks it to', async () => {
-  const serverMod = await import(new URL('../lib/pdf-server.mjs', import.meta.url));
-  const { renderHtmlToPdf } = await import(new URL('../generate-pdf.mjs', import.meta.url));
+  const serverMod = await import(new URL('../packages/core/lib/pdf-server.mjs', import.meta.url));
+  const { renderHtmlToPdf } = await import(new URL('../packages/core/generate-pdf.mjs', import.meta.url));
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-pdf-delegate-'));
   const socketPath = testSocket(dir);
   let launches = 0;
@@ -125,7 +125,7 @@ test('renderHtmlToPdf uses the shared browser when the batch asks it to', async 
 });
 
 test('a painter that is gone reads as unavailable, so the caller paints locally', async () => {
-  const serverMod = await import(new URL('../lib/pdf-server.mjs', import.meta.url));
+  const serverMod = await import(new URL('../packages/core/lib/pdf-server.mjs', import.meta.url));
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-pdf-gone-'));
   try {
     await assert.rejects(
@@ -138,7 +138,7 @@ test('a painter that is gone reads as unavailable, so the caller paints locally'
 });
 
 test('a painter that never answers times out as unavailable', { timeout: 2000 }, async () => {
-  const serverMod = await import(new URL('../lib/pdf-server.mjs', import.meta.url));
+  const serverMod = await import(new URL('../packages/core/lib/pdf-server.mjs', import.meta.url));
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-pdf-hang-'));
   const hanging = testSocket(dir);
   const hanger = net.createServer((socket) => {
@@ -162,7 +162,7 @@ test('a painter that never answers times out as unavailable', { timeout: 2000 },
 });
 
 test('a painter that drops the request reads as unavailable, and a render error does not', async () => {
-  const serverMod = await import(new URL('../lib/pdf-server.mjs', import.meta.url));
+  const serverMod = await import(new URL('../packages/core/lib/pdf-server.mjs', import.meta.url));
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-pdf-drop-'));
   const failing = testSocket(dir);
   const server = await serverMod.startPdfServer({
@@ -190,8 +190,8 @@ test('a painter that drops the request reads as unavailable, and a render error 
 });
 
 test('the shared path repeats the page-budget warning the painter cannot print', async () => {
-  const serverMod = await import(new URL('../lib/pdf-server.mjs', import.meta.url));
-  const { renderHtmlToPdf } = await import(new URL('../generate-pdf.mjs', import.meta.url));
+  const serverMod = await import(new URL('../packages/core/lib/pdf-server.mjs', import.meta.url));
+  const { renderHtmlToPdf } = await import(new URL('../packages/core/generate-pdf.mjs', import.meta.url));
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-pdf-budget-'));
   const socketPath = testSocket(dir);
   const server = await serverMod.startPdfServer({
@@ -232,7 +232,7 @@ function runOneOffer(skipPdf) {
   mkdirSync(binDir, { recursive: true });
   mkdirSync(join(dir, 'reports'), { recursive: true });
   mkdirSync(join(dir, 'data'), { recursive: true });
-  writeFileSync(join(batchDir, 'batch-runner.sh'), readFileSync(join(ROOT, 'batch/batch-runner.sh')));
+  writeFileSync(join(batchDir, 'batch-runner.sh'), readFileSync(join(ROOT, 'packages/core/batch/batch-runner.sh')));
   chmodSync(join(batchDir, 'batch-runner.sh'), 0o755);
   writeFileSync(join(batchDir, 'batch-prompt.md'), 'Fixture prompt for {{URL}}\n');
   writeFileSync(join(batchDir, 'batch-input.tsv'), 'id\turl\tsource\tnotes\n1\thttps://example.com/roles/1\tfixture\t-\n');
@@ -284,7 +284,7 @@ test('batch runner shares one PDF browser across offers', () => {
 });
 
 test('the painter socket sits in a directory only this user can open', { skip: process.platform === 'win32' && 'named pipes, no socket directory' }, async () => {
-  const serverMod = await import(new URL('../lib/pdf-server.mjs', import.meta.url));
+  const serverMod = await import(new URL('../packages/core/lib/pdf-server.mjs', import.meta.url));
   const base = mkdtempSync(join(tmpdir(), 'career-ops-pdf-dir-'));
   const saved = { TMPDIR: process.env.TMPDIR, SOCKET: process.env.CAREER_OPS_PDF_SOCKET };
   process.env.TMPDIR = base;

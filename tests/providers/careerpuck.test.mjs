@@ -5,10 +5,10 @@ import { pathToFileURL } from 'url';
 
 console.log('\nProvider — careerpuck (CareerPuck job board)');
 
-const mod = await import(pathToFileURL(join(ROOT, 'providers/careerpuck.mjs')).href);
+const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/careerpuck.mjs')).href);
 const careerpuck = mod.default;
 const { parseCareerPuckBoard, parseCareerPuckJob, descriptionText, boardPermalinkOf, resolvePermalink } = mod;
-const { loadProviders, resolveProvider } = await import(pathToFileURL(join(ROOT, 'providers/_registry.mjs')).href);
+const { loadProviders, resolveProvider } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_registry.mjs')).href);
 
 const BOARD_URL = 'https://app.careerpuck.com/job-board/acmeco';
 const API_URL = 'https://api.careerpuck.com/v1/public/job-boards/acmeco';
@@ -68,7 +68,7 @@ else fail('boardPermalinkOf() / resolvePermalink() wrong');
 {
   const realError = console.error;
   console.error = () => {};
-  const providers = await loadProviders(join(ROOT, 'providers'));
+  const providers = await loadProviders(join(ROOT, 'packages/core/providers'));
   console.error = realError;
   const routed = resolveProvider(ENTRY, providers);
   if (routed?.provider?.id === 'careerpuck') pass('the registry routes an app.careerpuck.com/job-board URL to careerpuck');

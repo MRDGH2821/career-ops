@@ -9,7 +9,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { progressModel, statsModel, rateOrNull, isUnlabelled } from "../../src/lib/analytics/view-model.mjs";
-import { scoreThresholdFrom } from "../../../analyze-patterns.mjs";
+import { scoreThresholdFrom } from "../../../../packages/core/analyze-patterns.mjs";
 
 test("a rate over nothing is absent, not zero", () => {
   // The failure this prevents: a user who has not applied yet being shown

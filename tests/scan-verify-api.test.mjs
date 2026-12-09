@@ -3,8 +3,8 @@
 // Chromium installation; only the transport objects are replaced.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { verifyOffers } from '../scan.mjs';
-import { playwrightInstallHint } from '../lib/playwright-install-hint.mjs';
+import { verifyOffers } from '../packages/core/scan.mjs';
+import { playwrightInstallHint } from '../packages/core/lib/playwright-install-hint.mjs';
 
 const offer = (url, extra = {}) => ({ company: 'Example', title: 'Platform Engineer', url, ...extra });
 const active = { result: 'active', code: 'greenhouse_api_ok', reason: 'Posting is live' };

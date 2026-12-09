@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const cjsFs = require('node:fs');
-const PLUGINS = new URL('../plugins.mjs', import.meta.url).href;
+const PLUGINS = new URL('../packages/core/plugins.mjs', import.meta.url).href;
 
 test('a failed publish leaves the previous plugins.yml and no temp file', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'co-plugins-yml-'));

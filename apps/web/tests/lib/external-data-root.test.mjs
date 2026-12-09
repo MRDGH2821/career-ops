@@ -11,7 +11,7 @@ import "../helpers/web-ts-alias-loader.mjs";
 import { dataFolderMissingMessage } from "../../src/lib/core/data-root.mjs";
 import { renderAndMarkPdf } from "../../src/lib/pdf-render.mjs";
 
-const REPO = path.resolve(import.meta.dirname, "../../..");
+const REPO = path.resolve(import.meta.dirname, "../../../../packages/core");
 
 function savedCareerOpsEnv() {
   const saved = new Map();

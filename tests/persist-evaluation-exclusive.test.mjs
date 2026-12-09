@@ -61,7 +61,7 @@ function scenario(kind) {
       };
       require('node:module').syncBuiltinESMExports();
     `);
-    const result = spawnSync(process.execPath, ['--require', preload, join(ROOT, 'persist-evaluation-report.mjs')], {
+    const result = spawnSync(process.execPath, ['--require', preload, join(ROOT, 'packages/core/persist-evaluation-report.mjs')], {
       cwd: root, input: JSON.stringify(payload), encoding: 'utf8', timeout: 30_000,
     });
     assert.equal(result.error, undefined, result.error?.message);

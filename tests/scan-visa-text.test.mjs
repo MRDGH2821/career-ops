@@ -16,7 +16,7 @@ import { pathToFileURL } from 'url';
 console.log('\nscan.mjs — visa_filter reads visaText');
 
 const { buildVisaFilter, visaFilterText, countryEligibilityText } =
-  await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+  await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
 
 // ── visaFilterText ──────────────────────────────────────────────────
 {
@@ -90,7 +90,7 @@ ${visaFilter}tracked_companies:
 `);
     const childEnv = { ...process.env };
     for (const name of SCANNER_PATH_VARS) delete childEnv[name];
-    const stdout = execFileSync(NODE, [join(ROOT, 'scan.mjs')], {
+    const stdout = execFileSync(NODE, [join(ROOT, 'packages/core/scan.mjs')], {
       cwd: dir,
       env: { ...childEnv, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals },
       encoding: 'utf-8',

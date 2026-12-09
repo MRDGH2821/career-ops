@@ -17,7 +17,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const WRITING_CONSUMERS = ['modes/cover.md', 'modes/email.md'];
+const WRITING_CONSUMERS = ['packages/skills/modes/cover.md', 'packages/skills/modes/email.md'];
 const readFile = (path) => readFileSync(join(ROOT, path), 'utf8');
 
 const hasCalibrationTrigger = (src) =>
@@ -33,7 +33,7 @@ test('trigger predicate rejects scattered keywords', () => {
 });
 
 test('trigger predicate rejects a write-back to bare _profile.md', () => {
-  const bare = readFile('modes/cover.md')
+  const bare = readFile('packages/skills/modes/cover.md')
     .replace('write the result to `modes/_profile.md`', 'write the result to `_profile.md`');
   assert.equal(hasCalibrationTrigger(bare), false);
 });

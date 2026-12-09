@@ -58,7 +58,7 @@ function runMergeDetailed(additions, opts = {}) {
     let exitCode = 0;
     let killedBy = null;
     try {
-      output = execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs'), '--allow-headerless'], {
+      output = execFileSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs'), '--allow-headerless'], {
         encoding: 'utf-8',
         timeout: 30000,
         // Capture stderr instead of letting execFileSync echo it: the
@@ -391,7 +391,7 @@ try {
   // Consequence 1: the follow-up clock. followup-cadence prefers the
   // "Applied YYYY-MM-DD" marker in Notes over the Date column, so losing it
   // silently re-dates the application to the evaluation date.
-  const { analyzeFromContent } = await import(pathToFileURL(join(ROOT, 'followup-cadence.mjs')).href);
+  const { analyzeFromContent } = await import(pathToFileURL(join(ROOT, 'packages/core/followup-cadence.mjs')).href);
   const cadence = analyzeFromContent(upgraded.tracker, '');
   const entry = (cadence.entries || []).find(e => e.num === 1);
   if (entry && entry.appliedDate === '2026-01-15' && entry.appDateSource === 'notes') {
@@ -776,7 +776,7 @@ try {
     writeFileSync(join(work, 'output', '1.pdf'), '%PDF-1.4\n');
     
     // Normal run should trigger sync and flip the PDF flag
-    const result = execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs'), '--allow-headerless'], {
+    const result = execFileSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs'), '--allow-headerless'], {
       encoding: 'utf-8',
       env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: addsDir, CAREER_OPS_PDF_INDEX: pdfIndex },
     });
@@ -809,7 +809,7 @@ try {
     // Create a pending addition so the merge has something to "dry-run"
     writeFileSync(join(addsDir, '2-globex.tsv'), '2\t2026-01-02\tGlobex\tEng\tEvaluated\t4.0/5\t❌\t[2](reports/2.md)\t\n');
     
-    execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs'), '--allow-headerless', '--dry-run'], {
+    execFileSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs'), '--allow-headerless', '--dry-run'], {
       encoding: 'utf-8',
       env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: addsDir, CAREER_OPS_PDF_INDEX: pdfIndex },
     });
@@ -846,7 +846,7 @@ try {
       writeFileSync(pdfIndex, '# report\tpdf\thtml\tformat\tdate\n' + manifest);
       for (const [name, line] of Object.entries(additions)) writeFileSync(join(addsDir, name), line);
       for (const pdf of pdfs) writeFileSync(join(workGone, 'output', pdf), '%PDF-1.4\n');
-      execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs'), '--allow-headerless', ...(dryRun ? ['--dry-run'] : [])], {
+      execFileSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs'), '--allow-headerless', ...(dryRun ? ['--dry-run'] : [])], {
         encoding: 'utf-8',
         env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: addsDir, CAREER_OPS_PDF_INDEX: pdfIndex, CAREER_OPS_BATCH_STATE: isolatedBatchStatePath(addsDir) },
       });

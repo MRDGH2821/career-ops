@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { walkTree } from "../../../lib/walk-tree.mjs";
+import { walkTree } from "../../../../packages/core/lib/walk-tree.mjs";
 import {
   FAILURE_BACKOFF_MS,
   PrepareError,

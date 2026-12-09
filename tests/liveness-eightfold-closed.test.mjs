@@ -8,7 +8,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classifyLiveness } from '../liveness-core.mjs';
+import { classifyLiveness } from '../packages/core/liveness-core.mjs';
 
 const URL = 'https://netapp.eightfold.ai/careers/job/44227933';
 const classify = (overrides) =>

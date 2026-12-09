@@ -25,12 +25,12 @@ import { fileURLToPath } from 'node:url';
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 // The market table moved from AGENTS.md to modes/_markets.md (#6693); AGENTS.md
 // points there when a JD's language suggests a market set.
-const MARKETS = readFileSync(join(ROOT, 'modes', '_markets.md'), 'utf-8');
+const MARKETS = readFileSync(join(ROOT, 'packages/skills/modes', '_markets.md'), 'utf-8');
 
 /** Market mode sets on disk: a modes/ subdirectory carrying _shared.md. */
 function shippedSets() {
-  return readdirSync(join(ROOT, 'modes'), { withFileTypes: true })
-    .filter((e) => e.isDirectory() && existsSync(join(ROOT, 'modes', e.name, '_shared.md')))
+  return readdirSync(join(ROOT, 'packages/skills/modes'), { withFileTypes: true })
+    .filter((e) => e.isDirectory() && existsSync(join(ROOT, 'packages/skills/modes', e.name, '_shared.md')))
     .map((e) => e.name)
     .sort();
 }
@@ -65,7 +65,7 @@ test('every evaluation and apply mode the table names exists on disk', () => {
   const missing = [];
   for (const [, dir, evalMode, applyMode] of rows) {
     for (const mode of [evalMode, applyMode]) {
-      const path = join('modes', dir, `${mode}.md`);
+      const path = join('packages/skills/modes', dir, `${mode}.md`);
       if (!existsSync(join(ROOT, path))) missing.push(path);
     }
   }

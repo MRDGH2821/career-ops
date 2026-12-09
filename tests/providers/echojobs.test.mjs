@@ -6,7 +6,7 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — echojobs');
 
 try {
-  const echojobs = (await import(pathToFileURL(join(ROOT, 'providers/echojobs.mjs')).href)).default;
+  const echojobs = (await import(pathToFileURL(join(ROOT, 'packages/core/providers/echojobs.mjs')).href)).default;
 
   if (echojobs.id === 'echojobs') pass('echojobs.id is "echojobs"');
   else fail(`echojobs.id is ${JSON.stringify(echojobs.id)}`);

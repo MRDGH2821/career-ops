@@ -20,7 +20,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const WEB = process.cwd();
-const CHECKOUT = join(WEB, '..');
+const CHECKOUT = join(WEB, '..', '..', 'packages', 'core');
 const DATA_ROOT = process.env.CAREER_OPS_ROOT;
 const OUT = process.env.SPLIT_ROOT_OUT;
 if (!DATA_ROOT || !OUT) throw new Error('split-root web probe: CAREER_OPS_ROOT and SPLIT_ROOT_OUT are required');

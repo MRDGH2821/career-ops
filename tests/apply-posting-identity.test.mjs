@@ -21,7 +21,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
-const read = (rel) => readFileSync(join(ROOT, rel), 'utf-8');
+const read = (rel) => readFileSync(join(ROOT, rel.startsWith('modes/') ? join('packages', 'skills', rel) : rel), 'utf-8');
 
 const IDENTITY = 'Posting identity';
 const WRITE_RULE = 'Write only to the report of this posting';
@@ -44,7 +44,7 @@ function step(text, prefix) {
 }
 
 // ── The canonical rule ──────────────────────────────────────────────────────
-const apply = read('modes/apply.md');
+const apply = read('packages/skills/modes/apply.md');
 
 ok('apply.md defines the posting identity without the title', () => {
   const preflight = step(apply, '## Step 5 — Preflight gate');
@@ -224,9 +224,9 @@ for (const [file, headings] of Object.entries(generationSteps)) {
 }
 
 // ── Every translation points at it ──────────────────────────────────────────
-const modeFiles = readdirSync(join(ROOT, 'modes'), { withFileTypes: true })
+const modeFiles = readdirSync(join(ROOT, 'packages/skills/modes'), { withFileTypes: true })
   .filter(e => e.isDirectory())
-  .flatMap(e => readdirSync(join(ROOT, 'modes', e.name)).filter(f => f.endsWith('.md')).map(f => `modes/${e.name}/${f}`))
+  .flatMap(e => readdirSync(join(ROOT, 'packages/skills/modes', e.name)).filter(f => f.endsWith('.md')).map(f => `modes/${e.name}/${f}`))
   .sort();
 // The "[X] → [Y]" role prompt is the part of the apply mode no translation
 // changes (the order of the two varies), the same marker
@@ -333,7 +333,7 @@ for (const file of ['modes/sg/apply.md', 'modes/at/apply.md', 'modes/in/apply.md
 ok('modes/nl/solliciteren.md keeps no exact-title guard of its own', () => {
   // The Dutch rule refused an adapted answer set even for a retitled posting,
   // the one case where the answers do belong in the report.
-  const nl = read('modes/nl/solliciteren.md');
+  const nl = read('packages/skills/modes/nl/solliciteren.md');
   assert.ok(!/exact overeenkomen/.test(nl), 'still requires an exact company-and-role match');
   assert.ok(!/niet in het oude rapport op/.test(nl), 'still refuses to save adapted answers to the report');
 });
@@ -341,7 +341,7 @@ ok('modes/nl/solliciteren.md keeps no exact-title guard of its own', () => {
 ok('modes/nl/solliciteren.md finds the report by employer, not by title', () => {
   // Searching on company + title missed a retitled posting's report before the
   // URL check could find it, and the auto-pipeline then made a duplicate.
-  const nl = read('modes/nl/solliciteren.md');
+  const nl = read('packages/skills/modes/nl/solliciteren.md');
   assert.ok(!/combinatie van bedrijfsnaam en functietitel/.test(nl), 'still searches reports by company and title together');
   assert.match(nl, /vacature-URL of het requisition-ID/);
   assert.match(nl, /functietitel alleen om rapporten te beperken/);
@@ -410,7 +410,7 @@ ok('modes/nl/solliciteren.md asks before rejecting a report on a URL mismatch al
   // requisition ID, the URL alone cannot reject the employer's report: the
   // canonical identity lets the candidate confirm it. The question belongs to
   // that branch of Stap 2, and the confirmation makes the match validated.
-  const lines = read('modes/nl/solliciteren.md').split('\n');
+  const lines = read('packages/skills/modes/nl/solliciteren.md').split('\n');
   const branch = lines.find(l => /^3\. Bevestig de match/.test(l));
   assert.ok(branch, 'no Stap 2 confirmation item');
   inOrder(branch, ['Wijkt de URL af', 'is er geen requisition-ID', 'vraag de kandidaat dan of het rapport van deze werkgever bij dit formulier hoort', 'voordat je het als ongevalideerd behandelt', 'bevestigt de kandidaat dat, dan is het een gevalideerde match'], 'Stap 2 item 3');
@@ -418,7 +418,7 @@ ok('modes/nl/solliciteren.md asks before rejecting a report on a URL mismatch al
 });
 
 ok('modes/nl/solliciteren.md rechecks the posting before each post-apply write', () => {
-  const lines = read('modes/nl/solliciteren.md').split('\n');
+  const lines = read('packages/skills/modes/nl/solliciteren.md').split('\n');
   const postApply = sectionAt(lines, lines.findIndex(l => l.includes('set-status.mjs') && l.includes('Applied')));
   assert.ok(postApply.includes('en opnieuw vlak voor elke schrijfstap hieronder (status en antwoorden)'), 'the post-apply step checks only once before both writes');
 });

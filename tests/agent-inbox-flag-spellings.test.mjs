@@ -21,7 +21,7 @@ import { describeSpawn } from './helpers/describe-spawn.mjs';
 function withQueue(fn) {
   const dir = mkdtempSync(join(tmpdir(), 'agent-inbox-flags-'));
   const inbox = join(dir, 'agent-inbox.md');
-  const run = (...args) => spawnSync(NODE, [join(ROOT, 'agent-inbox.mjs'), ...args], {
+  const run = (...args) => spawnSync(NODE, [join(ROOT, 'packages/core/agent-inbox.mjs'), ...args], {
     cwd: dir, encoding: 'utf-8', timeout: 30000,
     env: { ...process.env, CAREER_OPS_INBOX: inbox },
   });

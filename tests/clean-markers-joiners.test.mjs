@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'clean-markers.mjs');
+const SCRIPT = join(ROOT, 'packages/core/clean-markers.mjs');
 
 function run(...args) {
   const r = spawnSync(process.execPath, [SCRIPT, ...args], { cwd: ROOT, encoding: 'utf-8', timeout: 30_000 });

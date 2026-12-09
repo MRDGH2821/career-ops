@@ -10,8 +10,8 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { boldLineText, normalizePandocLine } from '../lib/cv-markdown.mjs';
-import { parseCvExperience } from '../cv-title-check.mjs';
+import { boldLineText, normalizePandocLine } from '../packages/core/lib/cv-markdown.mjs';
+import { parseCvExperience } from '../packages/core/cv-title-check.mjs';
 
 test('a line bold from end to end yields its plain text', () => {
   assert.equal(boldLineText('**Senior Engineer**'), 'Senior Engineer');

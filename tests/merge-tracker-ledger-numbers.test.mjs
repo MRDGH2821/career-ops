@@ -33,7 +33,7 @@ function fixture(t, requested, ledger) {
     writeFileSync(path, ledger.contents);
     if (ledger.override) env.CAREER_OPS_FOLLOWUPS = path;
   }
-  const result = spawnSync(NODE, [join(ROOT, 'merge-tracker.mjs')], {
+  const result = spawnSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs')], {
     env, encoding: 'utf8', timeout: 30_000,
   });
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);

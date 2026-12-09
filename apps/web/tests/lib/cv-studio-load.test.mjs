@@ -18,7 +18,7 @@ const HTML = `<html><body><div class="section">
 </div>
   </div></body></html>`;
 
-const REPO_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const REPO_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "packages", "core");
 
 const HEADER = "# report\tpdf\thtml\tformat\tdate\tkind\n";
 

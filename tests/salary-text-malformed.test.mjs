@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseAmount } from '../providers/_salary-text.mjs';
+import { parseAmount } from '../packages/core/providers/_salary-text.mjs';
 
 test('salary parsing rejects partial numbers after separator normalization', () => {
   for (const amount of ['84.50.00 USD', '50,25,10 EUR', '$80,000–$90.50.00', '年薪 84.50.00 CNY']) {

@@ -12,7 +12,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { buildProfile, loadProfile, measure, profileNotes, readSamples, MIN_SAMPLE_WORDS } from '../writing-profile.mjs';
+import { buildProfile, loadProfile, measure, profileNotes, readSamples, MIN_SAMPLE_WORDS } from '../packages/core/writing-profile.mjs';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -99,7 +99,7 @@ test('the script writes data/writing-profile.json and loadProfile reads it', () 
   try {
     mkdirSync(join(dir, 'writing-samples'));
     writeFileSync(join(dir, 'writing-samples', 'post.txt'), sample(10));
-    const run = spawnSync(process.execPath, [join(ROOT, 'writing-profile.mjs')], {
+    const run = spawnSync(process.execPath, [join(ROOT, 'packages/core/writing-profile.mjs')], {
       encoding: 'utf8',
       env: { ...process.env, CAREER_OPS_ROOT: dir },
     });
@@ -121,7 +121,7 @@ test('rebuilding the profile replaces it whole and leaves no temp file behind', 
     mkdirSync(join(dir, 'data'));
     writeFileSync(join(dir, 'writing-samples', 'post.txt'), sample(10));
     writeFileSync(join(dir, 'data', 'writing-profile.json'), '{old');
-    const run = spawnSync(process.execPath, [join(ROOT, 'writing-profile.mjs')], {
+    const run = spawnSync(process.execPath, [join(ROOT, 'packages/core/writing-profile.mjs')], {
       encoding: 'utf8',
       env: { ...process.env, CAREER_OPS_ROOT: dir },
     });
@@ -160,7 +160,7 @@ function runLetter({ opening, withProfile }) {
       output_path: 'output/letter.pdf',
     }));
     const capture = join(dir, 'printed.html');
-    const run = spawnSync(process.execPath, ['--import', CAPTURE, join(ROOT, 'generate-cover-letter.mjs'), '--payload', join(dir, 'payload.json')], {
+    const run = spawnSync(process.execPath, ['--import', CAPTURE, join(ROOT, 'packages/core/generate-cover-letter.mjs'), '--payload', join(dir, 'payload.json')], {
       cwd: dir,
       encoding: 'utf-8',
       timeout: 60_000,
@@ -211,7 +211,7 @@ test('--check=FILE measures the supplied file and does not rebuild the profile',
 
     const run = spawnSync(
       process.execPath,
-      [join(ROOT, 'writing-profile.mjs'), `--check=${target}`],
+      [join(ROOT, 'packages/core/writing-profile.mjs'), `--check=${target}`],
       {
         encoding: 'utf8',
         env: { ...process.env, CAREER_OPS_ROOT: dir },
@@ -236,7 +236,7 @@ test('--help prints usage and builds nothing', () => {
   try {
     mkdirSync(join(dir, 'writing-samples'));
     writeFileSync(join(dir, 'writing-samples', 'post.txt'), sample(10));
-    const run = spawnSync(process.execPath, [join(ROOT, 'writing-profile.mjs'), '--help'], {
+    const run = spawnSync(process.execPath, [join(ROOT, 'packages/core/writing-profile.mjs'), '--help'], {
       encoding: 'utf8',
       env: { ...process.env, CAREER_OPS_ROOT: dir },
     });
@@ -253,7 +253,7 @@ test('a mistyped flag is refused and builds nothing', () => {
   try {
     mkdirSync(join(dir, 'writing-samples'));
     writeFileSync(join(dir, 'writing-samples', 'post.txt'), sample(10));
-    const run = spawnSync(process.execPath, [join(ROOT, 'writing-profile.mjs'), '--chek', 'x.txt'], {
+    const run = spawnSync(process.execPath, [join(ROOT, 'packages/core/writing-profile.mjs'), '--chek', 'x.txt'], {
       encoding: 'utf8',
       env: { ...process.env, CAREER_OPS_ROOT: dir },
     });

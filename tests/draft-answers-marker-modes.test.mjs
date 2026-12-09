@@ -27,10 +27,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseDraftAnswersBlockH } from '../application-answers.mjs';
+import { parseDraftAnswersBlockH } from '../packages/core/application-answers.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const MODES = join(ROOT, 'modes');
+const MODES = join(ROOT, 'packages/skills/modes');
 const MARKED_HEADING = /^##[ \t]+.*\(draft\)[ \t]*$/gim;
 
 /** Every mode file: modes/*.md and modes/<lang>/*.md. */

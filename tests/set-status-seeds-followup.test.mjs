@@ -22,7 +22,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
-import { localToday } from '../lib/local-today.mjs';
+import { localToday } from '../packages/core/lib/local-today.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const followups = (dir) => join(dir, 'data', 'follow-ups.md');
@@ -56,7 +56,7 @@ function setStatus(dir, args) {
     CAREER_OPS_FOLLOWUPS: followups(dir),
   };
   for (const name of CLEARED) env[name] = '';
-  const r = spawnSync(process.execPath, [join(ROOT, 'set-status.mjs'), ...args], {
+  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/set-status.mjs'), ...args], {
     cwd: ROOT,
     encoding: 'utf-8',
     timeout: 30_000,

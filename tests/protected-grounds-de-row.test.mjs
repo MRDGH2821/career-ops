@@ -15,7 +15,7 @@ function check(label, ok, detail) {
   else fail(`${label}: ${detail}`);
 }
 
-const raw = readFileSync(join(ROOT, 'templates', 'protected-grounds.yml'), 'utf8');
+const raw = readFileSync(join(ROOT, 'packages/core/templates', 'protected-grounds.yml'), 'utf8');
 const rows = yaml.load(raw)?.protected_grounds || [];
 const de = rows.find((r) => r?.jurisdiction === 'DE');
 

@@ -34,7 +34,7 @@ cp.spawnSync = (command, args) => {
 };
 require('node:module').syncBuiltinESMExports();
 `);
-      const result = spawnSync(process.execPath, ['--require', stub, 'batch-tailor.mjs'], {
+      const result = spawnSync(process.execPath, ['--require', stub, 'packages/core/batch-tailor.mjs'], {
         cwd: new URL('..', import.meta.url), encoding: 'utf8',
         // PATH is the empty sandbox: the stub above stands in for spawnSync, so
         // a real claude on this machine must not be found and resolved instead.

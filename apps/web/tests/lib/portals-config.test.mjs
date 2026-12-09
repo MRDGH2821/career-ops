@@ -13,7 +13,7 @@ import {
   watchedCompanies,
 } from "../../src/lib/portals-config.mjs";
 
-const TEMPLATE = fileURLToPath(new URL("../../../templates/portals.example.yml", import.meta.url));
+const TEMPLATE = fileURLToPath(new URL("../../../../packages/core/templates/portals.example.yml", import.meta.url));
 
 const fixtureDirs = [];
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { slugifyCompany } from '../lib/tracker-addition.mjs';
+import { slugifyCompany } from '../packages/core/lib/tracker-addition.mjs';
 
 test('slugifyCompany folds accented letters instead of splitting the word on them', () => {
   assert.equal(slugifyCompany('Société Générale'), 'societe-generale');

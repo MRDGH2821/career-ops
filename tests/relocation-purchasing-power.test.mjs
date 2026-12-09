@@ -30,8 +30,13 @@ import { fileURLToPath } from 'node:url';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'salary-gap.mjs');
-const readFile = (rel) => readFileSync(join(ROOT, rel), 'utf-8');
+const SCRIPT = join(ROOT, 'packages/core/salary-gap.mjs');
+const readFile = (rel) => {
+  const target = rel.startsWith('modes/') ? join(ROOT, 'packages/skills', rel)
+    : (rel.startsWith('templates/') || rel.startsWith('batch/') || rel.startsWith('lib/')) ? join(ROOT, 'packages/core', rel)
+    : join(ROOT, rel);
+  return readFileSync(target, 'utf-8');
+};
 
 function run(args, env = {}) {
   const r = spawnSync(process.execPath, [SCRIPT, ...args], {
@@ -396,13 +401,13 @@ test('ad hoc --relocation mode: "Hamilton, QC" never false-matches CA-ON either'
 //    motivated the CWE-78 finding. ──
 
 test('modes/oferta.md Signal 17 passes the JD location as base64, never --posting-location "<JD', () => {
-  const oferta = readFile('modes/oferta.md') + readFile('modes/oferta-signals/17-relocation-purchasing-power.md');
+  const oferta = readFile('packages/skills/modes/oferta.md') + readFile('packages/skills/modes/oferta-signals/17-relocation-purchasing-power.md');
   assert.match(oferta, /--posting-location-b64/, 'Signal 17 uses the base64 flag');
   assert.doesNotMatch(oferta, /--posting-location "<JD/, 'the JD-controlled value is never shell-interpolated directly');
 });
 
 test('batch/batch-prompt.md Signal 17 passes the JD location as base64, never --posting-location "<JD', () => {
-  const batchPrompt = readFile('batch/batch-prompt.md');
+  const batchPrompt = readFile('packages/core/batch/batch-prompt.md');
   assert.match(batchPrompt, /--posting-location-b64/, 'Signal 17 uses the base64 flag');
   assert.doesNotMatch(batchPrompt, /--posting-location "<JD/, 'the JD-controlled value is never shell-interpolated directly');
 });
@@ -429,26 +434,26 @@ test('both Signal 17 prompts annualize only explicit, sufficiently specified com
 //    in either prompt file. ──
 
 test('modes/oferta.md Signal 17 no longer uses a heredoc to write the JD location (heredoc delimiter collision, CWE-78 round 2)', () => {
-  const oferta = readFile('modes/oferta.md') + readFile('modes/oferta-signals/17-relocation-purchasing-power.md');
+  const oferta = readFile('packages/skills/modes/oferta.md') + readFile('packages/skills/modes/oferta-signals/17-relocation-purchasing-power.md');
   assert.doesNotMatch(oferta, /<<'?JD_LOCATION_EOF'?/, 'the fixed-delimiter heredoc must be gone, not just renamed');
   assert.doesNotMatch(oferta, /cat <<'/, 'no heredoc of any delimiter name should remain for the posting location');
 });
 
 test('batch/batch-prompt.md Signal 17 no longer uses a heredoc to write the JD location (heredoc delimiter collision, CWE-78 round 2)', () => {
-  const batchPrompt = readFile('batch/batch-prompt.md');
+  const batchPrompt = readFile('packages/core/batch/batch-prompt.md');
   assert.doesNotMatch(batchPrompt, /<<'?JD_LOCATION_EOF'?/, 'the fixed-delimiter heredoc must be gone, not just renamed');
   assert.doesNotMatch(batchPrompt, /cat <<'/, 'no heredoc of any delimiter name should remain for the posting location');
 });
 
 test('modes/oferta.md Signal 17 passes the location as --posting-location-b64, never as a shell-transformed value', () => {
-  const oferta = readFile('modes/oferta.md') + readFile('modes/oferta-signals/17-relocation-purchasing-power.md');
+  const oferta = readFile('packages/skills/modes/oferta.md') + readFile('packages/skills/modes/oferta-signals/17-relocation-purchasing-power.md');
   assert.match(oferta, /--posting-location-b64/, 'the documented command uses the base64 argument');
   assert.doesNotMatch(oferta, /node -e .*Buffer\.from/, 'no shell-side decode step');
   assert.doesNotMatch(oferta, /mktemp/, 'no temp file for the location');
 });
 
 test('batch/batch-prompt.md Signal 17 passes the location as --posting-location-b64, never as a shell-transformed value', () => {
-  const batchPrompt = readFile('batch/batch-prompt.md');
+  const batchPrompt = readFile('packages/core/batch/batch-prompt.md');
   assert.match(batchPrompt, /--posting-location-b64/, 'the documented command uses the base64 argument');
   assert.doesNotMatch(batchPrompt, /node -e .*Buffer\.from/, 'no shell-side decode step');
   assert.doesNotMatch(batchPrompt, /mktemp/, 'no temp file for the location');
@@ -691,7 +696,7 @@ test('--summary mode renders the relocation line with the not-financial-advice c
 //    header: "NEW TESTS GO IN A FILE OF THEIR OWN") ──
 
 test('modes/oferta.md Block G carries Signal 17 and its Risk Summary row', () => {
-  const oferta = readFile('modes/oferta.md') + readFile('modes/oferta-signals/17-relocation-purchasing-power.md');
+  const oferta = readFile('packages/skills/modes/oferta.md') + readFile('packages/skills/modes/oferta-signals/17-relocation-purchasing-power.md');
   assert.match(oferta, /\*\*17\. Relocation Purchasing Power\*\*/, 'Signal 17 heading present');
   assert.match(oferta, /node salary-gap\.mjs --relocation --gross/, 'Signal 17 instructs running the real CLI, not hand-computing the arithmetic');
   assert.match(oferta, /Not financial or tax advice|not financial or tax advice/i, 'Signal 17 carries the not-financial/tax-advice disclaimer');
@@ -707,7 +712,7 @@ test('modes/oferta.md Block G carries Signal 17 and its Risk Summary row', () =>
 });
 
 test('batch/batch-prompt.md Machine Summary schema carries posting_location and the relocation_purchasing_power risk_summary key', () => {
-  const batchPrompt = readFile('batch/batch-prompt.md');
+  const batchPrompt = readFile('packages/core/batch/batch-prompt.md');
   const postingLocationCount = (batchPrompt.match(/posting_location:/g) ?? []).length;
   assert.ok(postingLocationCount >= 2, `expected posting_location in both schema blocks, found ${postingLocationCount}`);
   const relocKeyCount = (batchPrompt.match(/relocation_purchasing_power:/g) ?? []).length;
@@ -715,7 +720,7 @@ test('batch/batch-prompt.md Machine Summary schema carries posting_location and 
 });
 
 test('templates/README.md documents the new jurisdiction-relocation-tax.yml table', () => {
-  const templatesReadme = readFile('templates/README.md');
+  const templatesReadme = readFile('packages/core/templates/README.md');
   assert.match(templatesReadme, /jurisdiction-relocation-tax\.yml/);
 });
 

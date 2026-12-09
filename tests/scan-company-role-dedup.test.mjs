@@ -20,7 +20,7 @@ import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync, mkdirSync
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { execFileSync } from 'child_process';
-import { loadSeenCompanyRoles, companyRoleDedupKey } from '../scan.mjs';
+import { loadSeenCompanyRoles, companyRoleDedupKey } from '../packages/core/scan.mjs';
 
 console.log('\nscan.mjs — company+role dedupe survives between runs');
 
@@ -280,7 +280,7 @@ tracked_companies:
       script: tests/fixtures/three-city-board.mjs
 `);
 
-    const scan = () => execFileSync(NODE, [join(ROOT, 'scan.mjs')], {
+    const scan = () => execFileSync(NODE, [join(ROOT, 'packages/core/scan.mjs')], {
       cwd: dir,
       // The sandbox is the lane's data root: scan's output defaults are
       // anchored to CAREER_OPS_ROOT, not to the child's cwd.

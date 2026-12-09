@@ -25,7 +25,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const IN = join(ROOT, 'modes', 'in');
+const IN = join(ROOT, 'packages/skills/modes', 'in');
 const read = (name) => readFileSync(join(IN, name), 'utf-8').replace(/\r\n/g, '\n');
 const shared = read('_shared.md');
 

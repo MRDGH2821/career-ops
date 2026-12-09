@@ -23,12 +23,12 @@ function runFetchJd(preloadBody) {
     // The child checks the host with its own DNS before fetch runs; a fixed
     // answer keeps the stubbed status in charge offline.
     writeFileSync(preload, `import { writeSync } from 'node:fs';
-import { setHostResolver } from ${JSON.stringify(pathToFileURL(join(ROOT, 'liveness-browser.mjs')).href)};
+import { setHostResolver } from ${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/liveness-browser.mjs')).href)};
 setHostResolver(async () => ['93.184.216.34']);
 const exit = process.exit;
 process.exit = (code) => { writeSync(2, 'process.exit called with ' + code + '\\n'); exit(99); };
 ${preloadBody}`);
-    return spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, join(ROOT, 'fetch-jd.mjs'), POSTING],
+    return spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, join(ROOT, 'packages/core/fetch-jd.mjs'), POSTING],
       // Either variable set in the caller's shell makes the page fetch miss
       // before the stubbed status is read.
       { cwd: ROOT, encoding: 'utf8', timeout: 20000, env: { ...process.env, CAREER_OPS_NO_DNS_CACHE: '', NODE_USE_ENV_PROXY: '' } });

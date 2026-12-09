@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const read = (file) => readFileSync(new URL('../modes/pt/' + file, import.meta.url), 'utf8');
+const read = (file) => readFileSync(new URL('../packages/skills/modes/pt/' + file, import.meta.url), 'utf8');
 const policy = read('_shared.md').split('### Pretensão salarial em formulário numérico')[1]?.split('\n### ')[0] ?? '';
 const evaluation = read('oferta.md').split('## Bloco D —')[1].split('\n## ')[0];
 const apply = read('aplicar.md');

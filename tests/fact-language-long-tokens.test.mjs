@@ -7,7 +7,7 @@ for (const suffix of ['', '.']) {
   try {
     const code = `
       import assert from 'node:assert/strict';
-      import { verifyFacts } from './verify-cv-facts.mjs';
+      import { verifyFacts } from './packages/core/verify-cv-facts.mjs';
       const result = verifyFacts('- Built it using K' + 'x'.repeat(200000) + ${JSON.stringify(suffix)}, { sourcePaths: [], configPath: '/nonexistent-local-fixture' });
       assert.equal(result.verdict, 'block');
       assert.ok(result.unsupportedFacts.some(claim => claim.kind === 'tool'));

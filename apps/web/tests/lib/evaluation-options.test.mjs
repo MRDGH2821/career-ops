@@ -7,9 +7,11 @@ import { parseReportEnvelope } from "../../src/lib/report-envelope.mjs";
 import { estimateRunCost } from "../../src/lib/run-cost-estimate.mjs";
 import { readReport } from "../../src/lib/report-header.mjs";
 
-const root = new URL("../../../", import.meta.url);
-const read = (path) => fs.readFileSync(new URL(path, root), "utf8");
-const source = { mode: read("modes/oferta.md"), canonicalMode: read("modes/oferta.md"), shared: read("modes/_shared.md"), batch: read("batch/batch-prompt.md") };
+const root = new URL("../../../../packages/core/", import.meta.url);
+const skills = new URL("../../../../packages/skills/", import.meta.url);
+const readCore = (path) => fs.readFileSync(new URL(path, root), "utf8");
+const readSkill = (path) => fs.readFileSync(new URL(path, skills), "utf8");
+const source = { mode: readSkill("modes/oferta.md"), canonicalMode: readSkill("modes/oferta.md"), shared: readSkill("modes/_shared.md"), batch: readCore("batch/batch-prompt.md") };
 
 test("omitting the selection preserves full evaluation; an empty selection means fit only", () => {
   assert.deepEqual(parseEvaluationOptions(undefined), { ok: true, sections: [...FULL_EVALUATION], full: true });
@@ -59,7 +61,7 @@ test("full and focused prompts keep posting URLs inside JSON data", () => {
 });
 
 test("market-specific instructions and language composition survive scoped evaluation", () => {
-  const instructions = selectedEvaluationInstructions({ ...source, mode: read("modes/de/angebot.md"), sections: ["summary", "strategy"] });
+  const instructions = selectedEvaluationInstructions({ ...source, mode: readSkill("modes/de/angebot.md"), sections: ["summary", "strategy"] });
   assert.match(instructions, /Rollen-Zusammenfassung/);
   assert.match(instructions, /Level und Strategie/);
   assert.ok(!instructions.includes("Vorstellungsgesprächs-Plan"));
@@ -91,7 +93,7 @@ test("focused reports retain the existing envelope and expose scope in the heade
 });
 
 test("focused market runs retain canonical importance gates and summary semantics", () => {
-  const instructions = selectedEvaluationInstructions({ ...source, mode: read("modes/de/angebot.md"), sections: [] });
+  const instructions = selectedEvaluationInstructions({ ...source, mode: readSkill("modes/de/angebot.md"), sections: [] });
   for (const term of ["Two-pass rule", "Work-authorization check", "Company Type and Compensation Reliability", "Archetype Detection", "#### Score Evidence", "### Evidence confidence", "`advertised_comp` is the JD's", "`risk_summary` mirrors"]) assert.ok(instructions.includes(term), term);
   const application = selectedEvaluationInstructions({ ...source, sections: ["application"] });
   // The (draft) marker has to reach a focused run too, or its report is found

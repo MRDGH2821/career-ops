@@ -1,7 +1,7 @@
 // tests/providers/kariyer.test.mjs — mirrors the board-wide aggregator tests
 // (yourator, gupy) for the kariyer.net candidate API gateway.
 import { pass, fail, ROOT } from '../helpers.mjs';
-import { boardTruncation } from '../../lib/board-truncation.mjs';
+import { boardTruncation } from '../../packages/core/lib/board-truncation.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -10,7 +10,7 @@ console.log('\nProvider — kariyer');
 const noSleep = async () => {};
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/kariyer.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/kariyer.mjs')).href);
   const kariyer = mod.default;
   const {
     resolveKariyerUrl, normalizeKariyerJob, kariyerPostedAt, parseKariyerDetail,

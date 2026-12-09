@@ -26,11 +26,11 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { localToday } from '../lib/local-today.mjs';
-import { isNestedCheckout, trackedFiles } from '../lib/mjs-files.mjs';
+import { localToday } from '../packages/core/lib/local-today.mjs';
+import { isNestedCheckout, trackedFiles } from '../packages/core/lib/mjs-files.mjs';
 import { codeMask, isCodeRange } from './helpers.mjs';
-import { shouldDedupScanHistoryRow } from '../scan.mjs';
-import { parseScanHistory, detectReposts } from '../detect-reposts.mjs';
+import { shouldDedupScanHistoryRow } from '../packages/core/scan.mjs';
+import { parseScanHistory, detectReposts } from '../packages/core/detect-reposts.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -40,7 +40,7 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 // specifier nor safe inside a quoted JS string — the backslashes read as escape
 // sequences. POSIX absolute paths happen to work, which is why this only ever
 // reddens on the Windows leg.
-const spec = (rel) => pathToFileURL(join(ROOT, rel)).href;
+const spec = (rel) => pathToFileURL(join(ROOT, 'packages/core', rel)).href;
 
 // 01:30 UTC: still the previous day everywhere west of Greenwich.
 const INSTANT = '2026-08-18T01:30:00Z';
@@ -150,7 +150,7 @@ test('company-history today() is the local calendar day at UTC midnight', () => 
 test('check-table-freshness --today still overrides, and reports the date it used', () => {
   // The flag is the deterministic escape hatch; the local-day default must not
   // have broken it, or every CI pin in the repo silently drifts.
-  const r = spawnSync(process.execPath, [join(ROOT, 'check-table-freshness.mjs'), '--today', '2026-08-18'], {
+  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/check-table-freshness.mjs'), '--today', '2026-08-18'], {
     cwd: ROOT, encoding: 'utf-8', timeout: 30_000,
   });
   assert.equal(r.error, undefined);
@@ -177,7 +177,7 @@ test('each scanner that writes scan-history imports localToday', () => {
   // The check above is satisfied by deleting the date argument entirely. This
   // asserts the replacement is actually present.
   for (const file of ['scan.mjs', 'scan-ats-full.mjs', 'scan-hn.mjs', 'scan-interamt.mjs']) {
-    const src = readFileSync(join(ROOT, file), 'utf8');
+    const src = readFileSync(join(ROOT, 'packages/core', file), 'utf8');
     assert.match(
       src, /import\s*{[^}]*\blocalToday\b[^}]*}\s*from\s*['"][^'"]*local-today\.mjs['"]/,
       `${file} writes scan-history.tsv but does not import localToday`,
@@ -427,7 +427,7 @@ test('the scanner resolves every call the four known writers contain', () => {
   // the roles it had already kept, and 2 → 3 when a plain run stopped by
   // SIGTERM or SIGINT did too. Every call passes the same localToday() date.
   for (const [file, expected] of [['scan.mjs', 10], ['scan-ats-full.mjs', 3], ['scan-hn.mjs', 1], ['scan-interamt.mjs', 5]]) {
-    const src = readFileSync(join(ROOT, file), 'utf-8');
+    const src = readFileSync(join(ROOT, 'packages/core', file), 'utf-8');
     const naive = [...src.matchAll(SCAN_HISTORY_WRITER)].length;
     assert.equal(naive, expected, `${file}: expected ${expected} call sites, source has ${naive} — update this expectation deliberately`);
     assert.equal(scanHistoryCallArgs(src).length, expected, `${file}: the mask hid ${expected - scanHistoryCallArgs(src).length} call(s)`);

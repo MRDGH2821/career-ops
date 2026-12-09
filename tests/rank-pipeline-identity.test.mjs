@@ -19,7 +19,7 @@ function runRanking(rows, results, current = null, limit = rows.length) {
     writeFakeCli(join(root, 'bin'), 'fixture-ranker',
       (current === null ? '' : `require('node:fs').writeFileSync(process.env.RANK_PIPELINE, ${JSON.stringify(current.join('\n'))});\n`)
       + `console.log(${JSON.stringify(JSON.stringify(results))});\n`);
-    execFileSync(process.execPath, [join(ROOT, 'rank-pipeline.mjs'), '--cli', 'fixture-ranker', '--limit', String(limit)], {
+    execFileSync(process.execPath, [join(ROOT, 'packages/core/rank-pipeline.mjs'), '--cli', 'fixture-ranker', '--limit', String(limit)], {
       env: envWithPathFirst(join(root, 'bin'), {
         CAREER_OPS_ROOT: root,
         RANK_PIPELINE: join(root, 'data', 'pipeline.md'),

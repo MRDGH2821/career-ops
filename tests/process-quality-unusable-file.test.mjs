@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const script = fileURLToPath(new URL('../process-quality.mjs', import.meta.url));
+const script = fileURLToPath(new URL('../packages/core/process-quality.mjs', import.meta.url));
 const legacyInterviews = '| Company | Notes |\n|---|---|\n| Fixture Employer | [process-friction] |\n';
 
 function run(root, ...args) {

@@ -25,7 +25,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { trackedFiles } from '../lib/mjs-files.mjs';
+import { trackedFiles } from '../packages/core/lib/mjs-files.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -77,7 +77,7 @@ after(() => {
 });
 
 function runIn(root, script, args) {
-  const r = spawnSync(process.execPath, [join(ROOT, script), ...args], {
+  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core', script), ...args], {
     // cwd is the sandbox, not ROOT: a script resolving an input relative to the
     // process's directory must land inside the fixture, not in the checkout.
     // Module resolution is by file path, so the sibling imports still load.
@@ -137,7 +137,7 @@ for (const script of FIXED) {
   test(`${script} --help names only flags it accepts`, () => {
     // Usage that lists an option the script ignores is worse than none — it
     // sends the user to write a flag that silently does nothing.
-    const src = readFileSync(join(ROOT, script), 'utf-8');
+    const src = readFileSync(join(ROOT, 'packages/core', script), 'utf-8');
     const documented = [...help(script).stdout.matchAll(/^\s+(--[a-z0-9-]+)/gm)].map((m) => m[1]);
     assert.ok(documented.length > 0, 'the usage block lists no flags');
     const phantom = documented.filter((f) => f !== '--help' && !src.includes(`'${f}'`));
@@ -196,8 +196,8 @@ const KNOWN_WITHOUT_HELP = new Set([
   //
   // keyword-match.mjs left once --help printed usage and exited 0
   // before it looked for a report.
-  'plugins/h1b-sponsor/install-h1b-index.mjs',
-  'plugins/h1b-sponsor/token.mjs',
+  'packages/plugins/h1b-sponsor/install-h1b-index.mjs',
+  'packages/plugins/h1b-sponsor/token.mjs',
 
   // Not user-facing CLIs, so `--help` is not a question anyone asks them. They
   // carry the isMainModule guard because something else invokes them — a
@@ -211,7 +211,7 @@ const KNOWN_WITHOUT_HELP = new Set([
   // listed, because listing them is what turns this into a description of
   // nothing.
   '.github/scripts/sponsors.mjs',
-  'web/scripts/scheduled-jobs-runner.mjs',
+  'apps/web/scripts/scheduled-jobs-runner.mjs',
 ]);
 
 /**

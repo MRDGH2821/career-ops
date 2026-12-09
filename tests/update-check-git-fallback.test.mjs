@@ -25,7 +25,7 @@ import { execFileSync } from 'child_process';
 import { tmpdir } from 'os';
 import { fileURLToPath } from 'url';
 import { pass, fail } from './helpers.mjs';
-import { checkStatus, highestReleaseTag, curlGet, gitRemoteVersion } from '../update-system.mjs';
+import { checkStatus, highestReleaseTag, curlGet, gitRemoteVersion } from '../packages/core/update-system.mjs';
 
 console.log('\n🧪 Testing update-check git fallback...');
 

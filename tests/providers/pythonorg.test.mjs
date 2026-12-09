@@ -6,7 +6,7 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — pythonorg');
 
 try {
-  const pythonorgModule = await import(pathToFileURL(join(ROOT, 'providers/pythonorg.mjs')).href);
+  const pythonorgModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/pythonorg.mjs')).href);
   const pythonorg = pythonorgModule.default;
   const { parsePythonOrgFeed, assertPythonOrgUrl } = pythonorgModule;
 

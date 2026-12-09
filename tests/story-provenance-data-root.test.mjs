@@ -7,7 +7,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSyn
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { walkTree } from '../lib/walk-tree.mjs';
+import { walkTree } from '../packages/core/lib/walk-tree.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const BUCKETS = ['existing', 'supportedByResume', 'derivedUnverified', 'userCannotConfirm'];
@@ -36,7 +36,7 @@ function fixture(t) {
   // Copy the actual dependency closure, without personal files or node_modules.
   mkdirSync(join(f.code.root, 'lib'));
   for (const file of ['story-provenance-check.mjs', 'path-resolver.mjs', 'lib/cli-flags.mjs', 'lib/is-main-module.mjs', 'lib/story-bank.mjs']) {
-    copyFileSync(join(ROOT, file), join(f.code.root, file));
+    copyFileSync(join(ROOT, 'packages/core', file), join(f.code.root, file));
   }
   return f;
 }

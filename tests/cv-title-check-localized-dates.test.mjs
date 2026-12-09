@@ -12,7 +12,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeDates, parseCvExperience, checkTitles } from '../cv-title-check.mjs';
+import { normalizeDates, parseCvExperience, checkTitles } from '../packages/core/cv-title-check.mjs';
 
 const same = (a, b) => assert.equal(normalizeDates(a), normalizeDates(b), `${a} vs ${b}`);
 const differ = (a, b) => assert.notEqual(normalizeDates(a), normalizeDates(b), `${a} vs ${b}`);

@@ -50,7 +50,7 @@ function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "co-run-local-jd-"));
   const saved = { root: process.env.CAREER_OPS_ROOT, code: process.env.CAREER_OPS_CODE_ROOT };
   process.env.CAREER_OPS_ROOT = root;
-  process.env.CAREER_OPS_CODE_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
+  process.env.CAREER_OPS_CODE_ROOT = fileURLToPath(new URL("../../../../packages/core/", import.meta.url));
   globalThis.__localJdLaunches = [];
   globalThis.__localJdPrefetches = [];
   t.after(() => {

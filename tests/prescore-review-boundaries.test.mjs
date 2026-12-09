@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { prescore, extractJdComp, scoreComp, profileFloor, resolveThreshold, DEFAULT_THRESHOLD, discardLogLine } from '../prescore.mjs';
+import { prescore, extractJdComp, scoreComp, profileFloor, resolveThreshold, DEFAULT_THRESHOLD, discardLogLine } from '../packages/core/prescore.mjs';
 
 const profile = { target_roles: { primary: ['Backend Developer'] }, pipeline: { prescore: { enabled: true } }, compensation: { currency: 'USD', minimum: '$120k' } };
 const required = '## Requirements\n- Python\n- Docker\n- Kubernetes\n';
@@ -102,7 +102,7 @@ test('CLI fail-open leaves an existing discard log byte-for-byte unchanged', () 
   writeFileSync(log, original);
   const cli = (settings, jd) => {
     writeFileSync(selected, JSON.stringify(settings));
-    return spawnSync(process.execPath, [fileURLToPath(new URL('../prescore.mjs', import.meta.url)), '-', '--log'], {
+    return spawnSync(process.execPath, [fileURLToPath(new URL('../packages/core/prescore.mjs', import.meta.url)), '-', '--log'], {
       input: jd, encoding: 'utf8', timeout: 10000, windowsHide: true,
       env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: '', CAREER_OPS_PROFILE: selected },
     });
@@ -187,7 +187,7 @@ test('CLI preferred technical heading proceeds at the requested threshold', () =
   try {
     for (const newline of ['\n', '\r\n']) {
       const input = ['Title: Backend Developer', '## Requirements', '- Python', '## Preferred technical skills:', '- Rust', '- Docker'].join(newline);
-      const child = spawnSync(process.execPath, [fileURLToPath(new URL('../prescore.mjs', import.meta.url)), '-', '--threshold', '4.5'], {
+      const child = spawnSync(process.execPath, [fileURLToPath(new URL('../packages/core/prescore.mjs', import.meta.url)), '-', '--threshold', '4.5'], {
         input, encoding: 'utf8', timeout: 10000, windowsHide: true,
         env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: '', CAREER_OPS_PROFILE: selected },
       });

@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
-const script = fileURLToPath(new URL('../discard-analytics.mjs', import.meta.url));
+const script = fileURLToPath(new URL('../packages/core/discard-analytics.mjs', import.meta.url));
 
 function run(log, ...args) {
   return spawnSync(process.execPath, [script, '--log', log, ...args], { encoding: 'utf8', timeout: 30_000 });

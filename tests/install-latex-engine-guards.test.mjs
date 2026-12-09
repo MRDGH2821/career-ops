@@ -10,11 +10,11 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync,
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { installTectonic } from '../install-latex-engine.mjs';
-import { localTectonicPath } from '../generate-latex.mjs';
+import { installTectonic } from '../packages/core/install-latex-engine.mjs';
+import { localTectonicPath } from '../packages/core/generate-latex.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'install-latex-engine.mjs');
+const SCRIPT = join(ROOT, 'packages/core/install-latex-engine.mjs');
 
 function makeArchiveWithBin(dir, { asDir = false } = {}) {
   const binName = process.platform === 'win32' ? 'tectonic.exe' : 'tectonic';

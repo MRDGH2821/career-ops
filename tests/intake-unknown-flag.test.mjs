@@ -25,7 +25,7 @@ function sandbox() {
 }
 
 function spawn(sb, args, extraEnv = {}) {
-  return spawnSync(process.execPath, [join(ROOT, 'intake.mjs'), ...args], {
+  return spawnSync(process.execPath, [join(ROOT, 'packages/core/intake.mjs'), ...args], {
     cwd: ROOT,
     encoding: 'utf-8',
     timeout: 30_000,

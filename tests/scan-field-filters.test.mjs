@@ -9,9 +9,9 @@ import { pass, fail, ROOT } from './helpers.mjs';
 
 console.log('\nscan — declared-field whitelists (filter_on / field_filters)');
 
-const scan = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+const scan = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
 const { normalizeFilterOn, buildTitleFilter } = scan;
-const titleKeywords = await import(pathToFileURL(join(ROOT, 'title-keywords.mjs')).href);
+const titleKeywords = await import(pathToFileURL(join(ROOT, 'packages/core/title-keywords.mjs')).href);
 
 // ── normalizeFilterOn ──────────────────────────────────────────────
 // The default is the whole backward-compatibility guarantee: every existing

@@ -6,8 +6,8 @@ import { pass, fail, ROOT } from './helpers.mjs';
 
 console.log('\nscan-ats-full — Workable feed source');
 
-const { SOURCES, loadSourceList, providerForSource, parseArgs } = await import(pathToFileURL(join(ROOT, 'scan-ats-full.mjs')).href);
-const { WORKABLE_FEED_URL } = await import(pathToFileURL(join(ROOT, 'providers/workable.mjs')).href);
+const { SOURCES, loadSourceList, providerForSource, parseArgs } = await import(pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href);
+const { WORKABLE_FEED_URL } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/workable.mjs')).href);
 
 const check = (ok, label, detail) => (ok ? pass(label) : fail(detail ? `${label} — ${detail}` : label));
 const src = SOURCES.workable;

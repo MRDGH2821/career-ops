@@ -21,7 +21,7 @@ import {
 } from "../../src/lib/template-files.mjs";
 import { TemplateRefusal, refusalFrom } from "../../src/lib/template-refusal.mjs";
 
-const CORE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const CORE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "packages", "core");
 
 function scratch() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "template-files-"));

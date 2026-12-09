@@ -6,7 +6,7 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — teamtailor');
 
 try {
-  const teamtailorModule = await import(pathToFileURL(join(ROOT, 'providers/teamtailor.mjs')).href);
+  const teamtailorModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/teamtailor.mjs')).href);
   const teamtailor = teamtailorModule.default;
   const { parseTeamtailorFeed } = teamtailorModule;
 
@@ -155,7 +155,7 @@ try {
       fail(`place "Remoteville": location ${JSON.stringify(remoteInName?.location)}, expected "Remoteville, Canada · Remote"`);
     }
 
-    const { buildLocationFilter } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+    const { buildLocationFilter } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
     if (buildLocationFilter({ allow: ['Berlin'] })(multi?.location, multi?.url, multi?.title, multi)) {
       pass('location_filter allow: [Berlin] keeps a posting whose second place is Berlin');
     } else {

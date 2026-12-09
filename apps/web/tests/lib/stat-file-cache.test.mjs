@@ -364,7 +364,7 @@ for (const trackerMode of ["default", "relative"]) {
         mkdirSync(join(engine, "custom"), { recursive: true });
         mkdirSync(cwd, { recursive: true });
         writeFileSync(join(engine, "tracker-aliases.json"),
-          origRead(new URL("../../../tracker-aliases.json", import.meta.url)));
+          origRead(new URL("../../../../packages/core/tracker-aliases.json", import.meta.url)));
         const file = trackerMode === "relative"
           ? join(engine, "custom", "applications.md")
           : join(root, "data", "applications.md");

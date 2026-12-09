@@ -19,9 +19,9 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-import { normalizeUrl, aggregatorPostingId } from '../url-key.mjs';
-import { makeHttpCtx } from '../providers/_http.mjs';
-import { buildCtx } from '../plugins/_engine.mjs';
+import { normalizeUrl, aggregatorPostingId } from '../packages/core/url-key.mjs';
+import { makeHttpCtx } from '../packages/core/providers/_http.mjs';
+import { buildCtx } from '../packages/plugins/_engine.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -90,7 +90,7 @@ test('R3: a plugin can dedupe without importing core files', () => {
   // A plugin's own copy of the module has no repository to be relative to; the
   // capability exists so it never needs one. Assert the source carries no import
   // of url-key.mjs, which is what a copy would require.
-  const engine = readFileSync(join(ROOT, 'plugins', '_engine.mjs'), 'utf8');
+  const engine = readFileSync(join(ROOT, 'packages/plugins', '_engine.mjs'), 'utf8');
   const providerCtx = engine.slice(engine.indexOf('export function buildCtx'), engine.indexOf('export function buildCtx') + 4000);
   assert.ok(
     /normalizePostingUrl:\s*normalizeUrl/.test(providerCtx),
@@ -102,7 +102,7 @@ test('R4: the compatibility expectation is documented where plugin authors look'
   const docs = readFileSync(join(ROOT, 'docs', 'PLUGINS.md'), 'utf8');
   assert.ok(docs.includes('ctx.normalizePostingUrl'), 'PLUGINS.md must name the capability');
 
-  const types = readFileSync(join(ROOT, 'plugins', '_types.js'), 'utf8');
+  const types = readFileSync(join(ROOT, 'packages/plugins', '_types.js'), 'utf8');
   assert.ok(types.includes('normalizePostingUrl'), 'PluginContext must declare the property');
 });
 
@@ -172,6 +172,6 @@ test('R2: the id fills the gap normalizePostingUrl leaves for aggregators', () =
 test('R4: aggregatorPostingId is documented where plugin authors look', () => {
   const docs = readFileSync(join(ROOT, 'docs', 'PLUGINS.md'), 'utf8');
   assert.ok(docs.includes('ctx.aggregatorPostingId'), 'PLUGINS.md must name the capability');
-  const types = readFileSync(join(ROOT, 'plugins', '_types.js'), 'utf8');
+  const types = readFileSync(join(ROOT, 'packages/plugins', '_types.js'), 'utf8');
   assert.ok(types.includes('aggregatorPostingId'), 'PluginContext must declare the property');
 });

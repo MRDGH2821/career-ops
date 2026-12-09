@@ -17,12 +17,12 @@ import { gzipSync } from 'zlib';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { WORKABLE_FEED_URL } from '../providers/workable.mjs';
+import { WORKABLE_FEED_URL } from '../packages/core/providers/workable.mjs';
 import { pass, fail, run, formatRunFailure, NODE, ROOT } from './helpers.mjs';
 
 console.log('\nscan-ats-full — --resume and the Workable feed source');
 
-const scanUrl = pathToFileURL(join(ROOT, 'scan-ats-full.mjs')).href;
+const scanUrl = pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href;
 
 /** A sandbox data root with a portals.yml and a launcher that fails every DNS lookup. */
 function sandbox() {
@@ -42,7 +42,7 @@ dns.lookup = (hostname, options, callback) => {
   err.hostname = hostname;
   process.nextTick(cb, err);
 };
-process.argv[1] = ${JSON.stringify(join(ROOT, 'scan-ats-full.mjs'))};
+process.argv[1] = ${JSON.stringify(join(ROOT, 'packages/core/scan-ats-full.mjs'))};
 await import(${JSON.stringify(scanUrl)});
 `, 'utf-8');
   return { dir, lookups };
@@ -200,7 +200,7 @@ globalThis.fetch = async (url) => {
 `, 'utf-8');
     const result = spawnSync(NODE, [
       '--import', pathToFileURL(preload).href,
-      join(ROOT, 'scan-ats-full.mjs'),
+      join(ROOT, 'packages/core/scan-ats-full.mjs'),
       '--ats', 'workable', '--json', flag,
     ], { cwd: dir, encoding: 'utf-8', timeout: 45_000, env: childEnv(dir) });
     const text = `${result.stdout || ''}\n${result.stderr || ''}`;

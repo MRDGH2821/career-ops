@@ -5,15 +5,15 @@ import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { tryAcquireDirLockSync } from '../lib/dir-lock.mjs';
-import { writeEvaluationArtifacts } from '../persist-evaluation-report.mjs';
+import { tryAcquireDirLockSync } from '../packages/core/lib/dir-lock.mjs';
+import { writeEvaluationArtifacts } from '../packages/core/persist-evaluation-report.mjs';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
 const payload = {
   num: '035', today: '2026-10-22', company: 'Globex', role: 'Analyst', score: '4.2/5',
   reportFile: '035-globex-2026-10-22.md', markdown: '# New evaluation\n', notes: '',
 };
-const answers = fileURLToPath(new URL('../application-answers.mjs', import.meta.url));
+const answers = fileURLToPath(new URL('../packages/core/application-answers.mjs', import.meta.url));
 const snapshot = { date: '2026-10-22', state: 'filled', freeText: [{ question: 'Why?', answer: 'Fictional answer' }] };
 function fixture(fn) {
   const root = fs.mkdtempSync(join(tmpdir(), 'evaluation-review-'));

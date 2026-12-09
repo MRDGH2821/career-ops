@@ -15,9 +15,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-const CORE_FILE = path.join(ROOT, "lib", "cli-launch.mjs");
-const WEB_FILE = path.join(ROOT, "web", "src", "lib", "cli-launch.mjs");
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
+const CORE_FILE = path.join(ROOT, "packages", "core", "lib", "cli-launch.mjs");
+const WEB_FILE = path.join(ROOT, "apps", "web", "src", "lib", "cli-launch.mjs");
 
 test("the core copy of the CLI launcher is byte-for-byte the web's", () => {
   const core = fs.readFileSync(CORE_FILE);

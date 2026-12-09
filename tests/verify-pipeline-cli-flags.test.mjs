@@ -32,7 +32,7 @@ function withStaleSentinel(fn) {
     utimesSync(sentinel, longAgo, longAgo);
     const env = { ...process.env, CAREER_OPS_ROOT: root };
     for (const key of OVERRIDES) env[key] = '';
-    fn(sentinel, (...args) => spawnSync(process.execPath, [join(ROOT, 'verify-pipeline.mjs'), ...args], { cwd: root, encoding: 'utf8', timeout: 30000, env }));
+    fn(sentinel, (...args) => spawnSync(process.execPath, [join(ROOT, 'packages/core/verify-pipeline.mjs'), ...args], { cwd: root, encoding: 'utf8', timeout: 30000, env }));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

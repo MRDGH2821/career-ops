@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'rejection-latency.mjs');
+const SCRIPT = join(ROOT, 'packages/core/rejection-latency.mjs');
 
 const TRACKER = [
   '# Applications Tracker',

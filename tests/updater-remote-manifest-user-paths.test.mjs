@@ -23,7 +23,7 @@
  */
 
 import { pass, fail, ROOT } from './helpers.mjs';
-import { rejectUserLayerPaths, manifestProbes } from '../update-system.mjs';
+import { rejectUserLayerPaths, manifestProbes } from '../packages/core/update-system.mjs';
 
 // A stand-in for effectiveUserPaths() covering both declaration forms: a
 // trailing `/` is a directory, anything else is an exact file path.
@@ -393,7 +393,7 @@ console.log('\n🧪 Testing manifestProbes (git output -> the rule\'s three ques
   const probes = manifestProbes({ trackedOutput: '', upstreamOutput: '', root: ROOT });
 
   // When/Then: it reports on the real filesystem under that root
-  if (probes.exists('update-system.mjs') && !probes.exists('no-such-file-xyz.md')) {
+  if (probes.exists('packages/core/update-system.mjs') && !probes.exists('no-such-file-xyz.md')) {
     pass('exists() resolves against the root it was given');
   } else {
     fail('exists() does not resolve against the given root');

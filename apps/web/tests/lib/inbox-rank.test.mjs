@@ -11,7 +11,7 @@ import {
   scorePosting,
 } from "../../src/lib/core/inbox-rank.mjs";
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
 const REASON = "Title matches 'Senior Data Analyst' · Remote · pay above your floor";
 
 const profile = {
@@ -132,7 +132,7 @@ test("a numeric compensation minimum is the pay floor", () => {
 });
 
 test("the web copy matches the root module byte for byte", () => {
-  const core = fs.readFileSync(path.join(ROOT, "lib", "inbox-rank.mjs"));
-  const web = fs.readFileSync(path.join(ROOT, "web", "src", "lib", "core", "inbox-rank.mjs"));
+  const core = fs.readFileSync(path.join(ROOT, "packages", "core", "lib", "inbox-rank.mjs"));
+  const web = fs.readFileSync(path.join(ROOT, "apps", "web", "src", "lib", "core", "inbox-rank.mjs"));
   assert.ok(core.equals(web), "web/src/lib/core/inbox-rank.mjs drifted from lib/inbox-rank.mjs");
 });

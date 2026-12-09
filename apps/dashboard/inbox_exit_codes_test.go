@@ -28,7 +28,7 @@ func TestInboxExitCodesMatchTheScripts(t *testing.T) {
 		}},
 	}
 	for _, c := range cases {
-		src, err := os.ReadFile(filepath.Join("..", c.script))
+		src, err := os.ReadFile(filepath.Join("..", "..", "packages", "core", c.script))
 		if err != nil {
 			t.Fatalf("read %s: %v", c.script, err)
 		}

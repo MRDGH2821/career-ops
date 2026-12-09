@@ -32,7 +32,7 @@
 import { writeFileSync, rmSync } from 'fs';
 import { join } from 'path';
 import { pass, fail, makeUpdaterRepo } from './helpers.mjs';
-import { isTracked } from '../update-system.mjs';
+import { isTracked } from '../packages/core/update-system.mjs';
 
 // Shared with updater-add-paths.test.mjs so the git-isolation pins live in one
 // body: dropping one has to redden both suites, not leave this one quietly

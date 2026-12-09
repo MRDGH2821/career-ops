@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const CLI = join(ROOT, 'agent-inbox.mjs');
+const CLI = join(ROOT, 'packages/core/agent-inbox.mjs');
 const RULE = 'data/agent-inbox.md';
 const LINK_TYPE = process.platform === 'win32' ? 'junction' : 'dir';
 
@@ -64,7 +64,7 @@ function codeRoot(dir, gitignore) {
       if (existsSync(target)) stack.push(target);
     }
   }
-  for (const file of [...seen, join(ROOT, 'tracker-aliases.json')]) {
+  for (const file of [...seen, join(ROOT, 'package.json'), join(ROOT, 'packages/core/tracker-aliases.json')]) {
     const dest = join(dir, file.slice(ROOT.length + 1));
     mkdirSync(dirname(dest), { recursive: true });
     writeFileSync(dest, readFileSync(file));
@@ -79,7 +79,7 @@ function codeRoot(dir, gitignore) {
 function run(code, cwd, env, args) {
   const base = { ...process.env };
   for (const k of DATA_ROOT_ENV) delete base[k];
-  return execFileSync(process.execPath, [join(code, 'agent-inbox.mjs'), ...args], {
+  return execFileSync(process.execPath, [join(code, 'packages/core/agent-inbox.mjs'), ...args], {
     cwd, env: { ...base, ...env }, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'],
   });
 }

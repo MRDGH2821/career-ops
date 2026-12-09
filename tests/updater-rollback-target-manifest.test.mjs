@@ -30,13 +30,13 @@ import {
   pruneOldBackupBranches,
   pruneStaleTargetRefs,
   targetRefForBackup,
-} from '../update-system.mjs';
+} from '../packages/core/update-system.mjs';
 import { fail, makeUpdaterRepo, pass, rmSync, sealProcessGitEnv } from './helpers.mjs';
 
 sealProcessGitEnv();
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const updaterSource = readFileSync(join(ROOT, 'update-system.mjs'), 'utf8');
+const updaterSource = readFileSync(join(ROOT, 'packages/core/update-system.mjs'), 'utf8');
 const protectedUserPaths = [
   'cv.md',
   'data/',

@@ -15,7 +15,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const { structuredFieldClaims } = await import(pathToFileURL(join(ROOT, 'verify-cv-facts.mjs')).href);
+const { structuredFieldClaims } = await import(pathToFileURL(join(ROOT, 'packages/core/verify-cv-facts.mjs')).href);
 
 const kinds = (html) => structuredFieldClaims(html).map((c) => `${c.kind}:${c.value}`);
 

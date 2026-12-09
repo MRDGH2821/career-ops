@@ -2,7 +2,7 @@
 // The feed restarts, so both resume modes leave the checkpoint alone here.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkpointComparesCompanyList } from '../scan-ats-full.mjs';
+import { checkpointComparesCompanyList } from '../packages/core/scan-ats-full.mjs';
 
 const workableCheckpoint = {
   current: { name: 'workable', datasetLen: 40, datasetHash: null },

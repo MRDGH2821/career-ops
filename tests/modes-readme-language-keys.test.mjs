@@ -21,14 +21,14 @@ const known = new Set([...block.matchAll(/^\s{2}#?\s?([a-z_]+):/gm)].map((m) => 
 if (known.has('output') && known.has('modes_dir')) pass(`profile.example.yml language keys: ${[...known].join(', ')}`);
 else fail(`could not read output and modes_dir from config/profile.example.yml's language block (got ${JSON.stringify([...known])})`);
 
-const readmes = readdirSync(join(ROOT, 'modes'), { withFileTypes: true })
-  .filter((d) => d.isDirectory() && existsSync(join(ROOT, 'modes', d.name, 'README.md')))
+const readmes = readdirSync(join(ROOT, 'packages/skills/modes'), { withFileTypes: true })
+  .filter((d) => d.isDirectory() && existsSync(join(ROOT, 'packages/skills/modes', d.name, 'README.md')))
   .map((d) => `modes/${d.name}/README.md`)
   .sort();
 
 let snippets = 0;
 for (const rel of readmes) {
-  const text = readFileSync(join(ROOT, rel), 'utf8');
+  const text = readFileSync(join(ROOT, 'packages/skills', rel), 'utf8');
   for (const [, body] of text.matchAll(/```ya?ml\n([\s\S]*?)```/g)) {
     const lang = body.split(/^language:\s*$/m)[1];
     if (lang === undefined) continue;

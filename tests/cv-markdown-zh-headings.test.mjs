@@ -13,11 +13,11 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT } from './helpers.mjs';
 
-const { classifySkillGaps } = await import(pathToFileURL(join(ROOT, 'jd-skill-gap.mjs')).href);
+const { classifySkillGaps } = await import(pathToFileURL(join(ROOT, 'packages/core/jd-skill-gap.mjs')).href);
 const { findExperienceSections, isExperienceHeading, EXPERIENCE_HEADING_NAMES } = await import(
-  pathToFileURL(join(ROOT, 'lib', 'cv-markdown.mjs')).href
+  pathToFileURL(join(ROOT, 'packages/core/lib', 'cv-markdown.mjs')).href
 );
-const { parseCvExperience, checkTitles } = await import(pathToFileURL(join(ROOT, 'cv-title-check.mjs')).href);
+const { parseCvExperience, checkTitles } = await import(pathToFileURL(join(ROOT, 'packages/core/cv-title-check.mjs')).href);
 
 const JD_SKILLS = ['Go', 'Kafka', 'Rust'];
 

@@ -23,7 +23,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const RUNNER = join(ROOT, 'lib', 'run-bounded.mjs');
+const RUNNER = join(ROOT, 'packages/core/lib', 'run-bounded.mjs');
 
 const RECORDER = [
   "import childProcess from 'node:child_process';",

@@ -17,7 +17,7 @@ function scan({ boardFirst, ownLocation = 'Berlin, Germany', ownFails = false, o
     writeFileSync(join(root, 'portals.yml'), `max_posting_age_days: 30\ntitle_filter:\n  positive: [Engineer]\nlocation_filter:\n  allow: [United States, USA]\n  always_allow: [United States, USA]\ntracked_companies:\n${unscanned ? '' : entry('Employer')}job_boards:\n${entry('Portfolio')}`);
     const preload = join(root, 'fixture.mjs');
     writeFileSync(preload, `
-import provider from ${JSON.stringify(pathToFileURL(join(ROOT, 'providers/builtin.mjs')).href)};
+import provider from ${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/providers/builtin.mjs')).href)};
 import { appendFileSync } from 'node:fs';
 const options = ${JSON.stringify({ boardFirst, ownLocation, ownFails, ownMissing, ownTitle, ownOld, mixedOwn })};
 provider.fetch = async entry => {
@@ -35,7 +35,7 @@ globalThis.fetch = async () => { throw new Error('Unexpected network request'); 
     const env = { ...process.env };
     for (const name of ['CAREER_OPS_DATA_DIR', 'CAREER_OPS_PROFILE', 'CAREER_OPS_TRACKER', 'CAREER_OPS_PIPELINE', 'CAREER_OPS_SCAN_HISTORY']) delete env[name];
     Object.assign(env, { CAREER_OPS_ROOT: root, CAREER_OPS_PORTALS: join(root, 'portals.yml'), CAREER_OPS_HTTP_CACHE: '0' });
-    const result = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, join(ROOT, 'scan.mjs'), '--json', ...(dryRun ? ['--dry-run'] : [])], {
+    const result = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, join(ROOT, 'packages/core/scan.mjs'), '--json', ...(dryRun ? ['--dry-run'] : [])], {
       cwd: root, env, windowsHide: true, encoding: 'utf8', timeout: 30000,
     });
     assert.equal(result.error, undefined);

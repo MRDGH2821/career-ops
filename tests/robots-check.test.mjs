@@ -28,8 +28,8 @@ import {
   crawlDelaySeconds,
   ROBOTS_PRODUCT_TOKEN,
   ROBOTS_MAX_BYTES,
-} from '../robots-check.mjs';
-import { DEFAULT_USER_AGENT } from '../user-agent.mjs';
+} from '../packages/core/robots-check.mjs';
+import { DEFAULT_USER_AGENT } from '../packages/core/user-agent.mjs';
 
 // Blank lines sit between the User-agent line and its rules. Python's
 // robotparser treats those as record separators and drops every rule.

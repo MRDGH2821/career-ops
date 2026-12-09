@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { formatApplicationAnswersSection, parseApplicationAnswersSection } from "../../../application-answers.mjs";
+import { formatApplicationAnswersSection, parseApplicationAnswersSection } from "../../../../packages/core/application-answers.mjs";
 import {
   PORTAL_TIPS,
   answerCopyItems,

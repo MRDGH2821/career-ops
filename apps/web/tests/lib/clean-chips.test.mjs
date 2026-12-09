@@ -109,7 +109,7 @@ test("the shipped portals.example.yml round-trips without losing keywords", () =
   // template ships 37 positives, so seedExploreFilters() read the project's own
   // default and handed the scanner fewer than half of it — while the CLI, on
   // the same file, used all 37. One config, two different searches, no warning.
-  const yml = readFileSync(new URL("../../../templates/portals.example.yml", import.meta.url), "utf8");
+  const yml = readFileSync(new URL("../../../../packages/core/templates/portals.example.yml", import.meta.url), "utf8");
   const positive = yaml.load(yml)?.title_filter?.positive ?? [];
   assert.ok(positive.length > 16, "template should still be the realistic size this guards");
   assert.equal(cleanChips(positive).length, positive.length);

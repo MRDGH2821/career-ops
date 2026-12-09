@@ -7,7 +7,7 @@ console.log('\nProvider — remotive');
 
 
 try {
-  const remotiveModule = await import(pathToFileURL(join(ROOT, 'providers/remotive.mjs')).href);
+  const remotiveModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/remotive.mjs')).href);
   const remotive = remotiveModule.default;
 
   if (remotive.id === 'remotive') pass('remotive.id is "remotive"');
@@ -70,7 +70,7 @@ try {
     pass('remotive.fetch() returns { title, url, company, location } and postedAt only when dated');
   else fail(`remotive.fetch() keys = ${JSON.stringify(fetched.map((j) => Object.keys(j)))}`);
 
-  const { toEpochMs } = await import(pathToFileURL(join(ROOT, 'providers/remotive.mjs')).href);
+  const { toEpochMs } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/remotive.mjs')).href);
   if (toEpochMs('2026-10-27T12:56:13Z') === Date.UTC(2026, 9, 27, 12, 56, 13)
       && toEpochMs('2026-10-27T12:56:13+02:00') === Date.UTC(2026, 9, 27, 10, 56, 13)
       && toEpochMs('2026-10-27') === Date.UTC(2026, 9, 27)

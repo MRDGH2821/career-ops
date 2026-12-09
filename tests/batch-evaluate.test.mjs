@@ -1,5 +1,5 @@
 import { pass, fail, rmSync, ROOT } from './helpers.mjs';
-import { processPipelineBatch, processOffer, PATHS } from '../batch-evaluate-gemini.mjs';
+import { processPipelineBatch, processOffer, PATHS } from '../packages/core/batch-evaluate-gemini.mjs';
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';

@@ -8,10 +8,10 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir, platform } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { parseArgs, SOURCES } from '../scan-ats-full.mjs';
+import { parseArgs, SOURCES } from '../packages/core/scan-ats-full.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCAN = join(ROOT, 'scan-ats-full.mjs');
+const SCAN = join(ROOT, 'packages/core/scan-ats-full.mjs');
 const FIRST = 'https://jobs.example/sandbox-co-0/jobs/1';
 const guid = (i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
 
@@ -34,7 +34,7 @@ function sandbox(name, vendor, list, preloadBody) {
   const preload = join(dir, 'preload.mjs');
   writeFileSync(preload, `
 import { appendFileSync } from 'node:fs';
-import provider from ${JSON.stringify(pathToFileURL(join(ROOT, 'providers', `${vendor}.mjs`)).href)};
+import provider from ${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/providers', `${vendor}.mjs`)).href)};
 provider.fetchListing = undefined;
 const log = (n) => appendFileSync(${JSON.stringify(fetched)}, n + '\\n');
 ${preloadBody}

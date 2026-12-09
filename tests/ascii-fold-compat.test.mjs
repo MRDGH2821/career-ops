@@ -5,7 +5,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { asciiFold } from '../lib/ascii-fold.mjs';
+import { asciiFold } from '../packages/core/lib/ascii-fold.mjs';
 
 test('fullwidth Latin letters and digits fold to ASCII', () => {
   assert.equal(asciiFold('ＮＴＴ Ｄａｔａ'), 'ntt data');

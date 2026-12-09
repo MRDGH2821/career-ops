@@ -89,7 +89,7 @@ test('the cover letter resolves output/ under the data root, not the checkout or
   const f = fixture();
   try {
     const got = runChild(`
-      const { safeOutputPath } = await load('generate-cover-letter.mjs');
+      const { safeOutputPath } = await load('packages/core/generate-cover-letter.mjs');
       const attempt = (raw) => {
         try { return { path: safeOutputPath(raw) }; } catch (err) { return { refused: err.message }; }
       };
@@ -114,8 +114,8 @@ test('the cover letter PDF renders into the data root through the generate-pdf g
   const f = fixture();
   try {
     const got = runChild(`
-      const { safeOutputPath } = await load('generate-cover-letter.mjs');
-      const { renderHtmlToPdf } = await load('generate-pdf.mjs');
+      const { safeOutputPath } = await load('packages/core/generate-cover-letter.mjs');
+      const { renderHtmlToPdf } = await load('packages/core/generate-pdf.mjs');
       // The same two steps generate-cover-letter.mjs main() runs after its
       // fact gate: safeOutputPath() on --out, then renderHtmlToPdf().
       const target = safeOutputPath('output/' + probe);

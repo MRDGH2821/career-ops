@@ -16,8 +16,8 @@ import { basename, join } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { persistEvaluation } from "../../src/lib/report-persist.mjs";
-import { writeEvaluationArtifacts } from "../../../persist-evaluation-report.mjs";
-import { resolveTsvColumns } from "../../../tracker-parse.mjs";
+import { writeEvaluationArtifacts } from "../../../../packages/core/persist-evaluation-report.mjs";
+import { resolveTsvColumns } from "../../../../packages/core/tracker-parse.mjs";
 
 function routerSpawn(routes) {
   const calls = [];
@@ -52,7 +52,7 @@ const writer = (_args, opts) => ({
 
 // The checkout is the code root, so the real pipeline lock guards the check-off.
 // Scripts are still routed to the fakes above by their file name.
-const coreRoot = fileURLToPath(new URL("../../../", import.meta.url));
+const coreRoot = fileURLToPath(new URL("../../../../packages/core/", import.meta.url));
 
 const REF = "local:jds/2026-11-20_fixture-labs_platform-engineer_0123456789abcdef.md";
 const REPORT = `# Evaluation: Fixture Labs — Platform Engineer

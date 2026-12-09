@@ -10,7 +10,7 @@
 // generalized pattern requires any job noun within 60 chars of "has been
 // filled" and rejects "filled out" (a candidate completing a form).
 import { pass, fail } from './helpers.mjs';
-import { classifyLiveness } from '../liveness-core.mjs';
+import { classifyLiveness } from '../packages/core/liveness-core.mjs';
 
 console.log('\nliveness-core — "filled" reqs (incl. Phenom/ICF phrasing) classify as expired');
 
@@ -913,7 +913,7 @@ classifyLiveness({
   : fail('an unrelated control read as Apply');
 
 // ── isUnreadableVerdict: "body could not be read" is not "closed" (#5408) ────
-import { isUnreadableVerdict } from '../liveness-core.mjs';
+import { isUnreadableVerdict } from '../packages/core/liveness-core.mjs';
 
 const unreadableProbe = classifyLiveness({
   status: 200,
@@ -940,7 +940,7 @@ isUnreadableVerdict({ result: 'expired', code: 'hard_expired' }) === false
 // Evaluated row whose posting was merely slow to render was closed out with the
 // note "posting closed". The two other callers already excluded it by copying
 // the rule; the destructive one never did. One predicate now serves all three.
-import { isClosureEvidence, discardableExpiredUrls } from '../liveness-core.mjs';
+import { isClosureEvidence, discardableExpiredUrls } from '../packages/core/liveness-core.mjs';
 import { readFileSync as readLivenessSource } from 'node:fs';
 import { fileURLToPath as toLivenessPath } from 'node:url';
 
@@ -981,7 +981,7 @@ isClosureEvidence({ result: 'expired', code: 'hard_expired' }) === true
 {
   // A guard on the CLI itself. Testing the helper proves nothing if
   // check-liveness.mjs stops calling it, which is the shape this bug took.
-  const cliPath = toLivenessPath(new URL('../check-liveness.mjs', import.meta.url));
+  const cliPath = toLivenessPath(new URL('../packages/core/check-liveness.mjs', import.meta.url));
   const cli = readLivenessSource(cliPath, 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1 ');
   cli.includes('discardableExpiredUrls(')

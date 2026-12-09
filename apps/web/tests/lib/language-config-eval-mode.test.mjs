@@ -8,12 +8,13 @@ import "../helpers/web-ts-alias-loader.mjs";
 
 const { readLanguageConfig } = await import("../../src/lib/career-ops.ts");
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
+const SKILLS_ROOT = join(REPO_ROOT, "packages", "skills");
 
 // A market directory is one that ships its own _shared.md (modes/de, modes/sg,
 // ...); modes/interview, modes/pdf and the like hold sub-modes, not markets.
-const MARKETS = readdirSync(join(REPO_ROOT, "modes"), { withFileTypes: true })
-  .filter((d) => d.isDirectory() && existsSync(join(REPO_ROOT, "modes", d.name, "_shared.md")))
+const MARKETS = readdirSync(join(SKILLS_ROOT, "modes"), { withFileTypes: true })
+  .filter((d) => d.isDirectory() && existsSync(join(SKILLS_ROOT, "modes", d.name, "_shared.md")))
   .map((d) => d.name)
   .sort();
 
@@ -25,7 +26,7 @@ function withMarket(market, fn) {
   // are system files, read from the checkout. The data root deliberately has no modes/.
   const prev = { root: process.env.CAREER_OPS_ROOT, code: process.env.CAREER_OPS_CODE_ROOT, profile: process.env.CAREER_OPS_PROFILE };
   process.env.CAREER_OPS_ROOT = root;
-  process.env.CAREER_OPS_CODE_ROOT = REPO_ROOT;
+  process.env.CAREER_OPS_CODE_ROOT = join(REPO_ROOT, "packages", "core");
   delete process.env.CAREER_OPS_PROFILE;
   try {
     return fn();

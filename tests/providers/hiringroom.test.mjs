@@ -6,7 +6,7 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — hiringroom');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/hiringroom.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/hiringroom.mjs')).href);
   const hiringroom = mod.default;
   const { parseHiringRoomJobs } = mod;
 

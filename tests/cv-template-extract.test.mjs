@@ -12,8 +12,8 @@ function markup(html) {
 }
 
 test("Compact and Executive section titles precede their bodies", () => {
-  const compact = readFileSync(path.join(ROOT, "templates/cv-template.compact.html"), "utf8");
-  const executive = readFileSync(path.join(ROOT, "templates/cv-template.executive.html"), "utf8");
+  const compact = readFileSync(path.join(ROOT, "packages/core/templates/cv-template.compact.html"), "utf8");
+  const executive = readFileSync(path.join(ROOT, "packages/core/templates/cv-template.executive.html"), "utf8");
 
   for (const [name, html] of [["compact", compact], ["executive", executive]]) {
     assert.doesNotMatch(html, /font-variant\s*:\s*small-caps/i, `${name} declares small-caps`);

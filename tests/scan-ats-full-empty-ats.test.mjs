@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { parseArgs } from '../scan-ats-full.mjs';
+import { parseArgs } from '../packages/core/scan-ats-full.mjs';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -15,7 +15,7 @@ function run(...args) {
   const env = { ...process.env, CAREER_OPS_ROOT: root };
   delete env.FORCE_COLOR;
   try {
-    return spawnSync(process.execPath, [join(ROOT, 'scan-ats-full.mjs'), ...args], {
+    return spawnSync(process.execPath, [join(ROOT, 'packages/core/scan-ats-full.mjs'), ...args], {
       cwd: root, encoding: 'utf8', timeout: 30000, env,
     });
   } finally {

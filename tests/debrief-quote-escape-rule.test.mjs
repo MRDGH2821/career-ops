@@ -24,7 +24,7 @@ function check(label, ok, detail) {
   else fail(`${label}: ${detail}`);
 }
 
-const read = (...p) => readFileSync(join(ROOT, 'modes', ...p), 'utf8');
+const read = (...p) => readFileSync(join(ROOT, 'packages/skills/modes', ...p), 'utf8');
 const bullet = (...dir) => {
   const raw = read(...dir, 'debrief.md');
   const line = raw.split('\n').find((l) => l.includes('`stated_priorities`') && l.includes('`quote`'));

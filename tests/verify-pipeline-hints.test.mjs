@@ -20,7 +20,7 @@ import { pass, fail, ROOT, NODE, rmSync, codeMask } from './helpers.mjs';
 console.log('\nverify-pipeline — fix hints under every error and warning (#5796)');
 
 // --- 1. Static: every call site passes a hint --------------------------------
-const SRC = readFileSync(join(ROOT, 'verify-pipeline.mjs'), 'utf-8');
+const SRC = readFileSync(join(ROOT, 'packages/core/verify-pipeline.mjs'), 'utf-8');
 // Scans `src` for error()/warn() calls. Only code characters count (strings,
 // template text and comments are masked out by codeMask), so a comma or paren
 // inside a message cannot confuse the argument split; code inside a ${...}
@@ -104,7 +104,7 @@ try {
   const runVp = (extraArgs = []) => {
     const env = { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_REPORTS: reports };
     try {
-      const stdout = execFileSync(NODE, [join(ROOT, 'verify-pipeline.mjs'), ...extraArgs],
+      const stdout = execFileSync(NODE, [join(ROOT, 'packages/core/verify-pipeline.mjs'), ...extraArgs],
         { cwd: ROOT, env, encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'], timeout: 60_000 });
       return { status: 0, stdout };
     } catch (err) {
@@ -174,7 +174,7 @@ try {
     '| Beta | Analyst | 2026-01-03 | Scheduled | x |\n');
   let syncOut = '';
   try {
-    syncOut = execFileSync(NODE, [join(ROOT, 'verify-pipeline.mjs')], {
+    syncOut = execFileSync(NODE, [join(ROOT, 'packages/core/verify-pipeline.mjs')], {
       cwd: ROOT, encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'], timeout: 60_000,
       env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: syncTracker, CAREER_OPS_REPORTS: reports },
     });

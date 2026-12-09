@@ -7,7 +7,7 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — oraclecloud');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/oraclecloud.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/oraclecloud.mjs')).href);
   const oc = mod.default;
   const { parseOracleResponse, resolveSite, buildApiUrl, buildJobUrl } = mod;
 
@@ -360,7 +360,7 @@ try {
     fail(`work-model row = location: ${JSON.stringify(workModel?.location)}, locations: ${JSON.stringify(workModel?.locations)}`);
   }
 
-  const { buildLocationFilter } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+  const { buildLocationFilter } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
   if (buildLocationFilter({ allow: ['Seattle'] })(multi?.location, multi?.url, multi?.title)) {
     pass('location_filter allow: [Seattle] keeps a requisition whose secondary location is Seattle');
   } else {

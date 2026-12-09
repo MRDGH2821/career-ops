@@ -6,7 +6,7 @@ import { pass, fail, ROOT } from './helpers.mjs';
 
 console.log('\nscan-ats-full — Paylocity source');
 
-const { SOURCES } = await import(pathToFileURL(join(ROOT, 'scan-ats-full.mjs')).href);
+const { SOURCES } = await import(pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href);
 const GUID = '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
 const BOARD = `https://recruiting.paylocity.com/Recruiting/Jobs/All/${GUID}`;
 const source = SOURCES.paylocity;

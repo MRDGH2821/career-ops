@@ -54,7 +54,7 @@ test("progress preserves core history for rejected and discarded rows", async ()
     app("SKIP", "4/5", "2026-09-18", { n: "3" })];
   const history = "1\t2026-09-01\tInterview\tRejected\n2\t2026-09-01\tOffer\tDiscarded\n3\t2026-09-01\tOffer\tSKIP";
   const achievements = await cumulativeProgressWithHistory(applications, history,
-    fileURLToPath(new URL("../../../", import.meta.url)));
+    fileURLToPath(new URL("../../../../packages/core/", import.meta.url)));
   assert.deepEqual(achievements, { applied: 2, responded: 2, interviews: 2, offers: 1 });
   const metrics = computeProgressMetrics(applications, achievements);
   assert.deepEqual(metrics.funnel.map(stage => stage.count), [3, 2, 2, 2, 1]);
@@ -66,7 +66,7 @@ test("Assessment history never becomes an interview or offer after rebasing main
     .map((status, i) => app(status, "4/5", "2026-10-11", { n: String(i + 1) }));
   const history = "4\t2026-10-01\tAssessment\tDiscarded\n5\t2026-10-01\tOffer\tRejected\n6\t2026-10-01\tOffer\tSKIP";
   const achievements = await cumulativeProgressWithHistory(applications, history,
-    fileURLToPath(new URL("../../../", import.meta.url)));
+    fileURLToPath(new URL("../../../../packages/core/", import.meta.url)));
   assert.deepEqual(achievements, { applied: 5, responded: 5, interviews: 3, offers: 2 });
   assert.deepEqual(computeProgressMetrics(applications, achievements).funnel.map(stage => stage.count), [6, 5, 5, 3, 2]);
 });

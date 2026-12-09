@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { classifyTracker } from "../../src/lib/tracker-table.mjs";
 import { trackerEmptyMessage } from "../../src/lib/tracker-empty.mjs";
 
-const root = fileURLToPath(new URL("../../../", import.meta.url));
+const root = fileURLToPath(new URL("../../../../packages/core/", import.meta.url));
 
 const HEADER = `| # | Date | Company | Via | Role | Score | Status | PDF | Report | Notes |
 |---|------|---------|-----|------|-------|--------|-----|--------|-------|

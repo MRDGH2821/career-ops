@@ -29,7 +29,7 @@ import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, relative, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pass, fail, warn, ROOT, NODE, rmSync, getBash, bashSource } from './helpers.mjs';
-import { listTree } from '../lib/walk-tree.mjs';
+import { listTree } from '../packages/core/lib/walk-tree.mjs';
 
 console.log('\nMode command arguments: posting values stay out of shell text (#5853)');
 
@@ -65,7 +65,12 @@ const CANONICAL_SOURCE = {
   'precheck-duplicate.mjs': 'modes/pdf.md',
 };
 
-const read = rel => readFileSync(join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
+const read = rel => {
+  const target = rel.startsWith('modes/') ? join(ROOT, 'packages/skills', rel)
+    : rel.startsWith('batch/') ? join(ROOT, 'packages/core', rel)
+    : join(ROOT, rel);
+  return readFileSync(target, 'utf8').replace(/\r\n/g, '\n');
+};
 
 /** Every ```bash block in `text`, with its list indentation removed. */
 function bashBlocks(text) {
@@ -80,12 +85,12 @@ function commandBlocks(text, script) {
 
 /** Every mode document, plus the batch worker prompt. */
 function scannedFiles() {
-  const modes = listTree(join(ROOT, 'modes'), { match: /\.md$/ })
+  const modes = listTree(join(ROOT, 'packages/skills/modes'), { match: /\.md$/ })
     .map(abs => relative(ROOT, abs).split(sep).join('/'));
   return ['batch/batch-prompt.md', ...modes];
 }
 
-const canonicalText = read('modes/oferta.md');
+const canonicalText = read('packages/skills/modes/oferta.md');
 const canonical = {};
 for (const script of Object.keys(MUST_CARRY)) {
   const source = CANONICAL_SOURCE[script];

@@ -226,7 +226,7 @@ test("Sankey and cumulative tiles read the same active tracker's ledger", { skip
   const priorRoot = process.env.CAREER_OPS_ROOT;
   const priorTracker = process.env.CAREER_OPS_TRACKER;
   const priorCodeRoot = process.env.CAREER_OPS_CODE_ROOT;
-  const codeRoot = path.resolve(import.meta.dirname, "../../..");
+  const codeRoot = path.resolve(import.meta.dirname, "../../../../packages/core");
   const ledger = (num) => `${num}\t2026-08-26\tOffer\tRejected\tset-status\t\n`;
   try {
     process.env.CAREER_OPS_ROOT = root;

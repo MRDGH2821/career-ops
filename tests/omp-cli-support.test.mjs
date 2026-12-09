@@ -4,13 +4,13 @@ import { execFileSync } from 'child_process';
 import { existsSync, readFileSync, writeFileSync, mkdirSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { AGENT_CLIS } from '../lib/agent-cli.mjs';
-import { SYSTEM_PATHS } from '../lib/update-manifest.mjs';
-import { CLI_CANDIDATES, detectCli } from '../rank-pipeline.mjs';
+import { AGENT_CLIS } from '../packages/core/lib/agent-cli.mjs';
+import { SYSTEM_PATHS } from '../packages/core/lib/update-manifest.mjs';
+import { CLI_CANDIDATES, detectCli } from '../packages/core/rank-pipeline.mjs';
 
 console.log('\n🧪 Testing Oh My Pi (omp) CLI support (#4158)...');
 
-const DOCTOR = join(ROOT, 'doctor.mjs');
+const DOCTOR = join(ROOT, 'packages/core/doctor.mjs');
 
 // 1. .omp/AGENTS.md content & manifest registration
 {

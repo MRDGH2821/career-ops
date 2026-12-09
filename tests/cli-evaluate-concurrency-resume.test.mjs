@@ -30,16 +30,21 @@ function makeTempEnv(base) {
   const configDir = join(base, 'cli-config');
   mkdirSync(home, { recursive: true });
   mkdirSync(binDir, { recursive: true });
+  const env = {
+    ...process.env,
+    HOME: home,
+    USERPROFILE: home,
+    PATH: `${binDir}:${process.env.PATH || ''}`,
+    CAREER_OPS_CONFIG_DIR: configDir,
+    CLAUDE_CONFIG_DIR: join(home, '.claude'),
+    NO_COLOR: '1',
+  };
+  delete env.CAREER_OPS_ROOT;
+  delete env.CAREER_OPS_DATA_DIR;
+  delete env.CAREER_OPS_TRACKER;
+  delete env.CAREER_OPS_PROFILE;
   return {
-    env: {
-      ...process.env,
-      HOME: home,
-      USERPROFILE: home,
-      PATH: `${binDir}:${process.env.PATH || ''}`,
-      CAREER_OPS_CONFIG_DIR: configDir,
-      CLAUDE_CONFIG_DIR: join(home, '.claude'),
-      NO_COLOR: '1',
-    },
+    env,
     binDir,
   };
 }
@@ -60,8 +65,8 @@ const failMarker = process.env.FAKE_CLAUDE_FAIL_ONCE_FILE;
 if (failMarker && existsSync(failMarker)) {
   unlinkSync(failMarker);
   process.stderr.write('simulated transient agent failure\\n');
-  process.exit(2);
-}
+  process.exitCode = 2;
+} else {
 
 const jdSection = prompt.split('## Job Posting Input')[1] || prompt;
 const companyMatch = jdSection.match(/^Company:\\s*([^\\n]+)/im);
@@ -123,6 +128,7 @@ const report = [
 ].join('\\n');
 
 process.stdout.write(report);
+}
 `,
     'utf8',
   );

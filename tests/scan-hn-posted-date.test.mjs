@@ -37,14 +37,14 @@ ok('scan-history records the comment date the provider read, not the scan date',
     const preload = join(dir, 'preload.mjs');
     writeFileSync(preload, [
       "import { readFileSync } from 'node:fs';",
-      `import provider from ${JSON.stringify(pathToFileURL(join(ROOT, 'providers', 'hackernews.mjs')).href)};`,
+      `import provider from ${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/providers', 'hackernews.mjs')).href)};`,
       "const posts = JSON.parse(readFileSync(new URL('./posts.json', import.meta.url), 'utf-8'));",
       'provider.fetch = async () => posts;',
       "globalThis.fetch = async () => { throw new Error('Unexpected network request'); };",
       '',
     ].join('\n'));
     const { GEMINI_API_KEY: _key, ...env } = process.env;
-    const r = spawnSync(NODE, ['--import', pathToFileURL(preload).href, join(ROOT, 'scan-hn.mjs')], {
+    const r = spawnSync(NODE, ['--import', pathToFileURL(preload).href, join(ROOT, 'packages/core/scan-hn.mjs')], {
       cwd: dir, encoding: 'utf-8', timeout: 30000,
       env: { ...env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '', CAREER_OPS_PORTALS: portals },
     });

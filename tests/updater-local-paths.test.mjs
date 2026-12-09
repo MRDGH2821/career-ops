@@ -25,7 +25,7 @@ import {
   localUserPaths,
   effectiveUserPaths,
   userLayerViolations,
-} from '../update-system.mjs';
+} from '../packages/core/update-system.mjs';
 
 /** A throwaway root with an optional declaration file already written. */
 function makeRoot(contents) {
@@ -112,14 +112,14 @@ console.log('\n🧪 Local user-paths declaration file (#2421)\n');
 {
   let threw = null;
   try {
-    localUserPaths(root('merge-tracker.mjs\n'));
+    localUserPaths(root('packages/core/merge-tracker.mjs\n'));
   } catch (err) {
     threw = err;
   }
-  if (threw && threw.message.includes('merge-tracker.mjs')) {
+  if (threw && threw.message.includes('packages/core/merge-tracker.mjs')) {
     pass('declaring a SYSTEM_PATHS entry throws and names the path');
   } else {
-    fail(`#6 expected a throw naming merge-tracker.mjs, got ${threw ? threw.message : 'no throw'}`);
+    fail(`#6 expected a throw naming packages/core/merge-tracker.mjs, got ${threw ? threw.message : 'no throw'}`);
   }
 }
 
@@ -128,14 +128,14 @@ console.log('\n🧪 Local user-paths declaration file (#2421)\n');
 {
   let threw = null;
   try {
-    localUserPaths(root('modes/pdf.md\n'));
+    localUserPaths(root('packages/skills/modes/pdf.md\n'));
   } catch (err) {
     threw = err;
   }
-  if (threw && threw.message.includes('modes/pdf.md')) {
+  if (threw && threw.message.includes('packages/skills/modes/pdf.md')) {
     pass('a file inside a system directory is refused too');
   } else {
-    fail(`#7 expected a throw naming modes/pdf.md, got ${threw ? threw.message : 'no throw'}`);
+    fail(`#7 expected a throw naming packages/skills/modes/pdf.md, got ${threw ? threw.message : 'no throw'}`);
   }
 }
 
@@ -146,9 +146,9 @@ console.log('\n🧪 Local user-paths declaration file (#2421)\n');
 //    shipped child instead of reporting the bad declaration here.
 {
   const collisions = [
-    ['modes/', 'a system-directory ancestor'],
-    ['modes', 'the same ancestor without its directory marker'],
-    ['merge-tracker.mjs/child', 'a child below a system file'],
+    ['packages/skills/modes/', 'a system-directory ancestor'],
+    ['packages/skills/modes', 'the same ancestor without its directory marker'],
+    ['packages/core/merge-tracker.mjs/child', 'a child below a system file'],
     ['te\u017Fts/', 'a Unicode case-folded alias of a system directory'],
   ];
   const survivors = [];
@@ -167,7 +167,7 @@ console.log('\n🧪 Local user-paths declaration file (#2421)\n');
     fail(`#8 accepted system overlaps: ${survivors.join('; ')}`);
   }
 
-  const neighbours = ['modes-local/', 'merge-tracker.mjs.local'];
+  const neighbours = ['packages/skills/modes-local/', 'packages/core/merge-tracker.mjs.local'];
   let problem = null;
   try {
     const got = localUserPaths(root(`${neighbours.join('\n')}\n`));
@@ -204,7 +204,7 @@ console.log('\n🧪 Local user-paths declaration file (#2421)\n');
     fail(`#9 redundant built-in declarations did not migrate: ${problem}`);
   }
 
-  const mixedAncestors = ['config/', 'modes/'];
+  const mixedAncestors = ['config/', 'packages/skills/modes/'];
   const accepted = [];
   for (const path of mixedAncestors) {
     try {
@@ -287,8 +287,8 @@ console.log('\n🧪 Local user-paths declaration file (#2421)\n');
   g('config', 'commit.gpgsign', 'false');
   g('config', 'core.hooksPath', join(dir, 'no-such-hooks'));
 
-  mkdirSync(join(dir, 'lib'), { recursive: true });
-  for (const f of ['validate-system-paths-coverage.mjs', 'update-system.mjs', 'lib/update-manifest.mjs']) {
+  mkdirSync(join(dir, 'packages/core/lib'), { recursive: true });
+  for (const f of ['package.json', 'packages/core/validate-system-paths-coverage.mjs', 'packages/core/update-system.mjs', 'packages/core/lib/update-manifest.mjs', 'packages/core/path-resolver.mjs']) {
     copyFileSync(join(ROOT, f), join(dir, f));
   }
   // A fork-local file upstream has never heard of — the reported case.
@@ -297,7 +297,7 @@ console.log('\n🧪 Local user-paths declaration file (#2421)\n');
   g('commit', '-qm', 'base');
 
   const runGuard = () =>
-    spawnSync(process.execPath, [join(dir, 'validate-system-paths-coverage.mjs')], {
+    spawnSync(process.execPath, [join(dir, 'packages/core/validate-system-paths-coverage.mjs')], {
       cwd: dir,
       encoding: 'utf-8',
       env,

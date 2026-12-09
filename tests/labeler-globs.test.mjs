@@ -12,7 +12,7 @@ import assert from 'node:assert';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
-import { isLanguageModeSet, MARKET_MODE_SETS } from '../lib/mode-sets.mjs';
+import { isLanguageModeSet, MARKET_MODE_SETS } from '../packages/core/lib/mode-sets.mjs';
 
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 
@@ -32,7 +32,7 @@ function globsFor(label) {
 }
 
 ok('the i18n label names every translation directory and no market set', () => {
-  const modesDir = join(ROOT, 'modes');
+  const modesDir = join(ROOT, 'packages/skills/modes');
   const langs = readdirSync(modesDir, { withFileTypes: true })
     .filter((e) => e.isDirectory() && isLanguageModeSet(e.name) && existsSync(join(modesDir, e.name, 'README.md')))
     .map((e) => `modes/${e.name}/**`)
@@ -52,7 +52,7 @@ ok('the dependencies label names exactly the tracked manifests and lockfiles', (
   // Fixtures and test trees carry manifests of their own that no dependency
   // bump touches; only a root or first-level project counts.
   const tracked = git.stdout.split('\0')
-    .filter((p) => manifest.test(p) && p.split('/').length <= 2)
+    .filter((p) => manifest.test(p) && !p.startsWith('tests/') && p.split('/').length <= 3)
     .sort();
   assert.deepStrictEqual(globsFor('📦 dependencies').sort(), tracked);
 });

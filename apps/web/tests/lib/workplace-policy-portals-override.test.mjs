@@ -10,9 +10,9 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import * as yaml from 'js-yaml';
 import { loadWorkplacePolicy } from '../../src/lib/core/workplace-policy.mjs';
-import { describeSpawn } from '../../../tests/helpers/describe-spawn.mjs';
+import { describeSpawn } from '../../../../tests/helpers/describe-spawn.mjs';
 
-const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+const ROOT = fileURLToPath(new URL('../../../../packages/core/', import.meta.url));
 const policy = { onsite_locations: ['Barcelona'], remote_countries: ['Spain'], remote_regions: ['Europe', 'EU', 'EMEA', 'Worldwide'] };
 
 function fixture() {
@@ -47,8 +47,8 @@ test('loadWorkplacePolicy reads the CAREER_OPS_PORTALS file, and a missing one i
 test('Add to Inbox applies the CAREER_OPS_PORTALS policy', () => {
   const { temp, root, portals } = fixture();
   try {
-    const adapter = pathToFileURL(path.join(ROOT, 'web/src/lib/core/pipeline.ts')).href;
-    const loader = pathToFileURL(path.join(ROOT, 'web/tests/helpers/web-ts-alias-loader.mjs')).href;
+    const adapter = new URL('../../src/lib/core/pipeline.ts', import.meta.url).href;
+    const loader = new URL('../helpers/web-ts-alias-loader.mjs', import.meta.url).href;
     const code = `
       const { addOffersToPipeline } = await import(${JSON.stringify(adapter)});
       console.log(JSON.stringify(await addOffersToPipeline(${JSON.stringify([{ company: 'Fixture', title: 'Sales Engineer', source: 'fixture', url: 'https://jobs.example/perth', location: 'Remote Australia' }])})));

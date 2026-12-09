@@ -21,7 +21,7 @@ import {
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { acquireTrackerLock, openTrackerTransaction } from '../tracker-utils.mjs';
+import { acquireTrackerLock, openTrackerTransaction } from '../packages/core/tracker-utils.mjs';
 import { describeWriterTimeout } from './helpers/writer-timeout.mjs';
 import { waitForContentionMarker } from './helpers/tracker-contention-marker.mjs';
 
@@ -406,7 +406,7 @@ function writerCase({
 
 writerCase({
   name: 'normalize-statuses',
-  script: 'normalize-statuses.mjs',
+  script: 'packages/core/normalize-statuses.mjs',
   content: trackerTable([
     '| 1 | 2026-01-01 | Acme | Engineer | 4.0/5 | Aplicado | ❌ | [1](reports/001-acme.md) | seed |',
   ]),
@@ -417,7 +417,7 @@ writerCase({
 
 writerCase({
   name: 'dedup-tracker',
-  script: 'dedup-tracker.mjs',
+  script: 'packages/core/dedup-tracker.mjs',
   content: trackerTable([
     '| 1 | 2026-01-01 | Acme | Engineer | 4.0/5 | Evaluated | ❌ | [1](reports/001-acme.md) | first |',
     '| 2 | 2026-01-02 | Acme | Engineer | 3.0/5 | Evaluated | ❌ | [2](reports/002-acme.md) | duplicate |',
@@ -429,7 +429,7 @@ writerCase({
 
 writerCase({
   name: 'close-stale',
-  script: 'close-stale.mjs',
+  script: 'packages/core/close-stale.mjs',
   isolateDataRoot: true,
   args: ['--confirm', '--today', '2026-10-24'],
   content: trackerTable([
@@ -443,7 +443,7 @@ writerCase({
 
 writerCase({
   name: 'tracker-delete',
-  script: 'tracker.mjs',
+  script: 'packages/core/tracker.mjs',
   args: ['delete', '--num', '1'],
   content: trackerTable([
     '| 1 | 2026-01-01 | Acme | Engineer | 4.0/5 | Evaluated | ❌ | [1](reports/001-acme.md) | seed |',
@@ -454,7 +454,7 @@ writerCase({
 
 writerCase({
   name: 'tracker-export',
-  script: 'tracker.mjs',
+  script: 'packages/core/tracker.mjs',
   args: ['export', '--out', '{tracker}'],
   content: trackerTable([
     '| 1 | 2026-01-01 | Acme | Engineer | 4.0/5 | Evaluated | ❌ | [1](reports/001-acme.md) | seed |',
@@ -478,7 +478,7 @@ writerCase({
 // the shape is inviting. This test is what makes that refactor fail.
 writerCase({
   name: 'set-status',
-  script: 'set-status.mjs',
+  script: 'packages/core/set-status.mjs',
   args: ['--row', '1', 'Applied', '--note', 'sent CV'],
   content: trackerTable([
     '| 1 | 2026-01-01 | Acme | Engineer | 4.0/5 | Evaluated | ❌ | [1](reports/001-acme.md) | seed |',
@@ -495,7 +495,7 @@ writerCase({
 // else in this matrix.
 writerCase({
   name: 'mark-pdf-ready',
-  script: 'mark-pdf-ready.mjs',
+  script: 'packages/core/mark-pdf-ready.mjs',
   args: ['1'],
   content: trackerTable([
     '| 1 | 2026-01-01 | Acme | Engineer | 4.0/5 | Evaluated | ❌ | [1](reports/001-acme.md) | seed |',
@@ -506,7 +506,7 @@ writerCase({
 
 writerCase({
   name: 'reply-watch',
-  script: 'reply-watch.mjs',
+  script: 'packages/core/reply-watch.mjs',
   delegatesWrite: true,
   stdin: 'y\n',
   content: trackerTable([
@@ -518,7 +518,7 @@ writerCase({
 
 writerCase({
   name: 'reply-watch-identical',
-  script: 'reply-watch.mjs',
+  script: 'packages/core/reply-watch.mjs',
   delegatesWrite: true,
   stdin: 'y\n',
   candidates: [
@@ -547,7 +547,7 @@ writerCase({
 
 writerCase({
   name: 'reply-watch-stale-status',
-  script: 'reply-watch.mjs',
+  script: 'packages/core/reply-watch.mjs',
   delegatesWrite: true,
   stdin: 'y\n',
   content: trackerTable([
@@ -625,7 +625,7 @@ test('followup-seed: seeds follow-ups under its own lock while the tracker lock 
     let stderr = '';
     let result;
     try {
-      const child = startNode([join(ROOT, 'followup-seed.mjs'), '1', '--json'], {
+      const child = startNode([join(ROOT, 'packages/core/followup-seed.mjs'), '1', '--json'], {
         cwd: ROOT,
         env: {
           ...process.env,
@@ -803,7 +803,7 @@ test('reply-watch surfaces conflicting replies without applying an arbitrary las
 
     let stdout = '';
     let stderr = '';
-    const child = startNode([join(ROOT, 'reply-watch.mjs'), candidatesPath], {
+    const child = startNode([join(ROOT, 'packages/core/reply-watch.mjs'), candidatesPath], {
       cwd: ROOT,
       env: {
         ...process.env,

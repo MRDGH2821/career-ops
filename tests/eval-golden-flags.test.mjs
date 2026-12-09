@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { ROOT, NODE } from './helpers.mjs';
 
-const run = (...args) => spawnSync(NODE, [join(ROOT, 'eval-golden.mjs'), ...args], {
+const run = (...args) => spawnSync(NODE, [join(ROOT, 'packages/core/eval-golden.mjs'), ...args], {
   cwd: ROOT, encoding: 'utf-8', timeout: 60000,
 });
 

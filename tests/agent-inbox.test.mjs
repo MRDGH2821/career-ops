@@ -48,13 +48,13 @@ import {
 import { join } from 'path';
 import { tmpdir } from 'os';
 import { pathToFileURL } from 'url';
-import { acquirePipelineLock } from '../pipeline-lock.mjs';
+import { acquirePipelineLock } from '../packages/core/pipeline-lock.mjs';
 
 import { pass, fail, ROOT } from './helpers.mjs';
 
 console.log('\nagent-inbox.mjs — queued requests, locking and resolve');
 const NODE = process.execPath;
-const CLI = join(ROOT, 'agent-inbox.mjs');
+const CLI = join(ROOT, 'packages/core/agent-inbox.mjs');
 
 function check(name, cond, detail = '') {
   if (cond) pass(name);
@@ -501,7 +501,7 @@ console.log('9. the lock is never held by two processes at once');
   const holder = join(dir, 'hold-once.mjs');
   writeFileSync(holder, `
 import { writeFileSync, existsSync } from 'node:fs';
-import { withPipelineLock } from ${JSON.stringify(pathToFileURL(join(ROOT, 'pipeline-lock.mjs')).href)};
+import { withPipelineLock } from ${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/pipeline-lock.mjs')).href)};
 const [,, target, out, id, readyFile, goFile] = process.argv;
 writeFileSync(readyFile, '1');
 // Spin on the release rather than sleeping: a timer would hand control back to

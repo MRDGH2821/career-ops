@@ -27,7 +27,7 @@ test('an npm-installed claude is run once per selected job, with the prompt as o
   writeFakeCli(join(root, 'bin'), 'claude',
     `require('node:fs').appendFileSync(${JSON.stringify(calls)}, JSON.stringify(process.argv.slice(2)) + '\\n');\n`);
 
-  const result = spawnSync(process.execPath, [join(ROOT, 'batch-tailor.mjs')], {
+  const result = spawnSync(process.execPath, [join(ROOT, 'packages/core/batch-tailor.mjs')], {
     cwd: root,
     encoding: 'utf8',
     timeout: 60_000,

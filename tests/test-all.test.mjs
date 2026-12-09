@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { runInThisContext } from 'node:vm';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = readFileSync(join(ROOT, 'test-all.mjs'), 'utf-8').replace(/\r\n/g, '\n');
+const SRC = readFileSync(join(ROOT, 'tests/test-all.mjs'), 'utf-8').replace(/\r\n/g, '\n');
 
 console.log('\ntest-all.mjs — discovered-suite guards ignore comments (PR #4180)');
 

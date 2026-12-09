@@ -23,8 +23,8 @@ import { tmpdir } from 'node:os';
 import { getBash, rmSync } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
-const SRC = readFileSync(new URL('../batch/batch-runner.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-const RESOLVER = readFileSync(new URL('../path-resolver.mjs', import.meta.url), 'utf8');
+const SRC = readFileSync(new URL('../packages/core/batch/batch-runner.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const RESOLVER = readFileSync(new URL('../packages/core/path-resolver.mjs', import.meta.url), 'utf8');
 
 const DEFAULT_PROFILE = 'spend_tier: economy\ncandidate_note: data-root-profile\n';
 const OVERRIDE_PROFILE = 'spend_tier: premium\ncandidate_note: override-profile\n';

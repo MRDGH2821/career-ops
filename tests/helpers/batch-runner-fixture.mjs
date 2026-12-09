@@ -10,7 +10,7 @@ import { join, delimiter } from 'node:path';
 import { tmpdir } from 'node:os';
 import { getBash, rmSync } from '../helpers.mjs';
 
-export const SRC = readFileSync(new URL('../../batch/batch-runner.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+export const SRC = readFileSync(new URL('../../packages/core/batch/batch-runner.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 /**
  * Run a copy of the runner over `offers` fixture offers.

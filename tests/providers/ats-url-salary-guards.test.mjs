@@ -5,11 +5,11 @@
 // - Workable markdown fallback resolves the Details cell's [View](...) URL instead of an earlier title token
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import ashby, { parseCompensation } from '../../providers/ashby.mjs';
-import greenhouse from '../../providers/greenhouse.mjs';
-import lever from '../../providers/lever.mjs';
-import workable, { parseWorkableMarkdown, resolveWorkableSlug } from '../../providers/workable.mjs';
-import jobvite, { resolveConfiguredEid, resolveSlug } from '../../providers/jobvite.mjs';
+import ashby, { parseCompensation } from '../../packages/core/providers/ashby.mjs';
+import greenhouse from '../../packages/core/providers/greenhouse.mjs';
+import lever from '../../packages/core/providers/lever.mjs';
+import workable, { parseWorkableMarkdown, resolveWorkableSlug } from '../../packages/core/providers/workable.mjs';
+import jobvite, { resolveConfiguredEid, resolveSlug } from '../../packages/core/providers/jobvite.mjs';
 
 test('ashby parseCompensation rejects placeholder zero salary ranges and keeps real upper bounds', () => {
   assert.equal(parseCompensation({ compensation: { interval: '1 YEAR', minValue: 0, maxValue: 0, currency: 'USD' } }), null);

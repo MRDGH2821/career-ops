@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SCAN = join(ROOT, 'scan.mjs');
+const SCAN = join(ROOT, 'packages/core/scan.mjs');
 
 function run(script) {
   const dir = mkdtempSync(join(tmpdir(), 'co-scan-transient-'));

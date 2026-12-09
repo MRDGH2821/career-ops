@@ -140,7 +140,7 @@ test("compact mode still asks for a missing personalization file", () => {
 });
 
 test("checklist prereq keys match the doctor list", () => {
-  const doctor = readFileSync(join(root, "../doctor.mjs"), "utf8");
+  const doctor = readFileSync(join(root, "../../packages/core/doctor.mjs"), "utf8");
   const block = doctor.match(/const USER_LAYER_PREREQS = \[([\s\S]*?)\n\];/);
   assert.ok(block, "doctor.mjs still lists USER_LAYER_PREREQS");
   const paths = [...block[1].matchAll(/path:\s*'([^']+)'/g)].map((match) => match[1]);

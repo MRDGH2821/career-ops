@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const cli = fileURLToPath(new URL('../add-entry.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../packages/core/add-entry.mjs', import.meta.url));
 
 for (const failure of ['missing-parent', 'second-lock']) {
   test(`add-entry reports ${failure} errors without changing user files or leaving locks`, () => {

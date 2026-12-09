@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'child_process';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { analyzeInvite, buildClarificationDraft } from '../invite-match.mjs';
+import { analyzeInvite, buildClarificationDraft } from '../packages/core/invite-match.mjs';
 
 console.log('\ninvite-match.mjs — pre-interview clarification draft (#6092)');
 
-const SCRIPT_PATH = join(dirname(fileURLToPath(import.meta.url)), '..', 'invite-match.mjs');
+const SCRIPT_PATH = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/invite-match.mjs');
 
 function check(name, run) {
   try { run(); pass(name); } catch (error) { fail(`${name}: ${error.message}`); }

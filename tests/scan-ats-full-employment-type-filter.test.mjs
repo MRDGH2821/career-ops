@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
 
-const full = await import(pathToFileURL(join(ROOT, 'scan-ats-full.mjs')).href);
+const full = await import(pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href);
 const { buildEmploymentTypeGate, passesFilters, sourcesWithoutEmploymentType, filterFingerprints, changedFilterKeys } = full;
 
 function check(label, ok, detail = '') {
@@ -95,7 +95,7 @@ function prepare(dir, portals) {
   writeFileSync(join(dir, 'data', 'pipeline.md'), '# Pipeline\n\n## Pendientes\n', 'utf-8');
   const preload = join(dir, 'preload.mjs');
   writeFileSync(preload, `
-import provider from ${JSON.stringify(pathToFileURL(join(ROOT, 'providers', 'ashby.mjs')).href)};
+import provider from ${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/providers', 'ashby.mjs')).href)};
 provider.fetchListing = undefined;
 provider.fetch = async (entry) => [
   { title: 'Director A', url: 'https://jobs.ashbyhq.com/sandbox/a', company: entry.name, location: 'Remote', employmentType: 'contract' },
@@ -109,7 +109,7 @@ globalThis.fetch = async () => { throw new Error('Unexpected network request'); 
 
 function run(dir, preload, args = []) {
   return spawnSync(NODE, [
-    '--import', pathToFileURL(preload).href, join(ROOT, 'scan-ats-full.mjs'),
+    '--import', pathToFileURL(preload).href, join(ROOT, 'packages/core/scan-ats-full.mjs'),
     '--ats', 'ashby', '--limit', '1', '--since', '7', '--include-undated', '--json', ...args,
   ], { cwd: dir, encoding: 'utf-8', timeout: 30_000, env: childEnv(dir) });
 }
@@ -158,7 +158,7 @@ void strict;
     const preload = prepare(dir, `${TITLE}employment_type_filter:\n  allow: [contract]\n  include_unknown: false\n`);
     writeFileSync(join(dir, 'data', 'cache', 'ats-companies', 'greenhouse.json'), JSON.stringify(['sandbox-co-0']), 'utf-8');
     const r = spawnSync(NODE, [
-      '--import', pathToFileURL(preload).href, join(ROOT, 'scan-ats-full.mjs'),
+      '--import', pathToFileURL(preload).href, join(ROOT, 'packages/core/scan-ats-full.mjs'),
       '--ats', 'greenhouse', '--limit', '1', '--since', '7', '--include-undated', '--dry-run', '--json',
     ], { cwd: dir, encoding: 'utf-8', timeout: 30_000, env: childEnv(dir) });
     check('start warning names a source that states no employment type', /include_unknown is false, and greenhouse states no employment type/.test(r.stderr || ''), (r.stderr || '').slice(-500));
@@ -214,7 +214,7 @@ void strict;
     const stopper = join(dir, 'stopper.mjs');
     writeFileSync(stopper, `
 import ${JSON.stringify(pathToFileURL(base).href)};
-import provider from ${JSON.stringify(pathToFileURL(join(ROOT, 'providers', 'ashby.mjs')).href)};
+import provider from ${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/providers', 'ashby.mjs')).href)};
 const first = provider.fetch;
 provider.fetch = async (entry) => {
   if (entry.name === 'sandbox-co-0') return first(entry);
@@ -223,7 +223,7 @@ provider.fetch = async (entry) => {
 };
 `, 'utf-8');
     const r = spawnSync(NODE, [
-      '--import', pathToFileURL(stopper).href, join(ROOT, 'scan-ats-full.mjs'),
+      '--import', pathToFileURL(stopper).href, join(ROOT, 'packages/core/scan-ats-full.mjs'),
       '--ats', 'ashby', '--limit', '2', '--since', '7', '--include-undated', '--json',
     ], { cwd: dir, encoding: 'utf-8', timeout: 30_000, env: childEnv(dir) });
     let out = {};

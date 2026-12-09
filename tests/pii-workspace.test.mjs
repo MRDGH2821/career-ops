@@ -15,7 +15,7 @@ import {
   saveTokenMap,
   replaceUserFile,
   isTokenKey,
-} from '../pii-workspace.mjs';
+} from '../packages/core/pii-workspace.mjs';
 
 function withTempDir(fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pii-ws-test-'));
@@ -302,7 +302,7 @@ test('loadTokenMap throws error on corrupt or invalid token map file', () => {
 test('pii-workspace.mjs --help and -h print usage and exit 0', () => {
   const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
   for (const flag of ['--help', '-h']) {
-    const res = spawnSync(process.execPath, [path.join(root, 'pii-workspace.mjs'), flag], {
+    const res = spawnSync(process.execPath, [path.join(root, 'packages/core/pii-workspace.mjs'), flag], {
       encoding: 'utf8',
     });
     assert.equal(res.status, 0);
@@ -312,7 +312,7 @@ test('pii-workspace.mjs --help and -h print usage and exit 0', () => {
 
 test('restore removes token map when completed with none unresolved and keeps it if unresolved remain', () => {
   withTempDir((dir) => {
-    const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'pii-workspace.mjs');
+    const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'packages/core/pii-workspace.mjs');
     const tokenMap = path.join(dir, '.pii-token-map.json');
     const cvFile = path.join(dir, 'cv.md');
 
@@ -344,7 +344,7 @@ test('restore removes token map when completed with none unresolved and keeps it
 
 test('restore retains token map when entries remain unaccounted for in restored files', () => {
   withTempDir((dir) => {
-    const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'pii-workspace.mjs');
+    const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'packages/core/pii-workspace.mjs');
     const tokenMap = path.join(dir, '.pii-token-map.json');
     const cvFile = path.join(dir, 'cv.md');
 
@@ -369,7 +369,7 @@ test('restore retains token map when entries remain unaccounted for in restored 
 
 test('restore reports deletion failure and sets nonzero exit code when token map cannot be unlinked', () => {
   withTempDir((dir) => {
-    const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'pii-workspace.mjs');
+    const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'packages/core/pii-workspace.mjs');
     const tokenMap = path.join(dir, '.pii-token-map.json');
     const cvFile = path.join(dir, 'cv.md');
 
@@ -410,7 +410,7 @@ test('restore reports deletion failure and sets nonzero exit code when token map
 
 test('restore retains token map when a tokenized file is absent even if all keys were restored from another file', () => {
   withTempDir((dir) => {
-    const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'pii-workspace.mjs');
+    const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'packages/core/pii-workspace.mjs');
     const tokenMap = path.join(dir, '.pii-token-map.json');
     const cvFile = path.join(dir, 'cv.md');
 
@@ -439,7 +439,7 @@ test('restore retains token map when a tokenized file is absent even if all keys
 
 test('scrub records tokenized files and restore removes map when all tokenized files are restored', () => {
   withTempDir((dir) => {
-    const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'pii-workspace.mjs');
+    const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'packages/core/pii-workspace.mjs');
     const tokenMap = path.join(dir, '.pii-token-map.json');
     const configDir = path.join(dir, 'config');
     fs.mkdirSync(configDir, { recursive: true });
@@ -487,7 +487,7 @@ test('isTokenKey distinguishes metadata __files__ and __restored__ from tokens i
 
 test('rehydrate and restore preserve and restore legacy double-underscore tokens like __NAME__ while treating __files__ as metadata', () => {
   withTempDir((dir) => {
-    const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'pii-workspace.mjs');
+    const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'packages/core/pii-workspace.mjs');
     const tokenMap = path.join(dir, '.pii-token-map.json');
     const cvFile = path.join(dir, 'cv.md');
 
@@ -515,7 +515,7 @@ test('rehydrate and restore preserve and restore legacy double-underscore tokens
 
 test('restore retains token map when legacy double-underscore token like __NAME__ is unrestored', () => {
   withTempDir((dir) => {
-    const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'pii-workspace.mjs');
+    const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'packages/core/pii-workspace.mjs');
     const tokenMap = path.join(dir, '.pii-token-map.json');
     const cvFile = path.join(dir, 'cv.md');
 
@@ -541,7 +541,7 @@ test('restore retains token map when legacy double-underscore token like __NAME_
 
 test('restore preserves completed progress across retries when a later file write fails', () => {
   withTempDir((dir) => {
-    const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'pii-workspace.mjs');
+    const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'packages/core/pii-workspace.mjs');
     const tokenMap = path.join(dir, '.pii-token-map.json');
     const cvFile = path.join(dir, 'cv.md');
     const profileDir = path.join(dir, 'config');
@@ -614,7 +614,7 @@ test('restore preserves completed progress across retries when a later file writ
 
 test('scrub removes re-scrubbed tokens from map.__restored__ before saving map', () => {
   withTempDir((dir) => {
-    const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'pii-workspace.mjs');
+    const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'packages/core/pii-workspace.mjs');
     const tokenMap = path.join(dir, '.pii-token-map.json');
     const cvFile = path.join(dir, 'cv.md');
     const configDir = path.join(dir, 'config');
@@ -672,7 +672,7 @@ test('scrub reserves IDs already used by markers in text so new tokens do not co
 
 test('scrubbing PRIVACY_VALUE_10 does not invalidate progress for PRIVACY_VALUE_1 in map.__restored__', () => {
   withTempDir((dir) => {
-    const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'pii-workspace.mjs');
+    const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'packages/core/pii-workspace.mjs');
     const tokenMap = path.join(dir, '.pii-token-map.json');
     const cvFile = path.join(dir, 'cv.md');
     const configDir = path.join(dir, 'config');
@@ -718,7 +718,7 @@ test('scrubbing PRIVACY_VALUE_10 does not invalidate progress for PRIVACY_VALUE_
 
 test('status detects legacy tokens in map present in user files', () => {
   withTempDir((dir) => {
-    const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'pii-workspace.mjs');
+    const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'packages/core/pii-workspace.mjs');
     const tokenMap = path.join(dir, '.pii-token-map.json');
     const cvFile = path.join(dir, 'cv.md');
 
@@ -743,7 +743,7 @@ test('status detects legacy tokens in map present in user files', () => {
 
 test('scrub throws RangeError when allocating a token index that is not a safe integer', () => {
   withTempDir((dir) => {
-    const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'pii-workspace.mjs');
+    const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'packages/core/pii-workspace.mjs');
     const tokenMap = path.join(dir, '.pii-token-map.json');
     const cvFile = path.join(dir, 'cv.md');
     const configDir = path.join(dir, 'config');
@@ -780,7 +780,7 @@ test('scrub throws RangeError when allocating a token index that is not a safe i
 
 // #8317: every profile file, the user's own files, and a token map outside the data root.
 function runCli(dir, mode, extraEnv = {}) {
-  const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'pii-workspace.mjs');
+  const scriptPath = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'packages/core/pii-workspace.mjs');
   return spawnSync(process.execPath, [scriptPath, mode], {
     encoding: 'utf8',
     env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_PRIVACY: path.join(dir, 'config', 'privacy.yml'), PII_TOKEN_MAP: '', ...extraEnv },
@@ -886,7 +886,7 @@ test('status warns about a map inside the data root and lists readable values wi
 });
 
 test('workspace_files under protected: is refused, not guarded as values', async () => {
-  const { readPrivacyConfig } = await import('../lib/privacy-guard.mjs');
+  const { readPrivacyConfig } = await import('../packages/core/lib/privacy-guard.mjs');
   withTempDir((dir) => {
     const cfg = path.join(dir, 'privacy.yml');
     fs.writeFileSync(cfg, 'protected:\n  names:\n    - Jane Placeholder\n  workspace_files:\n    - notes/me.md\n', 'utf8');
@@ -908,7 +908,7 @@ test('a listed workspace file that does not exist is reported; a missing default
 });
 
 test('a top-level workspace_files list is never read as protected values', async () => {
-  const { readPrivacyConfig } = await import('../lib/privacy-guard.mjs');
+  const { readPrivacyConfig } = await import('../packages/core/lib/privacy-guard.mjs');
   withTempDir((dir) => {
     const cfg = path.join(dir, 'privacy.yml');
     fs.writeFileSync(cfg, 'names:\n  - Jane Placeholder\nworkspace_files:\n  - notes/me.md\n', 'utf8');

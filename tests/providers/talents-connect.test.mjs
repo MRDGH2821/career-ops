@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { join as joinPath } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import provider, { resolveShop, parseShopPage, parseSearchResponse, buildLocation } from '../../providers/talents-connect.mjs';
+import provider, { resolveShop, parseShopPage, parseSearchResponse, buildLocation } from '../../packages/core/providers/talents-connect.mjs';
 import { ROOT } from '../helpers.mjs';
 
 const SITE = 'https://karriere.acme.example';
@@ -194,7 +194,7 @@ test('fetch() keeps an offer-redirect link as given, and two of them stay two po
   });
   const jobs = await provider.fetch(entry(), ctx);
   assert.deepEqual(jobs.map((j) => j.url), [redirect('UjQwMDE='), redirect('UjQwMzk=')]);
-  const { isOfferSeen, markOfferSeen } = await import(pathToFileURL(joinPath(ROOT, 'scan.mjs')).href);
+  const { isOfferSeen, markOfferSeen } = await import(pathToFileURL(joinPath(ROOT, 'packages', 'core', 'scan.mjs')).href);
   const seen = new Set();
   markOfferSeen(jobs[0], seen);
   assert.equal(isOfferSeen(jobs[1], seen), false, 'the offerApiId query names the posting');
@@ -358,7 +358,7 @@ test('a failed first search page fails the target', async () => {
 });
 
 test('listingIdentity: the same posting at a second URL is already seen; another id is not', async () => {
-  const { isOfferSeen, markOfferSeen } = await import(pathToFileURL(joinPath(ROOT, 'scan.mjs')).href);
+  const { isOfferSeen, markOfferSeen } = await import(pathToFileURL(joinPath(ROOT, 'packages', 'core', 'scan.mjs')).href);
   const [row, other] = await provider.fetch(entry(), makeCtx({ pages: [result([doc(1), doc(2)])] }).ctx);
   const seen = new Set();
   markOfferSeen(row, seen);

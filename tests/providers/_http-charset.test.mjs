@@ -13,8 +13,8 @@ import { pass, fail, ROOT, withLocalServerAs } from '../helpers.mjs';
 
 console.log('\nProvider — _http charset');
 
-const { fetchText } = await import(pathToFileURL(join(ROOT, 'providers/_http.mjs')).href);
-const { withHttpCache } = await import(pathToFileURL(join(ROOT, 'providers/_http-cache.mjs')).href);
+const { fetchText } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_http.mjs')).href);
+const { withHttpCache } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_http-cache.mjs')).href);
 
 // "Técnico – Ação" in windows-1252: é = E9, en dash = 96, ç = E7, ã = E3.
 const LATIN = Buffer.from([0x54, 0xe9, 0x63, 0x6e, 0x69, 0x63, 0x6f, 0x20, 0x96, 0x20, 0x41, 0xe7, 0xe3, 0x6f]);

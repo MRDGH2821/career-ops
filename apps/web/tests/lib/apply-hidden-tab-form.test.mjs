@@ -13,7 +13,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { chromium } from "playwright-core";
-import { toolRequired } from "../../../tests/required-tools.mjs";
+import { toolRequired } from "../../../../tests/required-tools.mjs";
 import "../helpers/web-ts-alias-loader.mjs";
 
 const { extractForm } = await import("../../src/lib/apply/extract.ts");

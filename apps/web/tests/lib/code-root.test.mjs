@@ -6,7 +6,7 @@ import path from "node:path";
 import "../helpers/web-ts-alias-loader.mjs";
 import { resolveCodeRoot, resolveRootScript } from "../../src/lib/core/code-root.mjs";
 
-const CORE = path.resolve(import.meta.dirname, "../../..");
+const CORE = path.resolve(import.meta.dirname, "../../../../packages/core");
 
 test("CAREER_OPS_CODE_ROOT (absolute) wins over the cwd fallback", () => {
   const checkout = path.resolve(CORE, "..");

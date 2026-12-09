@@ -22,7 +22,12 @@ function check(label, ok, detail) {
   else fail(`${label}: ${detail}`);
 }
 
-const read = (...p) => readFileSync(join(ROOT, ...p), 'utf8');
+const read = (...p) => {
+  const base = p[0] === 'modes' ? join(ROOT, 'packages/skills')
+    : p[0] === 'batch' ? join(ROOT, 'packages/core')
+    : ROOT;
+  return readFileSync(join(base, ...p), 'utf8');
+};
 const between = (text, start, end) => {
   const a = text.indexOf(start);
   const b = a >= 0 ? text.indexOf(end, a + start.length) : -1;
@@ -66,26 +71,26 @@ check('Step 5 says a rewritten file never carries the marker',
 // notEvaluated: the literal each file uses for its not-evaluated state.
 // noSessions: the literal its missing-file row keeps.
 const consumers = [
-  { file: 'modes/oferta.md', notEvaluated: '— not evaluated', noSessions: '— no interview sessions yet' },
-  { file: 'batch/batch-prompt.md', notEvaluated: '— not evaluated', noSessions: '— no interview sessions yet' },
-  { file: 'modes/pt/oferta.md', notEvaluated: '— não avaliado', noSessions: '— sem sessões de entrevista ainda', level: '{nível}', l10n: true },
-  { file: 'modes/ru/oferta.md', notEvaluated: '— not evaluated', noSessions: '— no interview sessions yet', l10n: true },
-  { file: 'modes/ua/oferta.md', notEvaluated: '— не оцінювалося', noSessions: '— no interview sessions yet', l10n: true },
-  { file: 'modes/zh/oferta.md', notEvaluated: '— not evaluated', noSessions: '— no interview sessions yet', l10n: true },
-  { file: 'modes/zh-TW/oferta.md', notEvaluated: '— not evaluated', noSessions: '— no interview sessions yet', l10n: true },
-  { file: 'modes/ar/fursah.md', notEvaluated: '— not evaluated', noSessions: '— no interview sessions yet', l10n: true },
-  { file: 'modes/ja/kyujin.md', notEvaluated: '— not evaluated', noSessions: '— no interview sessions yet', l10n: true },
-  { file: 'modes/tr/is-ilani.md', notEvaluated: '— not evaluated', noSessions: '— no interview sessions yet', l10n: true },
-  { file: 'modes/vi/tuyen-dung.md', notEvaluated: '— not evaluated', noSessions: '— no interview sessions yet', l10n: true },
+  { file: 'packages/skills/modes/oferta.md', notEvaluated: '— not evaluated', noSessions: '— no interview sessions yet' },
+  { file: 'packages/core/batch/batch-prompt.md', notEvaluated: '— not evaluated', noSessions: '— no interview sessions yet' },
+  { file: 'packages/skills/modes/pt/oferta.md', notEvaluated: '— não avaliado', noSessions: '— sem sessões de entrevista ainda', level: '{nível}', l10n: true },
+  { file: 'packages/skills/modes/ru/oferta.md', notEvaluated: '— not evaluated', noSessions: '— no interview sessions yet', l10n: true },
+  { file: 'packages/skills/modes/ua/oferta.md', notEvaluated: '— не оцінювалося', noSessions: '— no interview sessions yet', l10n: true },
+  { file: 'packages/skills/modes/zh/oferta.md', notEvaluated: '— not evaluated', noSessions: '— no interview sessions yet', l10n: true },
+  { file: 'packages/skills/modes/zh-TW/oferta.md', notEvaluated: '— not evaluated', noSessions: '— no interview sessions yet', l10n: true },
+  { file: 'packages/skills/modes/ar/fursah.md', notEvaluated: '— not evaluated', noSessions: '— no interview sessions yet', l10n: true },
+  { file: 'packages/skills/modes/ja/kyujin.md', notEvaluated: '— not evaluated', noSessions: '— no interview sessions yet', l10n: true },
+  { file: 'packages/skills/modes/tr/is-ilani.md', notEvaluated: '— not evaluated', noSessions: '— no interview sessions yet', l10n: true },
+  { file: 'packages/skills/modes/vi/tuyen-dung.md', notEvaluated: '— not evaluated', noSessions: '— no interview sessions yet', l10n: true },
 ];
 
 // Every evaluation mode that cross-references the red-flag file must be in the list above,
 // so a locale that adds the Interview red flags row later fails here until it is covered.
-const referencing = ['modes/oferta.md', 'batch/batch-prompt.md'];
-for (const dir of readdirSync(join(ROOT, 'modes'), { withFileTypes: true })) {
+const referencing = ['packages/skills/modes/oferta.md', 'packages/core/batch/batch-prompt.md'];
+for (const dir of readdirSync(join(ROOT, 'packages/skills/modes'), { withFileTypes: true })) {
   if (!dir.isDirectory()) continue;
-  for (const f of readdirSync(join(ROOT, 'modes', dir.name))) {
-    if (f.endsWith('.md') && read('modes', dir.name, f).includes('-redflags.md')) referencing.push(`modes/${dir.name}/${f}`);
+  for (const f of readdirSync(join(ROOT, 'packages/skills/modes', dir.name))) {
+    if (f.endsWith('.md') && read('modes', dir.name, f).includes('-redflags.md')) referencing.push(`packages/skills/modes/${dir.name}/${f}`);
   }
 }
 const listed = new Set(consumers.map((c) => c.file));
@@ -124,9 +129,9 @@ for (const c of consumers) {
   // The count above still passes if the "marked file is not this exception" sentence goes,
   // so pin that sentence where the paragraph is written in a language this test reads.
   const exceptionExclusion = {
-    'modes/oferta.md': /marked unverified.*`— not evaluated`.*not this exception/,
-    'batch/batch-prompt.md': /marked unverified.*`— not evaluated`.*not this exception/,
-    'modes/pt/oferta.md': /marcado como não verificado.*`— não avaliado`.*não esta exceção/,
+    'packages/skills/modes/oferta.md': /marked unverified.*`— not evaluated`.*not this exception/,
+    'packages/core/batch/batch-prompt.md': /marked unverified.*`— not evaluated`.*not this exception/,
+    'packages/skills/modes/pt/oferta.md': /marcado como não verificado.*`— não avaliado`.*não esta exceção/,
   }[c.file];
   if (exceptionExclusion) {
     check(`${c.file}: a marked file is not the no-session exception`,

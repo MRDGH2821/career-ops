@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parsedScanHistory } from '../lib/scan-history-columns.mjs';
+import { parsedScanHistory } from '../packages/core/lib/scan-history-columns.mjs';
 
 const row = 'https://jobs.example.com/acme/1\t2026-11-01\tgreenhouse\tPlatform Engineer\tAcme\tadded';
 

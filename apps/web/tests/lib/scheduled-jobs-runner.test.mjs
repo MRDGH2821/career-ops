@@ -1173,7 +1173,7 @@ test("a scheduled saved-company scan keeps the company's positive keywords over 
         name: "Library Board",
         careers_url: "https://example.invalid/jobs",
         title_filter: { positive: ["Librarian"] },
-        parser: { command: "node", script: "tests/fixtures/title-filter-board.mjs" },
+        parser: { command: "node", script: path.join(WEB_ROOT, "..", "..", "tests", "fixtures", "title-filter-board.mjs") },
       }],
     }));
     const file = writeJobPortals(root, {
@@ -1182,7 +1182,7 @@ test("a scheduled saved-company scan keeps the company's positive keywords over 
     });
     const env = { ...process.env };
     for (const key of Object.keys(env)) if (key.startsWith("CAREER_OPS_")) delete env[key];
-    const scan = spawnSync(process.execPath, [path.join(WEB_ROOT, "..", "scan.mjs")], {
+    const scan = spawnSync(process.execPath, [path.join(WEB_ROOT, "..", "..", "packages", "core", "scan.mjs")], {
       cwd: root,
       env: { ...env, CAREER_OPS_ROOT: root, CAREER_OPS_PORTALS: file },
       encoding: "utf8",

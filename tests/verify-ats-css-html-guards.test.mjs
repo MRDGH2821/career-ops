@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { auditAts, extractHeadings, extractVisibleText } from '../verify-ats.mjs';
+import { auditAts, extractHeadings, extractVisibleText } from '../packages/core/verify-ats.mjs';
 
 const baseHtml = (css, body = '') =>
   `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${css}</style></head><body>` +

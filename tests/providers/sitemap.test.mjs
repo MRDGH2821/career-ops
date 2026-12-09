@@ -29,8 +29,8 @@ async function captureWarnings(fn) {
 }
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/sitemap.mjs')).href);
-  const { resolveProvider } = await import(pathToFileURL(join(ROOT, 'providers/_registry.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/sitemap.mjs')).href);
+  const { resolveProvider } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_registry.mjs')).href);
   const sitemap = mod.default;
   const make = (robotsGate = allowAll) => mod.createSitemapProvider({ robotsGate });
 

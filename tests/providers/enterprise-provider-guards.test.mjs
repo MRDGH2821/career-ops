@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import gem, { parseRestResponse as parseGemRest } from '../../providers/gem.mjs';
-import csod, { resolveConfig as csodResolveConfig, parseRequisitions } from '../../providers/csod.mjs';
-import phenom, { resolveConfig as phenomResolveConfig, parseRefineSearch } from '../../providers/phenom.mjs';
-import successfactors, { parseCsbJobs, parseTiles, resolveConfig as sfResolveConfig } from '../../providers/successfactors.mjs';
-import { boardTruncation } from '../../lib/board-truncation.mjs';
+import gem, { parseRestResponse as parseGemRest } from '../../packages/core/providers/gem.mjs';
+import csod, { resolveConfig as csodResolveConfig, parseRequisitions } from '../../packages/core/providers/csod.mjs';
+import phenom, { resolveConfig as phenomResolveConfig, parseRefineSearch } from '../../packages/core/providers/phenom.mjs';
+import successfactors, { parseCsbJobs, parseTiles, resolveConfig as sfResolveConfig } from '../../packages/core/providers/successfactors.mjs';
+import { boardTruncation } from '../../packages/core/lib/board-truncation.mjs';
 
 test('gem: resolveBoardId enforces https and rejects credentials/ports/null entry', () => {
   assert.equal(gem.detect(null), null);

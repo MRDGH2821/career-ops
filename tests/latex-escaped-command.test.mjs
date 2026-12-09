@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildManifest } from '../lib/latex-content.mjs';
+import { buildManifest } from '../packages/core/lib/latex-content.mjs';
 
 test('a line break does not start a resume macro at its second backslash', () => {
   const tex = String.raw`\begin{document}

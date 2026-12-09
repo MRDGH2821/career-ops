@@ -11,7 +11,7 @@ console.log('\nProvider — workday');
 const TRANSIENT = 'transient';
 
 try {
-  const workdayModule = await import(pathToFileURL(join(ROOT, 'providers/workday.mjs')).href);
+  const workdayModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/workday.mjs')).href);
   const workday = workdayModule.default;
   const { parseWorkdayResponse, workdayDedupKey, normalizeWorkdaySearchTerms, resolveWorkdaySearchTerms, isLocationCountPlaceholder } = workdayModule;
 

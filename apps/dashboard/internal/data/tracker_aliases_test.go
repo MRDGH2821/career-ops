@@ -12,7 +12,7 @@ import (
 // Node and web load this JSON directly; Go's compiled mirror must cover the
 // entire table, including older aliases, rather than just this PR's additions.
 func TestTrackerHeaderAliasesMatchSharedJSON(t *testing.T) {
-	content, err := os.ReadFile(filepath.Join("..", "..", "..", "tracker-aliases.json"))
+	content, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "packages", "core", "tracker-aliases.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -40,7 +40,7 @@ func TestLocalizedTrackerHeaders(t *testing.T) {
 			base := []string{"#", market.date, market.company, market.role, "Score", "Status", "PDF", "Report"}
 			baseValues := []string{"41", "2026-01-02", "Acme", "Engineer", "4.2/5", "Applied", "✅", "[41](reports/041.md)"}
 			pipe := func(cells []string) string { return "| " + strings.Join(cells, " | ") + " |" }
-			mode, err := os.ReadFile(filepath.Join("..", "..", "..", "modes", market.mode+".md"))
+			mode, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "packages", "skills", "modes", market.mode+".md"))
 			if err != nil {
 				t.Fatal(err)
 			}

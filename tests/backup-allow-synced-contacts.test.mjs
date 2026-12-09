@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 console.log('\nbackup.mjs — --allow-synced-contacts');
 const tmp = realpathSync(mkdtempSync(join(tmpdir(), 'co-backup-allow-')));
 try {
-  const b = await import(pathToFileURL(join(ROOT, 'backup.mjs')).href);
+  const b = await import(pathToFileURL(join(ROOT, 'packages/core/backup.mjs')).href);
   const root = join(tmp, 'root');
   mkdirSync(join(root, 'data'), { recursive: true });
   writeFileSync(join(root, 'cv.md'), 'cv');
@@ -22,7 +22,7 @@ try {
   const backups = join(fakeHome, 'Dropbox', 'Backups');
   mkdirSync(backups, { recursive: true });
   const env = { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_BACKUP_DIR: '', HOME: fakeHome, USERPROFILE: fakeHome };
-  const cli = (...args) => spawnSync(NODE, ['backup.mjs', ...args, '--json'], { cwd: ROOT, env, encoding: 'utf8' });
+  const cli = (...args) => spawnSync(NODE, ['packages/core/backup.mjs', ...args, '--json'], { cwd: ROOT, env, encoding: 'utf8' });
 
   // Without the acknowledgement the refusal stands, for --dest and --provider alike.
   const refusedDest = join(backups, 'refused');

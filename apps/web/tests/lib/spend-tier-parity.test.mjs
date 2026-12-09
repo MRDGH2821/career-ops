@@ -18,7 +18,7 @@ import { CLAUDE_TIER_MODELS, spendTierFrom } from "../../src/lib/spend-tier-mode
 // <checkout>/web; the root suite runs from the checkout, so fall back to the
 // checkout this file sits in.
 const here = dirname(fileURLToPath(import.meta.url));
-const runner = [resolveCodeRoot(process.cwd(), process.env), resolve(here, "../../..")]
+const runner = [resolveCodeRoot(process.cwd(), process.env), resolve(here, "../../../../packages/core")]
   .map((root) => join(root, "batch", "batch-runner.sh"))
   .find((file) => existsSync(file));
 

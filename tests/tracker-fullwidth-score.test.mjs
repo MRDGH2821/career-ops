@@ -5,8 +5,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseScore } from '../tracker-parse.mjs';
-import { parseScore as notionParseScore } from '../plugins/notion/index.mjs';
+import { parseScore } from '../packages/core/tracker-parse.mjs';
+import { parseScore as notionParseScore } from '../packages/plugins/notion/index.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -33,7 +33,7 @@ test('dedup keeps the higher ASCII score when the other cell is fullwidth', () =
       '| 2 | 2026-03-03 | Fixture Co | Engineer | ４.２/5 | Evaluated | ❌ | — | |',
       '',
     ].join('\n'));
-    execFileSync(process.execPath, [join(ROOT, 'dedup-tracker.mjs')], {
+    execFileSync(process.execPath, [join(ROOT, 'packages/core/dedup-tracker.mjs')], {
       encoding: 'utf8',
       env: { ...process.env, CAREER_OPS_TRACKER: tracker },
     });

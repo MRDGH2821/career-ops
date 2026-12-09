@@ -44,7 +44,7 @@ function trackerRow(num, link) {
 }
 
 function analyze(env) {
-  const out = execFileSync(NODE, [join(ROOT, 'analyze-patterns.mjs'), '--min-threshold', '1'], {
+  const out = execFileSync(NODE, [join(ROOT, 'packages/core/analyze-patterns.mjs'), '--min-threshold', '1'], {
     encoding: 'utf-8',
     timeout: 60000,
     env: { ...process.env, CAREER_OPS_TRACKER: '', ...env },

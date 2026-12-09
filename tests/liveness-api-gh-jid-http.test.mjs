@@ -13,7 +13,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveAtsApi } from '../liveness-api.mjs';
+import { resolveAtsApi } from '../packages/core/liveness-api.mjs';
 
 test('plain-http gh_jid pages resolve to the fixed Greenhouse embed API', () => {
   for (const [url, id] of [

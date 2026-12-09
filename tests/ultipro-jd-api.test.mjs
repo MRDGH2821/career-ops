@@ -6,9 +6,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { normalizeUltiproJob, fetchJdViaKnownApi, JD_FETCHERS } from '../browser-extract.mjs';
-import { JD_TEXT_API_ATS } from '../liveness-api.mjs';
-import { fetchJdText } from '../jd-years.mjs';
+import { normalizeUltiproJob, fetchJdViaKnownApi, JD_FETCHERS } from '../packages/core/browser-extract.mjs';
+import { JD_TEXT_API_ATS } from '../packages/core/liveness-api.mjs';
+import { fetchJdText } from '../packages/core/jd-years.mjs';
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), 'fixtures');
 const fixture = (name) => readFileSync(join(FIXTURES, name), 'utf8');

@@ -20,8 +20,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SHARED = readFileSync(join(ROOT, 'modes/_shared.md'), 'utf-8');
-const OFERTA = readFileSync(join(ROOT, 'modes/oferta.md'), 'utf-8');
+const SHARED = readFileSync(join(ROOT, 'packages/skills/modes/_shared.md'), 'utf-8');
+const OFERTA = readFileSync(join(ROOT, 'packages/skills/modes/oferta.md'), 'utf-8');
 const CTX = { shared: SHARED, profileMode: '# Profile', profile: 'candidate:\n  full_name: Test', cv: '# Test Candidate' };
 
 // Each is in the mode files today and must not reach the runner's prompt.
@@ -53,7 +53,7 @@ async function loadRunner(dataRoot, label) {
   delete process.env.CAREER_OPS_DATA_DIR;
   delete process.env.CAREER_OPS_MODEL;
   try {
-    return await import(`${pathToFileURL(join(ROOT, 'openrouter-runner.mjs')).href}?no-tools=${label}`);
+    return await import(`${pathToFileURL(join(ROOT, 'packages/core/openrouter-runner.mjs')).href}?no-tools=${label}`);
   } finally {
     for (const n of names) {
       if (previous[n] === undefined) delete process.env[n];
@@ -150,7 +150,7 @@ test('only the evaluate path calls the user message job text; every caller gets 
     assert.equal(apply.includes('job text'), false, 'the apply prompt calls the report job text');
   });
   // cmdEvaluate and cmdApply are not exported, so check what each passes.
-  const src = readFileSync(join(ROOT, 'openrouter-runner.mjs'), 'utf-8');
+  const src = readFileSync(join(ROOT, 'packages/core/openrouter-runner.mjs'), 'utf-8');
   const body = (name) => {
     const start = src.indexOf(`async function ${name}(`);
     const end = src.indexOf('\nasync function ', start + 1);

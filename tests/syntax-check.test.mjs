@@ -26,8 +26,8 @@ import { pass, fail, ROOT } from './helpers.mjs';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { collectMjsFiles } from '../lib/mjs-files.mjs';
-import { checkSyntax, nodeCheck, parseInOneProcess } from '../lib/syntax-check.mjs';
+import { collectMjsFiles } from '../packages/core/lib/mjs-files.mjs';
+import { checkSyntax, nodeCheck, parseInOneProcess } from '../packages/core/lib/syntax-check.mjs';
 
 console.log('\nsyntax-check — one process, the same verdict as node --check');
 
@@ -232,9 +232,9 @@ try {
   }
 
   // ── 4. Both gates use it ──
-  for (const rel of ['test-all.mjs', 'scripts/check-syntax.mjs']) {
+  for (const rel of ['tests/test-all.mjs', 'scripts/check-syntax.mjs']) {
     const src = readFileSync(join(ROOT, rel), 'utf-8');
-    if (/\bcheckSyntax\(/.test(src) && /from '\.{1,2}\/lib\/syntax-check\.mjs'/.test(src)) {
+    if (/\bcheckSyntax\(/.test(src) && /from '\.{1,2}\/(?:packages\/core\/)?lib\/syntax-check\.mjs'/.test(src)) {
       pass(`${rel} checks syntax through lib/syntax-check.mjs`);
     } else {
       fail(`${rel} should check syntax through checkSyntax() from lib/syntax-check.mjs`);

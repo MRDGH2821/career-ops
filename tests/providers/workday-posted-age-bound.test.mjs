@@ -9,8 +9,8 @@ console.log('\nProvider — workday posted-age lower bound');
 const DAY = 86_400_000;
 
 try {
-  const { parseWorkdayResponse } = await import(pathToFileURL(join(ROOT, 'providers/workday.mjs')).href);
-  const { buildPostingAgeFilter, buildPostedDateFilter, resolveEffectiveAfter } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+  const { parseWorkdayResponse } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/workday.mjs')).href);
+  const { buildPostingAgeFilter, buildPostedDateFilter, resolveEffectiveAfter } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
 
   const entry = { name: 'Example Co', careers_url: 'https://example.wd3.myworkdayjobs.com/careers' };
   const jobs = parseWorkdayResponse({

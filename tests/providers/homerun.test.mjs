@@ -73,7 +73,7 @@ const EMPTY_FEED = `<?xml version="1.0" encoding="UTF-8" ?>
 </feed>`;
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/homerun.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/homerun.mjs')).href);
   const homerun = mod.default;
   const { parseHomerunFeed, parseHomerunSalary } = mod;
 

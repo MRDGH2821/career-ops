@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import * as yaml from 'js-yaml';
 import { pass, fail, ROOT } from './helpers.mjs';
-import { extractRows, checkFreshness } from '../check-table-freshness.mjs';
+import { extractRows, checkFreshness } from '../packages/core/check-table-freshness.mjs';
 
 console.log('\nVacancy-status disclosure (#5420, jurisdiction lens #2026)');
 
@@ -12,12 +12,12 @@ function check(label, ok, detail) {
 }
 
 const read = (...p) => readFileSync(join(ROOT, ...p), 'utf8');
-const tablePath = join(ROOT, 'templates', 'jurisdiction-vacancy-disclosure.yml');
-const signalPath = join(ROOT, 'modes', 'oferta-signals', '19-vacancy-status-disclosure.md');
+const tablePath = join(ROOT, 'packages/core/templates', 'jurisdiction-vacancy-disclosure.yml');
+const signalPath = join(ROOT, 'packages/skills/modes', 'oferta-signals', '19-vacancy-status-disclosure.md');
 
 check('table and signal files exist', existsSync(tablePath) && existsSync(signalPath), 'missing table or signal file');
 
-const raw = read('templates', 'jurisdiction-vacancy-disclosure.yml');
+const raw = read('packages/core/templates', 'jurisdiction-vacancy-disclosure.yml');
 const doc = yaml.load(raw);
 const rows = doc?.jurisdictions || {};
 const on = rows['CA-ON'];
@@ -71,7 +71,7 @@ check('fixture: JD stating no existing vacancy matches a statement example', mat
 check('fixture: silent JD matches no statement example', !matches(fixtures.silent), 'unexpected match');
 
 // --- signal behaviour contract ---
-const signal = read('modes', 'oferta-signals', '19-vacancy-status-disclosure.md');
+const signal = read('packages/skills/modes', 'oferta-signals', '19-vacancy-status-disclosure.md');
 check('signal handles all three outcomes',
   /States an existing vacancy/.test(signal) && /States it is NOT an existing vacancy/.test(signal)
     && /\(b\) Silence check/.test(signal) && /corroborating-only/.test(signal) && /never fires standalone/.test(signal),
@@ -93,13 +93,13 @@ check('signal references the table and config/profile.yml',
   'references missing');
 
 // --- wiring ---
-const oferta = read('modes', 'oferta.md');
+const oferta = read('packages/skills/modes', 'oferta.md');
 check('oferta indexes Signal 19 and its file',
   oferta.includes('**19. Vacancy-Status Disclosure**. Read `modes/oferta-signals/19-vacancy-status-disclosure.md`'),
   'missing index line');
 check('oferta Risk Summary carries the vacancy-status row',
   oferta.includes('| Vacancy-status disclosure |'), 'row missing');
-const batch = read('batch', 'batch-prompt.md');
+const batch = read('packages/core/batch', 'batch-prompt.md');
 check('batch-prompt Machine Summary schema carries vacancy_disclosure in both templates',
   batch.split('vacancy_disclosure:').length - 1 === 2, 'key missing or not in both templates');
 check('Ontario retention duty cites ESA s. 15 (7.1)',
@@ -111,4 +111,4 @@ check('batch maps a silent posting dated before the row effective date to not_ev
     && /on or after that row's `effective` date, so the silence note was actually produced/.test(batch),
   'effective-date gate missing from the vacancy_disclosure mapping');
 check('templates/README documents the table',
-  read('templates', 'README.md').includes('jurisdiction-vacancy-disclosure.yml'), 'README entry missing');
+  read('packages/core/templates', 'README.md').includes('jurisdiction-vacancy-disclosure.yml'), 'README entry missing');

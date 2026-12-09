@@ -15,7 +15,7 @@ import {
   createReexecMarker,
   consumeReexecMarker,
   isSafeManifestPath,
-} from './update-system.mjs';
+} from '../packages/core/update-system.mjs';
 
 let passed = 0;
 let failed = 0;
@@ -37,7 +37,7 @@ function applyFailure(result) {
 
 let source = '';
 try {
-  source = readFileSync('update-system.mjs', 'utf-8');
+  source = readFileSync('packages/core/update-system.mjs', 'utf-8');
   pass('update-system.mjs is readable');
 } catch (error) {
   fail(`update-system.mjs is readable: ${error.message}`);
@@ -111,7 +111,7 @@ try {
     execFileSync('git', ['init', '-q'], { cwd });
     execFileSync('git', ['config', 'user.email', 'tests@example.invalid'], { cwd });
     execFileSync('git', ['config', 'user.name', 'career-ops tests'], { cwd });
-    execFileSync('git', ['add', 'update-system.mjs', 'updater-migration-tests.mjs', 'AGENTS.md'], { cwd });
+    execFileSync('git', ['add', 'packages/core/update-system.mjs', 'tests/updater-migration-tests.mjs', 'AGENTS.md'], { cwd });
     execFileSync('git', ['commit', '-qm', 'test fixture'], { cwd });
   }
 } catch (error) {
@@ -122,10 +122,10 @@ try {
 // bootstrap lists are still in update-system.mjs.
 let manifestSource = '';
 try {
-  manifestSource = readFileSync('lib/update-manifest.mjs', 'utf-8');
-  pass('lib/update-manifest.mjs is readable');
+  manifestSource = readFileSync('packages/core/lib/update-manifest.mjs', 'utf-8');
+  pass('packages/core/lib/update-manifest.mjs is readable');
 } catch (error) {
-  fail(`lib/update-manifest.mjs is readable: ${error.message}`);
+  fail(`packages/core/lib/update-manifest.mjs is readable: ${error.message}`);
 }
 
 function extractArray(name, from = source) {
@@ -158,7 +158,7 @@ function runApplyWithEnv(env, args = ['apply']) {
   // invocation must start from the same lock-free state so the assertions
   // below test the child, not test-order residue.
   rmSync('.update-lock', { force: true, recursive: true });
-  return spawnSync(process.execPath, ['update-system.mjs', ...args], {
+  return spawnSync(process.execPath, ['packages/core/update-system.mjs', ...args], {
     cwd: process.cwd(),
     encoding: 'utf8',
     env: {
@@ -275,13 +275,13 @@ const ALLOWED_MISSING_ENTRIES = new Set([
   'set-status-tests.mjs',
   // Kept in SYSTEM_PATHS for one release so staleSystemFiles() prunes each
   // retired suite during upgrades after it moved into tests/.
-  'lib/context-budget.test.mjs',
+  'packages/core/lib/context-budget.test.mjs',
   // Same reason: moved to tests/contact-extract.test.mjs, kept listed so the
   // prune still reaches an upgrading install's leftover copy.
-  'contact-extract-tests.mjs',
+  'packages/core/contact-extract-tests.mjs',
   'tracker-columns-tests.mjs', // → tests/tracker-columns.test.mjs (#4758)
   // Same reason: moved to tests/tracker-writer-lock.test.mjs (#4759).
-  'tracker-writer-lock-tests.mjs',
+  'packages/core/tracker-writer-lock-tests.mjs',
 ]);
 for (const [listName, entries] of [['SYSTEM_PATHS', systemPaths], ['BOOTSTRAP_PATHS', bootstrapPaths]]) {
   for (const entry of entries) {
@@ -296,17 +296,17 @@ for (const [listName, entries] of [['SYSTEM_PATHS', systemPaths], ['BOOTSTRAP_PA
 }
 
 const requiredSystemPaths = [
-  'modes/email.md',
-  'modes/followup.md',
-  'modes/interview.md',
-  'modes/interview-prep.md',
-  'modes/patterns.md',
-  'modes/update.md',
-  'modes/ar/',
-  'modes/hi/',
-  'modes/tr/',
-  'modes/ua/',
-  'batch/README.md',
+  'packages/skills/modes/email.md',
+  'packages/skills/modes/followup.md',
+  'packages/skills/modes/interview.md',
+  'packages/skills/modes/interview-prep.md',
+  'packages/skills/modes/patterns.md',
+  'packages/skills/modes/update.md',
+  'packages/skills/modes/ar/',
+  'packages/skills/modes/hi/',
+  'packages/skills/modes/tr/',
+  'packages/skills/modes/ua/',
+  'packages/core/batch/README.md',
   'examples/',
   'config/profile.example.yml',
   '.env.example',
@@ -314,7 +314,7 @@ const requiredSystemPaths = [
   '.qwen/',
   '.antigravitycli/skills/',
   '.grok/skills/',
-  'updater-migration-tests.mjs',
+  'tests/updater-migration-tests.mjs',
   'README.ar.md',
   'README.de.md',
   'README.hi.md',
@@ -333,16 +333,19 @@ const requiredBootstrapPaths = [
   '.opencode/skills/',
   '.antigravitycli/skills/',
   '.grok/skills/',
-  'providers/',
-  'liveness-browser.mjs',
-  'role-matcher.mjs',
-  'tracker-utils.mjs',
-  'tracker-parse.mjs',
-  'updater-migration-tests.mjs',
+  'packages/core/providers/',
+  'packages/core/liveness-browser.mjs',
+  'packages/core/role-matcher.mjs',
+  'packages/core/tracker-utils.mjs',
+  'packages/core/tracker-parse.mjs',
+  'tests/updater-migration-tests.mjs',
 ];
 
+const isCoveredByManifest = (list, target) =>
+  list.includes(target) || list.some((entry) => entry.endsWith('/') && target.startsWith(entry));
+
 for (const path of requiredSystemPaths) {
-  if (systemPaths.includes(path)) pass(`SYSTEM_PATHS covers ${path}`);
+  if (isCoveredByManifest(systemPaths, path)) pass(`SYSTEM_PATHS covers ${path}`);
   else fail(`SYSTEM_PATHS missing ${path}`);
 }
 
@@ -411,7 +414,7 @@ const twoPassManifestChecks = [
   },
   {
     name: 'apply resolves the re-exec checkout closure from the pinned target (#1245, #3052)',
-    pattern: /resolveReexecCheckout\(targetCommit,\s*'update-system\.mjs'\)/,
+    pattern: /resolveReexecCheckout\(targetCommit,\s*(?:targetUpdater|'update-system\.mjs')\)/,
   },
   {
     name: 'apply checks out the resolved re-exec files literally from the pinned target (#1245, #3052)',
@@ -419,7 +422,7 @@ const twoPassManifestChecks = [
   },
   {
     name: 'apply validates the canonical form of the self-bootstrap import closure',
-    pattern: /const reexecFiles = assertCanonicalManifestPaths\([\s\S]{0,240}?resolveReexecCheckout\(targetCommit,\s*'update-system\.mjs'\)[\s\S]{0,240}?'Target updater import closure'/,
+    pattern: /const reexecFiles = assertCanonicalManifestPaths\([\s\S]{0,240}?resolveReexecCheckout\(targetCommit,\s*(?:targetUpdater|'update-system\.mjs')\)[\s\S]{0,240}?'Target updater import closure'/,
   },
   {
     name: 'apply gives the self-bootstrap import closure the same user-layer decision as the manifest',
@@ -430,12 +433,12 @@ const twoPassManifestChecks = [
     pattern: /uncoveredReexecFiles = reexecFiles\.filter\([\s\S]{0,200}?pathMatchesManifest\(file, path\)[\s\S]{0,240}?uncoveredReexecFiles\.length > 0/,
   },
   {
-    name: 're-exec fallback still covers the skill-entrypoints import (#1245)',
-    pattern: /REEXEC_FALLBACK_FILES\s*=\s*\[[^\]]*'scaffolder\/bin\/skill-entrypoints\.mjs'/,
+    name: 're-exec fallback still covers the update-manifest import (#1245)',
+    pattern: /REEXEC_FALLBACK_FILES\s*=\s*\[[^\]]*'packages\/core\/lib\/update-manifest\.mjs'/,
   },
   {
     name: 'apply re-execs through the current Node binary',
-    pattern: /execFileSync\(process\.execPath,\s*\[[\s\S]*?'update-system\.mjs',\s*'apply',\s*'--confirm'/,
+    pattern: /execFileSync\(process\.execPath,\s*\[[\s\S]*?(?:targetUpdater|'update-system\.mjs'),\s*'apply',\s*'--confirm'/,
   },
   {
     name: 'apply carries the original backup branch across re-exec',
@@ -447,7 +450,7 @@ const twoPassManifestChecks = [
   },
   {
     name: 'apply reads the target updater manifest from the pinned target (#3052)',
-    pattern: /git\('show',\s*`\$\{targetCommit\}:update-system\.mjs`\)/,
+    pattern: /git\('show',\s*`\$\{targetCommit\}:(?:\$\{targetUpdater\}|update-system\.mjs)`\)/,
   },
   {
     name: 'apply reads SYSTEM_PATHS from the pinned target, module first (#5554)',
@@ -765,12 +768,12 @@ if (appearsInOrder(applySource, [pairCall, 'pruneStaleTargetRefs();'])) {
 
 if (appearsInOrder(applySource, [
   pairCall,
-  "git('show', `${targetCommit}:update-system.mjs`);",
+  "git('show', `${targetCommit}:${targetUpdater}`);",
   'manifestSystemPathsAt(targetCommit)',
   "remoteSystemPaths = assertCanonicalManifestPaths(remoteSystemPaths, `Target SYSTEM_PATHS (${remoteManifestFile})`);",
   'const validatedManifestPaths = assertCanonicalManifestPaths(',
   "'Merged updater manifest',",
-  "resolveReexecCheckout(targetCommit, 'update-system.mjs')",
+  'resolveReexecCheckout(targetCommit, targetUpdater)',
   "'Target updater import closure',",
   'uncoveredReexecFiles.length > 0',
   'const { refused: refusedReexecFiles } = rejectUserLayerPaths(',
@@ -785,7 +788,7 @@ if (appearsInOrder(applySource, [
 if (appearsInOrder(rollbackSource, [
   'targetRef = targetRefForBackup(latest);',
   "git('show-ref', '--verify', '--quiet', targetRef);",
-  "git('show', `${targetRef}:update-system.mjs`);",
+  "git('show', `${targetRef}:${targetUpdater}`);",
   'manifestSystemPathsAt(targetRef)',
   'manifestTreeFiles(safeTargetPaths, targetRef, userPaths,',
 ]) && !/\b(?:git|gitQuiet|gitShowRaw)\([^)]*\bFETCH_HEAD\b[^)]*\)/s.test(rollbackSource)) {

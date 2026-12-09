@@ -16,8 +16,8 @@ console.log('\nculture_screen — interview-process criterion lives in Cultural 
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
 const check = (ok, message) => (ok ? pass(message) : fail(message));
 
-const shared = read('modes/_shared.md');
-const oferta = read('modes/oferta.md');
+const shared = read('packages/skills/modes/_shared.md');
+const oferta = read('packages/skills/modes/oferta.md');
 const example = read('config/profile.example.yml');
 const customization = read('docs/CUSTOMIZATION.md');
 

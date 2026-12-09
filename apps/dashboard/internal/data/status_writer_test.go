@@ -31,7 +31,7 @@ func TestDashboardStatusLifecycleMatchesCLIAndWeb(t *testing.T) {
 					}
 					return
 				}
-				args := []string{filepath.Join(getRepoRoot(), "set-status.mjs"), "--row", "42", status, "--json"}
+				args := []string{filepath.Join(getRepoRoot(), "packages", "core", "set-status.mjs"), "--row", "42", status, "--json"}
 				if note != "" {
 					args = append(args, "--note", note)
 				}

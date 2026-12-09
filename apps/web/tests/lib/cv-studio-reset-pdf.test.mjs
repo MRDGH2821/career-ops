@@ -15,7 +15,7 @@ import { restoreFullPdfIndex } from "../../src/lib/cv-studio/restore-pdf.mjs";
 // test-all runs from the checkout root. A `cwd/..` code root then points at
 // the parent of the repo, tracker-utils.mjs does not load, and the index
 // rewrite looks like a miss. Pin the checkout from this file.
-const REPO_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const REPO_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "packages", "core");
 
 const header = "# report\tpdf\thtml\tformat\tdate\tkind\n";
 const edited = "011\toutput/cv-fixture-011-fixture-co-edited.pdf\toutput/cv-fixture-011-fixture-co-edited.html\tletter\t2026-11-10\tcv";

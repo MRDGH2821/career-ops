@@ -3,15 +3,15 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { resolveTrackerPath as coreResolve } from "../../../path-resolver.mjs";
-import { trackerLinkDirsFor as coreLinkDirs } from "../../../tracker-utils.mjs";
+import { resolveTrackerPath as coreResolve } from "../../../../packages/core/path-resolver.mjs";
+import { trackerLinkDirsFor as coreLinkDirs } from "../../../../packages/core/tracker-utils.mjs";
 import { resolveTrackerPath, readTrackerFile, trackerLinkDirs } from "../../src/lib/core/tracker-files.mjs";
 
 test("web tracker and ledger follow the core resolver across supported layouts", (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "tracker-files-"));
   const prior = process.env.CAREER_OPS_TRACKER;
   const priorCodeRoot = process.env.CAREER_OPS_CODE_ROOT;
-  const codeRoot = path.resolve(import.meta.dirname, "../../..");
+  const codeRoot = path.resolve(import.meta.dirname, "../../../../packages/core");
   try {
     process.env.CAREER_OPS_CODE_ROOT = codeRoot;
     delete process.env.CAREER_OPS_TRACKER;

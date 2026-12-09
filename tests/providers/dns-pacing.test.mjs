@@ -8,7 +8,7 @@ console.log('\nProvider — DNS lookup pacing');
 
 try {
   const { createTokenBucket, createCachedLookup, lookupsPerMinFromEnv } = await import(
-    pathToFileURL(join(ROOT, 'providers/_dns-cache.mjs')).href
+    pathToFileURL(join(ROOT, 'packages/core/providers/_dns-cache.mjs')).href
   );
 
   /**

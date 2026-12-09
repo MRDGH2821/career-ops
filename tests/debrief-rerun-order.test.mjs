@@ -23,7 +23,7 @@ function check(label, ok, detail) {
   else fail(`${label}: ${detail}`);
 }
 
-const text = readFileSync(join(ROOT, 'modes', 'interview', 'debrief.md'), 'utf8');
+const text = readFileSync(join(ROOT, 'packages/skills/modes', 'interview', 'debrief.md'), 'utf8');
 const readme = readFileSync(join(ROOT, 'interview-prep', 'sessions', 'README.md'), 'utf8');
 
 function section(heading) {

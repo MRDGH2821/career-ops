@@ -7,12 +7,12 @@ import { closeSync, fstatSync, lstatSync, existsSync, mkdirSync, mkdtempSync, li
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { trackerTsvLine as coreLine } from "../lib/tracker-addition.mjs";
-import { writeEvaluationArtifacts } from "../persist-evaluation-report.mjs";
+import { trackerTsvLine as coreLine } from "../packages/core/lib/tracker-addition.mjs";
+import { writeEvaluationArtifacts } from "../packages/core/persist-evaluation-report.mjs";
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, "persist-evaluation-report.mjs");
+const SCRIPT = join(ROOT, "packages/core/persist-evaluation-report.mjs");
 
 const ROW = {
   num: "035",
@@ -74,11 +74,11 @@ test("persist-evaluation-report -h matches --help", () => {
 });
 test("tracker addition builders in lib and web agree", async (t) => {
   // web/ is excluded from core-only installs (#3269). Skip rather than crash.
-  if (!existsSync(join(ROOT, "web", "src"))) {
+  if (!existsSync(join(ROOT, "apps/web", "src"))) {
     t.skip("web/ not present");
     return;
   }
-  const { trackerTsvLine: webLine } = await import("../web/src/lib/report-persist.mjs");
+  const { trackerTsvLine: webLine } = await import("../apps/web/src/lib/report-persist.mjs");
   const rows = [
     ROW,
     { ...ROW, via: "Hays", url: "https://example.com/jobs/2" },

@@ -47,7 +47,7 @@ async function quiet(fn) {
 }
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/tiktok.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/tiktok.mjs')).href);
   const provider = mod.default;
 
   if (provider.id === 'tiktok') pass('tiktok.id is "tiktok"');
@@ -113,7 +113,7 @@ try {
   }
 
   // listingIdentity: the exact triple, and the same posting at a second URL is already seen.
-  const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+  const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
   const id = regular?.listingIdentity;
   if (id?.ats_provider === 'tiktok' && id?.board_slug === 'tiktok' && id?.posting_id === '7711870212988291333' && Object.keys(id).length === 3) {
     pass('tiktok.fetch() returns the tiktok/tiktok/<id> listingIdentity');

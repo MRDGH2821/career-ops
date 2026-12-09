@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseBlacklist, findBlacklistEntry } from '../scan.mjs';
-import { filterBlacklistedOffers } from '../scan-ats-full.mjs';
+import { parseBlacklist, findBlacklistEntry } from '../packages/core/scan.mjs';
+import { filterBlacklistedOffers } from '../packages/core/scan-ats-full.mjs';
 
 const table = rows => '| Company | Since | Scope | Reason |\n|---|---|---|---|\n' + rows.join('\n');
 

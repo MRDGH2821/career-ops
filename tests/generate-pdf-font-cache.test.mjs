@@ -10,9 +10,9 @@
 import { writeFileSync, rmSync, mkdirSync, existsSync } from 'fs';
 import { join } from 'path';
 import { pass, fail, ROOT } from './helpers.mjs';
-import { inlineLocalFonts } from '../generate-pdf.mjs';
+import { inlineLocalFonts } from '../packages/core/generate-pdf.mjs';
 
-const fontsDir = join(ROOT, 'fonts');
+const fontsDir = join(ROOT, 'packages/core/fonts');
 const fontName = `__cache-probe-${process.pid}.woff2`;
 const fontPath = join(fontsDir, fontName);
 const bytes = Buffer.from('CACHE_PROBE_FONT_BYTES');

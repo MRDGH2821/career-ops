@@ -29,7 +29,7 @@ import {
   buildCompanyCards,
   getCompanyCard,
   renderSummary,
-} from '../company-history.mjs';
+} from '../packages/core/company-history.mjs';
 import { writeFileSync, mkdirSync, mkdtempSync, rmSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -67,7 +67,7 @@ function cluster(company, role, repostCount, firstSeen, lastSeen, daysSpan, appe
   return { company, role, repostCount, firstSeen, lastSeen, daysSpan, appearances };
 }
 
-const scriptPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'company-history.mjs');
+const scriptPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/company-history.mjs');
 const NOW = new Date('2026-07-09T00:00:00Z');
 
 // ============================================================================

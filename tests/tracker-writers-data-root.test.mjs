@@ -60,7 +60,7 @@ const cleanup = (f) => {
 };
 
 function run(script, args, f) {
-  const r = spawnSync(process.execPath, [join(ROOT, script), ...args], {
+  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core', script), ...args], {
     cwd: f.decoyCwd, encoding: 'utf-8', timeout: 60_000,
     // CAREER_OPS_TRACKER is cleared too, and that is not belt-and-braces.
     // path-resolver.mjs ranks it ABOVE the resolved root, so on a machine where

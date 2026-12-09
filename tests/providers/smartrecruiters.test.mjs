@@ -6,7 +6,7 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — smartrecruiters');
 
 try {
-  const smartrecruitersModule = await import(pathToFileURL(join(ROOT, 'providers/smartrecruiters.mjs')).href);
+  const smartrecruitersModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/smartrecruiters.mjs')).href);
   const sr = smartrecruitersModule.default;
   const { parseSmartRecruitersResponse, extractDescription } = smartrecruitersModule;
 
@@ -123,7 +123,7 @@ try {
   // End to end with the scanner's filter: the example config's
   // allow: [remote, hybrid] + include_unknown: false used to drop every
   // SmartRecruiters posting, remote ones included.
-  const { buildWorkplaceFilter } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+  const { buildWorkplaceFilter } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
   const keep = buildWorkplaceFilter({ allow: ['remote', 'hybrid'], include_unknown: false });
   const kept = workModel.filter(j => keep(j.workplaceType)).map(j => j.id);
   if (JSON.stringify(kept) === JSON.stringify(['h1', 'r1'])) {
@@ -628,7 +628,7 @@ try {
     } else {
       fail(`undated/garbled = ${JSON.stringify([undated, garbled])}`);
     }
-    const { buildPostingAgeFilter } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+    const { buildPostingAgeFilter } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
     const keep = buildPostingAgeFilter(45, Date.parse('2026-10-30T00:00:00Z'));
     if (keep(dated?.postedAt) === false && keep(undated?.postedAt) === true) {
       pass('a 2022 SmartRecruiters posting is dropped by a 45-day max_posting_age_days');
@@ -651,7 +651,7 @@ try {
   //    becomes the strong ATS-native identity instead of being thrown away.
   {
     const { smartRecruitersListingIdentity } = smartrecruitersModule;
-    const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+    const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
     const entry = { name: 'Acme', careers_url: 'https://careers.smartrecruiters.com/acme' };
     const fetchWith = (content) => sr.fetch(entry, { fetchJson: async () => ({ content }) });
 

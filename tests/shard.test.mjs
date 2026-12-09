@@ -61,12 +61,12 @@ after(() => box.remove());
 // fixture section in their place, between the same markers
 // (tests/test-all-inline-jobs.test.mjs does the same).
 {
-  const real = readFileSync(join(ROOT, 'test-all.mjs'), 'utf-8').replace(/\r\n/g, '\n');
+  const real = readFileSync(join(ROOT, 'tests/test-all.mjs'), 'utf-8').replace(/\r\n/g, '\n');
   const begin = /^\/\/ ── INLINE SECTIONS: BEGIN ─+$/m.exec(real);
   const end = /^\/\/ ── INLINE SECTIONS: END ─+$/m.exec(real);
   assert.ok(begin && end && begin.index < end.index, 'test-all.mjs marks its inline sections');
   const section = ["console.log('\\n🧪 fixture suite\\n');", "pass('inline: the one section');"];
-  writeFileSync(join(box.sandbox, 'test-all.mjs'),
+  writeFileSync(join(box.sandbox, 'tests/test-all.mjs'),
     `${real.slice(0, begin.index + begin[0].length)}\n${section.join('\n')}\n${real.slice(end.index)}`, 'utf-8');
 }
 const NAMES = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];

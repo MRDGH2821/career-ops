@@ -11,8 +11,8 @@ import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { unwrapReportUrlToken as webUnwrap } from "../../src/lib/core/report-url-token.mjs";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-const { unwrapReportUrlToken: coreUnwrap } = await import(pathToFileURL(join(ROOT, "tracker-parse.mjs")).href);
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
+const { unwrapReportUrlToken: coreUnwrap } = await import(pathToFileURL(join(ROOT, "packages", "core", "tracker-parse.mjs")).href);
 
 const GH = "https://boards.greenhouse.io/acme/jobs/123";
 const PAREN = "https://careers.example.test/jobs/7/eng-(remote)";

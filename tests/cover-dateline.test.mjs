@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { buildHtml } from '../generate-cover-letter.mjs';
+import { buildHtml } from '../packages/core/generate-cover-letter.mjs';
 
 function template() {
   const dir = mkdtempSync(join(tmpdir(), 'cover-dateline-'));
@@ -112,7 +112,7 @@ test('the shipped base template carries {{RECIPIENT_BLOCK}} directly under the d
   // pack can still ship one. The shipped template gained the slot in #5937, so
   // the gate fires for it and the address block sits right after the dateline.
   const shipped = readFileSync(
-    new URL('../templates/cover-letter-template.html', import.meta.url), 'utf-8');
+    new URL('../packages/core/templates/cover-letter-template.html', import.meta.url), 'utf-8');
 
   assert.ok(shipped.includes('{{DATELINE}}'), 'the shipped template has a dateline slot');
   assert.match(

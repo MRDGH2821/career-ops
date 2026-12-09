@@ -17,8 +17,8 @@ import "../helpers/web-ts-alias-loader.mjs";
 const { POST: saveProfile } = await import("../../src/app/api/profile/route.ts");
 const { POST: saveCadence } = await import("../../src/app/api/followups/cadence/route.ts");
 
-const CODE_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
-const template = readFileSync(path.join(CODE_ROOT, "config", "profile.example.yml"), "utf8");
+const CODE_ROOT = fileURLToPath(new URL("../../../../packages/core", import.meta.url));
+const template = readFileSync(new URL("../../../../config/profile.example.yml", import.meta.url), "utf8");
 const example = yaml.load(template);
 
 const PERSONAL_SECTIONS = ["candidate", "target_roles", "narrative", "compensation", "location"];

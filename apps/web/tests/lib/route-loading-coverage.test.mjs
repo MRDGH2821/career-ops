@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 // The core's walker, not a private recursion: tests/walk-tree.test.mjs allows
 // one recursive directory walk in this checkout, and it applies the
 // nested-checkout guard on every descent (#3499, #3762, #3818).
-import { walkTree } from "../../../lib/walk-tree.mjs";
+import { walkTree } from "../../../../packages/core/lib/walk-tree.mjs";
 
 const WEB = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 const APP = join(WEB, "src", "app");

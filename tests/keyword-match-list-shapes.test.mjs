@@ -14,7 +14,7 @@
 // a bare U+00B7 would cut Catalan `col·laboració` and the vowel-length marks
 // Unicode's NamesList records across much of Amerindian orthography in half.
 import assert from 'node:assert/strict';
-import { analyzeCoverage, extractKeywords } from '../keyword-match.mjs';
+import { analyzeCoverage, extractKeywords } from '../packages/core/keyword-match.mjs';
 import { pass, fail } from './helpers.mjs';
 
 console.log('\nkeyword-match: keyword list shapes');

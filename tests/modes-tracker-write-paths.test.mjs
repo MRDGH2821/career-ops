@@ -22,10 +22,10 @@ import { spawnSync } from 'node:child_process';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
-const read = (rel) => readFileSync(join(ROOT, rel), 'utf-8');
+const read = (rel) => readFileSync(join(ROOT, rel.startsWith('modes/') ? join('packages/skills', rel) : rel), 'utf-8');
 
-const sharedFiles = ['modes/_shared.md', ...readdirSync(join(ROOT, 'modes'), { withFileTypes: true })
-  .filter(e => e.isDirectory() && existsSync(join(ROOT, 'modes', e.name, '_shared.md')))
+const sharedFiles = ['modes/_shared.md', ...readdirSync(join(ROOT, 'packages/skills/modes'), { withFileTypes: true })
+  .filter(e => e.isDirectory() && existsSync(join(ROOT, 'packages/skills/modes', e.name, '_shared.md')))
   .map(e => `modes/${e.name}/_shared.md`)].sort();
 
 /** The Tools-table row for one tool: `| Write | … |` or `| **Write** | … |`. */
@@ -86,7 +86,7 @@ function section(text, heading) {
 }
 
 ok('oferta.md "Record in tracker" goes through the TSV and merge-tracker', () => {
-  const step = section(read('modes/oferta.md'), '### 2. Record in tracker');
+  const step = section(read('packages/skills/modes/oferta.md'), '### 2. Record in tracker');
   assert.ok(step.includes('node merge-tracker.mjs'), 'does not name merge-tracker.mjs');
   assert.ok(step.includes('modes/_tracker-tsv.md'), 'does not point at the TSV spec');
   assert.ok(!/record in `data\/applications\.md`/i.test(step), 'still says to record in applications.md');
@@ -95,14 +95,14 @@ ok('oferta.md "Record in tracker" goes through the TSV and merge-tracker', () =>
 });
 
 ok('oferta.md takes the salary line\'s tracker number after the merge', () => {
-  const step = section(read('modes/oferta.md'), '### 3. Salary observations (desired ask only)');
+  const step = section(read('packages/skills/modes/oferta.md'), '### 3. Salary observations (desired ask only)');
   assert.match(step, /after\*{0,2} the merge/i);
 });
 
 ok('the other English steps name the writer instead of the tracker file', () => {
-  assert.ok(section(read('modes/auto-pipeline.md'), '## Step 5 — Update Tracker').includes('node merge-tracker.mjs'));
-  assert.ok(section(read('modes/pdf.md'), '## Post-generation').includes('node mark-pdf-ready.mjs'));
-  const followup = read('modes/followup.md').split('\n').find(l => l.includes('Follow-up {N} sent'));
+  assert.ok(section(read('packages/skills/modes/auto-pipeline.md'), '## Step 5 — Update Tracker').includes('node merge-tracker.mjs'));
+  assert.ok(section(read('packages/skills/modes/pdf.md'), '## Post-generation').includes('node mark-pdf-ready.mjs'));
+  const followup = read('packages/skills/modes/followup.md').split('\n').find(l => l.includes('Follow-up {N} sent'));
   assert.ok(followup && followup.includes('node set-status.mjs'), 'followup.md notes step does not use set-status.mjs');
 });
 
@@ -114,9 +114,9 @@ ok('the other English steps name the writer instead of the tracker file', () => 
 // that an agent could only make by hand. The `[X]`/`[Y]` prompt is the part no
 // translation changes, so it is how the step is found in every language.
 const modeFiles = [
-  ...readdirSync(join(ROOT, 'modes')).filter(f => f.endsWith('.md')).map(f => `modes/${f}`),
-  ...readdirSync(join(ROOT, 'modes'), { withFileTypes: true }).filter(e => e.isDirectory()).flatMap(e =>
-    readdirSync(join(ROOT, 'modes', e.name)).filter(f => f.endsWith('.md')).map(f => `modes/${e.name}/${f}`)),
+  ...readdirSync(join(ROOT, 'packages/skills/modes')).filter(f => f.endsWith('.md')).map(f => `modes/${f}`),
+  ...readdirSync(join(ROOT, 'packages/skills/modes'), { withFileTypes: true }).filter(e => e.isDirectory()).flatMap(e =>
+    readdirSync(join(ROOT, 'packages/skills/modes', e.name)).filter(f => f.endsWith('.md')).map(f => `modes/${e.name}/${f}`)),
 ].sort();
 const isRolePrompt = (l) => l.includes('[X]') && l.includes('[Y]') && /^\s*-\s/.test(l);
 
@@ -158,7 +158,7 @@ for (const file of applyModes) {
 }
 
 ok('apply.md says what each path does to the row', () => {
-  const step = roleChangeStep(read('modes/apply.md'));
+  const step = roleChangeStep(read('packages/skills/modes/apply.md'));
   assert.ok(!/change role title in applications\.md/i.test(step), 'still says to change the title in applications.md');
   assert.match(step, /status is kept/, 'does not say a re-evaluation keeps the row\'s status');
   assert.ok(step.includes('node set-status.mjs') && step.includes('--note'), 'the adaptation path does not record the new title as a note');
@@ -184,7 +184,7 @@ function mergeOnto(status, tsvRow, fn, company = 'Acme') {
       `num\tdate\tcompany\trole\tstatus\tscore\tpdf\treport\tnotes\n${tsvRow}\n`);
     // The fixture's own batch-state: the default is the checkout's, whose
     // failed rows would decide whether this TSV merges.
-    const r = spawnSync(NODE, [join(ROOT, 'merge-tracker.mjs')], { encoding: 'utf-8',
+    const r = spawnSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs')], { encoding: 'utf-8',
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_BATCH_STATE: join(dir, 'batch', 'batch-state.tsv') } });
     assert.equal(r.status, 0, describeSpawn(r, `merge-tracker exited ${r.status}`));
     const rows = readFileSync(join(dir, 'data', 'applications.md'), 'utf-8').split('\n').filter(l => /^\|\s*\d+\s*\|/.test(l));
@@ -216,7 +216,7 @@ ok('a TSV does not change an existing row\'s status', () => {
 // row's Company cell in place". Neither names applications.md, so a search for
 // the file name does not find them.
 ok('tracker.md sends every cell through a writer', () => {
-  const text = read('modes/tracker.md');
+  const text = read('packages/skills/modes/tracker.md');
   assert.ok(!/hand-edit only/i.test(text), 'still tells the agent to hand-edit the non-status cells');
   const reveal = text.split('\n').find(l => /^1\.\s/.test(l) && l.includes('`?`'));
   assert.ok(reveal, 'reveal step 1 not found');

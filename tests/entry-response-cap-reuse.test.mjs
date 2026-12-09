@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyEntryResponseCap } from '../lib/entry-response-cap.mjs';
+import { applyEntryResponseCap } from '../packages/core/lib/entry-response-cap.mjs';
 
 const MB = 1024 * 1024;
 

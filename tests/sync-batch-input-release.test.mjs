@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { ROOT } from './helpers.mjs';
-import { batchInputLockTarget } from '../sync-batch-input.mjs';
+import { batchInputLockTarget } from '../packages/core/sync-batch-input.mjs';
 
 for (const scenario of ['append', 'already-queued', 'append-error']) {
   test(`batch sync preserves ${scenario} outcome when lock cleanup fails`, () => {
@@ -39,7 +39,7 @@ fs.appendFileSync = (path, ...args) => {
   return append(path, ...args);
 };
 syncBuiltinESMExports();\n`);
-      const result = spawnSync(process.execPath, ['--import', pathToFileURL(hook).href, join(ROOT, 'sync-batch-input.mjs'), '--pipeline', pipeline, '--input', input, '--state', join(root, 'state.tsv')], {
+      const result = spawnSync(process.execPath, ['--import', pathToFileURL(hook).href, join(ROOT, 'packages/core/sync-batch-input.mjs'), '--pipeline', pipeline, '--input', input, '--state', join(root, 'state.tsv')], {
         env: { ...process.env, CAREER_OPS_ROOT: root, BATCH_INPUT: input, BATCH_LOCK: batchInputLockTarget(input) + '.lock', BATCH_SCENARIO: scenario }, encoding: 'utf8', timeout: 15000,
       });
       assert.equal(result.error, undefined);

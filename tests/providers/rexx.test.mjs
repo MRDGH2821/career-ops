@@ -9,11 +9,11 @@ import { pathToFileURL } from 'url';
 
 console.log('\nProvider — rexx (rexx systems job portal)');
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/rexx.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/rexx.mjs')).href);
   const rexx = mod.default;
   const { resolveListUrl, resolveMaxPages, parseListPage, assertListPage, findFeedUrl, parseFeedDates } = mod;
-  const { loadProviders, resolveProvider } = await import(pathToFileURL(join(ROOT, 'providers/_registry.mjs')).href);
-  const { buildTitleFilter } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+  const { loadProviders, resolveProvider } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_registry.mjs')).href);
+  const { buildTitleFilter } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
 
   const HOST = 'jobs.acme.example';
   const LIST = `https://${HOST}/stellenangebote.html`;
@@ -69,7 +69,7 @@ try {
   else fail('rexx should not define detect(): rexx portals run on branded hosts with no URL pattern');
 
   {
-    const providers = await loadProviders(join(ROOT, 'providers'));
+    const providers = await loadProviders(join(ROOT, 'packages/core/providers'));
     const unclaimed = resolveProvider({ name: 'Acme', careers_url: LIST }, providers);
     if (unclaimed?.provider?.id !== 'rexx') pass('a portals entry without provider: rexx is not claimed by rexx');
     else fail('rexx claimed an entry that did not opt in');

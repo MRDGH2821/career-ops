@@ -19,7 +19,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { rmSync } from './helpers.mjs';
-import gmail from '../plugins/gmail/index.mjs';
+import gmail from '../packages/plugins/gmail/index.mjs';
 
 const STATE = join('data', 'gmail-state.json');
 

@@ -19,12 +19,13 @@ import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+const CORE_ROOT = join(ROOT, 'packages', 'core');
 
 // `env` overrides entries of the inherited environment; pass CAREER_OPS_ROOT
 // here for any script that reads the tracker, so the child never touches the
 // checkout's data/ (or whatever root the developer's env already points at).
 function runScriptWithEnv(env, script, ...args) {
-  const r = spawnSync(process.execPath, [join(ROOT, script), ...args], {
+  const r = spawnSync(process.execPath, [join(CORE_ROOT, script), ...args], {
     cwd: ROOT,
     encoding: 'utf-8',
     timeout: 30_000,
@@ -152,7 +153,7 @@ test('clean-markers.mjs audits a dash-leading path after --', () => {
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-clean-markers-'));
   try {
     writeFileSync(join(dir, '-draft.md'), 'plain text\n');
-    const r = spawnSync(process.execPath, [join(ROOT, 'clean-markers.mjs'), 'audit', '--', '-draft.md'], {
+    const r = spawnSync(process.execPath, [join(CORE_ROOT, 'clean-markers.mjs'), 'audit', '--', '-draft.md'], {
       cwd: dir, encoding: 'utf-8', timeout: 30_000,
     });
     const all = `${r.stdout ?? ''}${r.stderr ?? ''}`;
@@ -481,7 +482,7 @@ test('normalize-statuses.mjs still accepts --dry-run as a known flag', () => {
 // and CAREER_OPS_RANK_CLI names a binary that does not exist, so even a
 // regressed run reaches no user data, no model and no network.
 function runRankPipeline(root, ...args) {
-  const r = spawnSync(process.execPath, [join(ROOT, 'rank-pipeline.mjs'), ...args], {
+  const r = spawnSync(process.execPath, [join(CORE_ROOT, 'rank-pipeline.mjs'), ...args], {
     cwd: root,
     encoding: 'utf-8',
     timeout: 30_000,
@@ -527,7 +528,7 @@ test('rank-pipeline.mjs --help exits 0 and prints usage', () => {
 // regression would merge into whatever tracker the environment points at, so
 // each case gets a throwaway tracker, additions dir, lock, index and reports dir.
 function runMergeTracker(root, ...args) {
-  const r = spawnSync(process.execPath, [join(ROOT, 'merge-tracker.mjs'), ...args], {
+  const r = spawnSync(process.execPath, [join(CORE_ROOT, 'merge-tracker.mjs'), ...args], {
     cwd: ROOT,
     encoding: 'utf-8',
     timeout: 30_000,
@@ -698,8 +699,8 @@ test('validate-portals.mjs rejects an empty --file= as a missing operand', () =>
 // flag validation cannot regress them: --file must still accept its value in
 // both spellings and exit 0 on the shipped example.
 for (const [form, args] of [
-  ['--file <path>', ['--file', 'templates/portals.example.yml']],
-  ['--file=<path>', ['--file=templates/portals.example.yml']],
+  ['--file <path>', ['--file', 'packages/core/templates/portals.example.yml']],
+  ['--file=<path>', ['--file=packages/core/templates/portals.example.yml']],
 ]) {
   test(`validate-portals.mjs still validates the example file with ${form}`, () => {
     const r = runScript('validate-portals.mjs', ...args);

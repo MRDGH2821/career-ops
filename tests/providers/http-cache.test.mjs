@@ -9,8 +9,8 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { fail, pass, ROOT, withLocalServerAs } from '../helpers.mjs';
 
-const { fetchJson, fetchText } = await import(pathToFileURL(join(ROOT, 'providers/_http.mjs')).href);
-const { withHttpCache } = await import(pathToFileURL(join(ROOT, 'providers/_http-cache.mjs')).href);
+const { fetchJson, fetchText } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_http.mjs')).href);
+const { withHttpCache } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_http-cache.mjs')).href);
 
 const hits = [];
 const server = createServer((req, res) => {

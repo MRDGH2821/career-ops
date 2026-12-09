@@ -24,7 +24,7 @@ import {
   loadCanonicalStates,
   foldStatusInput,
   resolveCanonicalState,
-} from '../tracker-utils.mjs';
+} from '../packages/core/tracker-utils.mjs';
 
 test('rebuildRow preserves the final cell with or without a trailing pipe', () => {
   assert.equal(rebuildRow(['', '7', 'Acme', 'great note']), '| 7 | Acme | great note |');
@@ -95,7 +95,7 @@ test('tracker paths follow the workspace selected by the tracker', () => {
 });
 
 test('status input resolves through the canonical states file', () => {
-  const states = loadCanonicalStates(fileURLToPath(new URL('../templates/states.yml', import.meta.url)));
+  const states = loadCanonicalStates(fileURLToPath(new URL('../packages/core/templates/states.yml', import.meta.url)));
   assert.equal(foldStatusInput(' **TEKLİF** '), 'teklif');
   assert.equal(resolveCanonicalState('**aplicado**', states), 'Applied');
   assert.equal(resolveCanonicalState('TEKLİF', states), 'Offer');

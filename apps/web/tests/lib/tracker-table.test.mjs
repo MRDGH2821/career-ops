@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 import { parseApplications } from '../../src/lib/tracker-table.mjs';
 
-const root = fileURLToPath(new URL('../../../', import.meta.url));
+const root = fileURLToPath(new URL('../../../../packages/core/', import.meta.url));
 const ALIASES = {
   '#': 'num',
   date: 'date',

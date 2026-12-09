@@ -12,8 +12,8 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { NODE, ROOT, isolatedBatchStatePath, rmSync } from './helpers.mjs';
-import { extractReqNumber } from '../tracker-parse.mjs';
-import { parseAppliedDate } from '../followup-cadence.mjs';
+import { extractReqNumber } from '../packages/core/tracker-parse.mjs';
+import { parseAppliedDate } from '../packages/core/followup-cadence.mjs';
 
 const cases = (title, rows) => test(title, () => {
   for (const [notes, want] of rows) assert.equal(extractReqNumber(notes), want, JSON.stringify(notes));
@@ -100,7 +100,7 @@ function runTracker(t, script, rows, addition) {
   };
   delete env.CAREER_OPS_DATA_DIR;
   delete env.CAREER_OPS_CODE_ROOT;
-  execFileSync(NODE, [join(ROOT, script)], { encoding: 'utf-8', env });
+  execFileSync(NODE, [join(ROOT, 'packages/core', script)], { encoding: 'utf-8', env });
   return readFileSync(tracker, 'utf-8').split('\n').filter((line) => /^\|\s*\d+\s*\|/.test(line));
 }
 

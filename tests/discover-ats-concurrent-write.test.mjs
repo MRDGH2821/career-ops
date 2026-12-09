@@ -28,7 +28,7 @@ function fixture() {
   writeFileSync(preload, `
     import fs from 'node:fs';
     import { syncBuiltinESMExports } from 'node:module';
-    import greenhouse from ${JSON.stringify(pathToFileURL(join(ROOT, 'providers/greenhouse.mjs')).href)};
+    import greenhouse from ${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/providers/greenhouse.mjs')).href)};
     greenhouse.fetch = async () => [{ title: 'Engineer', url: 'https://example.test/job' }];
     const portals = process.env.CAREER_OPS_PORTALS;
     const role = process.env.DISCOVERY_WRITER;
@@ -71,7 +71,7 @@ function fixture() {
 
 function start(f, company, role, write = true) {
   const child = spawn(NODE, ['--import', pathToFileURL(f.preload).href,
-    join(ROOT, 'discover-ats.mjs'), company, '--vendors', 'gh', ...(write ? ['--write'] : [])], {
+    join(ROOT, 'packages/core/discover-ats.mjs'), company, '--vendors', 'gh', ...(write ? ['--write'] : [])], {
     cwd: ROOT,
     env: { ...process.env, CAREER_OPS_ROOT: f.dir, CAREER_OPS_PORTALS: f.portals, DISCOVERY_WRITER: role },
     stdio: ['ignore', 'pipe', 'pipe'],

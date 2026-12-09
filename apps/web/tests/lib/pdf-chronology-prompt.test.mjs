@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildPrompt } from "../../src/lib/run-prompts.mjs";
-import { validateCvExperienceOrder } from "../../../cv-experience-order.mjs";
+import { validateCvExperienceOrder } from "../../../../packages/core/cv-experience-order.mjs";
 
 const args = { kind: "pdf", input: "018", memory: "", today: "2026-08-04" };
 

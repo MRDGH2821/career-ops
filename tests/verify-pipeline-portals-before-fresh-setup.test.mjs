@@ -13,7 +13,7 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 function run(dataRoot) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('CAREER_OPS_')));
   env.CAREER_OPS_ROOT = dataRoot;
-  return spawnSync(process.execPath, [join(ROOT, 'verify-pipeline.mjs')], {
+  return spawnSync(process.execPath, [join(ROOT, 'packages/core/verify-pipeline.mjs')], {
     cwd: ROOT,
     encoding: 'utf-8',
     timeout: 60_000,

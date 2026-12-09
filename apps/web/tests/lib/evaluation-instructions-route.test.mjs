@@ -87,7 +87,7 @@ for (const mode of ["throw", "close", "cancel", "async-error", "full"]) {
     const previousRoot = process.env.CAREER_OPS_ROOT;
     const previousCode = process.env.CAREER_OPS_CODE_ROOT;
     process.env.CAREER_OPS_ROOT = root;
-    process.env.CAREER_OPS_CODE_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
+    process.env.CAREER_OPS_CODE_ROOT = fileURLToPath(new URL("../../../../packages/core/", import.meta.url));
     globalThis.__instructionSpawnMode = mode;
     t.after(() => {
       if (previousRoot === undefined) delete process.env.CAREER_OPS_ROOT;

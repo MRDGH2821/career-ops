@@ -22,7 +22,7 @@ const entrypoints = [
 function findProjectRoot(skillPath) {
   let current = dirname(skillPath);
   while (true) {
-    if (existsSync(join(current, 'AGENTS.md')) && existsSync(join(current, 'modes'))) {
+    if (existsSync(join(current, 'AGENTS.md')) && (existsSync(join(current, 'packages', 'skills', 'modes')) || existsSync(join(current, 'modes')))) {
       return current;
     }
     const parent = dirname(current);

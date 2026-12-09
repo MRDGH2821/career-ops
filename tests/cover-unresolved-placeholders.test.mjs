@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { buildHtml, replaceBalancedTokens } from '../generate-cover-letter.mjs';
+import { buildHtml, replaceBalancedTokens } from '../packages/core/generate-cover-letter.mjs';
 
 const writeTemplate = (body) => {
   const dir = mkdtempSync(join(tmpdir(), 'cover-placeholder-'));
@@ -66,7 +66,7 @@ test('reports every unresolved token, not just the first', () => {
 test('the shipped template still renders clean', () => {
   // Guards the fix itself: if the bundled template ever gains a token the
   // renderer does not map, this fails instead of every user's render failing.
-  const html = buildHtml(payload(), 'templates/cover-letter-template.html');
+  const html = buildHtml(payload(), 'packages/core/templates/cover-letter-template.html');
   assert.doesNotMatch(html, /\{\{[\s\S]*?\}\}/, 'bundled template must be fully mapped');
   assert.match(html, /Jane Doe/);
 });

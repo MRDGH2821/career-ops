@@ -914,7 +914,7 @@ func TestExtractCellURLAgreesWithTheWriterOnUnlinkableHrefs(t *testing.T) {
 // matched another. The table includes every cell the earlier regex-based reader
 // got wrong (#3854 review). Same shape as tracker_aliases_test.go.
 func TestExtractCellURLMatchesNodeReader(t *testing.T) {
-	content, err := os.ReadFile(filepath.Join("..", "..", "..", "test-fixtures", "url-cell-parity.json"))
+	content, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "tests", "test-fixtures", "url-cell-parity.json"))
 	if err != nil {
 		t.Fatalf("read shared URL-cell parity fixture: %v", err)
 	}
@@ -946,7 +946,7 @@ func TestExtractCellURLMatchesNodeReader(t *testing.T) {
 // verbatim. Splitting such a row on tabs left fewer than eight fields, so
 // ParseApplications dropped it while Node and the web still showed it.
 func TestSplitTrackerRowMatchesNodeReader(t *testing.T) {
-	content, err := os.ReadFile(filepath.Join("..", "..", "..", "test-fixtures", "tracker-row-split-parity.json"))
+	content, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "tests", "test-fixtures", "tracker-row-split-parity.json"))
 	if err != nil {
 		t.Fatalf("read shared row-split parity fixture: %v", err)
 	}

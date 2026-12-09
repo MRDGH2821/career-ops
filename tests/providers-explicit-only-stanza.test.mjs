@@ -13,10 +13,10 @@ import { pass, fail, ROOT } from './helpers.mjs';
 console.log('\nproviders without detect() each get a portals.example.yml stanza');
 
 const { loadProviders } = await import(
-  pathToFileURL(join(ROOT, 'providers', '_registry.mjs')).href
+  pathToFileURL(join(ROOT, 'packages/core/providers', '_registry.mjs')).href
 );
 
-const providers = await loadProviders(join(ROOT, 'providers'));
+const providers = await loadProviders(join(ROOT, 'packages/core/providers'));
 const explicitOnlyIds = [...providers.values()]
   .filter((p) => typeof p.detect !== 'function')
   .map((p) => p.id)
@@ -28,7 +28,7 @@ if (explicitOnlyIds.length > 0) {
   fail('discovered zero providers with no detect() — loadProviders() likely broke, this suite would pass vacuously');
 }
 
-const exampleYml = readFileSync(join(ROOT, 'templates', 'portals.example.yml'), 'utf-8');
+const exampleYml = readFileSync(join(ROOT, 'packages/core/templates', 'portals.example.yml'), 'utf-8');
 const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const missingStanza = explicitOnlyIds.filter((id) => {

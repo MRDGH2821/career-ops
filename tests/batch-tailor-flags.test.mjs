@@ -26,7 +26,7 @@ import { tmpdir } from 'os';
 console.log('\nbatch-tailor.mjs — flag parsing and worker paths');
 
 const NODE = process.execPath;
-const SCRIPT = join(ROOT, 'batch-tailor.mjs');
+const SCRIPT = join(ROOT, 'packages/core/batch-tailor.mjs');
 
 function makeStateFile() {
   const dir = mkdtempSync(join(tmpdir(), 'co-batch-tailor-'));

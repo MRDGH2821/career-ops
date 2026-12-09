@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { fetchJdViaKnownApi } from '../browser-extract.mjs';
-import { resolveAtsApi } from '../liveness-api.mjs';
+import { fetchJdViaKnownApi } from '../packages/core/browser-extract.mjs';
+import { resolveAtsApi } from '../packages/core/liveness-api.mjs';
 
 const bamboo = 'https://acme.bamboohr.com/careers/38?source=job-board';
 const bambooApi = 'https://acme.bamboohr.com/careers/38/detail';
@@ -67,7 +67,7 @@ test('interactive Jobicy extraction reads posting JSON-LD without launching a br
     "await import('./browser-extract.mjs');",
   ].join('\n');
   const run = spawnSync(process.execPath, ['--input-type=module', '-e', script], {
-    cwd: fileURLToPath(new URL('../', import.meta.url)),
+    cwd: fileURLToPath(new URL('../packages/core', import.meta.url)),
     encoding: 'utf8',
     env: { ...process.env, CAREER_OPS_NO_DNS_CACHE: '', NODE_USE_ENV_PROXY: '' },
     timeout: 5000,

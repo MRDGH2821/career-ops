@@ -14,7 +14,7 @@
 import { existsSync, readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { pass, fail, ROOT } from './helpers.mjs';
-import { nodeFloor, NODE_MIN, NODE_MIN_23, NODE_ENGINES } from '../lib/node-floor.mjs';
+import { nodeFloor, NODE_MIN, NODE_MIN_23, NODE_ENGINES } from '../packages/core/lib/node-floor.mjs';
 
 console.log('\n🔎 Node floor (one number, every restatement in step)');
 
@@ -59,7 +59,7 @@ const floor = NODE_MIN.split('.').slice(0, 2).join('.');
 // ── Every restatement matches ────────────────────────────────────────
 {
   const engines = (rel) => JSON.parse(readFileSync(join(ROOT, rel), 'utf8')).engines?.node;
-  for (const rel of ['package.json', 'scaffolder/package.json']) {
+  for (const rel of ['package.json', 'packages/core/scaffolder/package.json']) {
     const got = engines(rel);
     ok(got === NODE_ENGINES, `${rel} engines.node is "${NODE_ENGINES}" (found ${JSON.stringify(got)})`);
   }
@@ -81,12 +81,12 @@ const floor = NODE_MIN.split('.').slice(0, 2).join('.');
   // nothing here checked it. It states the full NODE_ENGINES range, 23.0–23.3
   // gap included; tests/web-test-layout.test.mjs (#2360) parses that union to
   // prove its glob-discovery floor (#5929).
-  const webGot = engines('web/package.json');
-  ok(webGot === NODE_ENGINES, `web/package.json engines.node is "${NODE_ENGINES}" (found ${JSON.stringify(webGot)})`);
+  const webGot = engines('apps/web/package.json');
+  ok(webGot === NODE_ENGINES, `apps/web/package.json engines.node is "${NODE_ENGINES}" (found ${JSON.stringify(webGot)})`);
 
   // The lockfile's root entry restates engines too. Only `npm install`
   // regenerates it, so a hand edit to web/package.json can leave it behind.
-  const lock = JSON.parse(readFileSync(join(ROOT, 'web', 'package-lock.json'), 'utf8'));
+  const lock = JSON.parse(readFileSync(join(ROOT, 'apps', 'web', 'package-lock.json'), 'utf8'));
   const lockGot = lock.packages?.['']?.engines?.node;
   ok(lockGot === NODE_ENGINES, `web/package-lock.json root engines.node is "${NODE_ENGINES}" (found ${JSON.stringify(lockGot)})`);
 

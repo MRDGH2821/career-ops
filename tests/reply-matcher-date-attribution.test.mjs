@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { pass, fail } from './helpers.mjs';
-import { matchCandidates } from '../reply-matcher.mjs';
-import { parseAppliedDate } from '../followup-cadence.mjs';
+import { matchCandidates } from '../packages/core/reply-matcher.mjs';
+import { parseAppliedDate } from '../packages/core/followup-cadence.mjs';
 
 const candidate = { message_id: 'reply', from: 'careers@acme.com',
   subject: 'Acme Backend Engineer application', body_snippet: 'We will not be moving forward.',

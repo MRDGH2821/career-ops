@@ -19,11 +19,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import "../helpers/web-ts-alias-loader.mjs";
 // Unused on purpose: see the header.
-import { getProfilePath } from "../../../path-resolver.mjs";
+import { getProfilePath } from "../../../../packages/core/path-resolver.mjs";
 
 const { doctorState } = await import("../../src/lib/career-ops.ts");
 
-const checkout = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const checkout = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "packages", "core");
 
 /** A data root with every prerequisite but the profile, then the profile on request. */
 function fixture({ dataRootProfile, overrideProfile, envFileOnly }) {

@@ -29,7 +29,7 @@ try {
     '',
   ].join('\n'));
   const run = (...args) => {
-    const r = spawnSync(NODE, [join(ROOT, 'check-liveness.mjs'), '--tracker', '--no-record', ...args], {
+    const r = spawnSync(NODE, [join(ROOT, 'packages/core/check-liveness.mjs'), '--tracker', '--no-record', ...args], {
       cwd: dir, encoding: 'utf-8', timeout: 30000,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_TRACKER: '', CAREER_OPS_DATA_DIR: '' },
     });

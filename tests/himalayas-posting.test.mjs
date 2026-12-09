@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { resolveHimalayasPosting, classifyHimalayasPosting, retrieveHimalayasPosting } from '../himalayas-posting.mjs';
+import { resolveHimalayasPosting, classifyHimalayasPosting, retrieveHimalayasPosting } from '../packages/core/himalayas-posting.mjs';
 
 // Public API field/status shapes verified 2026-11-04 against the official docs
 // and single-job endpoint. All company, role text and IDs below are fictional.
@@ -117,7 +117,7 @@ test('CLI reads only a scratch JSON request and never echoes rejected credential
   try {
     const file = path.join(root, 'request.json');
     fs.writeFileSync(file, JSON.stringify({ url: 'https://fixture:secret@himalayas.app/companies/fixture/jobs/role' }));
-    const result = spawnSync(process.execPath, ['himalayas-posting.mjs', '--request', file], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
+    const result = spawnSync(process.execPath, ['packages/core/himalayas-posting.mjs', '--request', file], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
     assert.equal(result.status, 2);
     assert.equal(JSON.parse(result.stdout).publisherStatus, 'unknown');
     assert.doesNotMatch(result.stdout + result.stderr, /fixture:secret/);
@@ -128,7 +128,7 @@ test('CLI reads only a scratch JSON request and never echoes rejected credential
 
 test('CLI accepts bounded stdin JSON without needing or creating a request file', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'himalayas-stdin-'));
-  const script = fileURLToPath(new URL('../himalayas-posting.mjs', import.meta.url));
+  const script = fileURLToPath(new URL('../packages/core/himalayas-posting.mjs', import.meta.url));
   try {
     const result = spawnSync(process.execPath, [script, '--request', '-'], { cwd: root, input: JSON.stringify({ url: 'https://fixture:secret@example.invalid/job' }), encoding: 'utf8' });
     assert.equal(result.status, 2);
@@ -148,7 +148,7 @@ test('CLI reached through a linked checkout still reads stdin instead of silentl
     const link = path.join(root, 'checkout');
     try { fs.symlinkSync(fileURLToPath(new URL('..', import.meta.url)), link, 'junction'); }
     catch (error) { return t.skip(`directory symlinks unavailable: ${error.code}`); }
-    const result = spawnSync(process.execPath, [path.join(link, 'himalayas-posting.mjs'), '--request', '-'], {
+    const result = spawnSync(process.execPath, [path.join(link, 'packages', 'core', 'himalayas-posting.mjs'), '--request', '-'], {
       cwd: root, input: JSON.stringify({ url: 'https://example.invalid/unsupported' }), encoding: 'utf8',
     });
     assert.equal(result.status, 2);
@@ -159,7 +159,7 @@ test('CLI reached through a linked checkout still reads stdin instead of silentl
 
 test('CLI help is input-independent and refuses unknown combined flags', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'himalayas-help-'));
-  const script = fileURLToPath(new URL('../himalayas-posting.mjs', import.meta.url));
+  const script = fileURLToPath(new URL('../packages/core/himalayas-posting.mjs', import.meta.url));
   try {
     const run = args => spawnSync(process.execPath, [script, ...args], { cwd: root, input: 'not JSON', encoding: 'utf8' });
     const long = run(['--help']);

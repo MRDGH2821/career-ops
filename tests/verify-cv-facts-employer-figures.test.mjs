@@ -1,5 +1,5 @@
 import { pass, fail } from './helpers.mjs';
-import { metricClaims } from '../verify-cv-facts.mjs';
+import { metricClaims } from '../packages/core/verify-cv-facts.mjs';
 
 console.log('\nA number about the addressed employer is not a candidate claim');
 

@@ -5,8 +5,8 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { verifyFacts } from '../verify-cv-facts.mjs';
-import { buildHtml } from '../generate-cover-letter.mjs';
+import { verifyFacts } from '../packages/core/verify-cv-facts.mjs';
+import { buildHtml } from '../packages/core/generate-cover-letter.mjs';
 
 const CV = `## Experience
 
@@ -163,7 +163,7 @@ test('the real cover CLI prints the advisory and still reaches the renderer', ()
     env.CAREER_OPS_ROOT = dir;
     const result = spawnSync(process.execPath, [
       '--import', new URL('./fixtures/cover-pdf-register.mjs', import.meta.url).href,
-      fileURLToPath(new URL('../generate-cover-letter.mjs', import.meta.url)), '--payload', payload,
+      fileURLToPath(new URL('../packages/core/generate-cover-letter.mjs', import.meta.url)), '--payload', payload,
     ], { cwd: dir, env, encoding: 'utf8', timeout: 30_000 });
     assert.equal(result.status, 0, result.stdout + result.stderr);
     assert.match(result.stderr, /CV fact check warning: cover letter/);
@@ -272,7 +272,7 @@ test('the CLI prints the not-checked note for the issue\'s repro', () => {
     writeFileSync(cover, 'At Acme Corp, I cut claim-form rendering 92%.\n');
     writeFileSync(facts, '{}');
     const result = spawnSync(process.execPath, [
-      fileURLToPath(new URL('../verify-cv-facts.mjs', import.meta.url)), cover, '--source', cv, '--config', facts,
+      fileURLToPath(new URL('../packages/core/verify-cv-facts.mjs', import.meta.url)), cover, '--source', cv, '--config', facts,
     ], { encoding: 'utf8', timeout: 30_000 });
     assert.equal(result.status, 0, result.stdout + result.stderr);
     assert.match(result.stderr, /not checked:.*no job entry in the source/s);

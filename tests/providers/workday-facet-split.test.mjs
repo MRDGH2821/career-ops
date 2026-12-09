@@ -111,7 +111,7 @@ const DSG_NESTED_FACETS = [
 ];
 
 try {
-  const workdayModule = await import(pathToFileURL(join(ROOT, 'providers/workday.mjs')).href);
+  const workdayModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/workday.mjs')).href);
   const workday = workdayModule.default;
   const { trueTotalFromFacets, chooseSplitFacet } = workdayModule;
 
@@ -279,7 +279,7 @@ try {
 // ── workday.fetch() integration ─────────────────────────────────────
 
 try {
-  const workdayModule = await import(pathToFileURL(join(ROOT, 'providers/workday.mjs')).href);
+  const workdayModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/workday.mjs')).href);
   const workday = workdayModule.default;
 
   const ENTRY = { name: 'Acme', careers_url: 'https://acme.wd1.myworkdayjobs.com/acme' };

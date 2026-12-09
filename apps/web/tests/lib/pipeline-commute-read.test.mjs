@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const repo = fileURLToPath(new URL("../../..", import.meta.url));
+const repo = fileURLToPath(new URL("../../../../packages/core", import.meta.url));
 process.env.CAREER_OPS_CODE_ROOT = repo;
 
 const { readCommuteIndex } = await import("../../src/lib/career-ops.ts");

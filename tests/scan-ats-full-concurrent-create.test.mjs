@@ -5,8 +5,8 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
-import { acquirePipelineLock } from '../pipeline-lock.mjs';
-import { writeFileAtomic } from '../tracker-utils.mjs';
+import { acquirePipelineLock } from '../packages/core/pipeline-lock.mjs';
+import { writeFileAtomic } from '../packages/core/tracker-utils.mjs';
 
 test('a first reverse sweep preserves a pipeline created by a concurrent writer', { timeout: 20_000 }, async () => {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'ats-full-create-')));
@@ -23,7 +23,7 @@ test('a first reverse sweep preserves a pipeline created by a concurrent writer'
     writeFileSync(preload, `
 import fs from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
-import provider from ${JSON.stringify(new URL('../providers/greenhouse.mjs', import.meta.url).href)};
+import provider from ${JSON.stringify(new URL('../packages/core/providers/greenhouse.mjs', import.meta.url).href)};
 provider.fetchListing = undefined;
 provider.fetch = async () => [{ title: 'Director of Engineering', company: 'Sandbox', location: 'Remote', postedAt: Date.now(), description: '', url: 'https://job-boards.greenhouse.io/sandbox-co/jobs/1234' }];
 globalThis.fetch = async () => { throw new Error('unexpected network request'); };
@@ -55,7 +55,7 @@ fs.mkdirSync = function(path, ...args) {
 syncBuiltinESMExports();
 `);
     lock = await acquirePipelineLock(pipeline);
-    child = spawn(process.execPath, ['--import', pathToFileURL(preload).href, fileURLToPath(new URL('../scan-ats-full.mjs', import.meta.url)), '--ats', 'greenhouse', '--json'], {
+    child = spawn(process.execPath, ['--import', pathToFileURL(preload).href, fileURLToPath(new URL('../packages/core/scan-ats-full.mjs', import.meta.url)), '--ats', 'greenhouse', '--json'], {
       cwd: root,
       env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: '', TEST_PIPELINE: pipeline, TEST_GATE: gate, CAREER_OPS_DNS_LOOKUPS_PER_MIN: '0' },
       stdio: ['ignore', 'pipe', 'pipe', 'ipc'],

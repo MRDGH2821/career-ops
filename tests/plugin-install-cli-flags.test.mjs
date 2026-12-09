@@ -19,7 +19,7 @@ import { describeSpawn } from './helpers/describe-spawn.mjs';
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
 function run(...args) {
-  const r = spawnSync(process.execPath, [join(ROOT, 'plugin-install.mjs'), ...args], {
+  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/plugin-install.mjs'), ...args], {
     cwd: ROOT,
     encoding: 'utf-8',
     timeout: 30_000,
@@ -69,7 +69,7 @@ test('plugin-install.mjs rejects a stray operand and names plugins.mjs', () => {
 // The regression that matters most: plugins.mjs imports this module, so the
 // CLI tail must stay behind isMainModule and never fire on import.
 test('importing plugin-install.mjs runs no CLI tail', async () => {
-  const mod = await import('../plugin-install.mjs');
+  const mod = await import('../packages/core/plugin-install.mjs');
   assert.equal(typeof mod.installFromRepo, 'function');
   assert.equal(typeof mod.scaffoldNew, 'function');
   assert.equal(typeof mod.parseRepoArg, 'function');

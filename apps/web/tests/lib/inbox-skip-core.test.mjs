@@ -32,9 +32,9 @@ register(`data:text/javascript,${encodeURIComponent(`
 `)}`, import.meta.url);
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.join(HERE, "..", "..", "..");
-const CORE_RULE = path.join(ROOT, "lib", "inbox-skip.mjs");
-const WEB_RULE = path.join(ROOT, "web", "src", "lib", "core", "inbox-skip.mjs");
+const ROOT = path.join(HERE, "..", "..", "..", "..");
+const CORE_RULE = path.join(ROOT, "packages", "core", "lib", "inbox-skip.mjs");
+const WEB_RULE = path.join(ROOT, "apps", "web", "src", "lib", "core", "inbox-skip.mjs");
 
 const web = await import(pathToFileURL(path.join(HERE, "..", "..", "src", "lib", "inbox-skip.mjs")).href);
 const webUrl = await import(pathToFileURL(path.join(HERE, "..", "..", "src", "lib", "posting-url.mjs")).href);
@@ -155,7 +155,7 @@ test("/api/inbox/skip skips, undoes and refuses as before, with the checkout's l
   const file = path.join(data, "data", "pipeline.md");
   fs.writeFileSync(file, PENDING);
 
-  await withRoots(ROOT, data, async () => {
+  await withRoots(path.join(ROOT, "packages", "core"), data, async () => {
     assert.deepEqual(await post({ url: BETA }), { status: 200, body: { ok: true, done: true, matched: 1, changed: 1 } });
     assert.equal(fs.readFileSync(file, "utf8"), SKIPPED);
     assert.deepEqual(await post({ url: BETA, done: true }), { status: 200, body: { ok: true, done: true, matched: 1, changed: 0 } });

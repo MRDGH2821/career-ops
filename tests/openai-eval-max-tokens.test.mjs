@@ -62,7 +62,7 @@ function run({ env = {}, url = base, preload = null } = {}) {
   const before = requests.length;
   const argv = [
     ...(preload ? ['--import', pathToFileURL(preload).href] : []),
-    join(ROOT, 'openai-eval.mjs'),
+    join(ROOT, 'packages/core/openai-eval.mjs'),
     '--url', url, '--model', 'test/model', '--no-save', 'Some job description text.',
   ];
   return new Promise((resolve) => {

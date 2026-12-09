@@ -6,7 +6,7 @@
 // leave the wiring reporting a clean run over a changed tracker.
 import { pass, fail, rmSync } from './helpers.mjs';
 import { CHECKOUT_GUARDED_PATHS, CHECKOUT_KEY_PREFIX, GUARDED_PATHS, MARKER_FILE, UNGUARDED_USER_PATHS, describeDrift, diffSnapshots, snapshotDataRoot } from './data-root-guard.mjs';
-import { USER_PATHS } from '../update-system.mjs';
+import { USER_PATHS } from '../packages/core/update-system.mjs';
 import { mkdirSync, mkdtempSync, realpathSync, symlinkSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';

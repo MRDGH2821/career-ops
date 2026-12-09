@@ -14,7 +14,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { urlAlreadyPresent } from '../capture-jd.mjs';
+import { urlAlreadyPresent } from '../packages/core/capture-jd.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -52,7 +52,7 @@ test('the CLI writes no second row and no second capture', () => {
   const env = { ...process.env };
   for (const key of Object.keys(env)) if (key.toUpperCase().startsWith('CAREER_OPS_')) delete env[key];
   env.CAREER_OPS_ROOT = root;
-  const r = spawnSync(process.execPath, [join(ROOT, 'capture-jd.mjs'), '--url', `${POSTING}?gh_src=abc123`,
+  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/capture-jd.mjs'), '--url', `${POSTING}?gh_src=abc123`,
     '--company', 'Acme', '--role', 'Data Engineer', '--text-file', '-', '--json'],
   { cwd: root, encoding: 'utf-8', env, input: 'Build pipelines.\n', timeout: 60_000 });
   assert.equal(r.error, undefined, describeSpawn(r));

@@ -24,7 +24,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync
 import { tmpdir } from 'os';
 import { join, dirname } from 'path';
 import { pass, fail, sealProcessGitEnv } from './helpers.mjs';
-import { gitIn, locallyModifiedSystemFiles, revertPaths } from '../update-system.mjs';
+import { gitIn, locallyModifiedSystemFiles, revertPaths } from '../packages/core/update-system.mjs';
 
 // A throwaway git repo plus a ctx that binds the seam's git runner and
 // filesystem root to it, so nothing touches the real working tree. autocrlf is

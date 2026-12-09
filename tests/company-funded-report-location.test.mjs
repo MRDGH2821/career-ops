@@ -24,7 +24,7 @@ test('a run writes its JSON and Markdown under output/ and nothing under reports
   const env = { ...process.env };
   for (const key of Object.keys(env)) if (key.toUpperCase().startsWith('CAREER_OPS_')) delete env[key];
   env.CAREER_OPS_ROOT = root;
-  const r = spawnSync(process.execPath, ['--import', OFFLINE, join(ROOT, 'company-funded.mjs'), '--sources', 'techcrunch'], { cwd: root, encoding: 'utf-8', env, timeout: 30_000 });
+  const r = spawnSync(process.execPath, ['--import', OFFLINE, join(ROOT, 'packages/core/company-funded.mjs'), '--sources', 'techcrunch'], { cwd: root, encoding: 'utf-8', env, timeout: 30_000 });
   assert.equal(r.status, 0, describeSpawn(r));
 
   const written = readdirSync(join(root, 'output')).sort();

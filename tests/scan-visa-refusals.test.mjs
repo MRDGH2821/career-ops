@@ -13,7 +13,7 @@ import { pathToFileURL } from 'url';
 console.log('\nscan.mjs — visa_filter rejects refusals that contain a positive keyword');
 
 const { buildVisaFilter, DEFAULT_VISA_NEGATIVE, DEFAULT_VISA_POSITIVE } =
-  await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+  await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
 
 const strict = buildVisaFilter({ enabled: true, require_mention: true });
 const lenient = buildVisaFilter({ enabled: true });

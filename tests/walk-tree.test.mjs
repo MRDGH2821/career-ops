@@ -38,9 +38,9 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { walkTree, listTree, isNestedCheckout } from '../lib/walk-tree.mjs';
-import { SCRATCH_PREFIX } from '../lib/scratch-dirs.mjs';
-import { collectMjsFiles } from '../lib/mjs-files.mjs';
+import { walkTree, listTree, isNestedCheckout } from '../packages/core/lib/walk-tree.mjs';
+import { SCRATCH_PREFIX } from '../packages/core/lib/scratch-dirs.mjs';
+import { collectMjsFiles } from '../packages/core/lib/mjs-files.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -514,7 +514,7 @@ export function recursiveDirWalkers(src) {
 // The two walks that stay hand-rolled, each with the reason it cannot be the
 // shared one. An entry here is a review event, not a formality.
 const EXEMPT = new Map([
-  ['plugins/_lock.mjs', [
+  ['packages/plugins/_lock.mjs', [
     'walk',
     // Hashes a third-party plugin tree for integrity. It must THROW on a
     // symlink, on an unreadable directory, and on any non-regular file —
@@ -523,7 +523,7 @@ const EXEMPT = new Map([
     // walkTree to express "fail on a fifo" would be bending a shared walker
     // around one caller's threat model.
   ]],
-  ['intake.mjs', [
+  ['packages/core/intake.mjs', [
     'claimRealDirs', 'walk',
     // Deliberately follows symlinks (a symlinked master CV is a natural setup)
     // AND dedupes by realpath in two passes, so that the key written into
@@ -531,13 +531,18 @@ const EXEMPT = new Map([
     // alias readdir happened to reach first. Two mutually-constraining passes
     // over one tree is not a walk with options; it is a different algorithm.
   ]],
+  ['apps/cli/src/workspace.mjs', [
+    'copyTree',
+    // Published standalone npm package (apps/cli) that cannot import from
+    // packages/core/lib/walk-tree.mjs; copies a workspace directory for backup.
+  ]],
 ]);
 
 test('lib/walk-tree.mjs holds the only recursive directory walker in the repo', () => {
   const offenders = [];
   for (const abs of collectMjsFiles(ROOT)) {
     const relPath = relative(ROOT, abs).split(sep).join('/');
-    if (relPath === 'lib/walk-tree.mjs') continue;          // the one that is allowed to be one
+    if (relPath === 'packages/core/lib/walk-tree.mjs') continue;          // the one that is allowed to be one
     if (relPath === 'tests/walk-tree.test.mjs') continue;   // this file describes them; it is not one
     const allowed = new Set(EXEMPT.get(relPath) ?? []);
     for (const name of recursiveDirWalkers(readFileSync(abs, 'utf-8'))) {
@@ -572,7 +577,7 @@ test('nothing outside lib/walk-tree.mjs recurses via globSync or readdirSync({re
   const offenders = [];
   for (const abs of collectMjsFiles(ROOT)) {
     const relPath = relative(ROOT, abs).split(sep).join('/');
-    if (relPath === 'lib/walk-tree.mjs' || relPath === 'tests/walk-tree.test.mjs') continue;
+    if (relPath === 'packages/core/lib/walk-tree.mjs' || relPath === 'tests/walk-tree.test.mjs') continue;
     const code = stripNonCode(readFileSync(abs, 'utf-8'));
     if (/\bglobSync\s*\(/.test(code)) offenders.push(`${relPath}: globSync`);
     if (callArgs(code, 'readdirSync').some((args) => /\brecursive\s*:\s*true\b/.test(args))) {

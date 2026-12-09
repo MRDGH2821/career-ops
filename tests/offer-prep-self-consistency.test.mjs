@@ -32,7 +32,7 @@ import { pass, fail } from './helpers.mjs';
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const MODE_PATH = process.env.OFFER_PREP_MODE_PATH
   ? resolve(process.env.OFFER_PREP_MODE_PATH)
-  : join(ROOT, 'modes', 'offer-prep.md');
+  : join(ROOT, 'packages/skills/modes', 'offer-prep.md');
 const FIXTURES = process.env.OFFER_PREP_SELF_FIXTURES
   ? resolve(process.env.OFFER_PREP_SELF_FIXTURES)
   : join(ROOT, 'tests', 'fixtures', 'offer-prep-self-consistency');

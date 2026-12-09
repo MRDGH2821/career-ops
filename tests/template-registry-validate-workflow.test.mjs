@@ -55,9 +55,10 @@ function runShapeStep({ baseHasValidator }) {
   const dir = mkdtempSync(join(tmpdir(), 'co-tpl-step-'));
   dirs.push(dir);
   mkdirSync(join(dir, 'bin'));
-  mkdirSync(join(dir, 'base'));
-  writeFileSync(join(dir, 'validate-template-registry.mjs'), '');
-  if (baseHasValidator) writeFileSync(join(dir, 'base', 'validate-template-registry.mjs'), '');
+  mkdirSync(join(dir, 'packages/core'), { recursive: true });
+  mkdirSync(join(dir, 'base/packages/core'), { recursive: true });
+  writeFileSync(join(dir, 'packages/core/validate-template-registry.mjs'), '');
+  if (baseHasValidator) writeFileSync(join(dir, 'base/packages/core/validate-template-registry.mjs'), '');
   const stub = join(dir, 'bin', 'node');
   writeFileSync(stub, '#!/bin/sh\nprintf \'%s\\n\' "$*" >> "$NODE_LOG"\n');
   chmodSync(stub, 0o755);
@@ -71,14 +72,14 @@ function runShapeStep({ baseHasValidator }) {
 
 test('runs the base validator against the PR checkout', { skip: process.platform === 'win32' && 'the step runs in bash on ubuntu-latest; this replays it under a POSIX shell' }, () => {
   assert.ok(shapeStep, 'a step runs validate-template-registry.mjs');
-  assert.deepEqual(runShapeStep({ baseHasValidator: true }), ['base/validate-template-registry.mjs --root .']);
+  assert.deepEqual(runShapeStep({ baseHasValidator: true }), ['base/packages/core/validate-template-registry.mjs --root .']);
 });
 
 test('runs the PR copy only while the base branch has no validator yet', { skip: process.platform === 'win32' && 'the step runs in bash on ubuntu-latest; this replays it under a POSIX shell' }, () => {
   // The PR that first adds the validator has no trusted copy to run. A PR cannot
   // delete the file from the base branch, so this branch is never reachable once
   // the validator has merged.
-  assert.deepEqual(runShapeStep({ baseHasValidator: false }), ['validate-template-registry.mjs --root .']);
+  assert.deepEqual(runShapeStep({ baseHasValidator: false }), ['packages/core/validate-template-registry.mjs --root .']);
 });
 
 // Replays the one-pack step against a real repository: a clone of a base
@@ -97,8 +98,8 @@ function runOnePackStep(change) {
     assert.equal(r.status, 0, r.stderr);
   };
   const base = join(dir, 'base');
-  mkdirSync(join(base, 'templates-registry'), { recursive: true });
-  writeFileSync(join(base, 'templates-registry', 'old.json'), '{}\n');
+  mkdirSync(join(base, 'packages/core/templates-registry'), { recursive: true });
+  writeFileSync(join(base, 'packages/core/templates-registry', 'old.json'), '{}\n');
   git(dir, 'init', '-q', base);
   git(base, 'add', '-A');
   git(base, 'commit', '-q', '-m', 'base');
@@ -114,18 +115,18 @@ const put = (pr, rel, body = '{}\n') => { mkdirSync(join(pr, rel, '..'), { recur
 
 test('one pack beside a nested JSON file still counts as one pack', posixOnly, () => {
   // The registry reads direct children only, so a nested file is not a second pack.
-  const r = runOnePackStep((pr) => { put(pr, 'templates-registry/new.json'); put(pr, 'templates-registry/notes/extra.json'); });
+  const r = runOnePackStep((pr) => { put(pr, 'packages/core/templates-registry/new.json'); put(pr, 'packages/core/templates-registry/notes/extra.json'); });
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });
 
 test('two packs in one PR are refused', posixOnly, () => {
-  const r = runOnePackStep((pr) => { put(pr, 'templates-registry/new.json'); put(pr, 'templates-registry/other.json'); });
+  const r = runOnePackStep((pr) => { put(pr, 'packages/core/templates-registry/new.json'); put(pr, 'packages/core/templates-registry/other.json'); });
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stdout, /exactly one/);
 });
 
 test('deleting a pack is refused', posixOnly, () => {
-  const r = runOnePackStep((pr) => { rmSync(join(pr, 'templates-registry', 'old.json')); });
+  const r = runOnePackStep((pr) => { rmSync(join(pr, 'packages/core/templates-registry', 'old.json')); });
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stdout, /not delete one/);
 });
@@ -148,7 +149,7 @@ test('pins every action to a full commit SHA', () => {
 
 // ── 2. The validator behaves as the workflow assumes ─────────────────────
 
-const VALIDATOR = join(ROOT, 'validate-template-registry.mjs');
+const VALIDATOR = join(ROOT, 'packages/core/validate-template-registry.mjs');
 function prCheckout(files = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'co-tpl-pr-'));
   dirs.push(dir);

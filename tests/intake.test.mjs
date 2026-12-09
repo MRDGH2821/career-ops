@@ -13,7 +13,7 @@ import { pass, fail, warn, run, lastRunFailure, NODE, ROOT } from './helpers.mjs
 
 console.log('\nintake.mjs — multi-source profile intake (#1723)');
 
-const intake = await import(pathToFileURL(join(ROOT, 'intake.mjs')).href);
+const intake = await import(pathToFileURL(join(ROOT, 'packages/core/intake.mjs')).href);
 
 // ── classification ──────────────────────────────────────────────────────
 {
@@ -75,13 +75,13 @@ const intake = await import(pathToFileURL(join(ROOT, 'intake.mjs')).href);
     if (intake.INTAKE_FOLDERS.includes('ai-export')) pass('ai-export/ is one of the intake folders');
     else fail(`ai-export missing from INTAKE_FOLDERS: ${JSON.stringify(intake.INTAKE_FOLDERS)}`);
 
-    run(NODE, ['intake.mjs'], { env });
+    run(NODE, ['packages/core/intake.mjs'], { env });
     if (existsSync(join(docsDir, 'ai-export'))) pass('the intake scaffold creates documents/ai-export/');
     else fail('documents/ai-export/ was not created by the scaffold');
 
     writeFileSync(join(docsDir, 'ai-export', 'assistant-2026-11.md'),
       '[1] PROJECT | Built a fictional weather dashboard\n    when: 2025-03\n    evidence: we discussed it\n    confidence: high\n');
-    const scan = JSON.parse(run(NODE, ['intake.mjs'], { env }) || 'null');
+    const scan = JSON.parse(run(NODE, ['packages/core/intake.mjs'], { env }) || 'null');
     const src = scan && scan.sources.find((s) => s.path === 'ai-export/assistant-2026-11.md');
     if (src && src.status === 'new' && src.extractor === 'direct') pass('an export saved in ai-export/ is a new source, read directly');
     else fail(`ai-export source not picked up: ${JSON.stringify(src)}`);
@@ -92,7 +92,7 @@ const intake = await import(pathToFileURL(join(ROOT, 'intake.mjs')).href);
     } else {
       fail('docs/INTAKE_AI_EXPORT.md is missing the prompt or the folder');
     }
-    const mode = readFileSync(join(ROOT, 'modes', 'intake.md'), 'utf-8');
+    const mode = readFileSync(join(ROOT, 'packages/skills/modes', 'intake.md'), 'utf-8');
     if (mode.includes('ai-export/') && /lead, not a fact/.test(mode)) pass('modes/intake.md maps an AI export as leads to confirm');
     else fail('modes/intake.md does not describe the ai-export source');
   } finally {
@@ -115,7 +115,7 @@ const intake = await import(pathToFileURL(join(ROOT, 'intake.mjs')).href);
   };
 
   try {
-    const scan1 = JSON.parse(run(NODE, ['intake.mjs'], { env }) || 'null');
+    const scan1 = JSON.parse(run(NODE, ['packages/core/intake.mjs'], { env }) || 'null');
     const md = scan1 && scan1.sources.find((s) => s.path === 'cv/master.md');
     const docx = scan1 && scan1.sources.find((s) => s.path === 'unknown.docx');
     if (md && md.status === 'new' && md.extractor === 'direct' && md.hash) {
@@ -134,9 +134,9 @@ const intake = await import(pathToFileURL(join(ROOT, 'intake.mjs')).href);
     // Asserting the state file is untouched, not just the exit code: the fix has
     // to refuse *before* writing, and an exit-code-only check would pass against
     // code that committed and then errored.
-    const refused = run(NODE, ['intake.mjs', '--commit', '--summary'], { env });
+    const refused = run(NODE, ['packages/core/intake.mjs', '--commit', '--summary'], { env });
     const refusedErr = (lastRunFailure() || {}).stderr || '';
-    const afterRefusal = JSON.parse(run(NODE, ['intake.mjs'], { env }) || 'null');
+    const afterRefusal = JSON.parse(run(NODE, ['packages/core/intake.mjs'], { env }) || 'null');
     const stillNew = afterRefusal && afterRefusal.sources.find((s) => s.path === 'cv/master.md');
     if (refused === null && refusedErr.includes('--all') && stillNew && stillNew.status === 'new') {
       pass('--commit with no confirmed paths refuses instead of blanket-committing');
@@ -144,27 +144,27 @@ const intake = await import(pathToFileURL(join(ROOT, 'intake.mjs')).href);
       fail(`--commit with only flags should refuse: exit=${JSON.stringify(refused)}, status=${stillNew && stillNew.status}, stderr=${JSON.stringify(refusedErr.slice(0, 200))}`);
     }
 
-    run(NODE, ['intake.mjs', '--commit', '--all'], { env });
-    const scan2 = JSON.parse(run(NODE, ['intake.mjs'], { env }) || 'null');
+    run(NODE, ['packages/core/intake.mjs', '--commit', '--all'], { env });
+    const scan2 = JSON.parse(run(NODE, ['packages/core/intake.mjs'], { env }) || 'null');
     const md2 = scan2 && scan2.sources.find((s) => s.path === 'cv/master.md');
     if (md2 && md2.status === 'ingested') pass('--commit makes the re-run report the source as ingested (idempotent)');
     else fail(`re-run after --commit: expected ingested, got ${JSON.stringify(md2)}`);
 
     writeFileSync(join(docsDir, 'cv', 'master.md'), '# CV\n\n- Built things\n- Shipped more\n');
-    const scan3 = JSON.parse(run(NODE, ['intake.mjs'], { env }) || 'null');
+    const scan3 = JSON.parse(run(NODE, ['packages/core/intake.mjs'], { env }) || 'null');
     const md3 = scan3 && scan3.sources.find((s) => s.path === 'cv/master.md');
     if (md3 && md3.status === 'changed') pass('edited source after commit is reported as changed');
     else fail(`edited source: expected changed, got ${JSON.stringify(md3)}`);
 
-    const text = run(NODE, ['intake.mjs', '--text', 'cv/master.md'], { env });
+    const text = run(NODE, ['packages/core/intake.mjs', '--text', 'cv/master.md'], { env });
     if (text && text.includes('Shipped more')) pass('--text prints the full extracted source text');
     else fail(`--text output wrong: ${JSON.stringify(text)}`);
 
     // Selective --commit: a declined source must stay proposable (#1843
     // review finding — blanket commit after per-item confirm would bury it).
     writeFileSync(join(docsDir, 'cv', 'declined.md'), '# Second CV\n');
-    run(NODE, ['intake.mjs', '--commit', 'cv/master.md'], { env });
-    const scan4 = JSON.parse(run(NODE, ['intake.mjs'], { env }) || 'null');
+    run(NODE, ['packages/core/intake.mjs', '--commit', 'cv/master.md'], { env });
+    const scan4 = JSON.parse(run(NODE, ['packages/core/intake.mjs'], { env }) || 'null');
     const merged = scan4 && scan4.sources.find((s) => s.path === 'cv/master.md');
     const declined = scan4 && scan4.sources.find((s) => s.path === 'cv/declined.md');
     if (merged && merged.status === 'ingested' && declined && declined.status === 'new') {
@@ -174,7 +174,7 @@ const intake = await import(pathToFileURL(join(ROOT, 'intake.mjs')).href);
     }
 
     // --text must not escape documents/ (path containment).
-    const escaped = run(NODE, ['intake.mjs', '--text', '../intake-state.json'], { env });
+    const escaped = run(NODE, ['packages/core/intake.mjs', '--text', '../intake-state.json'], { env });
     if (escaped === null) pass('--text refuses paths that resolve outside documents/');
     else fail('--text followed a path outside documents/');
 
@@ -186,7 +186,7 @@ const intake = await import(pathToFileURL(join(ROOT, 'intake.mjs')).href);
     // exits nonzero, so `run() === null` alone cannot tell a stack trace from a
     // handled error and would pass against the unfixed code.
     mkdirSync(join(docsDir, 'cv', 'notes.md'));
-    const unreadable = run(NODE, ['intake.mjs', '--text', 'cv/notes.md'], { env });
+    const unreadable = run(NODE, ['packages/core/intake.mjs', '--text', 'cv/notes.md'], { env });
     const errOut = (lastRunFailure() || {}).stderr || '';
     if (unreadable === null && errOut.includes('Could not read cv/notes.md') && !/^\s+at /m.test(errOut)) {
       pass('--text reports an unreadable/non-regular source as a handled error, not a stack trace');
@@ -194,7 +194,7 @@ const intake = await import(pathToFileURL(join(ROOT, 'intake.mjs')).href);
       fail(`--text on a directory should fail controllably, got exit=${JSON.stringify(unreadable)} stderr=${JSON.stringify(errOut.slice(0, 200))}`);
     }
 
-    const selfTest = run(NODE, ['intake.mjs', '--self-test'], { env });
+    const selfTest = run(NODE, ['packages/core/intake.mjs', '--self-test'], { env });
     if (selfTest !== null && selfTest.includes('0 failed')) pass('intake.mjs --self-test passes');
     else fail('intake.mjs --self-test failed');
   } finally {
@@ -225,33 +225,33 @@ const intake = await import(pathToFileURL(join(ROOT, 'intake.mjs')).href);
 
   try {
     // Never committed: no snapshot, and --diff says so before the full text.
-    const fresh = run(NODE, ['intake.mjs', '--diff', 'cv/master.md'], { env });
+    const fresh = run(NODE, ['packages/core/intake.mjs', '--diff', 'cv/master.md'], { env });
     if (fresh && /^intake: no snapshot to diff cv\/master\.md against \(it has never been committed\); full text follows\.\n/.test(fresh)
       && fresh.includes('Ran SQL reviews')) {
       pass('--diff on a never-committed source says so and prints the full text');
     } else fail(`--diff before any commit: ${JSON.stringify(fresh)}`);
 
     // A scan alone writes nothing; only --commit does.
-    run(NODE, ['intake.mjs'], { env });
+    run(NODE, ['packages/core/intake.mjs'], { env });
     if (!existsSync(snapDir)) pass('a scan without --commit writes no snapshot');
     else fail('scan wrote data/intake-snapshots/ without --commit');
 
-    run(NODE, ['intake.mjs', '--commit', 'cv/master.md'], { env });
+    run(NODE, ['packages/core/intake.mjs', '--commit', 'cv/master.md'], { env });
     const snap = existsSync(snapFor('cv/master.md')) ? readFileSync(snapFor('cv/master.md'), 'utf-8') : null;
     if (snap === v1) pass('--commit writes the extracted text to data/intake-snapshots/ beside the ledger');
     else fail(`snapshot after commit: ${JSON.stringify(snap)}`);
 
-    const scanJson = run(NODE, ['intake.mjs'], { env }) || '';
+    const scanJson = run(NODE, ['packages/core/intake.mjs'], { env }) || '';
     if (!scanJson.includes('"text"')) pass('the scan JSON still carries a preview, not the full text');
     else fail('scan JSON grew a full-text field');
 
-    const same = run(NODE, ['intake.mjs', '--diff', 'cv/master.md'], { env });
+    const same = run(NODE, ['packages/core/intake.mjs', '--diff', 'cv/master.md'], { env });
     if (same && /^intake: cv\/master\.md is unchanged since it was last committed/.test(same)) {
       pass('--diff on an unchanged source says there is nothing new');
     } else fail(`--diff unchanged: ${JSON.stringify(same)}`);
 
     writeFileSync(join(docsDir, 'cv', 'master.md'), v2);
-    const diff = run(NODE, ['intake.mjs', '--diff', './cv/master.md'], { env }) || '';
+    const diff = run(NODE, ['packages/core/intake.mjs', '--diff', './cv/master.md'], { env }) || '';
     const lines = diff.split('\n');
     if (
       lines[0] === '--- cv/master.md (committed ' + JSON.parse(readFileSync(stateFile, 'utf-8')).ingested['cv/master.md'].ingestedAt + ')'
@@ -267,7 +267,7 @@ const intake = await import(pathToFileURL(join(ROOT, 'intake.mjs')).href);
 
     // Re-saved with CRLF and no final newline: a new hash, but no line changed.
     writeFileSync(join(docsDir, 'cv', 'master.md'), v1.replace(/\n/g, '\r\n').replace(/\r\n$/, ''));
-    const resaved = run(NODE, ['intake.mjs', '--diff', 'cv/master.md'], { env }) || '';
+    const resaved = run(NODE, ['packages/core/intake.mjs', '--diff', 'cv/master.md'], { env }) || '';
     if (resaved === 'intake: cv/master.md differs from its snapshot only in line endings or the final newline; nothing to propose.') {
       pass('--diff names a line-ending-only change instead of printing empty diff headers');
     } else fail(`--diff after a line-ending-only change: ${JSON.stringify(resaved)}`);
@@ -275,7 +275,7 @@ const intake = await import(pathToFileURL(join(ROOT, 'intake.mjs')).href);
 
     // A snapshot that no longer hashes to the ledger is not a baseline.
     writeFileSync(snapFor('cv/master.md'), 'tampered\n');
-    const tampered = run(NODE, ['intake.mjs', '--diff', 'cv/master.md'], { env }) || '';
+    const tampered = run(NODE, ['packages/core/intake.mjs', '--diff', 'cv/master.md'], { env }) || '';
     if (/^intake: no snapshot to diff cv\/master\.md against \(the snapshot does not match the recorded fingerprint\)/.test(tampered)
       && tampered.includes('Shipped alerting')) {
       pass('--diff ignores a snapshot that does not match the ledger and prints the full text');
@@ -283,13 +283,13 @@ const intake = await import(pathToFileURL(join(ROOT, 'intake.mjs')).href);
 
     // Every user's first run after upgrading: ledger entry, no snapshot.
     rmSync(snapDir, { recursive: true, force: true });
-    const upgraded = run(NODE, ['intake.mjs', '--diff', 'cv/master.md'], { env }) || '';
+    const upgraded = run(NODE, ['packages/core/intake.mjs', '--diff', 'cv/master.md'], { env }) || '';
     if (/^intake: no snapshot to diff cv\/master\.md against \(it was committed before intake kept snapshots\); full text follows\.\n/.test(upgraded)
       && upgraded.endsWith(v2.trimEnd())) {
       pass('--diff with a ledger entry but no snapshot falls back to the full text');
     } else fail(`--diff with no snapshot: ${JSON.stringify(upgraded)}`);
 
-    const escaped = run(NODE, ['intake.mjs', '--diff', '../data/intake-state.json'], { env });
+    const escaped = run(NODE, ['packages/core/intake.mjs', '--diff', '../data/intake-state.json'], { env });
     const escErr = (lastRunFailure() || {}).stderr || '';
     if (escaped === null && escErr.includes('Path escapes documents/')) pass('--diff refuses paths that resolve outside documents/');
     else fail(`--diff followed a path outside documents/: ${JSON.stringify(escaped)}`);
@@ -299,7 +299,7 @@ const intake = await import(pathToFileURL(join(ROOT, 'intake.mjs')).href);
     const tricky = ['cv/a-b.md', 'cv/a/b.md', 'cv/Jane Doe CV.md'];
     mkdirSync(join(docsDir, 'cv', 'a'), { recursive: true });
     tricky.forEach((rel, i) => writeFileSync(join(docsDir, rel), `# Fictional source ${i}\n`));
-    run(NODE, ['intake.mjs', '--commit', ...tricky], { env });
+    run(NODE, ['packages/core/intake.mjs', '--commit', ...tricky], { env });
     const names = existsSync(snapDir) ? readdirSync(snapDir) : [];
     const contents = tricky.map((rel) => (existsSync(snapFor(rel)) ? readFileSync(snapFor(rel), 'utf-8') : null));
     if (
@@ -349,7 +349,7 @@ const intake = await import(pathToFileURL(join(ROOT, 'intake.mjs')).href);
     // tree until the path length gives out, reporting one file many times.
     symlinkSync(docsDir, join(docsDir, 'cv', 'loop'));
 
-    const scan = JSON.parse(run(NODE, ['intake.mjs'], { env }) || 'null');
+    const scan = JSON.parse(run(NODE, ['packages/core/intake.mjs'], { env }) || 'null');
     const cvHits = scan && scan.sources.filter((s) => s.path.endsWith('master.md'));
     if (cvHits && cvHits.length === 1 && cvHits[0].path === 'cv/master.md') {
       pass('symlink cycle is walked once: the source is reported a single time');
@@ -360,9 +360,9 @@ const intake = await import(pathToFileURL(join(ROOT, 'intake.mjs')).href);
     // A master CV living outside the repo, linked in — the documented setup.
     writeFileSync(join(outsideDir, 'real-cv.md'), '# Linked CV\n');
     symlinkSync(join(outsideDir, 'real-cv.md'), join(docsDir, 'cv', 'linked.md'));
-    const scan2 = JSON.parse(run(NODE, ['intake.mjs'], { env }) || 'null');
+    const scan2 = JSON.parse(run(NODE, ['packages/core/intake.mjs'], { env }) || 'null');
     const linked = scan2 && scan2.sources.find((s) => s.path === 'cv/linked.md');
-    const text = run(NODE, ['intake.mjs', '--text', 'cv/linked.md'], { env });
+    const text = run(NODE, ['packages/core/intake.mjs', '--text', 'cv/linked.md'], { env });
     if (linked && linked.hash && text && text.includes('Linked CV')) {
       pass('a source symlinked out of documents/ is still scanned and readable');
     } else {
@@ -378,7 +378,7 @@ const intake = await import(pathToFileURL(join(ROOT, 'intake.mjs')).href);
     // alone gets wrong: the real directory must win over the link, not merely
     // win consistently.
     symlinkSync(join(docsDir, 'cv'), join(docsDir, 'current'));
-    const aliased = JSON.parse(run(NODE, ['intake.mjs'], { env }) || 'null');
+    const aliased = JSON.parse(run(NODE, ['packages/core/intake.mjs'], { env }) || 'null');
     const aliasHits = aliased && aliased.sources.filter((s) => s.path.endsWith('master.md'));
     if (aliasHits && aliasHits.length === 1 && aliasHits[0].path === 'cv/master.md') {
       pass('a folder reachable by both a real path and a symlink is reported under the real one');
@@ -395,7 +395,7 @@ const intake = await import(pathToFileURL(join(ROOT, 'intake.mjs')).href);
     mkdirSync(join(docsDir, 'z'));
     writeFileSync(join(docsDir, 'z', 'deep.md'), '# Deep CV\n');
     symlinkSync(join(docsDir, 'z'), join(docsDir, 'a', 'link'));
-    const nested = JSON.parse(run(NODE, ['intake.mjs'], { env }) || 'null');
+    const nested = JSON.parse(run(NODE, ['packages/core/intake.mjs'], { env }) || 'null');
     const deepHits = nested && nested.sources.filter((s) => s.path.endsWith('deep.md'));
     if (deepHits && deepHits.length === 1 && deepHits[0].path === 'z/deep.md') {
       pass('a link nested under an earlier directory still yields to the real path');
@@ -437,7 +437,7 @@ if (process.platform !== 'win32' && process.getuid?.() !== 0) {
 
   try {
     chmodSync(locked, 0o000);
-    const scan = JSON.parse(run(NODE, ['intake.mjs'], { env }) || 'null');
+    const scan = JSON.parse(run(NODE, ['packages/core/intake.mjs'], { env }) || 'null');
     const md = scan && scan.sources.find((s) => s.path === 'cv/master.md');
     if (md && md.status === 'new') {
       pass('an unreadable directory under documents/ is skipped, the rest of the scan still reports');
@@ -455,7 +455,7 @@ if (process.platform !== 'win32' && process.getuid?.() !== 0) {
 // said "each new source", so an agent following the heading never read an
 // edited document (#1843 review follow-up).
 {
-  const modeDoc = readFileSync(join(ROOT, 'modes', 'intake.md'), 'utf-8');
+  const modeDoc = readFileSync(join(ROOT, 'packages/skills/modes', 'intake.md'), 'utf-8');
   const step2 = modeDoc.split(/\r?\n/).find((l) => l.startsWith('## Step 2'));
   if (step2 && /changed/.test(step2)) pass('modes/intake.md Step 2 tells the agent to read changed sources too');
   else fail(`Step 2 heading skips changed sources: ${JSON.stringify(step2)}`);
@@ -469,8 +469,8 @@ if (process.platform !== 'win32' && process.getuid?.() !== 0) {
 {
   const dataContractDoc = readFileSync(join(ROOT, 'DATA_CONTRACT.md'), 'utf-8');
   const gitignoreDoc = readFileSync(join(ROOT, '.gitignore'), 'utf-8');
-  const updaterSrc = readFileSync(join(ROOT, 'update-system.mjs'), 'utf-8');
-  const manifestSrc = readFileSync(join(ROOT, 'lib', 'update-manifest.mjs'), 'utf-8');
+  const updaterSrc = readFileSync(join(ROOT, 'packages/core/update-system.mjs'), 'utf-8');
+  const manifestSrc = readFileSync(join(ROOT, 'packages/core/lib', 'update-manifest.mjs'), 'utf-8');
   const agentsDoc = readFileSync(join(ROOT, 'AGENTS.md'), 'utf-8');
   if (
     dataContractDoc.includes('documents/*')
@@ -482,8 +482,8 @@ if (process.platform !== 'win32' && process.getuid?.() !== 0) {
     && gitignoreDoc.includes('!documents/README.md')
     && gitignoreDoc.includes('data/intake-state.json')
     && updaterSrc.includes("'documents/'")
-    && manifestSrc.includes("'modes/intake.md'")
-    && manifestSrc.includes("'intake.mjs'")
+    && manifestSrc.includes("'packages/skills/modes/intake.md'")
+    && manifestSrc.includes("'packages/core/intake.mjs'")
     && agentsDoc.includes('`intake`')
   ) {
     pass('intake registered in data contract, gitignore, updater manifest, and AGENTS.md routing');

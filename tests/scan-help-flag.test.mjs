@@ -29,7 +29,7 @@ const NO_PORTALS = join(tmpdir(), 'career-ops-no-such-portals.yml');
 const PORTALS_NOT_FOUND = /portals\.yml not found/i;
 
 function runScan(...args) {
-  const r = spawnSync(process.execPath, [join(ROOT, 'scan.mjs'), ...args], {
+  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/scan.mjs'), ...args], {
     cwd: ROOT,
     encoding: 'utf-8',
     timeout: 30_000,

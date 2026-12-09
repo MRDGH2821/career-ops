@@ -34,7 +34,7 @@ async function loadRunner(dataRoot) {
   delete process.env.CAREER_OPS_MODEL;
   process.env.OPENROUTER_API_KEY = 'test-key';
   try {
-    const url = `${pathToFileURL(join(ROOT, 'openrouter-runner.mjs')).href}?model-timeout`;
+    const url = `${pathToFileURL(join(ROOT, 'packages/core/openrouter-runner.mjs')).href}?model-timeout`;
     return await import(url);
   } finally {
     for (const n of names) {

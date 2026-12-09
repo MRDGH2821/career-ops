@@ -7,16 +7,17 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const skip = process.platform === "win32";
-const repo = fs.realpathSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.."));
+const repo = fs.realpathSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../.."));
 const MARKER = "# career-ops recurring scan";
 const LABEL = "io.career-ops.scheduled-scan";
 
 // Files the installer and uninstaller need, copied into a temp root so the tests never touch the real checkout.
 const COPIED = [
-  "path-resolver.mjs",
-  "web/src/lib/scheduled-runner-path.mjs",
-  "web/scripts/install-scan-schedule.sh",
-  "web/scripts/uninstall-scan-schedule.sh",
+  "package.json",
+  "packages/core/path-resolver.mjs",
+  "apps/web/src/lib/scheduled-runner-path.mjs",
+  "apps/web/scripts/install-scan-schedule.sh",
+  "apps/web/scripts/uninstall-scan-schedule.sh",
 ];
 
 const STUBS = {
@@ -53,11 +54,11 @@ function sandbox() {
     fs.copyFileSync(path.join(repo, rel), dest);
   }
   // The installer only checks that the runner exists.
-  fs.writeFileSync(path.join(root, "web", "scripts", "scheduled-jobs-runner.mjs"), "");
+  fs.writeFileSync(path.join(root, "apps", "web", "scripts", "scheduled-jobs-runner.mjs"), "");
   const dataRoot = path.join(dir, "data-root");
   fs.mkdirSync(dataRoot);
-  const installScript = path.join(root, "web/scripts/install-scan-schedule.sh");
-  const uninstallScript = path.join(root, "web/scripts/uninstall-scan-schedule.sh");
+  const installScript = path.join(root, "apps/web/scripts/install-scan-schedule.sh");
+  const uninstallScript = path.join(root, "apps/web/scripts/uninstall-scan-schedule.sh");
 
   const bin = path.join(dir, "bin");
   fs.mkdirSync(bin);
@@ -325,7 +326,7 @@ test("install pins the Homebrew opt path so a brew upgrade does not break the sc
   const result = sb.run(sb.installScript, { PATH: brew.PATH });
   assert.equal(result.status, 0, result.out);
   const [line] = sb.cronLines();
-  assert.ok(line.includes(`'${brew.optNode}' 'web/scripts/scheduled-jobs-runner.mjs'`), line);
+  assert.ok(line.includes(`'${brew.optNode}' 'apps/web/scripts/scheduled-jobs-runner.mjs'`), line);
   assert.ok(!line.includes("/Cellar/"), line);
 }));
 
@@ -334,7 +335,7 @@ test("install keeps the Cellar path when the opt link points at another version"
   const result = sb.run(sb.installScript, { PATH: brew.PATH });
   assert.equal(result.status, 0, result.out);
   const [line] = sb.cronLines();
-  assert.ok(line.includes(`'${brew.cellarNode}' 'web/scripts/scheduled-jobs-runner.mjs'`), line);
+  assert.ok(line.includes(`'${brew.cellarNode}' 'apps/web/scripts/scheduled-jobs-runner.mjs'`), line);
 }));
 
 test("install keeps the Cellar path when there is no opt link", { skip }, () => withSandbox((sb) => {
@@ -342,5 +343,5 @@ test("install keeps the Cellar path when there is no opt link", { skip }, () => 
   const result = sb.run(sb.installScript, { PATH: brew.PATH });
   assert.equal(result.status, 0, result.out);
   const [line] = sb.cronLines();
-  assert.ok(line.includes(`'${brew.cellarNode}' 'web/scripts/scheduled-jobs-runner.mjs'`), line);
+  assert.ok(line.includes(`'${brew.cellarNode}' 'apps/web/scripts/scheduled-jobs-runner.mjs'`), line);
 }));

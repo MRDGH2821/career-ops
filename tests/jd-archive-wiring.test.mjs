@@ -19,7 +19,7 @@
 
 import { pass, fail, ROOT } from './helpers.mjs';
 import { FROZEN_EVALUATION_MODES, discoverEvaluationModes, readModeText } from './evaluation-mode-parity-helpers.mjs';
-import { hasEmbeddedJdArchive } from '../check-jd-archive.mjs';
+import { hasEmbeddedJdArchive } from '../packages/core/check-jd-archive.mjs';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
@@ -30,18 +30,18 @@ function readFile(path) {
 console.log('\nJD-archive validator wiring + read-only boundary (#2789)');
 
 try {
-  const jdArchiveSrc = readFile('check-jd-archive.mjs');
+  const jdArchiveSrc = readFile('packages/core/check-jd-archive.mjs');
 
-  const manifestSrc = readFile('lib/update-manifest.mjs');
+  const manifestSrc = readFile('packages/core/lib/update-manifest.mjs');
   const jdArchiveSysBlock = (manifestSrc.match(/SYSTEM_PATHS\s*=\s*\[([\s\S]*?)\]/) || [, ''])[1];
-  if (jdArchiveSysBlock.includes("'check-jd-archive.mjs'")) {
+  if (jdArchiveSysBlock.includes("'packages/core/check-jd-archive.mjs'")) {
     pass('check-jd-archive.mjs is in SYSTEM_PATHS (lib/update-manifest.mjs: shipped + updatable)');
   } else {
     fail('check-jd-archive.mjs is NOT in SYSTEM_PATHS — updates would never deliver it');
   }
 
   const pkg = JSON.parse(readFile('package.json'));
-  if (pkg.scripts && pkg.scripts['jd-archive'] === 'node check-jd-archive.mjs') {
+  if (pkg.scripts && pkg.scripts['jd-archive'] === 'node packages/core/check-jd-archive.mjs') {
     pass('package.json exposes npm run jd-archive');
   } else {
     fail('package.json missing the jd-archive script entry');
@@ -55,7 +55,7 @@ try {
   }
 
   // The Main Files table moved from AGENTS.md to modes/_files.md (#6693).
-  const filesDoc = readFile('modes/_files.md');
+  const filesDoc = readFile('packages/skills/modes/_files.md');
   if (filesDoc.includes('`check-jd-archive.mjs`')) {
     pass('modes/_files.md Main Files table lists check-jd-archive.mjs');
   } else {
@@ -68,7 +68,7 @@ try {
     fail('AGENTS.md does not state the JD-archive section as required');
   }
 
-  const ofertaDoc = readFile('modes/oferta.md');
+  const ofertaDoc = readFile('packages/skills/modes/oferta.md');
   if (ofertaDoc.includes('## Job Description (archived verbatim)')) {
     pass('modes/oferta.md report template carries a Job Description (archived verbatim) section');
   } else {
@@ -113,7 +113,7 @@ try {
     fail(`check-jd-archive.mjs credits an unfilled template placeholder as an archive: ${unrejectedPlaceholders.join('; ')}`);
   }
 
-  const pdfDoc = readFile('modes/pdf.md');
+  const pdfDoc = readFile('packages/skills/modes/pdf.md');
   if (!/write the JD to a scratch file[\s\S]{0,20}if it isn't already one/.test(pdfDoc)) {
     pass('modes/pdf.md no longer phrases JD archival as conditional ("if it isn\'t already one")');
   } else {

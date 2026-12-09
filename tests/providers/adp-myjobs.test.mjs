@@ -8,7 +8,7 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — adp-myjobs (ADP Recruiting Management myjobs)');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/adp-myjobs.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/adp-myjobs.mjs')).href);
   const adp = mod.default;
   const { parseListPage, extractLocation, buildPostingUrl, resolveSite } = mod;
 

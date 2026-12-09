@@ -12,7 +12,7 @@ import { mkdtempSync, writeFileSync, readFileSync, mkdirSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { execFileSync } from 'child_process';
-import { canonicalizeTrackerPath } from '../path-resolver.mjs';
+import { canonicalizeTrackerPath } from '../packages/core/path-resolver.mjs';
 
 console.log('\nCLI tracker path resolution — CAREER_OPS_TRACKER & CAREER_OPS_DATA_DIR support');
 
@@ -32,7 +32,7 @@ function evalModule(script, envOverrides = {}) {
     }
   }
   const out = execFileSync(NODE, ['--input-type=module', '-e', script], {
-    cwd: ROOT,
+    cwd: join(ROOT, 'packages/core'),
     encoding: 'utf-8',
     env: cleanEnv,
   });
@@ -147,7 +147,7 @@ try {
       '--tracker-only',
       '--csv', connectionsCsv,
     ], {
-      cwd: ROOT,
+      cwd: join(ROOT, 'packages/core'),
       encoding: 'utf-8',
       env: { ...process.env, CAREER_OPS_TRACKER: customTracker },
     });
@@ -241,7 +241,7 @@ try {
       '--file', activeInterviews,
       '--today', '2026-07-01',
     ], {
-      cwd: ROOT,
+      cwd: join(ROOT, 'packages/core'),
       encoding: 'utf-8',
       env: { ...process.env, CAREER_OPS_TRACKER: customTracker },
     });

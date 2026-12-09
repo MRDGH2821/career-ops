@@ -78,7 +78,7 @@ const runScan = (dir, env) => {
   // The sandbox IS the lane's data root. scan's defaults are anchored to
   // CAREER_OPS_ROOT (no longer to the child's cwd), so "default behavior"
   // here means: root pinned to the fixture, no per-file overrides.
-  return execFileSync(NODE, [join(ROOT, 'scan.mjs')], {
+  return execFileSync(NODE, [join(ROOT, 'packages/core/scan.mjs')], {
     cwd: dir,
     env: { ...childEnv, CAREER_OPS_ROOT: dir, ...env },
     encoding: 'utf-8',
@@ -261,7 +261,7 @@ function entries(pipelinePath) {
 {
   const dir = mkdtempSync(join(tmpdir(), 'scan-outpaths-import-'));
   try {
-    const scanUrl = pathToFileURL(join(ROOT, 'scan.mjs')).href;
+    const scanUrl = pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href;
     // The two overrides are cleared so an ambient value in the developer's own
     // shell cannot redirect scan-history/pipeline out of the directory watched.
     const env = { ...process.env, CAREER_OPS_ROOT: dir };

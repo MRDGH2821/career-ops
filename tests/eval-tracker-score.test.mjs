@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeEvaluationText, readGlobalScore } from '../lib/eval-evidence.mjs';
+import { normalizeEvaluationText, readGlobalScore } from '../packages/core/lib/eval-evidence.mjs';
 
 const JD = 'Northwind Labs is hiring a program manager. Salary: $140,000.';
 

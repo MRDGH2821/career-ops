@@ -63,7 +63,7 @@ try {
     delete env.CAREER_OPS_JDS;
     delete env.CAREER_OPS_PORTALS;
     try {
-      const out = execFileSync(NODE, [join(ROOT, "verify-pipeline.mjs")], {
+      const out = execFileSync(NODE, [join(ROOT, "packages/core/verify-pipeline.mjs")], {
         cwd: ROOT,
         env,
         encoding: "utf-8",

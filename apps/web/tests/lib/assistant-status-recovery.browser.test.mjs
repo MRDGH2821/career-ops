@@ -21,7 +21,7 @@ test("status confirmations recover from busy writes without replaying ambiguous 
   await mkdir(path.dirname(tracker));
   await writeFile(tracker, `# Fictional tracker\n\n| # | Date | Company | Role | Score | Status | PDF | Report | Notes |\n|---|------|---------|------|-------|--------|-----|--------|-------|\n${[11, 12, 13, 14].map(n => `| ${n} | 2026-01-01 | Fixture${n} | Engineer | 4.0/5 | Evaluated | ❌ | — | synthetic |`).join("\n")}\n`);
   async function commit(n) {
-    const { stdout } = await promisify(execFile)(process.execPath, [fileURLToPath(new URL("../../../set-status.mjs", import.meta.url)), "--row", n, "Rejected", "--source", "web", "--json"], {
+    const { stdout } = await promisify(execFile)(process.execPath, [fileURLToPath(new URL("../../../../packages/core/set-status.mjs", import.meta.url)), "--row", n, "Rejected", "--source", "web", "--json"], {
       env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: "", CAREER_OPS_TRACKER: tracker, CAREER_OPS_TRACKER_LOCK: path.join(root, "career-ops-merge-tracker-test.lock") }, timeout: 30_000,
     });
     return JSON.parse(stdout);

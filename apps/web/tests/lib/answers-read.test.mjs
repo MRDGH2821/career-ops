@@ -22,7 +22,7 @@ import assert from "node:assert/strict";
 import {
   formatApplicationAnswersSection,
   parseApplicationAnswersSection,
-} from "../../../application-answers.mjs";
+} from "../../../../packages/core/application-answers.mjs";
 import { readAnswersSection, ANSWERS_SECTION_HEADING } from "../../src/lib/apply/answers-read.mjs";
 import { mayReplaceSection } from "../../src/lib/apply/answers-snapshot.mjs";
 

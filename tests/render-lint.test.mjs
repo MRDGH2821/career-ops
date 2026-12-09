@@ -9,7 +9,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { renderLint, atsLint } from '../cv-templates.mjs';
+import { renderLint, atsLint } from '../packages/core/cv-templates.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 const dir = mkdtempSync(join(tmpdir(), 'render-lint-'));
@@ -679,7 +679,7 @@ function lintCli(userCv) {
       mkdirSync(join(root, 'data', 'templates'), { recursive: true });
       writeFileSync(join(root, 'data', 'templates', 'cv-template.standard.html'), userCv);
     }
-    const out = execFileSync(process.execPath, ['cv-templates.mjs', 'lint', 'cv', 'standard', '--render'], {
+    const out = execFileSync(process.execPath, ['packages/core/cv-templates.mjs', 'lint', 'cv', 'standard', '--render'], {
       cwd: ROOT, encoding: 'utf-8', env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: '' },
     });
     return JSON.parse(out);
@@ -701,7 +701,7 @@ test('lint --render runs the render check and exits 0 on findings', () => {
 // template the developer added, so a local install could fail this test.
 function trackedTemplates() {
   try {
-    return execFileSync('git', ['ls-files', '-z', 'templates'], { cwd: ROOT, encoding: 'utf-8' })
+    return execFileSync('git', ['ls-files', '-z', 'packages/core/templates'], { cwd: ROOT, encoding: 'utf-8' })
       .split('\0').filter((f) => f.endsWith('.html')).map((f) => join(ROOT, f));
   } catch {
     return null;

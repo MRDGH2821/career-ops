@@ -7,13 +7,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hasEmbeddedJdArchive } from '../check-jd-archive.mjs';
+import { hasEmbeddedJdArchive } from '../packages/core/check-jd-archive.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const report = (section) => `# Evaluation: Acme -- Engineer\n\n## Job Description (archived verbatim)\n\n${section}\n\n---\n\n## Machine Summary\n`;
 
 test('the template really carries the placeholder this rejects', () => {
-  const prompt = readFileSync(join(ROOT, 'batch', 'batch-prompt.md'), 'utf8');
+  const prompt = readFileSync(join(ROOT, 'packages/core/batch', 'batch-prompt.md'), 'utf8');
   assert.ok(prompt.includes('{the JD text from {{JD_FILE}} pasted here verbatim}'));
 });
 

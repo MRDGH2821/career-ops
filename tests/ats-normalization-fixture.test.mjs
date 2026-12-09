@@ -12,9 +12,9 @@ import { pathToFileURL } from 'url';
 console.log('\nATS normalization fixture — examples/ats-normalization-test.md');
 
 try {
-  const { normalizeTextForATS } = await import(pathToFileURL(join(ROOT, 'generate-pdf.mjs')).href);
+  const { normalizeTextForATS } = await import(pathToFileURL(join(ROOT, 'packages/core/generate-pdf.mjs')).href);
   const fixture = readFileSync(join(ROOT, 'examples/ats-normalization-test.md'), 'utf8');
-  const source = readFileSync(join(ROOT, 'generate-pdf.mjs'), 'utf8');
+  const source = readFileSync(join(ROOT, 'packages/core/generate-pdf.mjs'), 'utf8');
 
   // Table rows under "What the normalizer converts". A `\|` in a cell is a
   // literal pipe, escaped for the markdown table.

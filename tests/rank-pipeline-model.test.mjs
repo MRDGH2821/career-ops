@@ -22,7 +22,7 @@ for (const [cli, command] of [['codex', 'exec'], ['opencode', 'run'], ['claude',
         CAREER_OPS_ROOT: root,
         RANK_ARGS: join(root, 'args.json'),
       });
-      const rank = (args) => execFileSync(process.execPath, [join(ROOT, 'rank-pipeline.mjs'), '--cli', cli, ...args], { env });
+      const rank = (args) => execFileSync(process.execPath, [join(ROOT, 'packages/core/rank-pipeline.mjs'), '--cli', cli, ...args], { env });
       rank(['--model', 'fixture/provider-model']);
       const args = JSON.parse(readFileSync(env.RANK_ARGS, 'utf8'));
       assert.equal(args[0], command);

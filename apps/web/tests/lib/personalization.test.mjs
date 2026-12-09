@@ -11,13 +11,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { atomicWriteWithBackup } from "../../src/lib/core/safe-write.ts";
 import { coercePersonalization, renderSection, SECTIONS } from "../../src/lib/personalization.mjs";
-import * as core from "../../../lib/personalization.mjs";
+import * as core from "../../../../packages/core/lib/personalization.mjs";
 const { scanHeadings, sectionState } = core;
 import { mergeSections, readPersonalizationState, savePersonalization, templatePath, UnsureProfileParseError } from "../../src/lib/personalization-file.mjs";
 
 // The REAL shipped template, not a synthetic one: if its headings change, this
 // fails here rather than silently leaving a section unaddressable.
-const TEMPLATE = readFileSync(new URL("../../../modes/_profile.template.md", import.meta.url), "utf8");
+const TEMPLATE = readFileSync(new URL("../../../../packages/skills/modes/_profile.template.md", import.meta.url), "utf8");
 
 test("web SECTIONS deep-equals core SECTIONS", () => {
   assert.deepEqual(SECTIONS, core.SECTIONS);

@@ -25,17 +25,17 @@ const expectedLocalizedModes = [
   'ko', 'nb', 'nl', 'pl', 'pt', 'ru', 'sg', 'tr', 'ua', 'vi', 'zh-TW', 'zh',
 ];
 
-const modeDirs = readdirSync(join(ROOT, 'modes'), { withFileTypes: true })
+const modeDirs = readdirSync(join(ROOT, 'packages/skills/modes'), { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name);
-const shippedLocalizedModes = modeDirs.filter((mode) => existsSync(join(ROOT, 'modes', mode, '_shared.md')));
+const shippedLocalizedModes = modeDirs.filter((mode) => existsSync(join(ROOT, 'packages/skills/modes', mode, '_shared.md')));
 const missingLocalizedModes = expectedLocalizedModes.filter((mode) => !modeDirs.includes(mode));
 const gradedModes = [...new Set([...expectedLocalizedModes, ...shippedLocalizedModes])].sort();
 const missingFiles = [];
 const missingRules = [];
 
 for (const mode of gradedModes) {
-  const file = join(ROOT, 'modes', mode, '_shared.md');
+  const file = join(ROOT, 'packages/skills/modes', mode, '_shared.md');
   let source;
   try {
     source = readFileSync(file, 'utf8');
@@ -77,14 +77,14 @@ if (missingRules.length === 0) {
 // are, and most localized tables list three of the eight. The names come from
 // the English table, so a source added there must reach every locale's rule.
 // File names stay in English in every translation, so this survives one.
-const englishShared = readFileSync(join(ROOT, 'modes', '_shared.md'), 'utf8').replace(/\r\n/g, '\n');
+const englishShared = readFileSync(join(ROOT, 'packages/skills/modes', '_shared.md'), 'utf8').replace(/\r\n/g, '\n');
 const sourcesTable = englishShared.match(/## Sources of Truth \(EXCLUSIVE\)\n[\s\S]*?\n(\| File \|[\s\S]*?)\n\n/)?.[1] ?? '';
 const sourceNames = sourcesTable.split('\n').slice(2).map((row) => row.split('|')[1]?.trim()).filter(Boolean);
 const unnamedSources = [];
 for (const mode of gradedModes) {
   let lines;
   try {
-    lines = readFileSync(join(ROOT, 'modes', mode, '_shared.md'), 'utf8').split(/\r?\n/);
+    lines = readFileSync(join(ROOT, 'packages/skills/modes', mode, '_shared.md'), 'utf8').split(/\r?\n/);
   } catch {
     continue;
   }

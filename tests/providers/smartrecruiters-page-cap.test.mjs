@@ -14,9 +14,9 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — smartrecruiters page cap');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/smartrecruiters.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/smartrecruiters.mjs')).href);
   const sr = mod.default;
-  const { boardTruncation } = await import(pathToFileURL(join(ROOT, 'lib/board-truncation.mjs')).href);
+  const { boardTruncation } = await import(pathToFileURL(join(ROOT, 'packages/core/lib/board-truncation.mjs')).href);
 
   /** A board of `total` postings, served 100 a page as the API pages it. */
   function board(total, { reportTotal = true, maxPages } = {}) {

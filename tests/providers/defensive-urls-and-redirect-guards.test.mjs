@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import hecklerkoch, { resolveListUrl as hkResolveListUrl } from '../../providers/hecklerkoch.mjs';
-import rheinmetall, { resolveListUrl as rhmResolveListUrl } from '../../providers/rheinmetall.mjs';
-import dover, { resolveBoard as doverResolveBoard } from '../../providers/dover.mjs';
-import pracecz, { extractResults as praceczExtractResults, normalizeItem as praceczNormalizeItem } from '../../providers/pracecz.mjs';
+import hecklerkoch, { resolveListUrl as hkResolveListUrl } from '../../packages/core/providers/hecklerkoch.mjs';
+import rheinmetall, { resolveListUrl as rhmResolveListUrl } from '../../packages/core/providers/rheinmetall.mjs';
+import dover, { resolveBoard as doverResolveBoard } from '../../packages/core/providers/dover.mjs';
+import pracecz, { extractResults as praceczExtractResults, normalizeItem as praceczNormalizeItem } from '../../packages/core/providers/pracecz.mjs';
 
 const BOARD_UUID = '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
 

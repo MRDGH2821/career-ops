@@ -29,14 +29,14 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
-import { splitStoryBlocks, isValidStory, parseStories, getField, STORY_FIELDS } from '../lib/story-bank.mjs';
-import { parseStories as matchStarParseStories } from '../match-star.mjs';
-import { parseStoryBlocks, classifyStoryBank, malformedEntries } from '../story-provenance-check.mjs';
-import { analyze } from '../negotiation-roi.mjs';
+import { splitStoryBlocks, isValidStory, parseStories, getField, STORY_FIELDS } from '../packages/core/lib/story-bank.mjs';
+import { parseStories as matchStarParseStories } from '../packages/core/match-star.mjs';
+import { parseStoryBlocks, classifyStoryBank, malformedEntries } from '../packages/core/story-provenance-check.mjs';
+import { analyze } from '../packages/core/negotiation-roi.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const TEMPLATE = readFileSync(join(ROOT, 'templates', 'story-bank.template.md'), 'utf-8');
+const TEMPLATE = readFileSync(join(ROOT, 'packages/core/templates', 'story-bank.template.md'), 'utf-8');
 
 // ── Fixtures ──────────────────────────────────────────────────────────
 
@@ -345,7 +345,7 @@ test('npm run star names unreadable table rows instead of "no stories"', () => {
     writeFileSync(join(dir, 'interview-prep', 'story-bank.md'), FIXTURES['table rows only']);
     // match-star reads the bank from the data root, not the cwd (#3985), so
     // point the data root at the fixture rather than relying on where it runs.
-    const r = spawnSync(process.execPath, [join(ROOT, 'match-star.mjs'), '--list'], {
+    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/match-star.mjs'), '--list'], {
       cwd: dir,
       encoding: 'utf-8',
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '' },
@@ -360,7 +360,12 @@ test('npm run star names unreadable table rows instead of "no stories"', () => {
 
 // ── 4. The English modes teach the contract ───────────────────────────
 
-const read = (p) => readFileSync(join(ROOT, p), 'utf-8');
+const read = (p) => {
+  const target = p.startsWith('modes/') ? join(ROOT, 'packages/skills', p)
+    : (p.startsWith('batch/') || p.startsWith('templates/') || p.startsWith('lib/')) ? join(ROOT, 'packages/core', p)
+    : join(ROOT, p);
+  return readFileSync(target, 'utf-8');
+};
 
 for (const file of ['modes/oferta.md', 'modes/interview-prep.md', 'modes/interview/debrief.md']) {
   test(`${file} points story appends at the template`, () => {
@@ -369,9 +374,9 @@ for (const file of ['modes/oferta.md', 'modes/interview-prep.md', 'modes/intervi
 }
 
 test('oferta.md no longer appends only "if the file exists"', () => {
-  assert.doesNotMatch(read('modes/oferta.md'), /If `interview-prep\/story-bank\.md` exists/);
+  assert.doesNotMatch(read('packages/skills/modes/oferta.md'), /If `interview-prep\/story-bank\.md` exists/);
 });
 
 test('batch workers are told never to write story-bank.md', () => {
-  assert.match(read('batch/batch-prompt.md'), /Never write to `interview-prep\/story-bank\.md`/);
+  assert.match(read('packages/core/batch/batch-prompt.md'), /Never write to `interview-prep\/story-bank\.md`/);
 });

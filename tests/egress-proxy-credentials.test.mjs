@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import net from 'node:net';
-import { startEgressProxy } from '../lib/egress-proxy.mjs';
+import { startEgressProxy } from '../packages/core/lib/egress-proxy.mjs';
 
 const basic = (user, pass) => `Basic ${Buffer.from(`${user}:${pass}`).toString('base64')}`;
 

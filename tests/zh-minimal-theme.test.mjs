@@ -7,10 +7,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { toolRequired } from './required-tools.mjs';
-import { injectThemeStyle, readStyleTokens } from '../theme-style.mjs';
+import { injectThemeStyle, readStyleTokens } from '../packages/core/theme-style.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const TEMPLATE = join(ROOT, 'templates', 'cv-template.zh-minimal.html');
+const TEMPLATE = join(ROOT, 'packages/core/templates', 'cv-template.zh-minimal.html');
 const FONT_SURFACES = [
   'body', '.header h1', '.contact-row', '.section-title', '.competency-tag',
   '.job-company', '.job li', '.project-title', '.edu-org', '.skill-category',
@@ -40,7 +40,7 @@ test('Chinese Minimal applies profile typography and colors without changing its
       awards: [{ title: 'Example Award', org: 'Example Foundation', year: '2024' }],
       skills: [{ category: 'Engineering', items: ['TypeScript'] }],
     }));
-    execFileSync(process.execPath, ['build-cv-html.mjs', input, output, TEMPLATE], { cwd: ROOT });
+    execFileSync(process.execPath, ['packages/core/build-cv-html.mjs', input, output, TEMPLATE], { cwd: ROOT });
     const html = readFileSync(output, 'utf8');
     writeFileSync(profile, 'style:\n  font_family: "Georgia, serif"\n  font_size: "10pt"\n  accent_color: "#2563eb"\n  secondary_color: "#111827"\n');
     const tokens = readStyleTokens(profile);

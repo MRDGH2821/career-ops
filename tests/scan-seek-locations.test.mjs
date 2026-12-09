@@ -7,8 +7,8 @@
 
 import test from 'node:test';
 import assert from 'node:assert';
-import { buildLocationFilter } from '../scan.mjs';
-import { parseSeekPage, formatSeekLocation, buildSeekUrl, SEEK_SITES } from '../scan-seek.mjs';
+import { buildLocationFilter } from '../packages/core/scan.mjs';
+import { parseSeekPage, formatSeekLocation, buildSeekUrl, SEEK_SITES } from '../packages/core/scan-seek.mjs';
 
 const SEEK_HTML_LOCATIONS = `<html><script>window.SEEK_REDUX_DATA = ${JSON.stringify({
   results: { results: { jobs: [

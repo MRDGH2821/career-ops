@@ -41,7 +41,7 @@ const INBOX = ['# Agent Inbox', '', '- [ ] 2026-01-01 — first', '- [ ] 2026-01
 
 test('agent-inbox add keeps a CRLF inbox CRLF', () => {
   withRoot({ 'data/agent-inbox.md': INBOX }, (dir) => {
-    run(dir, 'agent-inbox.mjs', ['add', 'third']);
+    run(dir, 'packages/core/agent-inbox.mjs', ['add', 'third']);
     const out = readFileSync(join(dir, 'data/agent-inbox.md'), 'utf-8');
     assert.match(out, /third\r\n$/);
     assert.ok(noBareLf(out), 'every line must still end in CRLF');
@@ -50,7 +50,7 @@ test('agent-inbox add keeps a CRLF inbox CRLF', () => {
 
 test('agent-inbox resolve puts the result before the CR and keeps CRLF', () => {
   withRoot({ 'data/agent-inbox.md': INBOX }, (dir) => {
-    run(dir, 'agent-inbox.mjs', ['resolve', '1', '--result', 'done it']);
+    run(dir, 'packages/core/agent-inbox.mjs', ['resolve', '1', '--result', 'done it']);
     const out = readFileSync(join(dir, 'data/agent-inbox.md'), 'utf-8');
     assert.match(out, /- \[x\] 2026-01-01 — first → result: done it\r\n/);
     assert.ok(noBareLf(out));
@@ -59,14 +59,14 @@ test('agent-inbox resolve puts the result before the CR and keeps CRLF', () => {
 
 test('agent-inbox add leaves an LF inbox LF', () => {
   withRoot({ 'data/agent-inbox.md': INBOX.replace(/\r\n/g, '\n') }, (dir) => {
-    run(dir, 'agent-inbox.mjs', ['add', 'third']);
+    run(dir, 'packages/core/agent-inbox.mjs', ['add', 'third']);
     assert.ok(!readFileSync(join(dir, 'data/agent-inbox.md'), 'utf-8').includes('\r'));
   });
 });
 
 test('assessment-log add keeps a CRLF log CRLF', () => {
   withRoot({ 'data/assessments.tsv': '2026-07-01\tFakeCo\t-\teSkill\tExcel\t70\t90\t\r\n' }, (dir) => {
-    run(dir, 'assessment-log.mjs', ['add', '--company', 'ExampleCorp', '--platform', 'portal', '--subject', 'Demo']);
+    run(dir, 'packages/core/assessment-log.mjs', ['add', '--company', 'ExampleCorp', '--platform', 'portal', '--subject', 'Demo']);
     const out = readFileSync(join(dir, 'data/assessments.tsv'), 'utf-8');
     assert.match(out, /ExampleCorp/);
     assert.ok(noBareLf(out), 'every row must still end in CRLF');
@@ -88,8 +88,8 @@ test('learn adds an accepted rule to a CRLF rule file as CRLF', () => {
       change: { op: 'add', text: 'Write the PDF summary in first person.' },
       evidence: { source: 'user-message', quote: 'please stop writing my summary in third person' },
     }] }));
-    const checked = JSON.parse(run(dir, 'learn.mjs', ['check', candidates]).stdout);
-    run(dir, 'learn.mjs', ['apply', checked.pending, '--accept', '1', '--reply', 'accept 1']);
+    const checked = JSON.parse(run(dir, 'packages/core/learn.mjs', ['check', candidates]).stdout);
+    run(dir, 'packages/core/learn.mjs', ['apply', checked.pending, '--accept', '1', '--reply', 'accept 1']);
     const out = readFileSync(join(dir, 'modes/_custom.md'), 'utf-8');
     assert.match(out, /first person\./);
     assert.ok(noBareLf(out), 'every line must still end in CRLF');

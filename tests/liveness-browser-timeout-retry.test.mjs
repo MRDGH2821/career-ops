@@ -13,7 +13,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gotoWithTimeoutRetry } from '../liveness-browser.mjs';
+import { gotoWithTimeoutRetry } from '../packages/core/liveness-browser.mjs';
 
 const timeoutError = () => Object.assign(new Error('page.goto: Timeout 15000ms exceeded.'), { name: 'TimeoutError' });
 

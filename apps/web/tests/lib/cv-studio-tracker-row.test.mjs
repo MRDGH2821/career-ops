@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import "../helpers/web-ts-alias-loader.mjs";
 
 const { loadStudio } = await import("../../src/lib/cv-studio/server.ts");
-const CODE_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
+const CODE_ROOT = fileURLToPath(new URL("../../../../packages/core", import.meta.url));
 
 const cv = (company) => `<html><body><div class="section">
     <div class="section-title">Work Experience</div>

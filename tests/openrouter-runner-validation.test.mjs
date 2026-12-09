@@ -17,7 +17,7 @@ const {
   isDailyQuotaExhausted,
   QuotaExhaustedError,
   getModelTimeoutMs,
-} = await import(pathToFileURL(join(ROOT, 'openrouter-runner.mjs')).href);
+} = await import(pathToFileURL(join(ROOT, 'packages/core/openrouter-runner.mjs')).href);
 
 const VALID_EVALUATION = `
 **URL:** https://example.com/job/123
@@ -305,7 +305,7 @@ test('callOpenRouter immediately halts when free-models-per-day quota is hit', a
       };
     };
 
-    const runnerUrl = `${pathToFileURL(join(ROOT, 'openrouter-runner.mjs')).href}?test=quota-halt`;
+    const runnerUrl = `${pathToFileURL(join(ROOT, 'packages/core/openrouter-runner.mjs')).href}?test=quota-halt`;
     const runner = await import(runnerUrl);
 
     await assert.rejects(
@@ -370,7 +370,7 @@ test('callOpenRouter does not disk-blacklist models on timeout', async () => {
       });
     };
 
-    const runnerUrl = `${pathToFileURL(join(ROOT, 'openrouter-runner.mjs')).href}?test=timeout-noblacklist`;
+    const runnerUrl = `${pathToFileURL(join(ROOT, 'packages/core/openrouter-runner.mjs')).href}?test=timeout-noblacklist`;
     const runner = await import(runnerUrl);
 
     await assert.rejects(
@@ -471,7 +471,7 @@ test('cmdPipeline with { one: true } processes exactly one job without running s
       throw new Error(`Unexpected URL in mock fetch: ${u}`);
     };
 
-    const runnerUrl = `${pathToFileURL(join(ROOT, 'openrouter-runner.mjs')).href}?test=pipeline-one`;
+    const runnerUrl = `${pathToFileURL(join(ROOT, 'packages/core/openrouter-runner.mjs')).href}?test=pipeline-one`;
     const runner = await import(runnerUrl);
 
     const dummyCtx = {
@@ -579,7 +579,7 @@ test('getModelTimeoutMs rejects values above the setTimeout limit (2147483647ms)
 });
 
 test('unreadableJobPage flags 404, bot challenge, and unreadable verdicts', async () => {
-  const runnerUrl = `${pathToFileURL(join(ROOT, 'openrouter-runner.mjs')).href}?test=unreadable-check`;
+  const runnerUrl = `${pathToFileURL(join(ROOT, 'packages/core/openrouter-runner.mjs')).href}?test=unreadable-check`;
   const runner = await import(runnerUrl);
   assert.equal(runner.unreadableJobPage({ status: 404 }), 'HTTP 404');
   assert.equal(runner.unreadableJobPage({ status: 500 }), 'HTTP 500');

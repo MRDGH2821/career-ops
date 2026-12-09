@@ -7,7 +7,7 @@ import { pass, fail, ROOT } from './helpers.mjs';
 
 console.log('\nset-status.mjs — tracker lock transaction scope');
 
-const source = readFileSync(join(ROOT, 'set-status.mjs'), 'utf-8');
+const source = readFileSync(join(ROOT, 'packages/core/set-status.mjs'), 'utf-8');
 const lockAt = source.indexOf('await acquireTrackerLockForCli(');
 const replaceAt = source.indexOf('writeFileAtomic(APPS_FILE');
 const readAt = source.indexOf('readFileSync(APPS_FILE', lockAt);

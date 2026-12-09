@@ -7,9 +7,9 @@
  * are shared with audit-portals.mjs through lib/small-board.mjs. No network.
  */
 
-import { flagSmallBoards, renderPortalEntry, insertIntoTrackedCompanies } from '../discover-ats.mjs';
-import { DEFAULT_SMALL_THRESHOLD as AUDIT_THRESHOLD, classifyBoard } from '../audit-portals.mjs';
-import { DEFAULT_SMALL_THRESHOLD, isSmallBoard, smallBoardDetail } from '../lib/small-board.mjs';
+import { flagSmallBoards, renderPortalEntry, insertIntoTrackedCompanies } from '../packages/core/discover-ats.mjs';
+import { DEFAULT_SMALL_THRESHOLD as AUDIT_THRESHOLD, classifyBoard } from '../packages/core/audit-portals.mjs';
+import { DEFAULT_SMALL_THRESHOLD, isSmallBoard, smallBoardDetail } from '../packages/core/lib/small-board.mjs';
 import * as yaml from 'js-yaml';
 import { execFileSync } from 'child_process';
 import { dirname, join } from 'path';
@@ -19,7 +19,7 @@ import { pass, fail } from './helpers.mjs';
 console.log('\ndiscover-ats.mjs — small board warning');
 
 const ok = (label, cond) => (cond ? pass(label) : fail(label));
-const script = join(dirname(fileURLToPath(import.meta.url)), '..', 'discover-ats.mjs');
+const script = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/discover-ats.mjs');
 
 // Shared with audit-portals
 ok('threshold is shared with audit-portals', AUDIT_THRESHOLD === DEFAULT_SMALL_THRESHOLD);

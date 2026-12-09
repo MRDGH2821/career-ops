@@ -14,7 +14,7 @@
 // subresource from the main document. The resolver is injected, so nothing
 // leaves the machine.
 import { pass, fail } from './helpers.mjs';
-import { checkUrlLiveness, setHostResolver, validateUrlSecurity } from '../liveness-browser.mjs';
+import { checkUrlLiveness, setHostResolver, validateUrlSecurity } from '../packages/core/liveness-browser.mjs';
 
 console.log('\nliveness-browser — DNS filter answers');
 

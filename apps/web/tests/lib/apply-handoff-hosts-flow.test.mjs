@@ -12,7 +12,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 
 const here = dirname(fileURLToPath(import.meta.url));
 const stubUrl = pathToFileURL(join(here, "../fixtures/playwright-launch-stub.mjs")).href;
-const root = join(here, "..", "..", "..");
+const root = join(here, "..", "..", "..", "..", "packages", "core");
 
 register(
   `data:text/javascript,${encodeURIComponent(`

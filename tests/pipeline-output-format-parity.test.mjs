@@ -23,8 +23,8 @@ console.log('\npipeline / auto-pipeline cv.output_format parity');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
 
 const profileExample = read('config/profile.example.yml');
-const autoPipeline = read('modes/auto-pipeline.md');
-const pipeline = read('modes/pipeline.md');
+const autoPipeline = read('packages/skills/modes/auto-pipeline.md');
+const pipeline = read('packages/skills/modes/pipeline.md');
 
 // The example profile is the contract for what the key may hold: the quoted
 // values on (and under) the `output_format:` line are the legal ones.

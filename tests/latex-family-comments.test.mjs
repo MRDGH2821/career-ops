@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { buildManifest, detectFamily } from '../lib/latex-content.mjs';
+import { buildManifest, detectFamily } from '../packages/core/lib/latex-content.mjs';
 
 test('commented résumé macros do not change the family or slots of a tabularx CV', () => {
   const source = readFileSync(new URL('../examples/latex-tex/tabularx-itemize.tex', import.meta.url), 'utf8');

@@ -27,7 +27,7 @@ async function fixture(engine, scenario, check) {
   try {
     // Copy the current shared layer so new evaluator imports cannot stale the fixture.
     mkdirSync(code, { recursive: true });
-    cpSync(join(ROOT, 'lib'), join(code, 'lib'), { recursive: true });
+    cpSync(join(ROOT, 'packages/core/lib'), join(code, 'lib'), { recursive: true });
     for (const file of [
       `${engine}-eval.mjs`, 'path-resolver.mjs', 'profile-language.mjs',
       'reserve-report-num.mjs', 'tracker-parse.mjs', 'tracker-aliases.json',
@@ -35,7 +35,7 @@ async function fixture(engine, scenario, check) {
     ]) {
       const dest = join(code, file);
       mkdirSync(dirname(dest), { recursive: true });
-      copyFileSync(join(ROOT, file), dest);
+      copyFileSync(join(ROOT, 'packages/core', file), dest);
     }
     linkRepoPackage(code, 'js-yaml');
     write(join(code, 'modes/_shared.md'), '## Scoring System\nUse evidence.\n');
@@ -124,7 +124,7 @@ for (const engine of ['openai', 'ollama']) {
     });
   }
 }
-const { buildBudgetedPrompt, estimateTokens } = await import('../lib/context-budget.mjs');
+const { buildBudgetedPrompt, estimateTokens } = await import('../packages/core/lib/context-budget.mjs');
 for (const noCompress of [true, false]) {
   try {
     const longJd = 'Synthetic requirements '.repeat(400);

@@ -9,7 +9,7 @@ try {
   const {
     default: nodesk,
     parseNodeskFeed,
-  } = await import(pathToFileURL(join(ROOT, 'providers/nodesk.mjs')).href);
+  } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/nodesk.mjs')).href);
 
   if (nodesk.id === 'nodesk') {
     pass('nodesk.id is "nodesk"');

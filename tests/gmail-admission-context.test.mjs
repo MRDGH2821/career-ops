@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { runHook } from '../plugins/_engine.mjs';
+import { runHook } from '../packages/plugins/_engine.mjs';
 
 test('ingest receives the host admission decision before advancing its cursor', async () => {
   const root = mkdtempSync(join(tmpdir(), 'gmail-admission-ctx-'));

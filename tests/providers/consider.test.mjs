@@ -11,7 +11,7 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — consider');
 
 try {
-  const consider = (await import(pathToFileURL(join(ROOT, 'providers/consider.mjs')).href)).default;
+  const consider = (await import(pathToFileURL(join(ROOT, 'packages/core/providers/consider.mjs')).href)).default;
 
   if (consider.id === 'consider') pass('consider.id is "consider"');
   else fail(`consider.id is ${JSON.stringify(consider.id)}`);
@@ -436,8 +436,8 @@ try {
   // network layer is the only thing stubbed here — _http.mjs calls the global
   // fetch from inside the context, so the stub can read the store.
   {
-    const { makeHttpCtx } = await import(pathToFileURL(join(ROOT, 'providers/_http.mjs')).href);
-    const { providerFetchContext } = await import(pathToFileURL(join(ROOT, 'providers/_ip-guard.mjs')).href);
+    const { makeHttpCtx } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_http.mjs')).href);
+    const { providerFetchContext } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_ip-guard.mjs')).href);
     const realFetch = globalThis.fetch;
     const guardedHosts = {};
     globalThis.fetch = async (url) => {

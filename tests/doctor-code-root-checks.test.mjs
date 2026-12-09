@@ -30,7 +30,7 @@ sealProcessGitEnv();
 
 console.log('\ndoctor.mjs — code-root checks stay on the code checkout under a split root (#3867)');
 
-const DOCTOR = join(ROOT, 'doctor.mjs');
+const DOCTOR = join(ROOT, 'packages/core/doctor.mjs');
 
 function git(cwd, ...args) {
   execFileSync('git', args, { cwd, stdio: 'ignore' });

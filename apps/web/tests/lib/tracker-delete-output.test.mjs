@@ -89,7 +89,7 @@ test("parseOrphanReport: no report line means no report", () => {
 test("tracker.mjs still writes the two lines this parser reads", () => {
   // The parser and the script are in different packages, so nothing else ties
   // them together: a reworded message would silently hide the notice again.
-  const script = readFileSync(join(HERE, "..", "..", "..", "tracker.mjs"), "utf-8");
+  const script = readFileSync(join(HERE, "..", "..", "..", "..", "packages", "core", "tracker.mjs"), "utf-8");
   assert.ok(script.includes("`(report file would be orphaned: ${report})`"), "dry-run line changed in tracker.mjs");
   assert.ok(script.includes("`Note: report file may now be orphaned — ${report}`"), "real-delete line changed in tracker.mjs");
 });

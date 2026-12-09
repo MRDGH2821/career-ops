@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCompanyCanonicalizer, companyRoleDedupKey } from '../scan.mjs';
+import { buildCompanyCanonicalizer, companyRoleDedupKey } from '../packages/core/scan.mjs';
 
 test('a trailing legal suffix does not split one employer', () => {
   const bare = companyRoleDedupKey('Acme', 'Engineer');

@@ -24,7 +24,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const { runBackup } = await import(pathToFileURL(join(ROOT, 'backup.mjs')).href);
+const { runBackup } = await import(pathToFileURL(join(ROOT, 'packages/core/backup.mjs')).href);
 
 test('a link nested inside a copied directory is reported, not swallowed', async () => {
   const dataRoot = mkdtempSync(join(tmpdir(), 'co-backup-nested-'));

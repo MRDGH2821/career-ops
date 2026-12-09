@@ -17,7 +17,7 @@ sealProcessGitEnv();
 
 console.log('\ndoctor.mjs — tracked .bak files');
 
-const DOCTOR = join(ROOT, 'doctor.mjs');
+const DOCTOR = join(ROOT, 'packages/core/doctor.mjs');
 
 function runDoctor(cwd) {
   try {

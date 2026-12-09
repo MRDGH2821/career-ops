@@ -29,7 +29,7 @@ import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFil
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { acquirePipelineLock } from '../pipeline-lock.mjs';
+import { acquirePipelineLock } from '../packages/core/pipeline-lock.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -42,19 +42,19 @@ const sandbox = mkdtempSync(join(tmpdir(), 'liveness-record-'));
 const historyPath = join(sandbox, 'scan-history.tsv');
 process.env.CAREER_OPS_SCAN_HISTORY = historyPath;
 
-const { planExpiredHistoryRows } = await import('../liveness-core.mjs');
-const { normalizeUrlForDedup, seenJobKey, shouldDedupScanHistoryRow } = await import('../scan.mjs');
-const { localToday } = await import('../lib/local-today.mjs');
+const { planExpiredHistoryRows } = await import('../packages/core/liveness-core.mjs');
+const { normalizeUrlForDedup, seenJobKey, shouldDedupScanHistoryRow } = await import('../packages/core/scan.mjs');
+const { localToday } = await import('../packages/core/lib/local-today.mjs');
 // web/ is not in every checkout, and an unguarded import of it crashes the whole
 // suite there rather than skipping one case (#3269). The core half of this file
 // does not need web/ at all; only the end-to-end feed assertion does.
-const WEB_SRC = join(ROOT, 'web', 'src');
+const WEB_SRC = join(ROOT, 'apps/web', 'src');
 const WEB_WHATS_NEW = join(WEB_SRC, 'lib', 'whats-new.mjs');
 const HAS_WEB = existsSync(WEB_SRC);
 const { collectWhatsNew } = HAS_WEB
   ? await import(pathToFileURL(WEB_WHATS_NEW).href)
   : { collectWhatsNew: null };
-const { recordingEnabled, recordExpiredVerdicts } = await import('../check-liveness.mjs');
+const { recordingEnabled, recordExpiredVerdicts } = await import('../packages/core/check-liveness.mjs');
 
 const HEADER = 'url\tfirst_seen\tportal\ttitle\tcompany\tstatus\tlocation';
 const DEAD = 'https://boards.example.com/acme/jobs/1';
@@ -81,7 +81,7 @@ test('--no-record is parsed as a flag, not as a URL to check', () => {
   // and a read-only spot check turns into a live fetch of the string
   // "--no-record". With no real URLs left the script must print usage and
   // exit 1, touching nothing.
-  const out = spawnSync(process.execPath, [join(ROOT, 'check-liveness.mjs'), '--no-record'], {
+  const out = spawnSync(process.execPath, [join(ROOT, 'packages/core/check-liveness.mjs'), '--no-record'], {
     encoding: 'utf-8',
     timeout: 20000,
   });
@@ -96,7 +96,7 @@ test('main() calls the recorder, and does not gate it behind an opt-in flag', ()
   // tests/local-today-gates.test.mjs does — because a recorder that works and
   // is never called is precisely the bug being fixed, and deleting the call
   // site otherwise leaves this suite green (verified).
-  const src = readFileSync(join(ROOT, 'check-liveness.mjs'), 'utf-8');
+  const src = readFileSync(join(ROOT, 'packages/core/check-liveness.mjs'), 'utf-8');
   // main() is defined after the recorder, so this slice is the CALL, never the
   // definition.
   const body = src.slice(src.indexOf('async function main('));
@@ -109,7 +109,7 @@ test('main() hands the verdict code to the recorder, from both rungs', () => {
   // nothing if the CLI drops `code` before the verdict gets there. Same
   // source-level check as the call-site test above, for the same reason:
   // driving main() needs a live fetch or a browser launch.
-  const src = readFileSync(join(ROOT, 'check-liveness.mjs'), 'utf-8');
+  const src = readFileSync(join(ROOT, 'packages/core/check-liveness.mjs'), 'utf-8');
   const body = src.slice(src.indexOf('async function main('));
   assert.match(body, /verdicts\.push\(\{[^}]*\bcode\b[^}]*\}\)/, 'the pushed verdict drops its code');
   assert.match(body, /\(\{ result, reason, code \} = api\)/, 'the API rung drops the verdict code');
@@ -117,7 +117,7 @@ test('main() hands the verdict code to the recorder, from both rungs', () => {
 });
 
 test('--help documents the opt-out', () => {
-  const out = spawnSync(process.execPath, [join(ROOT, 'check-liveness.mjs'), '--help'], {
+  const out = spawnSync(process.execPath, [join(ROOT, 'packages/core/check-liveness.mjs'), '--help'], {
     encoding: 'utf-8',
     timeout: 20000,
   });
@@ -189,8 +189,8 @@ test('a title, company or location the writer escaped is not escaped a second ti
   // and the planned row goes back through that writer. Reading the stored cell
   // raw handed it the already-escaped text, which gained one more apostrophe on
   // every record: "+1 Platform Engineer" came back as "'+1 Platform Engineer".
-  const { formatScanHistoryRow } = await import('../scan.mjs');
-  const { parseScanHistoryLine } = await import('../lib/scan-history-columns.mjs');
+  const { formatScanHistoryRow } = await import('../packages/core/scan.mjs');
+  const { parseScanHistoryLine } = await import('../packages/core/lib/scan-history-columns.mjs');
   const offer = { url: DEAD, source: 'greenhouse', title: '+1 Platform Engineer', company: '@Home Health', location: '-Remote' };
   const [row] = plan([HEADER, formatScanHistoryRow(offer, '2026-09-01')], [{ url: DEAD, result: 'expired' }]);
   const rewritten = parseScanHistoryLine(formatScanHistoryRow(row, '2026-09-04', 'skipped_expired'));
@@ -356,7 +356,7 @@ test('the history read happens inside the lock, so a concurrent scan cannot caus
   try {
     const proc = execFile(
       process.execPath,
-      ['--input-type=module', '-e', child, pathToFileURL(join(ROOT, 'check-liveness.mjs')).href, marker],
+      ['--input-type=module', '-e', child, pathToFileURL(join(ROOT, 'packages/core/check-liveness.mjs')).href, marker],
       { env: { ...process.env, CAREER_OPS_SCAN_HISTORY: historyFixture }, encoding: 'utf-8' },
     );
     const finished = new Promise((resolve, reject) => {

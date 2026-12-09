@@ -6,7 +6,7 @@ import * as yaml from "js-yaml";
 import { translateStatus } from "../../src/lib/i18n/status.mjs";
 
 const CANONICAL_STATES = yaml
-  .load(readFileSync(new URL("../../../templates/states.yml", import.meta.url), "utf8"))
+  .load(readFileSync(new URL("../../../../packages/core/templates/states.yml", import.meta.url), "utf8"))
   .states.map((s) => s.label);
 
 test("translateStatus translates every canonical status via literal t()", () => {

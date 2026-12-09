@@ -25,7 +25,7 @@ test('the CLI retries a failed configured-lane write without changing the defaul
     // The CLI pins plugins.lock beside its code, independently of the data root.
     // Copy its local import closure, as plugins-run-failure-exit.test.mjs does.
     const seen = new Set();
-    const queue = [join(source, 'plugins.mjs')];
+    const queue = [join(source, 'packages', 'core', 'plugins.mjs')];
     while (queue.length) {
       const file = queue.pop();
       if (seen.has(file) || !existsSync(file)) continue;
@@ -37,8 +37,9 @@ test('the CLI retries a failed configured-lane write without changing the defaul
         if (match[1].startsWith('.')) queue.push(join(dirname(file), match[1]));
       }
     }
-    cpSync(join(source, 'plugins', 'gmail'), join(checkout, 'plugins', 'gmail'), { recursive: true });
-    cpSync(join(source, 'tracker-aliases.json'), join(checkout, 'tracker-aliases.json'));
+    cpSync(join(source, 'package.json'), join(checkout, 'package.json'));
+    cpSync(join(source, 'packages', 'plugins', 'gmail'), join(checkout, 'packages', 'plugins', 'gmail'), { recursive: true });
+    cpSync(join(source, 'packages', 'core', 'tracker-aliases.json'), join(checkout, 'packages', 'core', 'tracker-aliases.json'));
     const linkReason = linkNodeModules(checkout, source);
     assert.equal(linkReason, null, 'fixture dependencies must be available');
     mkdirSync(join(root, 'data'));
@@ -80,7 +81,7 @@ test('the CLI retries a failed configured-lane write without changing the defaul
     };
     const run = () => {
       const { status, stdout, stderr, error } = spawnSync(process.execPath,
-        ['--import', pathToFileURL(preload).href, join(checkout, 'plugins.mjs'), 'run', 'gmail', 'ingest'], { cwd: checkout, env, encoding: 'utf8', timeout: 30_000 });
+        ['--import', pathToFileURL(preload).href, join(checkout, 'packages', 'core', 'plugins.mjs'), 'run', 'gmail', 'ingest'], { cwd: checkout, env, encoding: 'utf8', timeout: 30_000 });
       if (error) throw error;
       console.log(JSON.stringify({ status, stdout, stderr }));
       return { status, stdout, stderr };

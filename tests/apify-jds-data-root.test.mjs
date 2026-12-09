@@ -19,8 +19,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as yaml from 'js-yaml';
 import { rmSync } from './helpers.mjs';
-import apify from '../plugins/apify/index.mjs';
-import { localToday } from '../lib/local-today.mjs';
+import apify from '../packages/plugins/apify/index.mjs';
+import { localToday } from '../packages/core/lib/local-today.mjs';
 
 const DESCRIPTION = 'Build and run the data platform. '.repeat(4);
 const ITEMS = [{ title: 'Data Engineer', url: 'https://jobs.example.test/1', company: 'Acme', description: DESCRIPTION }];

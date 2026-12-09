@@ -50,7 +50,7 @@ try {
   for (const dir of [code, data, external, cwdA, cwdB]) mkdirSync(dir, { recursive: true });
   // Copy only code and system inputs. Shared lib/ dependencies follow the
   // existing isolated evaluator fixture pattern; no user files are copied.
-  cpSync(join(ROOT, 'lib'), join(code, 'lib'), { recursive: true });
+  cpSync(join(ROOT, 'packages/core/lib'), join(code, 'lib'), { recursive: true });
   for (const file of [
     'path-resolver.mjs', 'tracker-utils.mjs', 'tracker-parse.mjs', 'tracker-aliases.json',
     'tracker.mjs', 'set-status.mjs', 'funnel-velocity.mjs', 'stats.mjs',
@@ -59,7 +59,8 @@ try {
     'web/src/lib/core/tracker-files.mjs', 'web/src/lib/core/code-root.mjs',
   ]) {
     mkdirSync(dirname(join(code, file)), { recursive: true });
-    copyFileSync(join(ROOT, file), join(code, file));
+    const srcFile = file.startsWith('web/') ? join(ROOT, 'apps', file) : join(ROOT, 'packages/core', file);
+  copyFileSync(srcFile, join(code, file));
   }
   linkRepoPackage(code, 'js-yaml');
   write(join(code, 'probe.mjs'), `

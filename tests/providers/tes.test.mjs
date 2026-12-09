@@ -64,7 +64,7 @@ function pagedCtx(pages, extra = {}) {
 const inputOf = (url) => JSON.parse(new URL(url).searchParams.get('input'))['0'].json;
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/tes.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/tes.mjs')).href);
   const tes = mod.default;
   const entry = { name: 'Tes', provider: 'tes' };
 

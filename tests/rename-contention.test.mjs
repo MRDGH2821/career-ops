@@ -33,7 +33,7 @@ import {
   renameSyncWithRetry,
   writeFileAtomic,
   RENAME_RETRY_DELAYS_MS,
-} from '../tracker-utils.mjs';
+} from '../packages/core/tracker-utils.mjs';
 
 console.log('\n📝 atomic tracker writes: rename contention is contention, not death (#2777)');
 
@@ -156,14 +156,14 @@ const mkErr = (code) => Object.assign(new Error(code), { code });
   // only appear as the imported name and as renameSyncWithRetry's default
   // parameter, neither of which is a call; tracker-utils.mjs no longer imports
   // it at all. The call-site count must be zero in both.
-  for (const rel of ['lib/rename-retry.mjs', 'tracker-utils.mjs']) {
+  for (const rel of ['packages/core/lib/rename-retry.mjs', 'packages/core/tracker-utils.mjs']) {
     const src = readFileSync(join(ROOT, rel), 'utf-8');
     const directCalls = [...src.matchAll(/(?<![\w.])renameSync\s*\(/g)].length;
     ok(directCalls === 0, `${rel}: no direct renameSync() call remains (found ${directCalls})`);
   }
 
   // And the helper renames through the injectable seam exactly once.
-  const helper = readFileSync(join(ROOT, 'lib/rename-retry.mjs'), 'utf-8');
+  const helper = readFileSync(join(ROOT, 'packages/core/lib/rename-retry.mjs'), 'utf-8');
   const seamCalls = [...helper.matchAll(/^\s*rename\(tmpPath, path\);/gm)].length;
   ok(
     seamCalls === 1,
@@ -172,7 +172,7 @@ const mkErr = (code) => Object.assign(new Error(code), { code });
 
   // tracker-utils.mjs re-exports the helper, so callers importing it from
   // there keep working.
-  const trackerUtils = readFileSync(join(ROOT, 'tracker-utils.mjs'), 'utf-8');
+  const trackerUtils = readFileSync(join(ROOT, 'packages/core/tracker-utils.mjs'), 'utf-8');
   ok(
     /export\s*\{[^}]*\brenameSyncWithRetry\b[^}]*\}\s*from\s*'\.\/lib\/rename-retry\.mjs'/.test(trackerUtils),
     'tracker-utils.mjs re-exports renameSyncWithRetry from lib/rename-retry.mjs',

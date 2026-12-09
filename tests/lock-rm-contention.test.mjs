@@ -20,25 +20,25 @@ import { readFileSync, mkdirSync, existsSync, rmSync, mkdtempSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
 import { pass, fail, ROOT } from './helpers.mjs';
-import { isMkdirContention, isRmContention, rmLockArtifactSync } from '../lib/dir-lock.mjs';
-import { trackedFiles } from '../lib/mjs-files.mjs';
+import { isMkdirContention, isRmContention, rmLockArtifactSync } from '../packages/core/lib/dir-lock.mjs';
+import { trackedFiles } from '../packages/core/lib/mjs-files.mjs';
 
 console.log('\n🔒 lock artifacts: rm contention is contention, not death (#2777)');
 
 const ok = (cond, msg) => (cond ? pass(msg) : fail(msg));
 
-const DEFINITION = 'lib/dir-lock.mjs';
+const DEFINITION = 'packages/core/lib/dir-lock.mjs';
 // The web bundle cannot import the core (web/next.config.mjs pins its Turbopack
 // root to web/), so it carries a copy. A copy is a second body only if it can
 // differ, so it is accepted on one condition, checked here as well as in its
 // own parity test (web/tests/lib/dir-lock.test.mjs): byte-for-byte identity.
-const MIRROR = 'web/src/lib/core/dir-lock.mjs';
+const MIRROR = 'apps/web/src/lib/core/dir-lock.mjs';
 const PROTOCOL_FILES = [DEFINITION, MIRROR];
 
 // Every module git ships, minus the suites: test fixtures stamp owner.json by
 // hand on purpose, to stage the states the lock must survive.
 const shippedCoreModules = () => trackedFiles(ROOT, (rel) => rel.endsWith('.mjs')
-  && !rel.startsWith('tests/') && !rel.startsWith('web/tests/') && rel !== 'test-all.mjs')
+  && !rel.startsWith('tests/') && !rel.startsWith('apps/web/tests/') && !rel.startsWith('web/tests/') && rel !== 'test-all.mjs')
   .map((abs) => abs.slice(ROOT.length + 1).replace(/\\/g, '/'));
 
 // Comments are stripped first: explaining what the protocol does is not

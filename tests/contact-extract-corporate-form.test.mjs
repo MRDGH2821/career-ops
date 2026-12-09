@@ -27,7 +27,7 @@ function extract(args) {
     const env = { ...process.env };
     for (const key of Object.keys(env)) if (key.toUpperCase().startsWith('CAREER_OPS_')) delete env[key];
     env.CAREER_OPS_ROOT = root;
-    const r = spawnSync(NODE, [join(ROOT, 'contact-extract.mjs'), '--file', email, '--yes', ...args], {
+    const r = spawnSync(NODE, [join(ROOT, 'packages/core/contact-extract.mjs'), '--file', email, '--yes', ...args], {
       cwd: root, encoding: 'utf-8', env, timeout: 30000,
     });
     const contactsPath = join(root, 'data', 'contacts.tsv');

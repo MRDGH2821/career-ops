@@ -8,7 +8,7 @@
 // the entry's own filter drops "newer than the last scan".
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { diagnose } from '../coverage-check.mjs';
+import { diagnose } from '../packages/core/coverage-check.mjs';
 
 const providers = new Map([
   ['greenhouse', { id: 'greenhouse', fetch() {}, detect: (e) => /greenhouse\.io/.test(e.careers_url || '') }],

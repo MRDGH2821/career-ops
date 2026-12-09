@@ -19,7 +19,7 @@ type canonicalState struct {
 // here instead of being half-read into a test that then passes on nothing.
 func loadCanonicalStates(t *testing.T) []canonicalState {
 	t.Helper()
-	content, err := os.ReadFile(filepath.Join("..", "..", "..", "templates", "states.yml"))
+	content, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "packages", "core", "templates", "states.yml"))
 	if err != nil {
 		t.Fatal(err)
 	}

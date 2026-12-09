@@ -5,15 +5,15 @@ import { mkdirSync, writeFileSync, rmSync } from 'fs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { pass, fail, ROOT } from './helpers.mjs';
-import { SCRATCH_PREFIX } from '../lib/scratch-dirs.mjs';
+import { SCRATCH_PREFIX } from '../packages/core/lib/scratch-dirs.mjs';
 
 console.log('\nstates — canonical load from states.yml');
 
 const { loadCanonicalStates } = await import(
-  pathToFileURL(join(ROOT, 'tracker-utils.mjs')).href
+  pathToFileURL(join(ROOT, 'packages/core/tracker-utils.mjs')).href
 );
 
-const STATES_FILE = join(ROOT, 'templates/states.yml');
+const STATES_FILE = join(ROOT, 'packages/core/templates/states.yml');
 
 // loadCanonicalStates returns all 9 canonical states from the shipped file.
 {

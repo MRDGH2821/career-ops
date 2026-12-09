@@ -49,8 +49,8 @@ function roundTrip() {
   mkdirSync(join(decoyCwd, 'data'), { recursive: true });
   try {
     const script = `
-      const scan  = await import(${url('scan.mjs')});
-      const stats = await import(${url('stats.mjs')});
+      const scan  = await import(${url('packages/core/scan.mjs')});
+      const stats = await import(${url('packages/core/stats.mjs')});
       scan.appendScanRunSummary(${JSON.stringify(COUNTERS)});   // default path
       const all = stats.computeAllStats();                       // default path
       process.stdout.write(JSON.stringify({ runs: all.runs ?? null }));

@@ -55,7 +55,7 @@ function fixture() {
 }
 
 function run(script, args, { dataRoot, decoyCwd }) {
-  const r = spawnSync(process.execPath, [join(ROOT, script), ...args], {
+  const r = spawnSync(process.execPath, [join(ROOT, 'packages', 'core', script), ...args], {
     cwd: decoyCwd,
     encoding: 'utf-8',
     timeout: 60_000,
@@ -164,7 +164,7 @@ test('the code-root detector finds the binding whatever it is named', () => {
   assert.equal(flagged("const p = join(import.meta.dirname, 'output');"), 1);
   // The data root and a system file under the code root are both fine.
   assert.equal(flagged("const DATA_ROOT = getCareerOpsRoot();\nconst T = join(DATA_ROOT, 'data', 'applications.md');"), 0);
-  assert.equal(flagged("const ROOT = dirname(fileURLToPath(import.meta.url));\nconst S = join(ROOT, 'templates/states.yml');"), 0);
+  assert.equal(flagged("const ROOT = dirname(fileURLToPath(import.meta.url));\nconst S = join(ROOT, 'packages/core/templates/states.yml');"), 0);
   assert.equal(flagged("const ROOT = dirname(fileURLToPath(import.meta.url));\nconst P = join(ROOT, 'config', 'profile.yml');"), 1);
   assert.equal(flagged("const DATA_ROOT = getCareerOpsRoot();\nconst P = join(DATA_ROOT, 'config', 'profile.yml');"), 0);
 });
@@ -176,7 +176,7 @@ test('no analysis script derives a data path from its own directory', () => {
   const offenders = [];
   const bound = {};
   for (const file of ['funnel-velocity.mjs', 'calibrate.mjs', 'weekly-digest.mjs', 'stats.mjs', 'company-history.mjs']) {
-    const src = readFileSync(join(ROOT, file), 'utf-8');
+    const src = readFileSync(join(ROOT, 'packages/core', file), 'utf-8');
     bound[file] = [...codeRootNames(src)];
     for (const line of userLayerJoins(src)) offenders.push(`${file}: ${line.trim().slice(0, 80)}`);
   }

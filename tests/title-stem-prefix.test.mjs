@@ -18,7 +18,7 @@ import { pass, fail, ROOT } from './helpers.mjs';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import * as yaml from 'js-yaml';
-import { compileKeyword, buildTitleFilter } from '../scan.mjs';
+import { compileKeyword, buildTitleFilter } from '../packages/core/scan.mjs';
 
 console.log('\ntitle filter — `stem:` prefix');
 
@@ -139,7 +139,7 @@ if (negWrong.length === 0) {
 
 // ── 5. The shipped template still parses and behaves ─────────────────
 // Adding a prefix must not change any verdict for a config that does not use it.
-const cfg = yaml.load(readFileSync(join(ROOT, 'templates/portals.example.yml'), 'utf-8'));
+const cfg = yaml.load(readFileSync(join(ROOT, 'packages/core/templates/portals.example.yml'), 'utf-8'));
 const shipped = buildTitleFilter(cfg.title_filter);
 const unchanged = [
   ['Internal Tools Engineer', true],

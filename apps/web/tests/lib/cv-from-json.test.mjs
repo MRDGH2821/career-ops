@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { materializeTailoredCv, restoreNewestFirst, withSharedPdfPath } from "../../src/lib/cv-from-json.mjs";
 
-const CORE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const CORE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../packages/core");
 
 const CV_MD = `## Experience
 

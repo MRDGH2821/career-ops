@@ -12,7 +12,7 @@ import { join } from 'path';
 
 console.log('\ncheck-liveness — --help/-h contract');
 
-const scriptPath = join(ROOT, 'check-liveness.mjs');
+const scriptPath = join(ROOT, 'packages/core/check-liveness.mjs');
 const run = (args) => spawnSync(NODE, [scriptPath, ...args], {
   encoding: 'utf-8',
   timeout: 10000,

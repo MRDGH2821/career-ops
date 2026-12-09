@@ -9,7 +9,7 @@ import { pass, fail, ROOT } from '../helpers.mjs';
 
 console.log('\nProvider — _http accept-encoding');
 
-const { fetchJson, fetchText } = await import(pathToFileURL(join(ROOT, 'providers/_http.mjs')).href);
+const { fetchJson, fetchText } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_http.mjs')).href);
 
 const realFetch = globalThis.fetch;
 let seen = null;

@@ -18,7 +18,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SCAN_SUMMARY_MARKER, scanSummaryHeaderLines, printScanSummaryHeader } from '../lib/scan-summary-marker.mjs';
+import { SCAN_SUMMARY_MARKER, scanSummaryHeaderLines, printScanSummaryHeader } from '../packages/core/lib/scan-summary-marker.mjs';
 
 const RULE = '━'.repeat(45);
 
@@ -106,7 +106,7 @@ const NOT_SCANNERS = new Set(['scan-local-lib.mjs']);
 
 test('every top-level scanner has a known summary title', async () => {
   const { readdirSync } = await import('node:fs');
-  const found = readdirSync(new URL('..', import.meta.url))
+  const found = readdirSync(new URL('../packages/core', import.meta.url))
     .filter((f) => f === 'scan.mjs' || /^scan-.+\.mjs$/.test(f))
     .filter((f) => !NOT_SCANNERS.has(f))
     .sort();
@@ -122,7 +122,7 @@ test('every top-level scanner has a known summary title', async () => {
 test('every scanner imports the module and prints the header', async () => {
   const { readFileSync } = await import('node:fs');
   for (const [file, title] of Object.entries(SCANNER_TITLES)) {
-    const src = readFileSync(new URL(`../${file}`, import.meta.url), 'utf-8');
+    const src = readFileSync(new URL(`../packages/core/${file}`, import.meta.url), 'utf-8');
     assert.match(src, /from '\.\/lib\/scan-summary-marker\.mjs'/, `${file} imports the module`);
     assert.ok(
       src.includes(`printScanSummaryHeader('${title}'`),

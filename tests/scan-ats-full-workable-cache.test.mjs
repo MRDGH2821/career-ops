@@ -10,10 +10,10 @@ import { pass, fail, ROOT } from './helpers.mjs';
 
 console.log('\nscan-ats-full — Workable feed copy');
 
-const { workableFeedCache, drainOrFailure } = await import(pathToFileURL(join(ROOT, 'scan-ats-full.mjs')).href);
+const { workableFeedCache, drainOrFailure } = await import(pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href);
 const { createGzip } = await import('node:zlib');
 const { Writable } = await import('node:stream');
-const { loadWorkableFeed } = await import(pathToFileURL(join(ROOT, 'providers/workable.mjs')).href);
+const { loadWorkableFeed } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/workable.mjs')).href);
 
 const check = (ok, label, detail) => (ok ? pass(label) : fail(detail ? `${label} — ${detail}` : label));
 const cdata = (v) => `<![CDATA[${v}]]>`;

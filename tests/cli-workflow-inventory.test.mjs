@@ -76,7 +76,7 @@ if (missingScripts.length === 0 && extraScripts.length === 0) {
 }
 
 // 4. Every market directory under modes/ must be in MARKET_MODE_SETS
-const modesDir = join(ROOT, 'modes');
+const modesDir = join(ROOT, 'packages', 'skills', 'modes');
 const nonMarketDirs = new Set(['heuristics', 'interview', 'oferta-signals', 'pdf', 'regional']);
 const marketDirs = readdirSync(modesDir, { withFileTypes: true })
   .filter((d) => d.isDirectory() && !nonMarketDirs.has(d.name))

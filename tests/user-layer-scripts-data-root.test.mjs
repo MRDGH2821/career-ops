@@ -46,10 +46,12 @@ const CLEARED_ENV = [
   'CAREER_OPS_PDF_INDEX', 'CAREER_OPS_TRACKER_LOCK',
 ];
 
+const CORE_ROOT = join(ROOT, 'packages', 'core');
+
 /** Relative-import closure of `entry` (static and literal dynamic imports). */
 function importClosure(entry) {
   const seen = new Set();
-  const stack = [resolve(ROOT, entry)];
+  const stack = [resolve(CORE_ROOT, entry)];
   const IMPORT_RE = /(?:import|export)\s[^'"]*?from\s*['"](\.[^'"]+)['"]|import\(\s*['"](\.[^'"]+)['"]\s*\)|^import\s*['"](\.[^'"]+)['"]/gm;
   while (stack.length) {
     const file = stack.pop();
@@ -60,7 +62,7 @@ function importClosure(entry) {
       if (existsSync(target)) stack.push(target);
     }
   }
-  return [...seen].map((f) => relative(ROOT, f).split(sep).join('/'));
+  return [...seen].map((f) => relative(CORE_ROOT, f).split(sep).join('/'));
 }
 
 /**
@@ -70,13 +72,15 @@ function importClosure(entry) {
  */
 function fixture(t, entry, { nodeModules = false, assets = [] } = {}) {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'career-ops-ul-root-')));
-  const code = join(dir, 'code');
+  const checkout = join(dir, 'checkout');
+  const code = join(checkout, 'packages', 'core');
   const data = join(dir, 'data-root');
-  mkdirSync(code);
+  mkdirSync(code, { recursive: true });
   mkdirSync(data);
+  writeFileSync(join(checkout, 'package.json'), '{"name":"career-ops-fixture","private":true}\n');
   for (const file of [...importClosure(entry), ...assets]) {
     mkdirSync(dirname(join(code, file)), { recursive: true });
-    copyFileSync(join(ROOT, file), join(code, file));
+    copyFileSync(join(CORE_ROOT, file), join(code, file));
   }
   const link = join(code, 'node_modules');
   if (nodeModules) symlinkSync(NODE_MODULES, link, 'junction');
@@ -87,7 +91,7 @@ function fixture(t, entry, { nodeModules = false, assets = [] } = {}) {
     }
     rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   });
-  return { dir, code, data };
+  return { dir, checkout, code, data };
 }
 
 function write(path, content) {
@@ -95,11 +99,11 @@ function write(path, content) {
   writeFileSync(path, content);
 }
 
-/** Child env selecting the data root via `mode`; the marker lives in the code root. */
-function envFor(mode, { code, data }, extra = {}) {
+/** Child env selecting the data root via `mode`; the marker lives at the checkout root. */
+function envFor(mode, { checkout, data }, extra = {}) {
   const env = { ...process.env };
   for (const key of CLEARED_ENV) delete env[key];
-  if (mode === 'marker') writeFileSync(join(code, '.career-ops-data'), data);
+  if (mode === 'marker') writeFileSync(join(checkout, '.career-ops-data'), data);
   else env[mode] = data;
   return { ...env, ...extra };
 }
@@ -211,7 +215,7 @@ for (const mode of MODES) {
 // instead: the allocator's own tests call it directly and would stay green if
 // either call site drifted back to the code root.
 test('openrouter-runner.mjs reserves and releases report numbers under DATA_ROOT', () => {
-  const src = readFileSync(join(ROOT, 'openrouter-runner.mjs'), 'utf-8');
+  const src = readFileSync(join(ROOT, 'packages/core/openrouter-runner.mjs'), 'utf-8');
   const reserve = src.match(/reserveReportNumbers\(\s*1\s*,\s*\{([^}]*)\}/);
   assert.ok(reserve, 'reserveReportNumbers(1, { ... }) call not found');
   assert.match(reserve[1], /rootDir:\s*DATA_ROOT\b/, `reserve rootDir is not DATA_ROOT: ${reserve[1]}`);

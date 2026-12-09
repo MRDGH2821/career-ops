@@ -13,8 +13,8 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT } from './helpers.mjs';
 
-const lock = await import(pathToFileURL(join(ROOT, 'plugins/_lock.mjs')).href);
-const install = await import(pathToFileURL(join(ROOT, 'plugin-install.mjs')).href);
+const lock = await import(pathToFileURL(join(ROOT, 'packages/plugins/_lock.mjs')).href);
+const install = await import(pathToFileURL(join(ROOT, 'packages/core/plugin-install.mjs')).href);
 
 test('a top-level file named __proto__ is recorded and hashed', () => {
   const dir = mkdtempSync(join(tmpdir(), 'co-lock-proto-'));
@@ -42,7 +42,7 @@ test('install refuses a plugin that ships a node_modules directory', () => {
   const tmp = mkdtempSync(join(tmpdir(), 'co-install-nm-'));
   try {
     const dir = join(tmp, 'nmfix');
-    cpSync(join(ROOT, 'plugins', '_template'), dir, { recursive: true });
+    cpSync(join(ROOT, 'packages/plugins', '_template'), dir, { recursive: true });
     if (existsSync(join(dir, 'skill.md.template'))) renameSync(join(dir, 'skill.md.template'), join(dir, 'skill.md'));
     const manifestFile = join(dir, 'manifest.json');
     writeFileSync(manifestFile, readFileSync(manifestFile, 'utf8').replaceAll('{{NAME}}', 'nmfix'));

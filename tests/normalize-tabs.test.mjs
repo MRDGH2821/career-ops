@@ -30,7 +30,7 @@ test('a tab-layout tracker normalizes in place and keeps its layout', () => {
     const pipeRow = '| 3 | 2026-01-05 | PipeCo | Engineer | 4/5 | applied | ❌ | — | seed |';
     writeFileSync(apps, HEADER + tabRow + '\n' + pipeRow + '\n');
 
-    const r = spawnSync(process.execPath, [join(ROOT, 'normalize-statuses.mjs')], {
+    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/normalize-statuses.mjs')], {
       cwd: ROOT,
       encoding: 'utf-8',
       timeout: 60_000,

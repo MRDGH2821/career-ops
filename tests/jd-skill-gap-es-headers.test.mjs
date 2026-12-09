@@ -15,9 +15,9 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT } from './helpers.mjs';
 
-const { extractJdSkills, classifySkillGaps } = await import(pathToFileURL(join(ROOT, 'jd-skill-gap.mjs')).href);
+const { extractJdSkills, classifySkillGaps } = await import(pathToFileURL(join(ROOT, 'packages/core/jd-skill-gap.mjs')).href);
 const { findExperienceSections, isExperienceHeading, EXPERIENCE_HEADING_NAMES } = await import(
-  pathToFileURL(join(ROOT, 'lib', 'cv-markdown.mjs')).href
+  pathToFileURL(join(ROOT, 'packages/core/lib', 'cv-markdown.mjs')).href
 );
 
 const BULLETS = '\n- Excel\n- Revit\n- Tekla\n';

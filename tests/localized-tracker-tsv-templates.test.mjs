@@ -21,13 +21,13 @@ import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'fs'
 import { join, relative } from 'path';
 import { tmpdir } from 'os';
 import { execFileSync } from 'child_process';
-import { listTree } from '../lib/walk-tree.mjs';
+import { listTree } from '../packages/core/lib/walk-tree.mjs';
 import { pass, fail, NODE, ROOT, isolatedBatchStatePath } from './helpers.mjs';
 
 console.log('\nLocalized tracker-addition templates (#3702)');
 
-const MODES = join(ROOT, 'modes');
-const ALIASES = JSON.parse(readFileSync(join(ROOT, 'tracker-aliases.json'), 'utf-8'));
+const MODES = join(ROOT, 'packages/skills/modes');
+const ALIASES = JSON.parse(readFileSync(join(ROOT, 'packages/core/tracker-aliases.json'), 'utf-8'));
 
 // The files #3702 catalogued as showing a concrete row. A tripwire, not the
 // input: discovery below runs over all of modes/, and this set only asserts it
@@ -46,9 +46,9 @@ const ALIASES = JSON.parse(readFileSync(join(ROOT, 'tracker-aliases.json'), 'utf
 // that can drift. If a row template ever returns to either file, discovery
 // picks it up again and the full contract below applies to it.
 const KNOWN_TEMPLATE_FILES = [
-  'modes/ko/gonggo.md',
-  'modes/nl/vacature.md',
-  'modes/tr/is-ilani.md',
+  'packages/skills/modes/ko/gonggo.md',
+  'packages/skills/modes/nl/vacature.md',
+  'packages/skills/modes/tr/is-ilani.md',
 ];
 
 // Column labels a header must carry before merge-tracker can resolve a row by
@@ -163,7 +163,7 @@ if (missed.length) {
 // score/status order restated as a fact about the format. Under a header the
 // order carries no meaning, so restating it is what goes stale next (#3702).
 // The format spec AGENTS.md points to (#6693); see check 7 below.
-const TSV_SPEC = 'modes/_tracker-tsv.md';
+const TSV_SPEC = 'packages/skills/modes/_tracker-tsv.md';
 
 const STALE_PROSE = [
   { re: /\b8\s*(?:or|veya|или|або|of|oder|ou|o|nebo|veya)\s*9\b/i, why: 'a fixed column count' },
@@ -322,7 +322,7 @@ for (const rel of [...seen].sort()) {
 
     let out = '';
     try {
-      out = execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs')], {
+      out = execFileSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs')], {
         encoding: 'utf-8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'],
         env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: adds, CAREER_OPS_BATCH_STATE: isolatedBatchStatePath(adds) },
       });

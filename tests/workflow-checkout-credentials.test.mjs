@@ -19,7 +19,7 @@ import { readFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { load } from 'js-yaml';
 import { ROOT } from './helpers.mjs';
-import { trackedFiles } from '../lib/mjs-files.mjs';
+import { trackedFiles } from '../packages/core/lib/mjs-files.mjs';
 
 /** Workflows that write to the repository over git, so git needs the token. */
 const PUSHES = new Map([

@@ -35,11 +35,11 @@ import {
   detectChallenge,
   DayforceChallengeError,
   ALLOWED_HOST,
-} from '../scan-dayforce.mjs';
+} from '../packages/core/scan-dayforce.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 test('importing the scanner ignores the caller argv', () => {
-  const moduleUrl = new URL('../scan-dayforce.mjs', import.meta.url).href;
+  const moduleUrl = new URL('../packages/core/scan-dayforce.mjs', import.meta.url).href;
   const result = spawnSync(
     process.execPath,
     ['--input-type=module', '--eval', `await import(${JSON.stringify(moduleUrl)})`, '--', '--tenant'],
@@ -91,7 +91,7 @@ test('the CLI accepts --tenant=value past flag validation', () => {
   // End to end: validateFlags runs before main(), and rejected every `=` form of a
   // flag it was not told takes a value. An empty value never reaches a scan, and
   // must be reported by parseArgs(), not as an unrecognized flag.
-  const script = fileURLToPath(new URL('../scan-dayforce.mjs', import.meta.url));
+  const script = fileURLToPath(new URL('../packages/core/scan-dayforce.mjs', import.meta.url));
   for (const arg of ['--tenant=', '--tenant=--debug']) {
     const result = spawnSync(process.execPath, [script, arg], { encoding: 'utf8' });
     assert.strictEqual(result.status, 1, describeSpawn(result));

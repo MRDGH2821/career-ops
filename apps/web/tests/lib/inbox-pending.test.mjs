@@ -6,7 +6,7 @@ import { parseApplications } from "../../src/lib/tracker-table.mjs";
 import { fileURLToPath } from "node:url";
 
 test("a persisted evaluation leaves the pending inbox after a fresh file read", () => {
-  const root = fileURLToPath(new URL("../../../", import.meta.url));
+  const root = fileURLToPath(new URL("../../../../packages/core/", import.meta.url));
   const inbox = parseInbox(`## Pending
 - [ ] https://jobs.example.test/1234 | Acme | Working Student Tools | Example City
 - [ ] https://jobs.example.test/5678 | Acme | Working Student Tools | Example City

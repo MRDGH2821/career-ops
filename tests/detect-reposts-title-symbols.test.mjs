@@ -5,7 +5,7 @@
  * "C# Developer" and "C Developer" were one title and two openings for
  * different languages were reported as a repost.
  */
-import { detectReposts, titleIdentityKey } from '../detect-reposts.mjs';
+import { detectReposts, titleIdentityKey } from '../packages/core/detect-reposts.mjs';
 import { pass, fail } from './helpers.mjs';
 
 console.log('\ndetect-reposts.mjs — language names in titles');

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classifyFetchError, printResults, verifyCompanies } from '../verify-portals.mjs';
-import { computePortalRecommendations } from '../stats.mjs';
+import { classifyFetchError, printResults, verifyCompanies } from '../packages/core/verify-portals.mjs';
+import { computePortalRecommendations } from '../packages/core/stats.mjs';
 
 const rateLimit = () => Object.assign(new Error('HTTP 429'), { status: 429 });
 

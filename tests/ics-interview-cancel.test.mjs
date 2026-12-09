@@ -5,9 +5,9 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseIcs, buildRow } from '../ics-interview.mjs';
+import { parseIcs, buildRow } from '../packages/core/ics-interview.mjs';
 
-const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), '..', 'ics-interview.mjs');
+const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/ics-interview.mjs');
 
 const calendar = (calProps, eventProps) => [
   'BEGIN:VCALENDAR', 'VERSION:2.0', ...calProps,

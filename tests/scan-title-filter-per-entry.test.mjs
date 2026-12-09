@@ -24,7 +24,7 @@ function runScan(portalsContent) {
     writeFileSync(pipeline, '# Pipeline\n\n');
     const portals = join(dir, 'portals.yml');
     writeFileSync(portals, portalsContent);
-    const stdout = execFileSync(NODE, [join(ROOT, 'scan.mjs')], {
+    const stdout = execFileSync(NODE, [join(ROOT, 'packages/core/scan.mjs')], {
       cwd: dir,
       env: {
         ...process.env,

@@ -9,7 +9,7 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — internshala');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/internshala.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/internshala.mjs')).href);
   const internshala = mod.default;
 
   if (internshala.id === 'internshala') pass('internshala.id is "internshala"');

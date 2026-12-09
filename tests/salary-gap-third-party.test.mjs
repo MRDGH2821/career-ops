@@ -2,7 +2,7 @@
  * tests/salary-gap-third-party.test.mjs — `third-party` advertised source (#5741).
  * Run: node test-all.mjs --only salary-gap-third-party
  */
-import { parseObservations, fold } from '../salary-gap.mjs';
+import { parseObservations, fold } from '../packages/core/salary-gap.mjs';
 import { spawnSync } from 'child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
@@ -62,7 +62,7 @@ assert(Object.keys(adv(r)).sort().join() === 'currency,date,period,postingLocati
       '| 1 | 2026-07-01 | Acme | Eng | 4.0/5 | Applied | n | - | n |',
     ].join(String.fromCharCode(10)) + String.fromCharCode(10));
     writeFileSync(join(root, 'data', 'salary-observations.tsv'), ['1', '2026-07-01', 'advertised', '80-90k', 'USD', 'third-party', 'est'].join(String.fromCharCode(9)) + String.fromCharCode(10));
-    const script = join(dirname(fileURLToPath(import.meta.url)), '..', 'salary-gap.mjs');
+    const script = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/salary-gap.mjs');
     const out = spawnSync(process.execPath, [script, '--summary'], { encoding: 'utf-8', env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: '' } });
     const line = (out.stdout || '').split(String.fromCharCode(10)).find(l => l.trim().startsWith('advertised')) || '';
     assert(out.status === 0 && line.includes('~ 85k USD') && line.includes('[unverified estimate]'),

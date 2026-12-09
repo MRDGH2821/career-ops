@@ -15,8 +15,8 @@ const BOARD_URL = 'https://exampleco.zohorecruit.com/jobs/Careers';
 const BOARD = { origin: 'https://exampleco.zohorecruit.com' };
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/zoho-recruit.mjs')).href);
-  const { resolveProvider } = await import(pathToFileURL(join(ROOT, 'providers/_registry.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/zoho-recruit.mjs')).href);
+  const { resolveProvider } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_registry.mjs')).href);
   const zoho = mod.default;
 
   if (zoho.id === 'zoho-recruit') pass('zoho-recruit.id is "zoho-recruit"');

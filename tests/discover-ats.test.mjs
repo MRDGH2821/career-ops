@@ -36,8 +36,8 @@ import {
   resolveWorkday,
   partitionBlacklisted,
   emptyProbeProvesNothing,
-} from '../discover-ats.mjs';
-import { parseBlacklist } from '../scan.mjs';
+} from '../packages/core/discover-ats.mjs';
+import { parseBlacklist } from '../packages/core/scan.mjs';
 import * as yaml from 'js-yaml';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'fs';
 import { join, dirname } from 'path';
@@ -639,7 +639,7 @@ ok('wrong-typed workday hint → field dropped', !('workday' in wrongType.compan
 // ============================================================================
 console.log('\n--- 7. CLI behavior ---');
 
-const scriptPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'discover-ats.mjs');
+const scriptPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/discover-ats.mjs');
 
 // --self-test exits 0
 try {

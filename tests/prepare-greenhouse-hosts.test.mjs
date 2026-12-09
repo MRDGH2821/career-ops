@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import greenhouse from '../providers/greenhouse.mjs';
+import greenhouse from '../packages/core/providers/greenhouse.mjs';
 
-const script = fileURLToPath(new URL('../prepare-application.mjs', import.meta.url));
+const script = fileURLToPath(new URL('../packages/core/prepare-application.mjs', import.meta.url));
 function prepare(url) {
   const root = mkdtempSync(join(tmpdir(), 'prepare-greenhouse-'));
   try {

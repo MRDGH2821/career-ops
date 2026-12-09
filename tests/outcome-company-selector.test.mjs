@@ -40,7 +40,7 @@ function outcome(...args) {
     mkdirSync(join(root, 'data'), { recursive: true });
     const tracker = join(root, 'data', 'applications.md');
     writeFileSync(tracker, TRACKER);
-    const r = spawnSync(process.execPath, [join(ROOT, 'outcome.mjs'), ...args, '--json'], {
+    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/outcome.mjs'), ...args, '--json'], {
       cwd: root,
       encoding: 'utf-8',
       env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: tracker, CAREER_OPS_DATA_DIR: '' },

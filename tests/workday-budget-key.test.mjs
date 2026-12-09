@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { workdayBudgetKey, workdayTenantKey } from '../providers/workday.mjs';
+import { workdayBudgetKey, workdayTenantKey } from '../packages/core/providers/workday.mjs';
 
 test('two tenants on one myworkdaysite.com host get separate retry budgets', () => {
   const a = 'https://wd5.myworkdaysite.com/wday/cxs/acme/Ext/jobs';

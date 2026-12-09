@@ -7,7 +7,7 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — _http retry helpers');
 
 const { isRetryableError, isRefusedRedirectError, fetchJsonWithRetry, fetchResponse, fetchResponseWithRetry, makeHttpCtx, sleep } =
-  await import(pathToFileURL(join(ROOT, 'providers/_http.mjs')).href);
+  await import(pathToFileURL(join(ROOT, 'packages/core/providers/_http.mjs')).href);
 
 // isRetryableError() — status-based classification.
 if (isRetryableError({ status: 429 }) === true) pass('isRetryableError(429) is true');
@@ -194,7 +194,7 @@ if (isRefusedRedirectError(transportFailure) === false) {
 {
   const realFetch = globalThis.fetch;
   try {
-    const { fetchText } = await import(pathToFileURL(join(ROOT, 'providers/_http.mjs')).href);
+    const { fetchText } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_http.mjs')).href);
     globalThis.fetch = async () => new Response('', { status: 302, statusText: 'Found', headers: { location: 'https://t.me/gophersjob' } });
     let err = null;
     try { await fetchText('https://t.me/s/gophersjob', { redirect: 'manual' }); } catch (e) { err = e; }
@@ -205,7 +205,7 @@ if (isRefusedRedirectError(transportFailure) === false) {
     }
     if (err && isRetryableError(err) === false) pass('a manual-redirect 3xx is not retried');
     else fail('a manual-redirect 3xx must not be retryable');
-    const { fetchTextWithRetry } = await import(pathToFileURL(join(ROOT, 'providers/_http.mjs')).href);
+    const { fetchTextWithRetry } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_http.mjs')).href);
     let requests = 0;
     const ctx = { fetchText: async (u, o) => { requests++; return fetchText(u, o); }, sleep: async () => {} };
     let viaRetry = null;
@@ -225,7 +225,7 @@ if (isRefusedRedirectError(transportFailure) === false) {
 // a rate limit and still retried.
 {
   const realFetch = globalThis.fetch;
-  const { fetchJson, isCloudflareChallenge } = await import(pathToFileURL(join(ROOT, 'providers/_http.mjs')).href);
+  const { fetchJson, isCloudflareChallenge } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_http.mjs')).href);
   const challengePage = '<!DOCTYPE html><html><head><title>Just a moment...</title></head><body><script>window._cf_chl_opt={cType:\'managed\'}</script></body></html>';
   try {
     let requests = 0;
@@ -276,7 +276,7 @@ if (isRefusedRedirectError(transportFailure) === false) {
 // stops a 3xx from pointing the follow-up request somewhere else. It has to
 // be the default, not something every provider remembers to pass.
 {
-  const { fetchText, fetchJson } = await import(pathToFileURL(join(ROOT, 'providers/_http.mjs')).href);
+  const { fetchText, fetchJson } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_http.mjs')).href);
   const realFetch = globalThis.fetch;
   const seen = [];
   globalThis.fetch = async (url, init) => {
@@ -467,7 +467,7 @@ if (isRefusedRedirectError(transportFailure) === false) {
 
 // rateLimit budget: a 429 spends its own retries; a 5xx keeps the base budget.
 {
-  const { createKeyedLimiter } = await import(pathToFileURL(join(ROOT, 'providers/_http.mjs')).href);
+  const { createKeyedLimiter } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_http.mjs')).href);
   const policy = { retries: 1, baseDelayMs: 1, maxDelayMs: 10, rateLimit: { retries: 4, baseDelayMs: 100, maxDelayMs: 1000 } };
   let calls = 0;
   const sleeps = [];

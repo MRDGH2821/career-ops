@@ -12,9 +12,9 @@ import path from "node:path";
 import { cumulativeTiles, cumulativeTilesWithHistory } from "../../src/lib/funnel-tiles.mjs";
 import { canonStatus } from "../../src/lib/status-alias.mjs";
 import { parseApplications } from "../../src/lib/tracker-table.mjs";
-import { recoverFunnelStages, parseStatusLogStages } from '../../../funnel-stages.mjs';
+import { recoverFunnelStages, parseStatusLogStages } from '../../../../packages/core/funnel-stages.mjs';
 import { fileURLToPath } from 'node:url';
-const coreRoot = fileURLToPath(new URL('../../../', import.meta.url));
+const coreRoot = fileURLToPath(new URL('../../../../packages/core/', import.meta.url));
 
 test('Assessment, including a discarded assessment, is not an interview achievement', async () => {
   const apps = [{ n: '1', status: 'Assessment' }, { n: '2', status: 'Discarded' }];

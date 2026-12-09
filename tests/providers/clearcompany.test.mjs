@@ -5,10 +5,10 @@ import { pathToFileURL } from 'url';
 
 console.log('\nProvider — clearcompany (ClearCompany careers API)');
 
-const mod = await import(pathToFileURL(join(ROOT, 'providers/clearcompany.mjs')).href);
+const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/clearcompany.mjs')).href);
 const cc = mod.default;
 const { parseClearCompanyPage, jobLocation } = mod;
-const { loadProviders, resolveProvider } = await import(pathToFileURL(join(ROOT, 'providers/_registry.mjs')).href);
+const { loadProviders, resolveProvider } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_registry.mjs')).href);
 
 const SITE = '0a1b2c3d-1111-2222-3333-444455556666';
 const API = `https://careers-api.clearcompany.com/v1/${SITE}`;
@@ -51,7 +51,7 @@ for (const [entry, label] of rejectCases) {
 // The registry routes an API URL to this provider, not an earlier one.
 const realError = console.error;
 console.error = () => {};
-const providers = await loadProviders(join(ROOT, 'providers'));
+const providers = await loadProviders(join(ROOT, 'packages/core/providers'));
 console.error = realError;
 const routed = resolveProvider({ name: 'Acme', careers_url: API }, providers);
 if (routed?.provider?.id === 'clearcompany') pass('the registry routes a careers-api.clearcompany.com URL to clearcompany');

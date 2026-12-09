@@ -75,7 +75,7 @@ function run(script, setup, preloads) {
 }
 
 test('scan-seek: a failure after the SEEK requests exits 1 with its message, without calling process.exit', () => {
-  const r = run('scan-seek.mjs', (dir) => {
+  const r = run('packages/core/scan-seek.mjs', (dir) => {
     writeFileSync(join(dir, 'portals.yml'), 'seek_searches:\n  - keyword: "data analyst"\n');
     // The run log is written last; a directory in its place fails that write.
     mkdirSync(join(dir, 'data', 'scan-runs.tsv'));
@@ -86,7 +86,7 @@ test('scan-seek: a failure after the SEEK requests exits 1 with its message, wit
 });
 
 test('scan-hn: a failure after the HN requests exits 1 with its message, without calling process.exit', () => {
-  const r = run('scan-hn.mjs', () => {}, [['pipeline-write-fails.cjs', PIPELINE_WRITE_FAILS], ['exit-and-fetch.cjs', EXIT_AND_FETCH]]);
+  const r = run('packages/core/scan-hn.mjs', () => {}, [['pipeline-write-fails.cjs', PIPELINE_WRITE_FAILS], ['exit-and-fetch.cjs', EXIT_AND_FETCH]]);
   assert.equal(r.status, 1, describeSpawn(r));
   assert.match(r.stderr, /^Fatal: EACCES/m);
   assert.doesNotMatch(r.stderr, /process\.exit called|no request was made/, describeSpawn(r));

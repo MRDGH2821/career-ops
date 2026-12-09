@@ -18,7 +18,7 @@ const {
   employmentTypeField,
   isEmploymentType,
   parseEmploymentTypeFilterConfig,
-} = await import(pathToFileURL(join(ROOT, 'providers/_employment-type.mjs')).href);
+} = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_employment-type.mjs')).href);
 
 const check = (label, cases) => {
   const wrong = cases.filter(([raw, want]) => normalizeEmploymentType(raw) !== want);

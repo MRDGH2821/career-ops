@@ -42,7 +42,7 @@ try {
   //    Spanish, and a localized alias, i.e. exactly the table in the bug report.
   for (const envVar of ['CAREER_OPS_ROOT', 'CAREER_OPS_DATA_DIR']) {
     const out = runWithDataRoot(
-      `import('./normalize-statuses.mjs').then(m => console.log(` +
+      `import('./packages/core/normalize-statuses.mjs').then(m => console.log(` +
       `['Accepted','Contratado','Evaluada','Rechazado'].map(v => v + '=' + (m.normalizeStatus(v).status ?? 'unknown')).join(' ')))`,
       envVar,
     );
@@ -55,7 +55,7 @@ try {
   // 2. followup-cadence reads the same System Layer file for its alias map; a
   //    localized status resolving to '' there drops the row out of the funnel.
   const cadence = runWithDataRoot(
-    `import('./followup-cadence.mjs').then(m => console.log(` +
+    `import('./packages/core/followup-cadence.mjs').then(m => console.log(` +
     `['Contratado','Aplicado','Entrevista'].map(v => v + '=' + (m.normalizeStatus(v) || 'unknown')).join(' ')))`,
   );
   const cadenceExpected = 'Contratado=hired Aplicado=applied Entrevista=interview';
@@ -69,8 +69,9 @@ try {
   //    files ARE user data that happens to live under modes/.
   const USER_FILES_IN_MODES = /^_(profile|custom|brief)\.md$/;
   const offenders = [];
-  for (const file of readdirSync(ROOT).filter(f => f.endsWith('.mjs'))) {
-    const src = readFileSync(join(ROOT, file), 'utf-8');
+  const coreDir = join(ROOT, 'packages/core');
+  for (const file of readdirSync(coreDir).filter(f => f.endsWith('.mjs'))) {
+    const src = readFileSync(join(coreDir, file), 'utf-8');
     const dataVars = [...src.matchAll(/const\s+(\w+)\s*=\s*getCareerOpsRoot\(\)/g)].map(m => m[1]);
     if (!dataVars.length) continue;
     for (const v of dataVars) {
@@ -90,7 +91,7 @@ try {
 
   // 4. A genuinely unreadable states.yml must be loud, not a silent empty list —
   //    the property that made the original path bug invisible.
-  const src = readFileSync(join(ROOT, 'normalize-statuses.mjs'), 'utf-8');
+  const src = readFileSync(join(ROOT, 'packages/core/normalize-statuses.mjs'), 'utf-8');
   /console\.error\(/.test(src.slice(src.indexOf('function canonicalStates'), src.indexOf('function normalizeStatus')))
     ? pass('normalize-statuses reports an unreadable states.yml on stderr instead of degrading silently')
     : fail('normalize-statuses swallows a states.yml load failure with no diagnostic (#3500)');

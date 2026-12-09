@@ -29,8 +29,8 @@ import {
   isScanFatal,
   TopDevChallengeError,
   TopDevRenderError,
-} from '../scan-topdev.mjs';
-import { PORTAL_TOP_LEVEL_KEYS, portalTopLevelTypos } from '../validate-portals.mjs';
+} from '../packages/core/scan-topdev.mjs';
+import { PORTAL_TOP_LEVEL_KEYS, portalTopLevelTypos } from '../packages/core/validate-portals.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const NOW = Date.UTC(2026, 10, 10, 12, 0, 0); // 2026-11-10T12:00:00Z
@@ -39,7 +39,7 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
 test('importing the scanner ignores the caller argv', () => {
-  const moduleUrl = new URL('../scan-topdev.mjs', import.meta.url).href;
+  const moduleUrl = new URL('../packages/core/scan-topdev.mjs', import.meta.url).href;
   const result = spawnSync(
     process.execPath,
     ['--input-type=module', '--eval', `await import(${JSON.stringify(moduleUrl)})`, '--', '--keyword'],
@@ -73,7 +73,7 @@ test('there is no --all flag: recency never decides, the seen set does', () => {
 test('the CLI rejects --all before it can scan, so the dead flag cannot pass silently', () => {
   // validateFlags runs before main(), so this needs no network and must not
   // reach the browser at all.
-  const result = spawnSync(process.execPath, [fileURLToPath(new URL('../scan-topdev.mjs', import.meta.url)), '--all'], {
+  const result = spawnSync(process.execPath, [fileURLToPath(new URL('../packages/core/scan-topdev.mjs', import.meta.url)), '--all'], {
     encoding: 'utf8',
     timeout: 30000,
   });

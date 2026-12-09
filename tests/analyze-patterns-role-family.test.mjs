@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'analyze-patterns.mjs');
+const SCRIPT = join(ROOT, 'packages/core/analyze-patterns.mjs');
 const { buildRoleFamilyInterviewRate, roleFamilyOf } =
   await import(pathToFileURL(SCRIPT).href);
 

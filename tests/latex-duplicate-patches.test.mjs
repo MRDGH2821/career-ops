@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { pass, fail } from './helpers.mjs';
-import { applyPatches, buildManifest } from '../lib/latex-content.mjs';
+import { applyPatches, buildManifest } from '../packages/core/lib/latex-content.mjs';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
 const sourceText = String.raw`\documentclass{article}
@@ -37,7 +37,7 @@ for (const destination of ['new', 'existing', 'source']) {
         { id: slots[0].id, text: 'A much longer replacement with verified experience.' },
         { id: slots[0].id, text: 'Short.' },
       ] }));
-      const result = spawnSync(process.execPath, ['patch-latex-content.mjs', source, input, output], {
+      const result = spawnSync(process.execPath, ['packages/core/patch-latex-content.mjs', source, input, output], {
         cwd: new URL('..', import.meta.url), encoding: 'utf8', env: { ...process.env, CAREER_OPS_ROOT: root },
       });
       assert.equal(result.error, undefined);

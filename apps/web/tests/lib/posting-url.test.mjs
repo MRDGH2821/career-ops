@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { applyPostingUrl, firstMarkdownLinkTarget, postingHref, postingLabel, readTrackerUrl, resolvePostingUrl, soleMarkdownLinkTarget } from "../../src/lib/posting-url.mjs";
-import { extractCellUrl, firstLinkTarget, soleMarkdownLink } from "../../../tracker-parse.mjs";
+import { extractCellUrl, firstLinkTarget, soleMarkdownLink } from "../../../../packages/core/tracker-parse.mjs";
 
 test("readTrackerUrl returns the href and leaves a non-link cell unchanged", () => {
   const workday = "https://jobs.example.com/Engineer_(Remote)";

@@ -32,7 +32,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = readFileSync(join(ROOT, 'batch/batch-runner.sh'), 'utf-8').replace(/\r\n/g, '\n');
+const SRC = readFileSync(join(ROOT, 'packages/core/batch/batch-runner.sh'), 'utf-8').replace(/\r\n/g, '\n');
 
 console.log('\nbatch-runner.sh — worker payload delimiter');
 

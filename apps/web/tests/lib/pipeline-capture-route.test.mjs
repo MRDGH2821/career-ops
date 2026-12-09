@@ -18,7 +18,7 @@ import "../helpers/web-ts-alias-loader.mjs";
 import { captureWriterResult, MAX_CAPTURE_TEXT_BYTES, parseCaptureRequest } from "../../src/lib/core/capture-request.mjs";
 
 const WEB = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
-const CODE_ROOT = dirname(WEB);
+const CODE_ROOT = join(dirname(dirname(WEB)), "packages", "core");
 const dataRoot = mkdtempSync(join(tmpdir(), "co-capture-route-data-"));
 let POST;
 

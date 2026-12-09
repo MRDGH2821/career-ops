@@ -25,7 +25,7 @@ import {
 } from "../../src/lib/template-gallery.mjs";
 import { SAMPLE_CV_PAYLOAD, SAMPLE_COVER_PAYLOAD } from "../../src/lib/template-sample-resume.mjs";
 
-const CORE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const CORE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "packages", "core");
 
 function scratchProfile(text) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "template-gallery-"));

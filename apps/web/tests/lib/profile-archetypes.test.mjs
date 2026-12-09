@@ -20,7 +20,7 @@ function dataRoot(t, profile) {
 
 // The shipped template is what a new user's _profile.md starts as.
 test("reads the shipped template's Target Roles table", (t) => {
-  const template = readFileSync(new URL("../../../modes/_profile.template.md", import.meta.url), "utf8");
+  const template = readFileSync(new URL("../../../../packages/skills/modes/_profile.template.md", import.meta.url), "utf8");
   assert.deepEqual(readProfileArchetypes(dataRoot(t, template)), [
     "AI Platform / LLMOps Engineer",
     "Agentic Workflows / Automation",

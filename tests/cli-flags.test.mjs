@@ -5,7 +5,7 @@
 // result for inputs nobody asked for. Verified on main before the fix:
 // `process-quality --file=X` read the default tracker, `validate-portals
 // --file=X` validated portals.yml, `detect-reposts --window=5` used 90 days.
-import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import { pass, fail, NODE, CORE_ROOT as ROOT } from './helpers.mjs';
 import { spawnSync } from 'child_process';
 import { join } from 'path';
 import { pathToFileURL } from 'url';

@@ -69,7 +69,7 @@ test("countVerifiableEntries counts exactly the rows verify-portals.mjs produces
   // The budget is only right if both sides apply the same filter. Compare
   // against the core itself, so a change to either filter shows up here.
   // Name-only entries with no providers loaded never touch the network.
-  const { verifyPortalsFile } = await import("../../../verify-portals.mjs");
+  const { verifyPortalsFile } = await import("../../../../packages/core/verify-portals.mjs");
   const noNetwork = async () => {
     throw new Error("unexpected fetch");
   };

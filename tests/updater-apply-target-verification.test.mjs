@@ -34,7 +34,7 @@ import {
   pinRefToCommit, pinInheritedTarget, versionAtRef, downgradeRefusal,
   isComparableVersion, targetIdentityRefusal, refusalMessage, expectedShaRefusal,
   authoritativeShaFromRefBody, refspecForTarget, locallyModifiedSystemFiles, pathFullyPreserved,
-} from '../update-system.mjs';
+} from '../packages/core/update-system.mjs';
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -540,7 +540,7 @@ console.log('\n🧪 Testing that apply() verifies its update target (#3052)...')
 // added to apply() that reaches for the pseudo-ref again, or a guard that drifts
 // below the first checkout and therefore stops being fail-closed.
 {
-  const source = readFileSync(join(REPO_ROOT, 'update-system.mjs'), 'utf-8');
+  const source = readFileSync(join(REPO_ROOT, 'packages/core/update-system.mjs'), 'utf-8');
   const start = source.indexOf('async function apply() {');
   const end = source.indexOf('\nfunction rollback(', start);
   if (start === -1 || end === -1) {
@@ -631,7 +631,7 @@ console.log('\n🧪 Testing that apply() verifies its update target (#3052)...')
 // detection and checkout. This covers reporting without invoking apply()'s network,
 // dependency installation, or self-reexec side effects.
 {
-  const source = readFileSync(join(REPO_ROOT, 'update-system.mjs'), 'utf8');
+  const source = readFileSync(join(REPO_ROOT, 'packages/core/update-system.mjs'), 'utf8');
   const start = source.indexOf("    if (preservedSet.has('VERSION')) {");
   const end = source.indexOf('    console.log(' + '\x60Updated ', start);
   if (start < 0 || end < 0) {

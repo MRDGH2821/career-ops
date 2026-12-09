@@ -3,7 +3,7 @@
 // ATS-normalization and CLI-flags suites share this fixture.
 import { register } from 'node:module';
 
-const pdfModule = new URL('../../generate-pdf.mjs', import.meta.url).href;
+const pdfModule = new URL('../../packages/core/generate-pdf.mjs', import.meta.url).href;
 const stub = 'data:text/javascript,' + encodeURIComponent(`
 import { writeFileSync } from 'node:fs';
 export { normalizeTextForATS, reportAtsReplacements } from ${JSON.stringify(pdfModule)};

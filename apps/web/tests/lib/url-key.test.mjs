@@ -11,8 +11,8 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { canonicalJobKey as webCanonical, normalizeUrl as webKey } from "../../src/lib/core/url-key.mjs";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-const { canonicalJobKey: coreCanonical, normalizeUrl: coreKey } = await import(pathToFileURL(join(ROOT, "url-key.mjs")).href);
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
+const { canonicalJobKey: coreCanonical, normalizeUrl: coreKey } = await import(pathToFileURL(join(ROOT, "packages", "core", "url-key.mjs")).href);
 
 test("web mirror matches core on ordinary postings (https upgrade, hostname lowercase, trailing slash)", () => {
   const CASES = [
@@ -142,7 +142,7 @@ test("web mirrors core normalization for a single trailing DNS root dot", () => 
 const {
   postingLanguageKey: coreLanguageKey,
   postingUrlRelation: coreRelation,
-} = await import(pathToFileURL(join(ROOT, "url-key.mjs")).href);
+} = await import(pathToFileURL(join(ROOT, "packages", "core", "url-key.mjs")).href);
 const { postingLanguageKey: webLanguageKey, postingUrlRelation: webRelation } = await import(
   "../../src/lib/core/url-key.mjs"
 );

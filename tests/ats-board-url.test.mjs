@@ -25,52 +25,52 @@ import {
   WORKDAY_HOSTS,
   buildBoardUrl,
   regionsOf,
-} from '../lib/ats-board-url.mjs';
+} from '../packages/core/lib/ats-board-url.mjs';
 import {
   buildBoardUrl as discoverBuildBoardUrl,
   SLUG_RE as discoverSlugRe,
   buildCandidateUrls,
   buildWorkdayCandidates,
-} from '../discover-ats.mjs';
+} from '../packages/core/discover-ats.mjs';
 
-import greenhouse from '../providers/greenhouse.mjs';
-import ashby from '../providers/ashby.mjs';
-import lever from '../providers/lever.mjs';
-import workable from '../providers/workable.mjs';
-import smartrecruiters from '../providers/smartrecruiters.mjs';
-import rippling from '../providers/rippling.mjs';
-import joinProvider from '../providers/join.mjs';
-import recruitee from '../providers/recruitee.mjs';
-import breezy from '../providers/breezy.mjs';
-import bamboohr from '../providers/bamboohr.mjs';
-import pinpoint from '../providers/pinpoint.mjs';
-import workday from '../providers/workday.mjs';
-import applicantpro from '../providers/applicantpro.mjs';
-import hibob from '../providers/hibob.mjs';
-import hirehive from '../providers/hirehive.mjs';
-import homerun from '../providers/homerun.mjs';
-import jazzhr from '../providers/jazzhr.mjs';
-import keka from '../providers/keka.mjs';
-import personio from '../providers/personio.mjs';
-import prevueaps from '../providers/prevueaps.mjs';
-import schoolspring from '../providers/schoolspring.mjs';
-import taleez from '../providers/taleez.mjs';
-import teamtailor from '../providers/teamtailor.mjs';
-import trakstar from '../providers/trakstar.mjs';
-import turbohire from '../providers/turbohire.mjs';
-import varbi from '../providers/varbi.mjs';
-import zohoRecruit from '../providers/zoho-recruit.mjs';
-import avature from '../providers/avature.mjs';
-import clearcompany from '../providers/clearcompany.mjs';
-import jobvite from '../providers/jobvite.mjs';
-import eightfold from '../providers/eightfold.mjs';
-import adpMyjobs from '../providers/adp-myjobs.mjs';
-import successfactorsClassic from '../providers/successfactors-classic.mjs';
-import csod from '../providers/csod.mjs';
-import oraclecloud from '../providers/oraclecloud.mjs';
-import phenom from '../providers/phenom.mjs';
-import successfactors from '../providers/successfactors.mjs';
-import peoplesoft from '../providers/peoplesoft.mjs';
+import greenhouse from '../packages/core/providers/greenhouse.mjs';
+import ashby from '../packages/core/providers/ashby.mjs';
+import lever from '../packages/core/providers/lever.mjs';
+import workable from '../packages/core/providers/workable.mjs';
+import smartrecruiters from '../packages/core/providers/smartrecruiters.mjs';
+import rippling from '../packages/core/providers/rippling.mjs';
+import joinProvider from '../packages/core/providers/join.mjs';
+import recruitee from '../packages/core/providers/recruitee.mjs';
+import breezy from '../packages/core/providers/breezy.mjs';
+import bamboohr from '../packages/core/providers/bamboohr.mjs';
+import pinpoint from '../packages/core/providers/pinpoint.mjs';
+import workday from '../packages/core/providers/workday.mjs';
+import applicantpro from '../packages/core/providers/applicantpro.mjs';
+import hibob from '../packages/core/providers/hibob.mjs';
+import hirehive from '../packages/core/providers/hirehive.mjs';
+import homerun from '../packages/core/providers/homerun.mjs';
+import jazzhr from '../packages/core/providers/jazzhr.mjs';
+import keka from '../packages/core/providers/keka.mjs';
+import personio from '../packages/core/providers/personio.mjs';
+import prevueaps from '../packages/core/providers/prevueaps.mjs';
+import schoolspring from '../packages/core/providers/schoolspring.mjs';
+import taleez from '../packages/core/providers/taleez.mjs';
+import teamtailor from '../packages/core/providers/teamtailor.mjs';
+import trakstar from '../packages/core/providers/trakstar.mjs';
+import turbohire from '../packages/core/providers/turbohire.mjs';
+import varbi from '../packages/core/providers/varbi.mjs';
+import zohoRecruit from '../packages/core/providers/zoho-recruit.mjs';
+import avature from '../packages/core/providers/avature.mjs';
+import clearcompany from '../packages/core/providers/clearcompany.mjs';
+import jobvite from '../packages/core/providers/jobvite.mjs';
+import eightfold from '../packages/core/providers/eightfold.mjs';
+import adpMyjobs from '../packages/core/providers/adp-myjobs.mjs';
+import successfactorsClassic from '../packages/core/providers/successfactors-classic.mjs';
+import csod from '../packages/core/providers/csod.mjs';
+import oraclecloud from '../packages/core/providers/oraclecloud.mjs';
+import phenom from '../packages/core/providers/phenom.mjs';
+import successfactors from '../packages/core/providers/successfactors.mjs';
+import peoplesoft from '../packages/core/providers/peoplesoft.mjs';
 
 const PROVIDERS = {
   greenhouse, ashby, lever, workable, smartrecruiters, rippling, join: joinProvider,

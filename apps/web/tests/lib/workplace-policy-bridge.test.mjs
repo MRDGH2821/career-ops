@@ -6,11 +6,11 @@ import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import * as yaml from 'js-yaml';
-import { formatLiveOfferLine } from '../../../scan-ats-full.mjs';
-import { buildWorkplacePolicy, captureWorkplaceEvidence, workplacePolicyFromConfig } from '../../../providers/_country.mjs';
+import { formatLiveOfferLine } from '../../../../packages/core/scan-ats-full.mjs';
+import { buildWorkplacePolicy, captureWorkplaceEvidence, workplacePolicyFromConfig } from '../../../../packages/core/providers/_country.mjs';
 import { workplacePolicyConfig, loadWorkplacePolicy } from '../../src/lib/core/workplace-policy.mjs';
-import { exitedNonZero, describeSpawn } from '../../../tests/helpers/describe-spawn.mjs';
-const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+import { exitedNonZero, describeSpawn } from '../../../../tests/helpers/describe-spawn.mjs';
+const ROOT = fileURLToPath(new URL('../../../../packages/core/', import.meta.url));
 const policy = { onsite_locations: ['Barcelona'], remote_countries: ['Spain'], remote_regions: ['Europe', 'EU', 'EMEA', 'Worldwide'] };
 test('web config shape mirror agrees with the core and only a missing file is absent', async () => {
   const cases = [undefined, null, [], false, '', 42, new Date(0), {}, { location_filter: [] }, { location_filter: null }, { location_filter: {} }, { location_filter: { workplace_policy: null } }, { location_filter: { workplace_policy: policy } }];
@@ -37,8 +37,8 @@ test('live scanner evidence survives JSON for review and repeated Inbox admissio
   assert.equal(buildWorkplacePolicy(policy)(blocked.location, blocked.title, blocked).eligible, false);
 });
 test('actual Add-to-Inbox adapter rejects a mixed selection before either writer', () => {
-  const adapter = pathToFileURL(path.join(ROOT, 'web/src/lib/core/pipeline.ts')).href;
-  const loader = pathToFileURL(path.join(ROOT, 'web/tests/helpers/web-ts-alias-loader.mjs')).href;
+  const adapter = new URL('../../src/lib/core/pipeline.ts', import.meta.url).href;
+  const loader = new URL('../helpers/web-ts-alias-loader.mjs', import.meta.url).href;
   const code = `
     const { addOffersToPipeline } = await import(${JSON.stringify(adapter)});
     let text = '';
@@ -105,8 +105,8 @@ test('Discover retains saved policy and geography evidence with a separate data 
       console.error(JSON.stringify({ kind: 'offer', ...offer }));
       console.log(JSON.stringify({ offers: [offer], companiesScanned: 1, companiesAvailable: 1, capHit: false }));
     `);
-    const loader = pathToFileURL(path.join(ROOT, 'web/tests/helpers/web-ts-alias-loader.mjs')).href;
-    const source = pathToFileURL(path.join(ROOT, 'web/src/lib/core/scan.ts')).href;
+    const loader = new URL('../helpers/web-ts-alias-loader.mjs', import.meta.url).href;
+    const source = new URL('../../src/lib/core/scan.ts', import.meta.url).href;
     const env = { ...process.env };
     for (const key of Object.keys(env)) if (key.startsWith('CAREER_OPS_')) delete env[key];
     Object.assign(env, { CAREER_OPS_ROOT: data, CAREER_OPS_CODE_ROOT: engine });

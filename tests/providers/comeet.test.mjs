@@ -7,7 +7,7 @@ console.log('\nProvider — comeet');
 
 
 try {
-  const comeetModule = await import(pathToFileURL(join(ROOT, 'providers/comeet.mjs')).href);
+  const comeetModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/comeet.mjs')).href);
   const comeet = comeetModule.default;
   const { parseComeetResponse } = comeetModule;
 

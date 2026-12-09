@@ -43,7 +43,7 @@ function pagedCtx(pages, extra = {}) {
 }
 
 try {
-  const jobicyModule = await import(pathToFileURL(join(ROOT, 'providers/jobicy.mjs')).href);
+  const jobicyModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/jobicy.mjs')).href);
   const jobicy = jobicyModule.default;
   const { parseJobicyResponse, jobicyFilters, buildJobicyUrl, resolveMaxPages } = jobicyModule;
 

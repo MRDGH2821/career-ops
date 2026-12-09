@@ -8,7 +8,12 @@ import { pass, fail } from './helpers.mjs';
 // fixtures; it does not run a model and adds no matcher.
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
-const read = (...p) => readFileSync(join(ROOT, ...p), 'utf8').replace(/\r\n/g, '\n');
+const read = (...p) => {
+  const base = p[0] === 'modes' ? join(ROOT, 'packages/skills')
+    : p[0] === 'templates' ? join(ROOT, 'packages/core')
+    : ROOT;
+  return readFileSync(join(base, ...p), 'utf8').replace(/\r\n/g, '\n');
+};
 const offerPrep = read('modes', 'offer-prep.md');
 const oferta = read('modes', 'oferta.md');
 const signal8 = read('modes', 'oferta-signals', '08-benefits-employment-terminology-country-mismatch.md');

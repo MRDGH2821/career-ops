@@ -19,7 +19,7 @@ const dataRoot = mkdtempSync(join(tmpdir(), "co-capture-pasted-data-"));
 let POST;
 
 before(async () => {
-  process.env.CAREER_OPS_CODE_ROOT = dirname(WEB);
+  process.env.CAREER_OPS_CODE_ROOT = join(dirname(dirname(WEB)), "packages", "core");
   process.env.CAREER_OPS_ROOT = dataRoot;
   process.env.CAREER_OPS_DATA_DIR = "";
   process.env.CAREER_OPS_TRACKER = "";

@@ -10,8 +10,12 @@ import { ROOT, pass, fail, rmSync, getBash } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 console.log('\nDelegated agency confirmation (#4359)');
-const read = (path) => readFileSync(join(ROOT, path), 'utf8').replace(/\r\n/g, '\n');
-const runner = read('batch/batch-runner.sh');
+const read = (path) => {
+  const rel = path.startsWith('modes/') ? join('packages', 'skills', path)
+    : path.startsWith('batch/') ? join('packages', 'core', path) : path;
+  return readFileSync(join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
+};
+const runner = read('packages/core/batch/batch-runner.sh');
 const resultStart = runner.indexOf('    local worker_result_json\n');
 const resultEnd = runner.indexOf('\n  elif [[ "$terminal_failure_recorded"', resultStart);
 const schedulingStart = runner.indexOf('    local status\n    status=$(get_status "$id")');

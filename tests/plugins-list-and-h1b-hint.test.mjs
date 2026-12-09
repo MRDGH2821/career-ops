@@ -10,8 +10,8 @@ import { pathToFileURL } from 'node:url';
 
 console.log('\nplugins: community authors and the h1b-sponsor hint');
 
-const { registryAuthor } = await import(pathToFileURL(join(ROOT, 'plugins.mjs')).href);
-const { loadRegistry } = await import(pathToFileURL(join(ROOT, 'plugins', '_registry.mjs')).href);
+const { registryAuthor } = await import(pathToFileURL(join(ROOT, 'packages/core/plugins.mjs')).href);
+const { loadRegistry } = await import(pathToFileURL(join(ROOT, 'packages/plugins', '_registry.mjs')).href);
 
 function check(ok, msg, detail = '') {
   if (ok) pass(msg);
@@ -20,7 +20,7 @@ function check(ok, msg, detail = '') {
 
 // CAREER_OPS_ROOT stays the scratch root tests/helpers.mjs pins.
 function plugins(args) {
-  return spawnSync(NODE, [join(ROOT, 'plugins.mjs'), ...args], { cwd: ROOT, env: process.env, encoding: 'utf8' });
+  return spawnSync(NODE, [join(ROOT, 'packages/core/plugins.mjs'), ...args], { cwd: ROOT, env: process.env, encoding: 'utf8' });
 }
 
 {
@@ -51,7 +51,7 @@ function plugins(args) {
 
 // The hook is called directly: a real `plugins.mjs run` pins plugins.lock in
 // the code root, which a suite must not write.
-const { default: h1b } = await import(pathToFileURL(join(ROOT, 'plugins', 'h1b-sponsor', 'index.mjs')).href);
+const { default: h1b } = await import(pathToFileURL(join(ROOT, 'packages/plugins', 'h1b-sponsor', 'index.mjs')).href);
 
 async function h1bIngest({ index, apiBase }) {
   const dir = mkdtempSync(join(tmpdir(), 'co-h1b-hint-'));

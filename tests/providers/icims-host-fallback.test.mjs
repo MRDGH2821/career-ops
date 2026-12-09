@@ -6,7 +6,7 @@ import { pass, fail, ROOT } from '../helpers.mjs';
 
 console.log('\nProvider — icims host fallback');
 
-const icims = (await import(pathToFileURL(join(ROOT, 'providers/icims.mjs')).href)).default;
+const icims = (await import(pathToFileURL(join(ROOT, 'packages/core/providers/icims.mjs')).href)).default;
 
 const PRIMARY = 'https://careers-acmefreight.icims.com';
 const FALLBACK = 'https://acmefreight.icims.com';

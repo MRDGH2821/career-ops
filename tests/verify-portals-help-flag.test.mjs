@@ -61,7 +61,7 @@ after(() => {
 });
 
 function runVerify(...args) {
-  const r = spawnSync(process.execPath, [join(ROOT, 'verify-portals.mjs'), ...args], {
+  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/verify-portals.mjs'), ...args], {
     cwd: ROOT,
     encoding: 'utf-8',
     timeout: 30_000,

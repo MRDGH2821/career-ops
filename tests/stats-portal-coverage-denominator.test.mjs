@@ -13,7 +13,7 @@ import { tmpdir } from 'os';
 
 console.log('\nstats.mjs — portal coverage count and percentage share one denominator');
 
-const stats = await import(pathToFileURL(join(ROOT, 'stats.mjs')).href);
+const stats = await import(pathToFileURL(join(ROOT, 'packages/core/stats.mjs')).href);
 
 // Five entries: one disabled, one a duplicate name. Three distinct enabled
 // names (Acme, Beta, Gama), two of which have produced a scanned job.
@@ -69,7 +69,7 @@ try {
     'https://jobs.ashbyhq.com/beta/2\t2026-10-01\tashby\tEngineer\tBeta\tadded',
     'https://jobs.lever.co/delta/3\t2026-10-01\tlever\tEngineer\tDelta\tadded',
   ].join('\n') + '\n');
-  const out = run(NODE, [join(ROOT, 'stats.mjs'), '--summary'], {
+  const out = run(NODE, [join(ROOT, 'packages/core/stats.mjs'), '--summary'], {
     env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: '' },
   });
   const line = (out || '').split('\n').find((l) => l.startsWith('Portals:')) || '';

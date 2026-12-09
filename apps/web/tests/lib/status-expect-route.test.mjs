@@ -11,7 +11,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import "../helpers/web-ts-alias-loader.mjs";
 
-const codeRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+const codeRoot = join(dirname(fileURLToPath(import.meta.url)), "../../../../packages/core");
 const dataRoot = mkdtempSync(join(tmpdir(), "co-status-expect-"));
 const tracker = join(dataRoot, "data", "applications.md");
 const ENV_KEYS = ["CAREER_OPS_CODE_ROOT", "CAREER_OPS_ROOT", "CAREER_OPS_DATA_DIR", "CAREER_OPS_TRACKER"];

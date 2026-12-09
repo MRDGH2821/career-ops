@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseIcs, parseIcsDate, wallToInstant, buildRow } from '../ics-interview.mjs';
+import { parseIcs, parseIcsDate, wallToInstant, buildRow } from '../packages/core/ics-interview.mjs';
 
 const observance = (kind, start, from, to, rrule) => [
   `BEGIN:${kind}`, `DTSTART:${start}`, `TZOFFSETFROM:${from}`, `TZOFFSETTO:${to}`, ...(rrule ? [`RRULE:${rrule}`] : []), `END:${kind}`,

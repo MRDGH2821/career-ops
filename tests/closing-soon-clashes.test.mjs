@@ -14,7 +14,7 @@ import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const { computeClosingSoon, computeClashes, resolveStatusFilter } =
-  await import(pathToFileURL(join(ROOT, 'closing-soon.mjs')).href);
+  await import(pathToFileURL(join(ROOT, 'packages/core/closing-soon.mjs')).href);
 
 const TODAY = new Date('2026-10-17T00:00:00Z');
 
@@ -104,7 +104,7 @@ function cleanup(box) {
 }
 
 function run(args, { dataRoot, decoyCwd }) {
-  return spawnSync(process.execPath, [join(ROOT, 'closing-soon.mjs'), ...args], {
+  return spawnSync(process.execPath, [join(ROOT, 'packages/core/closing-soon.mjs'), ...args], {
     cwd: decoyCwd,
     encoding: 'utf-8',
     env: { ...process.env, CAREER_OPS_ROOT: dataRoot, CAREER_OPS_TRACKER: '' },

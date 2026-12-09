@@ -30,7 +30,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { listTree } from "../../../lib/walk-tree.mjs";
+import { listTree } from "../../../../packages/core/lib/walk-tree.mjs";
 import "../helpers/web-ts-alias-loader.mjs";
 
 const codeRoot = mkdtempSync(join(tmpdir(), "co-core-routes-code-"));

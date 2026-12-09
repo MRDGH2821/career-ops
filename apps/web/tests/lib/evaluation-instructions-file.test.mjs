@@ -8,9 +8,11 @@ import { sweepEvaluationInstructions, writeEvaluationInstructions } from "../../
 import { selectedEvaluationInstructions, FULL_EVALUATION } from "../../src/lib/evaluation-options.mjs";
 import { buildPrompt } from "../../src/lib/run-prompts.mjs";
 
-const code = new URL("../../../", import.meta.url);
-const read = name => fs.readFileSync(new URL(name, code), "utf8");
-const source = { mode: read("modes/oferta.md"), canonicalMode: read("modes/oferta.md"), shared: read("modes/_shared.md"), batch: read("batch/batch-prompt.md") };
+const code = new URL("../../../../packages/core/", import.meta.url);
+const skills = new URL("../../../../packages/skills/", import.meta.url);
+const readCore = name => fs.readFileSync(new URL(name, code), "utf8");
+const readSkill = name => fs.readFileSync(new URL(name, skills), "utf8");
+const source = { mode: readSkill("modes/oferta.md"), canonicalMode: readSkill("modes/oferta.md"), shared: readSkill("modes/_shared.md"), batch: readCore("batch/batch-prompt.md") };
 
 test("every partial selection keeps real instructions off the command line", t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "co instructions-"));

@@ -18,7 +18,7 @@ const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} â
 const dir = mkdtempSync(join(tmpdir(), 'agent-inbox-unknown-'));
 try {
   const run = (inbox, ...args) => {
-    const r = spawnSync(NODE, [join(ROOT, 'agent-inbox.mjs'), ...args], {
+    const r = spawnSync(NODE, [join(ROOT, 'packages/core/agent-inbox.mjs'), ...args], {
       cwd: dir, encoding: 'utf-8', timeout: 30000,
       env: { ...process.env, CAREER_OPS_INBOX: inbox },
     });

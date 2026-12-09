@@ -8,7 +8,7 @@ import { tmpdir } from 'os';
 console.log('\nProvider — vdab');
 
 try {
-  const vdabModule = await import(pathToFileURL(join(ROOT, 'providers/vdab.mjs')).href);
+  const vdabModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/vdab.mjs')).href);
   const vdab = vdabModule.default;
   const { parseVdabConfig, normalizeJob, extractDescription } = vdabModule;
 

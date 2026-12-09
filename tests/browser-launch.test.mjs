@@ -23,13 +23,13 @@ import {
   snapshotBrowserProcessEnv,
   SANDBOX_ENV,
   __resetBrowserLaunchCacheForTest,
-} from '../lib/browser-launch.mjs';
+} from '../packages/core/lib/browser-launch.mjs';
 
 console.log('\nlib/browser-launch.mjs — browser executable resolution');
 
 // generate-pdf keeps its existing launchChromium export, but its executable
 // choice must come from the shared resolver rather than a second env-only path.
-const generatePdfSource = readFileSync(new URL('../generate-pdf.mjs', import.meta.url), 'utf8');
+const generatePdfSource = readFileSync(new URL('../packages/core/generate-pdf.mjs', import.meta.url), 'utf8');
 if (/import\s*\{[^}]*\bbrowserLaunchOptions\b[^}]*\}\s*from\s*['"]\.\/lib\/browser-launch\.mjs['"]/.test(generatePdfSource)
     && /export\s+async\s+function\s+launchChromium\b/.test(generatePdfSource)
     && /const\s*\{\s*projectRoot\s*,\s*\.\.\.launchOptions\s*\}\s*=\s*options/.test(generatePdfSource)
@@ -40,7 +40,7 @@ if (/import\s*\{[^}]*\bbrowserLaunchOptions\b[^}]*\}\s*from\s*['"]\.\/lib\/brows
   fail('generate-pdf launchChromium is not backed by the data-root-aware shared browser resolver');
 }
 
-const scanSource = readFileSync(new URL('../scan.mjs', import.meta.url), 'utf8');
+const scanSource = readFileSync(new URL('../packages/core/scan.mjs', import.meta.url), 'utf8');
 if (/export\s+const\s+DATA_ROOT\s*=\s*getCareerOpsRoot\(\)/.test(scanSource)
     && /export\s+const\s+BROWSER_PROCESS_ENV\s*=\s*snapshotBrowserProcessEnv\(\)/.test(scanSource)
     && /browserLaunchOptions\([\s\S]*?\{\s*projectRoot:\s*DATA_ROOT,\s*processEnv:\s*BROWSER_PROCESS_ENV\s*\}/.test(scanSource)
@@ -55,7 +55,7 @@ for (const [file, label] of [
   ['scan-dayforce.mjs', 'Dayforce'],
   ['scan-interamt.mjs', 'Interamt'],
 ]) {
-  const source = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+  const source = readFileSync(new URL(`../packages/core/${file}`, import.meta.url), 'utf8');
   if (/import\s*\{[\s\S]*?BROWSER_PROCESS_ENV[\s\S]*?DATA_ROOT\s+as\s+SCAN_DATA_ROOT[\s\S]*?\}\s*from\s*['"]\.\/scan\.mjs['"]/.test(source)
       && /browserLaunchOptions\(\s*\{\s*headless:\s*true\s*\},\s*\{\s*projectRoot:\s*SCAN_DATA_ROOT,\s*processEnv:\s*BROWSER_PROCESS_ENV\s*\}/.test(source)) {
     pass(`${label} preserves shell-vs-data-root browser setting origin`);
@@ -64,7 +64,7 @@ for (const [file, label] of [
   }
 }
 
-const doctorSource = readFileSync(new URL('../doctor.mjs', import.meta.url), 'utf8');
+const doctorSource = readFileSync(new URL('../packages/core/doctor.mjs', import.meta.url), 'utf8');
 if (/const\s+browserProcessEnv\s*=\s*snapshotBrowserProcessEnv\(\);[\s\S]*?resolveActiveCli\(\)/.test(doctorSource)
     && /resolveBrowserExecutable\(\{\s*projectRoot,\s*processEnv:\s*browserProcessEnv\s*\}\)/.test(doctorSource)
     && /browserLaunchOptions\([\s\S]*?\{\s*projectRoot,\s*processEnv:\s*browserProcessEnv\s*\}/.test(doctorSource)) {
@@ -73,7 +73,7 @@ if (/const\s+browserProcessEnv\s*=\s*snapshotBrowserProcessEnv\(\);[\s\S]*?resol
   fail('doctor loses browser setting origin after loading the data-root .env');
 }
 
-const pdfServerSource = readFileSync(new URL('../lib/pdf-server.mjs', import.meta.url), 'utf8');
+const pdfServerSource = readFileSync(new URL('../packages/core/lib/pdf-server.mjs', import.meta.url), 'utf8');
 if (/sharedPdfSocketPath\([\s\S]*?workspaceRoot\s*=\s*getCareerOpsRoot\(\),[\s\S]*?browserRoot\s*=\s*getCareerOpsRoot\(\)/.test(pdfServerSource)
     && /resolveBrowserExecutable\(\{\s*projectRoot:\s*browserRoot\s*\}\)/.test(pdfServerSource)
     && /CAREER_OPS_PDF_BROWSER_ROOT:\s*browserRoot/.test(pdfServerSource)
@@ -85,7 +85,7 @@ if (/sharedPdfSocketPath\([\s\S]*?workspaceRoot\s*=\s*getCareerOpsRoot\(\),[\s\S
   fail('shared PDF painters conflate the render workspace with browser settings');
 }
 
-const openrouterSource = readFileSync(new URL('../openrouter-runner.mjs', import.meta.url), 'utf8');
+const openrouterSource = readFileSync(new URL('../packages/core/openrouter-runner.mjs', import.meta.url), 'utf8');
 if (/import\s*\{[\s\S]*?BROWSER_PROCESS_ENV[\s\S]*?\}\s*from\s*['"]\.\/scan\.mjs['"]/.test(openrouterSource)
     && /browserLaunchOptions\(\s*\{\s*headless:\s*true\s*\},\s*\{\s*projectRoot:\s*DATA_ROOT,\s*processEnv:\s*BROWSER_PROCESS_ENV\s*\}/.test(openrouterSource)) {
   pass('OpenRouter preserves shell-vs-data-root browser setting origin');
@@ -93,7 +93,7 @@ if (/import\s*\{[\s\S]*?BROWSER_PROCESS_ENV[\s\S]*?\}\s*from\s*['"]\.\/scan\.mjs
   fail('OpenRouter does not pass the pre-dotenv browser environment snapshot');
 }
 
-const batchGeminiSource = readFileSync(new URL('../batch-evaluate-gemini.mjs', import.meta.url), 'utf8');
+const batchGeminiSource = readFileSync(new URL('../packages/core/batch-evaluate-gemini.mjs', import.meta.url), 'utf8');
 if (/const\s+BROWSER_PROCESS_ENV\s*=\s*snapshotBrowserProcessEnv\(\);[\s\S]*?await\s+import\(['"]dotenv['"]\)/.test(batchGeminiSource)
     && /browserLaunchOptions\(\s*\{\s*headless:\s*true\s*\},\s*\{\s*projectRoot:\s*DATA_ROOT,\s*processEnv:\s*BROWSER_PROCESS_ENV\s*\}/.test(batchGeminiSource)) {
   pass('Gemini batch preserves shell-vs-data-root browser setting origin');

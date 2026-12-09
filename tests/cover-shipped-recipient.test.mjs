@@ -9,9 +9,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildHtml } from '../generate-cover-letter.mjs';
+import { buildHtml } from '../packages/core/generate-cover-letter.mjs';
 
-const SHIPPED = join(dirname(fileURLToPath(import.meta.url)), '..', 'templates', 'cover-letter-template.html');
+const SHIPPED = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages', 'core', 'templates', 'cover-letter-template.html');
 
 const payload = (extra) => ({
   candidate: { name: 'A Candidate' },

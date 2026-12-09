@@ -79,7 +79,7 @@ function dbRows(blockIds = [id(11), id(12), id(13)]) {
 }
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/notion.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/notion.mjs')).href);
   const notion = mod.default;
   const { resolvePage, unwrapRecord, parsePageChunk, parseCollectionRows } = mod;
 

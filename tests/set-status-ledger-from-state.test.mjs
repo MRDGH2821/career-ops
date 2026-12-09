@@ -27,7 +27,7 @@ function withRow(status, fn, notesCell = '') {
   ].join('\n'));
   const env = { ...process.env, CAREER_OPS_ROOT: root };
   for (const name of OVERRIDES) env[name] = '';
-  const run = (script, ...args) => spawnSync(NODE, [join(ROOT, script), ...args], { encoding: 'utf8', env, cwd: root });
+  const run = (script, ...args) => spawnSync(NODE, [join(ROOT, 'packages/core', script), ...args], { encoding: 'utf8', env, cwd: root });
   const ledger = () => readFileSync(join(root, 'data', 'status-log.tsv'), 'utf8').trim().split('\n').map((line) => line.split('\t'));
   const cells = () => readFileSync(tracker, 'utf8').split('\n').find((line) => line.startsWith('| 1 |')).split('|');
   const cell = () => cells()[6].trim();

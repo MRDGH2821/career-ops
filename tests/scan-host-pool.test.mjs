@@ -7,7 +7,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SCAN_URL = pathToFileURL(join(ROOT, 'scan.mjs')).href;
+const SCAN_URL = pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href;
 const {
   parallelFetch,
   companyFetchHost,
@@ -87,7 +87,7 @@ test('an empty host is not forced into one shared bucket', async () => {
 });
 
 test('Eightfold tenants share one slot while other providers keep their host slots', async () => {
-  const { default: eightfold } = await import('../providers/eightfold.mjs');
+  const { default: eightfold } = await import('../packages/core/providers/eightfold.mjs');
   const targets = [
     { _provider: eightfold, careers_url: 'https://alpha.eightfold.ai/careers' },
     { _provider: eightfold, careers_url: 'https://beta.eightfold.ai/careers' },
@@ -171,9 +171,9 @@ test('fetchHost names the host the provider calls, ahead of detect', async () =>
     },
   }), 'api.lever.co');
 
-  const schoolspring = (await import(pathToFileURL(join(ROOT, 'providers/schoolspring.mjs')).href)).default;
-  const getro = (await import(pathToFileURL(join(ROOT, 'providers/getro.mjs')).href)).default;
-  const gupy = (await import(pathToFileURL(join(ROOT, 'providers/gupy.mjs')).href)).default;
+  const schoolspring = (await import(pathToFileURL(join(ROOT, 'packages/core/providers/schoolspring.mjs')).href)).default;
+  const getro = (await import(pathToFileURL(join(ROOT, 'packages/core/providers/getro.mjs')).href)).default;
+  const gupy = (await import(pathToFileURL(join(ROOT, 'packages/core/providers/gupy.mjs')).href)).default;
   const district = (host) => ({
     name: host,
     careers_url: `https://${host}/`,

@@ -15,7 +15,7 @@ import { duplicateTemplate } from "../../src/lib/template-files.mjs";
 import { TemplateRefusal } from "../../src/lib/template-refusal.mjs";
 import { readUserTemplate, checkTemplateEdit, assertVersionUnchanged, MAX_TEMPLATE_BYTES } from "../../src/lib/template-edit.mjs";
 
-const CORE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const CORE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "packages", "core");
 
 async function withCopy(from = "modern", name = "mine", kind = "cv") {
   const userDir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "template-edit-")), "data", "templates");

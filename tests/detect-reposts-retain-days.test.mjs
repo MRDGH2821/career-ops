@@ -18,8 +18,8 @@ import { spawnSync } from 'child_process';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { NODE, ROOT } from './helpers.mjs';
-import { planScanHistoryPrune, rebuildScanHistoryBytes, PRUNE_PROTECTED_SCAN_HISTORY_STATUSES } from '../detect-reposts.mjs';
-import { localToday } from '../lib/local-today.mjs';
+import { planScanHistoryPrune, rebuildScanHistoryBytes, PRUNE_PROTECTED_SCAN_HISTORY_STATUSES } from '../packages/core/detect-reposts.mjs';
+import { localToday } from '../packages/core/lib/local-today.mjs';
 
 console.log('\ndetect-reposts --retain-days — scan-history retention');
 
@@ -181,7 +181,7 @@ const originalBytes = readFileSync(historyPath);
 const original = originalBytes.toString('utf-8');
 
 function runCli(args, extraEnv = {}) {
-  const result = spawnSync(NODE, [join(ROOT, 'detect-reposts.mjs'), ...args], {
+  const result = spawnSync(NODE, [join(ROOT, 'packages/core/detect-reposts.mjs'), ...args], {
     cwd: sandbox,
     encoding: 'utf-8',
     timeout: 30_000,

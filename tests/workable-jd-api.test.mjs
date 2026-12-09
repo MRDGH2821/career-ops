@@ -6,8 +6,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { normalizeWorkableJob, fetchJdViaKnownApi, JD_FETCHERS } from '../browser-extract.mjs';
-import { JD_TEXT_API_ATS } from '../liveness-api.mjs';
+import { normalizeWorkableJob, fetchJdViaKnownApi, JD_FETCHERS } from '../packages/core/browser-extract.mjs';
+import { JD_TEXT_API_ATS } from '../packages/core/liveness-api.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const FULL = 'https://apply.workable.com/fictional-employer/j/FIXTURE123/';
@@ -122,7 +122,7 @@ test('real CLIs use shared API dispatch: success and silent fetch-jd miss', () =
       return new Response(${JSON.stringify(JSON.stringify({ ...posting, description: '<p>' + 'x'.repeat(4500) + '</p>' }))});
     };`);
     const run = (script, args, miss = false) => spawnSync(process.execPath,
-      ['--import', pathToFileURL(preload).href, join(root, script), ...args],
+      ['--import', pathToFileURL(preload).href, join(root, 'packages/core', script), ...args],
       { cwd: root, encoding: 'utf8', timeout: 10000, env: { ...process.env, FIXTURE_MISS: miss ? '1' : '' } });
     for (const url of [FULL, SHORT]) {
       const result = run('fetch-jd.mjs', [url]);

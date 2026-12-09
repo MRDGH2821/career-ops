@@ -5,9 +5,9 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pass, fail, rmSync } from './helpers.mjs';
-import { EVIDENCE_SUBDIR, evidenceWriteDir, listScanFiles } from '../lib/github-evidence-paths.mjs';
-import { findPreviousScan } from '../github-evidence.mjs';
-import { findLatestScan } from '../evidence-freshness.mjs';
+import { EVIDENCE_SUBDIR, evidenceWriteDir, listScanFiles } from '../packages/core/lib/github-evidence-paths.mjs';
+import { findPreviousScan } from '../packages/core/github-evidence.mjs';
+import { findLatestScan } from '../packages/core/evidence-freshness.mjs';
 
 console.log('\nlib/github-evidence-paths.mjs — scan files in output/diagnostics/ and the legacy output/');
 
@@ -139,8 +139,8 @@ try {
 
   // ── the manifest ──
   {
-    const manifest = readFileSync(new URL('../lib/update-manifest.mjs', import.meta.url), 'utf8');
-    check(manifest.includes("'lib/github-evidence-paths.mjs'"), 'lib/github-evidence-paths.mjs is in lib/update-manifest.mjs SYSTEM_PATHS');
+    const manifest = readFileSync(new URL('../packages/core/lib/update-manifest.mjs', import.meta.url), 'utf8');
+    check(manifest.includes("'packages/core/lib/github-evidence-paths.mjs'"), 'packages/core/lib/github-evidence-paths.mjs is in lib/update-manifest.mjs SYSTEM_PATHS');
   }
 } finally {
   for (const r of roots) rmSync(r, { recursive: true, force: true });

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { addMonthsUTC, checkFreshness, parsePositiveInt } from '../check-table-freshness.mjs';
+import { addMonthsUTC, checkFreshness, parsePositiveInt } from '../packages/core/check-table-freshness.mjs';
 
 test('the freshness threshold rejects imprecise month counts', () => {
   assert.equal(parsePositiveInt('9007199254740993'), null);
@@ -10,7 +10,7 @@ test('the freshness threshold rejects imprecise month counts', () => {
   assert.equal(parsePositiveInt('9'.repeat(400)), null);
   assert.equal(parsePositiveInt(String(Number.MAX_SAFE_INTEGER)), Number.MAX_SAFE_INTEGER);
 
-  const script = fileURLToPath(new URL('../check-table-freshness.mjs', import.meta.url));
+  const script = fileURLToPath(new URL('../packages/core/check-table-freshness.mjs', import.meta.url));
   const run = spawnSync(process.execPath, [script, '--max-age-months=9007199254740993'], { encoding: 'utf8' });
   assert.equal(run.status, 1, run.stderr);
   assert.match(run.stderr, /invalid --max-age-months/);

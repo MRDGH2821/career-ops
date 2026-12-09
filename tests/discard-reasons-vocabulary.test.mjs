@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { load as yamlLoad } from 'js-yaml';
 import { pass, fail, ROOT, rmSync } from './helpers.mjs';
-import { loadDiscardReasonVocabulary } from '../analyze-patterns.mjs';
+import { loadDiscardReasonVocabulary } from '../packages/core/analyze-patterns.mjs';
 
 console.log('\ndiscard-reasons vocabulary: one list, restated consistently');
 
@@ -17,7 +17,7 @@ function check(name, fn) {
   catch (error) { fail(`${name}: ${error.message}`); }
 }
 
-const file = join(ROOT, 'templates', 'discard-reasons.yml');
+const file = join(ROOT, 'packages/core/templates', 'discard-reasons.yml');
 const reasons = yamlLoad(readFileSync(file, 'utf8')).reasons;
 const ids = reasons.map(reason => reason.id);
 
@@ -50,14 +50,14 @@ check('a missing, malformed or empty vocabulary loads as null rather than throwi
 });
 
 check('the batch prompt lists the same ids in the same order', () => {
-  const prompt = readFileSync(join(ROOT, 'batch', 'batch-prompt.md'), 'utf8');
+  const prompt = readFileSync(join(ROOT, 'packages/core/batch', 'batch-prompt.md'), 'utf8');
   const rule = prompt.match(/^- `discard_reasons` items are canonical ids from `templates\/discard-reasons\.yml`: (.+?)\. Read that file/m);
   assert.ok(rule, 'discard_reasons rule not found in batch/batch-prompt.md');
   assert.deepEqual([...rule[1].matchAll(/`([^`]+)`/g)].map(match => match[1]), ids);
 });
 
 check('the dashboard picker offers the same ids in the same order', () => {
-  const pipeline = readFileSync(join(ROOT, 'dashboard', 'internal', 'ui', 'screens', 'pipeline.go'), 'utf8');
+  const pipeline = readFileSync(join(ROOT, 'apps/dashboard', 'internal', 'ui', 'screens', 'pipeline.go'), 'utf8');
   const block = pipeline.match(/var canonicalDiscardReasons = \[\]string\{([\s\S]*?)\}/);
   assert.ok(block, 'canonicalDiscardReasons not found in pipeline.go');
   assert.deepEqual([...block[1].matchAll(/"([^"]+)"/g)].map(match => match[1]), ids);

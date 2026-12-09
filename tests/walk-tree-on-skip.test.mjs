@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { walkTree } from '../lib/walk-tree.mjs';
+import { walkTree } from '../packages/core/lib/walk-tree.mjs';
 
 /** A tree with one real file and one nested link to a sibling directory. */
 function fixture() {

@@ -12,7 +12,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { appendToPipeline, appendToScanHistory, collectSeenCompanyRoles, collectSeenUrls, isOfferSeen, matchesSeenCompanyRole, companyRoleDedupKey, verifyOffers, requisitionIdsForDedup, unrecordedOffers } from '../scan.mjs';
+import { appendToPipeline, appendToScanHistory, collectSeenCompanyRoles, collectSeenUrls, isOfferSeen, matchesSeenCompanyRole, companyRoleDedupKey, verifyOffers, requisitionIdsForDedup, unrecordedOffers } from '../packages/core/scan.mjs';
 
 const REMOTE = 'https://mx.linkedin.com/jobs/view/manager-4492212791';
 const offer = (over = {}) => ({
@@ -241,7 +241,7 @@ test('a cached JD whose frontmatter has no safe posting url stays unresolved, ne
       // override from the parent's environment.
       const script = "import(process.env.SCAN_MODULE_URL).then((m) => { const s = m.loadDedupSnapshot({ recheckAfterDays: null }); console.log(JSON.stringify([...(s.seenCompanyRoleRequisitions.get(m.companyRoleDedupKey('Clarios', 'Commodity Manager')) ?? [])])); });";
       const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('CAREER_OPS_')));
-      return JSON.parse(execFileSync(process.execPath, ['-e', script], { env: { ...env, CAREER_OPS_ROOT: root, SCAN_MODULE_URL: pathToFileURL(join(process.cwd(), 'scan.mjs')).href }, encoding: 'utf8' }).trim().split('\n').pop());
+      return JSON.parse(execFileSync(process.execPath, ['-e', script], { env: { ...env, CAREER_OPS_ROOT: root, SCAN_MODULE_URL: pathToFileURL(join(process.cwd(), 'packages', 'core', 'scan.mjs')).href }, encoding: 'utf8' }).trim().split('\n').pop());
     };
     assert.ok(!seeds('ok-0000000001.md').includes('?'));
     for (const name of ['nourl-0000000002.md', 'unsafe-0000000003.md', 'nofront-0000000004.md', 'absent-0000000005.md']) {
@@ -287,7 +287,7 @@ test('the data-path overrides in the parent environment do not reach the child s
     writeFileSync(join(root, 'data', 'pipeline.md'), '# Pipeline\n\n## Pending\n\n- [ ] local:jds/ok-0000000001.md | Clarios | Commodity Manager\n');
     const script = "import(process.env.SCAN_MODULE_URL).then((m) => console.log(JSON.stringify([m.PIPELINE_PATH, m.SCAN_HISTORY_PATH])));";
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('CAREER_OPS_')));
-    const [pipe, hist] = JSON.parse(execFileSync(process.execPath, ['-e', script], { env: { ...env, CAREER_OPS_ROOT: root, SCAN_MODULE_URL: pathToFileURL(join(process.cwd(), 'scan.mjs')).href }, encoding: 'utf8' }).trim().split('\n').pop());
+    const [pipe, hist] = JSON.parse(execFileSync(process.execPath, ['-e', script], { env: { ...env, CAREER_OPS_ROOT: root, SCAN_MODULE_URL: pathToFileURL(join(process.cwd(), 'packages', 'core', 'scan.mjs')).href }, encoding: 'utf8' }).trim().split('\n').pop());
     assert.equal(pipe, join(root, 'data/pipeline.md'));
     assert.equal(hist, join(root, 'data/scan-history.tsv'));
   } finally {

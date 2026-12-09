@@ -16,9 +16,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const load = (rel) => import(pathToFileURL(join(ROOT, rel)).href);
-const { probeSlug } = await load('verify-portals.mjs');
-const { LEVER_TIMEOUT_MS } = await load('providers/lever.mjs');
-const { ASHBY_MAX_BYTES, ASHBY_TIMEOUT_MS } = await load('providers/ashby.mjs');
+const { probeSlug } = await load('packages/core/verify-portals.mjs');
+const { LEVER_TIMEOUT_MS } = await load('packages/core/providers/lever.mjs');
+const { ASHBY_MAX_BYTES, ASHBY_TIMEOUT_MS } = await load('packages/core/providers/ashby.mjs');
 
 /** Probe one slug against a stub and return the options the probe passed. */
 async function probeOptions(ats, body) {

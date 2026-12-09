@@ -13,7 +13,7 @@ import { mkdtempSync } from 'fs';
 import { pass, fail, ROOT, rmSync } from './helpers.mjs';
 
 const NODE = process.execPath;
-const SCRIPT = join(ROOT, 'followup-seed.mjs');
+const SCRIPT = join(ROOT, 'packages/core/followup-seed.mjs');
 
 // A throwaway sandbox: the invalid-date error is raised before any tracker is
 // opened, and pointing every path at a temp dir keeps the real workspace out of

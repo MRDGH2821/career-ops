@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const MERGE = join(dirname(fileURLToPath(import.meta.url)), '..', 'merge-tracker.mjs');
+const MERGE = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/merge-tracker.mjs');
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 
 const DEFAULT_HEADER = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |';

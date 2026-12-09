@@ -33,7 +33,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInThisContext } from 'node:vm';
-import { USER_PATHS } from '../update-system.mjs';
+import { USER_PATHS } from '../packages/core/update-system.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const WORKFLOW = '.github/workflows/no-user-data.yml';
@@ -162,7 +162,7 @@ test('the generic scaffold exemptions still apply outside batch/ and documents/'
 
 test('the guard exempts every tracked source under batch/', () => {
   const isBlocked = loadGuard();
-  const tracked = trackedFiles('batch/');
+  const tracked = trackedFiles('packages/core/batch/');
 
   // Without this the assertion below is satisfied by an empty list, which is
   // what a failed git call or a renamed directory produces.
@@ -172,8 +172,8 @@ test('the guard exempts every tracked source under batch/', () => {
       'check would pass vacuously',
   );
   assert.ok(
-    tracked.includes('batch/batch-prompt-match.md'),
-    'expected tracked batch/ files to include batch/batch-prompt-match.md',
+    tracked.includes('packages/core/batch/batch-prompt-match.md'),
+    'expected tracked batch/ files to include packages/core/batch/batch-prompt-match.md',
   );
 
   const blocked = tracked.filter(isBlocked);

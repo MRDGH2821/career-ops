@@ -38,7 +38,7 @@ function letter(fields, { cv = 'Jane Doe builds systems.\n', inputs } = {}) {
     const capture = join(dir, 'printed.html');
     const run = spawnSync(process.execPath, [
       '--import', CAPTURE,
-      join(ROOT, 'generate-cover-letter.mjs'),
+      join(ROOT, 'packages/core/generate-cover-letter.mjs'),
       '--payload', join(dir, 'payload.json'),
     ], {
       cwd: dir,

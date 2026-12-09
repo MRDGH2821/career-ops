@@ -5,7 +5,7 @@ import { pass, fail, ROOT, captureConsoleErrors } from '../helpers.mjs';
 
 console.log('\nProvider — pageup');
 
-const mod = await import(pathToFileURL(join(ROOT, 'providers/pageup.mjs')).href);
+const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/pageup.mjs')).href);
 const pageup = mod.default;
 const { parsePageupListing } = mod;
 

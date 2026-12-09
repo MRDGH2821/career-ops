@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const script = fileURLToPath(new URL('../fix-slugs.mjs', import.meta.url));
+const script = fileURLToPath(new URL('../packages/core/fix-slugs.mjs', import.meta.url));
 const original = [
   'tracked_companies:',
   '  - name: Fictional Systems',

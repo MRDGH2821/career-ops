@@ -20,7 +20,7 @@ function check(label, ok, detail) {
   else fail(`${label}: ${detail}`);
 }
 
-const mode = readFileSync(join(ROOT, 'modes', 'interview-redflag.md'), 'utf8');
+const mode = readFileSync(join(ROOT, 'packages/skills/modes', 'interview-redflag.md'), 'utf8');
 const section = (start, end) => {
   const a = mode.indexOf(start);
   const b = a >= 0 ? mode.indexOf(end, a + start.length) : -1;

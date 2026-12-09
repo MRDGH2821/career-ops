@@ -8,8 +8,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
-import { runTracker, payForReport, SALARY_COLUMNS } from '../tracker.mjs';
-import { COMP_FIELDS } from '../lib/comp-fields.mjs';
+import { runTracker, payForReport, SALARY_COLUMNS } from '../packages/core/tracker.mjs';
+import { COMP_FIELDS } from '../packages/core/lib/comp-fields.mjs';
 
 const ENV_KEYS = ['CAREER_OPS_ROOT', 'CAREER_OPS_DATA_DIR', 'CAREER_OPS_PROFILE', 'CAREER_OPS_TRACKER', 'CAREER_OPS_TRACKER_DB'];
 const saved = {};
@@ -173,7 +173,7 @@ test('a report that could not be read is retried once it can be', async (t) => {
 });
 
 test('sync reads the profile once, so the fingerprint and the salary rows share one snapshot', () => {
-  const src = readFileSync(new URL('../tracker.mjs', import.meta.url), 'utf8');
+  const src = readFileSync(new URL('../packages/core/tracker.mjs', import.meta.url), 'utf8');
   const sync = src.slice(src.indexOf('const payProfile = readProfileTarget();'));
   assert.match(sync, /payInputsHash\(apps\.map\(\(a\) => a\.report\), ctx\.mdPath, payProfile\)/);
   assert.match(sync, /const payCtx = \{ profile: payProfile,/);

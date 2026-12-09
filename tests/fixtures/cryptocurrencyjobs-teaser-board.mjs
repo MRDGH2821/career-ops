@@ -2,7 +2,7 @@
 // parser over a feed whose teasers use the live clause shapes, so the scan
 // sees exactly the Job objects the provider builds. One extra posting with a
 // real description proves content_filter is active in the same run.
-import { parseCryptocurrencyJobsRss } from '../../providers/cryptocurrencyjobs.mjs';
+import { parseCryptocurrencyJobsRss } from '../../packages/core/providers/cryptocurrencyjobs.mjs';
 
 const item = (slug, role, teaser) => [
   `<item><title>${role} at Fixture Chain</title>`,

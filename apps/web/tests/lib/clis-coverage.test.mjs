@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const CLIS_TS = join(WEB, "src", "lib", "clis.ts");
-const SUPPORTED_MD = join(WEB, "..", "docs", "SUPPORTED_CLIS.md");
+const SUPPORTED_MD = join(WEB, "..", "..", "docs", "SUPPORTED_CLIS.md");
 
 /** Binaries KNOWN can spawn. */
 function knownBins(src) {

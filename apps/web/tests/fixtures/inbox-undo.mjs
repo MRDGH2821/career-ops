@@ -18,7 +18,7 @@ fs.writeFileSync(path.join(root, "data/pipeline.md"), `# Fictional inbox
 // never a user's configuration or tracker.
 for (const file of ["pipeline-lock.mjs", "lib/dir-lock.mjs"]) {
   fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-  fs.copyFileSync(fileURLToPath(new URL(`../../../${file}`, import.meta.url)), path.join(root, file));
+  fs.copyFileSync(fileURLToPath(new URL(`../../../../packages/core/${file}`, import.meta.url)), path.join(root, file));
 }
 fs.writeFileSync(path.join(root, "cv.md"), "# Fictional browser fixture\n\nNot a real candidate.\n");
 console.log(root);

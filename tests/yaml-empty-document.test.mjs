@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as yaml from 'js-yaml';
-import { loadYaml } from '../lib/yaml-document.mjs';
+import { loadYaml } from '../packages/core/lib/yaml-document.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -49,7 +49,7 @@ test('scan-ats-full sweeps with a comment-only portals.yml', (t) => {
   mkdirSync(join(dir, 'data', 'cache', 'ats-companies'), { recursive: true });
   // An empty cached directory means no board is fetched, so the run stays offline.
   writeFileSync(join(dir, 'data', 'cache', 'ats-companies', 'greenhouse.json'), '[]');
-  const result = spawnSync(process.execPath, [join(ROOT, 'scan-ats-full.mjs'), '--ats', 'greenhouse', '--dry-run', '--json'], {
+  const result = spawnSync(process.execPath, [join(ROOT, 'packages/core/scan-ats-full.mjs'), '--ats', 'greenhouse', '--dry-run', '--json'], {
     cwd: dir,
     encoding: 'utf8',
     timeout: 60_000,
@@ -66,7 +66,7 @@ test('doctor flags a profile.yml and portals.yml that hold only comments', (t) =
   writeFileSync(join(dir, 'cv.md'), '# Dana Okafor\n\nPlatform engineer.\n');
   writeFileSync(join(dir, 'config', 'profile.yml'), COMMENT_ONLY);
   writeFileSync(join(dir, 'portals.yml'), COMMENT_ONLY);
-  const result = spawnSync(process.execPath, [join(ROOT, 'doctor.mjs'), '--target', dir, '--json'], {
+  const result = spawnSync(process.execPath, [join(ROOT, 'packages/core/doctor.mjs'), '--target', dir, '--json'], {
     cwd: dir,
     encoding: 'utf8',
     timeout: 30_000,
@@ -88,7 +88,7 @@ const DIRECT_LOAD = [
 test('no shipped script calls js-yaml load directly', () => {
   const tracked = execFileSync('git', ['-C', ROOT, 'ls-files', '-z', '--', '*.mjs', '*.js'], { encoding: 'utf8' })
     .split('\0')
-    .filter((p) => p && !p.startsWith('tests/') && !p.startsWith('web/') && p !== 'test-all.mjs' && p !== 'lib/yaml-document.mjs');
+    .filter((p) => p && !p.startsWith('tests/') && !p.startsWith('apps/web/') && !p.startsWith('web/') && p !== 'tests/test-all.mjs' && p !== 'packages/core/lib/yaml-document.mjs');
   assert.ok(tracked.length > 50, `only ${tracked.length} tracked scripts found`);
   const offenders = tracked.filter((p) => {
     const text = readFileSync(join(ROOT, p), 'utf8');

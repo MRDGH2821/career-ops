@@ -10,10 +10,10 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { holdTestQueue } from '../lib/test-queue.mjs';
+import { holdTestQueue } from '../packages/core/lib/test-queue.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const QUEUE = pathToFileURL(join(ROOT, 'lib', 'test-queue.mjs')).href;
+const QUEUE = pathToFileURL(join(ROOT, 'packages/core/lib', 'test-queue.mjs')).href;
 
 /**
  * A process that holds the queue until the case calls release(), logging when

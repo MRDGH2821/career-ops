@@ -9,7 +9,7 @@ import { fail, pass, pinSandboxDataRoot, rmSync, ROOT } from '../helpers.mjs';
 
 console.log('\nProvider — local-parser in the data root\'s local/ folder');
 
-const localParser = (await import(pathToFileURL(join(ROOT, 'providers/local-parser.mjs')).href)).default;
+const localParser = (await import(pathToFileURL(join(ROOT, 'packages/core/providers/local-parser.mjs')).href)).default;
 
 // Prints its own path and cwd as the job title, so a test can see which file
 // ran and where.

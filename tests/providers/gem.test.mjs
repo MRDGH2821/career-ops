@@ -12,7 +12,7 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — gem');
 
 try {
-  const gemModule = await import(pathToFileURL(join(ROOT, 'providers/gem.mjs')).href);
+  const gemModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/gem.mjs')).href);
   const gem = gemModule.default;
   const { parseRestResponse } = gemModule;
 
@@ -304,7 +304,7 @@ try {
   // is folded into the location unless the name already says it. Expected
   // names come from the shared helper, not literals — CLDR spellings can shift
   // between Node versions.
-  const { countryNameFromIso } = await import(pathToFileURL(join(ROOT, 'providers/_country.mjs')).href);
+  const { countryNameFromIso } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_country.mjs')).href);
   const uk = countryNameFromIso('GBR');
   const us = countryNameFromIso('USA');
   let isoCall = 0;

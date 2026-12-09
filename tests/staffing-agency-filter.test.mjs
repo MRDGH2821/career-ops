@@ -15,9 +15,9 @@ import { spawnSync } from 'child_process';
 import { fileURLToPath, pathToFileURL } from 'url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const lib = await import(pathToFileURL(join(ROOT, 'lib/staffing-agency-filter.mjs')).href);
+const lib = await import(pathToFileURL(join(ROOT, 'packages/core/lib/staffing-agency-filter.mjs')).href);
 const { buildStaffingAgencyFilter, parseStaffingAgencyFilterConfig, foldAgencyName, AGENCY_FLAG_NOTE } = lib;
-const { validatePortalsConfig } = await import(pathToFileURL(join(ROOT, 'validate-portals.mjs')).href);
+const { validatePortalsConfig } = await import(pathToFileURL(join(ROOT, 'packages/core/validate-portals.mjs')).href);
 
 // ── parser ──────────────────────────────────────────────────────────
 test('an absent block is off: nothing matches and there is no mode', () => {
@@ -155,7 +155,7 @@ ${filterBlock}tracked_companies:
 `);
     const childEnv = { ...process.env };
     for (const name of SCANNER_PATH_VARS) delete childEnv[name];
-    const r = spawnSync(process.execPath, [join(ROOT, 'scan.mjs')], {
+    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/scan.mjs')], {
       cwd: dir,
       env: { ...childEnv, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals },
       encoding: 'utf-8',

@@ -43,11 +43,11 @@ import { readdirSync } from 'fs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { pass, fail, ROOT } from '../helpers.mjs';
-import { loadProviders } from '../../providers/_registry.mjs';
+import { loadProviders } from '../../packages/core/providers/_registry.mjs';
 
 console.log('\nProvider — the registry loads every provider file');
 
-const PROVIDERS_DIR = join(ROOT, 'providers');
+const PROVIDERS_DIR = join(ROOT, 'packages/core/providers');
 
 // `_`-prefixed files are shared helpers and are never loaded as providers.
 const files = readdirSync(PROVIDERS_DIR)

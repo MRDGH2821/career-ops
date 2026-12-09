@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { extractTrackerReportLinks } from "../../../tracker-parse.mjs";
+import { extractTrackerReportLinks } from "../../../../packages/core/tracker-parse.mjs";
 import { jobResultTargets } from "../../src/lib/job-result-actions.mjs";
 
 const url = "https://example.test/job?req=123";

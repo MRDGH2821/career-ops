@@ -71,7 +71,7 @@ globalThis.Date = class extends RealDate {
 }
 
 function runFrozen(dir, scriptRel, args, dataRoot) {
-  const r = spawnSync(process.execPath, ['--import', freezeFile(dir), join(ROOT, scriptRel), ...args], {
+  const r = spawnSync(process.execPath, ['--import', freezeFile(dir), join(ROOT, 'packages/core', scriptRel), ...args], {
     cwd: dataRoot, encoding: 'utf-8', timeout: 60_000,
     env: {
       ...process.env,

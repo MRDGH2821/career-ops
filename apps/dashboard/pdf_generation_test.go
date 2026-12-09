@@ -207,7 +207,7 @@ func TestRunGeneratePDFUsesCheckoutWithSelectedDataRoot(t *testing.T) {
 	if err := json.Unmarshal(raw, &got); err != nil {
 		t.Fatal(err)
 	}
-	wantArgs := []string{filepath.Join(checkout, "generate-pdf.mjs"), filepath.Join(root, request.HTMLPath), filepath.Join(root, request.PDFPath), "--format=a4", "--report=007"}
+	wantArgs := []string{filepath.Join(checkout, "packages", "core", "generate-pdf.mjs"), filepath.Join(root, request.HTMLPath), filepath.Join(root, request.PDFPath), "--format=a4", "--report=007"}
 	if len(got.Args) != len(wantArgs) {
 		t.Fatalf("unexpected args: %v", got.Args)
 	}
@@ -220,8 +220,8 @@ func TestRunGeneratePDFUsesCheckoutWithSelectedDataRoot(t *testing.T) {
 	if got.Root != root || got.Tracker != filepath.Join(checkout, "custom", "tracker.md") || got.Index != index {
 		t.Fatalf("child selected another workspace: %+v", got)
 	}
-	if got.Dir != checkout {
-		t.Fatalf("child cwd = %s, want checkout %s", got.Dir, checkout)
+	if got.Dir != filepath.Join(checkout, "packages", "core") {
+		t.Fatalf("child cwd = %s, want core %s", got.Dir, filepath.Join(checkout, "packages", "core"))
 	}
 	if opened != filepath.Join(root, request.PDFPath) || msg.Path != opened {
 		t.Fatalf("opened wrong PDF: %s, result %+v", opened, msg)

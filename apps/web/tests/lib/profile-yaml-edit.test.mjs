@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import * as yaml from "js-yaml";
 import { patchProfileText, patchTopLevelKey } from "../../src/lib/profile-yaml-edit.mjs";
 
-const template = readFileSync(new URL("../../../config/profile.example.yml", import.meta.url), "utf8");
+const template = readFileSync(new URL("../../../../config/profile.example.yml", import.meta.url), "utf8");
 const commentLines = (text) => text.split(/\r?\n/).filter((line) => /^\s*#/.test(line));
 
 /** What the routes' merge produces: each section's keys set over the parsed source. */

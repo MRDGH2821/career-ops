@@ -9,8 +9,8 @@ import { pass, fail, ROOT } from './helpers.mjs';
 
 console.log('\nscan-ats-full — join.com directory source');
 
-const { SOURCES, loadCompanyList, withIdCache } = await import(pathToFileURL(join(ROOT, 'scan-ats-full.mjs')).href);
-const { default: joinProvider, parseCompanySitemap } = await import(pathToFileURL(join(ROOT, 'providers/join.mjs')).href);
+const { SOURCES, loadCompanyList, withIdCache } = await import(pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href);
+const { default: joinProvider, parseCompanySitemap } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/join.mjs')).href);
 
 // The SOURCES entry.
 {

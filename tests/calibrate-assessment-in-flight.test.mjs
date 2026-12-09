@@ -15,7 +15,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ROOT, NODE } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
-import { computeCalibration } from '../calibrate.mjs';
+import { computeCalibration } from '../packages/core/calibrate.mjs';
 
 const dirs = [];
 after(() => { for (const dir of dirs) rmSync(dir, { recursive: true, force: true, maxRetries: 10 }); });
@@ -52,7 +52,7 @@ test('the report counts the Assessment row in flight', () => {
   // environment names are case-insensitive on Windows.
   for (const key of Object.keys(env)) if (key.toUpperCase().startsWith('CAREER_OPS_')) delete env[key];
   env.CAREER_OPS_ROOT = dir;
-  const r = spawnSync(NODE, [join(ROOT, 'calibrate.mjs')], { cwd: dir, env, encoding: 'utf-8', timeout: 30000 });
+  const r = spawnSync(NODE, [join(ROOT, 'packages/core/calibrate.mjs')], { cwd: dir, env, encoding: 'utf-8', timeout: 30000 });
   assert.equal(r.status, 0, describeSpawn(r));
   assert.match(r.stdout, /in flight \(not counted\): 3 /, describeSpawn(r));
 });

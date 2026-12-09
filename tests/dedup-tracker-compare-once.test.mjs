@@ -17,7 +17,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const DEDUP = join(HERE, '..', 'dedup-tracker.mjs');
+const DEDUP = join(HERE, '..', 'packages/core/dedup-tracker.mjs');
 let localFailed = 0;
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { localFailed++; fail(`${name} — ${e.message}`); } };
 

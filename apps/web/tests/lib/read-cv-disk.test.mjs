@@ -9,7 +9,7 @@ import "../helpers/web-ts-alias-loader.mjs";
 
 const { readCvDiskForRows } = await import("../../src/lib/read-cv-disk.ts");
 
-const repo = fileURLToPath(new URL("../../..", import.meta.url));
+const repo = fileURLToPath(new URL("../../../../packages/core", import.meta.url));
 const saved = {
   root: process.env.CAREER_OPS_ROOT,
   index: process.env.CAREER_OPS_PDF_INDEX,

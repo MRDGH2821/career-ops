@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractJdSkills, extractJdSkillsByClass } from '../jd-skill-gap.mjs';
+import { extractJdSkills, extractJdSkillsByClass } from '../packages/core/jd-skill-gap.mjs';
 
 // The requirement under test sits between a heading and another requirement,
 // so its unbulleted form is not an isolated line, which would close the block.

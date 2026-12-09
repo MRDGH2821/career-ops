@@ -15,7 +15,7 @@ import { tmpdir } from 'os';
 import { join, relative, sep } from 'path';
 import { pathToFileURL } from 'url';
 import { pass, fail, rmSync, ROOT, NODE, hermeticGitEnv, describeSpawn } from './helpers.mjs';
-import { walkTree } from '../lib/walk-tree.mjs';
+import { walkTree } from '../packages/core/lib/walk-tree.mjs';
 
 const {
   computeReevalCandidates,
@@ -25,7 +25,7 @@ const {
   reportLinkTargets,
   resolveStatusFilter,
   sourceChange,
-} = await import(pathToFileURL(join(ROOT, 'reeval-candidates.mjs')).href);
+} = await import(pathToFileURL(join(ROOT, 'packages/core/reeval-candidates.mjs')).href);
 
 console.log('\nreeval-candidates.mjs — rows scored against older candidate evidence');
 
@@ -99,7 +99,7 @@ function snapshot(dir) {
 }
 
 function runCli(dataRoot, args) {
-  return spawnSync(NODE, [join(ROOT, 'reeval-candidates.mjs'), ...args], {
+  return spawnSync(NODE, [join(ROOT, 'packages/core/reeval-candidates.mjs'), ...args], {
     cwd: tmpdir(),
     encoding: 'utf-8',
     timeout: 60_000,

@@ -11,8 +11,8 @@
 // every posting the title filter rejected.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { computePortalRecommendations, computePortalStats, scanCompanyNames } from '../stats.mjs';
-import { OBSERVATIONAL_SCAN_HISTORY_STATUSES } from '../lib/scan-history-columns.mjs';
+import { computePortalRecommendations, computePortalStats, scanCompanyNames } from '../packages/core/stats.mjs';
+import { OBSERVATIONAL_SCAN_HISTORY_STATUSES } from '../packages/core/lib/scan-history-columns.mjs';
 
 const row = (company, status, date = '2026-07-01') =>
   `https://job-boards.greenhouse.io/${company.toLowerCase()}/jobs/1\t${date}\tgreenhouse\tEngineer\t${company}\t${status}`;

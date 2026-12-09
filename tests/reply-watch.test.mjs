@@ -7,9 +7,9 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { ROOT, NODE, rmSync } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
-import { acquireTrackerLock, canonicalizeTrackerPath, trackerLockDirFor } from '../tracker-utils.mjs';
+import { acquireTrackerLock, canonicalizeTrackerPath, trackerLockDirFor } from '../packages/core/tracker-utils.mjs';
 
-const SCRIPT = join(ROOT, 'reply-watch.mjs');
+const SCRIPT = join(ROOT, 'packages/core/reply-watch.mjs');
 
 function setupWorkspace() {
   const tmp = mkdtempSync(join(tmpdir(), 'career-ops-reply-watch-'));

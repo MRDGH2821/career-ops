@@ -4,11 +4,11 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import * as yaml from 'js-yaml';
-import { replaceNextPin } from '../followup-seed.mjs';
+import { replaceNextPin } from '../packages/core/followup-seed.mjs';
 import { ROOT, pass, fail, warn } from './helpers.mjs';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
-const SCRIPT = join(ROOT, 'debrief-sync.mjs');
+const SCRIPT = join(ROOT, 'packages/core/debrief-sync.mjs');
 const SENTENCE = 'No on-site roles outside the home city';
 const DOLLAR_SENTENCE = "Pay floor $'quoted";
 
@@ -55,7 +55,7 @@ function run(root, args, extraEnv = {}) {
 }
 
 function summary(root, script, args, extraEnv = {}) {
-  return spawnSync(process.execPath, [join(ROOT, script), ...args], {
+  return spawnSync(process.execPath, [join(ROOT, 'packages', 'core', script), ...args], {
     encoding: 'utf8',
     env: childEnv(root, extraEnv),
   });
@@ -365,13 +365,13 @@ for (const [label, from, to] of [
 }
 
 check('the override route keeps the web lock timeout', () => {
-  const route = readFileSync(join(ROOT, 'web/src/app/api/followups/override/route.ts'), 'utf8');
+  const route = readFileSync(join(ROOT, 'apps/web/src/app/api/followups/override/route.ts'), 'utf8');
   assert.match(route, /CAREER_OPS_WEB_FOLLOWUPS_LOCK_TIMEOUT_MS/);
   assert.equal((route.match(/lockTimeoutMs: webLockTimeoutMs\(\)/g) || []).length, 2);
 });
 
 check('Step 10 tells the agent how to record the call', () => {
-  const mode = readFileSync(join(ROOT, 'modes/interview/debrief.md'), 'utf8');
+  const mode = readFileSync(join(ROOT, 'packages/skills/modes/interview/debrief.md'), 'utf8');
   const step9 = mode.indexOf('## Step 9 — Write Session Transcript');
   const step10 = mode.indexOf('## Step 10 — Record the call on the tracker');
   const rules = mode.indexOf('## Rules');
@@ -412,7 +412,7 @@ check('Step 10 tells the agent how to record the call', () => {
 // The Step 10 example is the documented multi-dealbreaker flow (#6542). Run it
 // as written: every line must be a call the CLI accepts, together they must
 // record each confirmed sentence, and running them again must change nothing.
-const MODE_DIR = join(ROOT, 'modes');
+const MODE_DIR = join(ROOT, 'packages/skills/modes');
 
 // Translations localize the Step 10 heading, so find the example by content:
 // the bash fence whose commands call debrief-sync.mjs.
@@ -539,7 +539,7 @@ if (englishBlock) {
     name: "Avery O'Quinn",
     spawnLine: (root, line) => (process.platform === 'win32'
       ? run(root, shellWords(line).slice(2))
-      : spawnSync('/bin/sh', ['-c', line], { cwd: ROOT, encoding: 'utf8', env: shellEnv(root) })),
+      : spawnSync('/bin/sh', ['-c', line.replace('node debrief-sync.mjs', 'node packages/core/debrief-sync.mjs')], { cwd: ROOT, encoding: 'utf8', env: shellEnv(root) })),
   });
 
   // PowerShell reads ' and the curly quotes ‘ ’ ‚ ‛ as single quotes, and Step
@@ -583,16 +583,16 @@ const DELIMITER_GUARD = {
 };
 
 check('every Step 10 that passes --dealbreaker checks the delimiters before the prompt', () => {
-  const modesDir = join(ROOT, 'modes');
+  const modesDir = join(ROOT, 'packages/skills/modes');
   const files = ['modes/interview/debrief.md', ...readdirSync(modesDir, { withFileTypes: true })
     .filter((d) => d.isDirectory())
     .map((d) => `modes/${d.name}/interview/debrief.md`)
-    .filter((rel) => existsSync(join(ROOT, rel)))];
-  const affected = files.filter((rel) => readFileSync(join(ROOT, rel), 'utf8').includes('--dealbreaker'));
+    .filter((rel) => existsSync(join(ROOT, 'packages/skills', rel)))];
+  const affected = files.filter((rel) => readFileSync(join(ROOT, 'packages/skills', rel), 'utf8').includes('--dealbreaker'));
   assert.deepEqual([...affected].sort(), Object.keys(DELIMITER_GUARD).sort(),
     'every debrief that passes --dealbreaker needs an entry in DELIMITER_GUARD');
   for (const rel of affected) {
-    const paragraph = readFileSync(join(ROOT, rel), 'utf8')
+    const paragraph = readFileSync(join(ROOT, 'packages/skills', rel), 'utf8')
       .split(/\n\s*\n/)
       .find((p) => p.includes('`--dealbreaker`') && p.includes('[y/N]'));
     assert.ok(paragraph, `${rel}: no dealbreaker paragraph with a [y/N] prompt`);

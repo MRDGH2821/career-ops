@@ -8,8 +8,8 @@ import { pass, fail, ROOT } from './helpers.mjs';
 
 console.log('\nscan-ats-full — cheap listing pre-check');
 
-const { listingMayMatch, undatedInListing } = await import(pathToFileURL(join(ROOT, 'scan-ats-full.mjs')).href);
-const greenhouse = (await import(pathToFileURL(join(ROOT, 'providers/greenhouse.mjs')).href)).default;
+const { listingMayMatch, undatedInListing } = await import(pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href);
+const greenhouse = (await import(pathToFileURL(join(ROOT, 'packages/core/providers/greenhouse.mjs')).href)).default;
 
 const check = (ok, msg) => (ok ? pass(msg) : fail(msg));
 const cutoff = Date.parse('2026-10-01T00:00:00Z');

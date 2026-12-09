@@ -9,7 +9,7 @@ import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
 import {
   readThresholds, findLatestScan, daysBetween, searchArgs, countNewMergedPrs, judge, runCli,
   DEFAULTS, QUERY_LIMIT,
-} from '../evidence-freshness.mjs';
+} from '../packages/core/evidence-freshness.mjs';
 
 console.log('\nevidence-freshness.mjs — stale GitHub evidence before an evaluation');
 
@@ -293,20 +293,20 @@ try {
 
     const bare = sandbox({ github: null });
     const env = { ...process.env, CAREER_OPS_ROOT: bare, CAREER_OPS_DATA_DIR: '', CAREER_OPS_PROFILE: '' };
-    const run = spawnSync(NODE, [join(ROOT, 'evidence-freshness.mjs')], { cwd: ROOT, encoding: 'utf8', timeout: 30000, env });
+    const run = spawnSync(NODE, [join(ROOT, 'packages/core/evidence-freshness.mjs')], { cwd: ROOT, encoding: 'utf8', timeout: 30000, env });
     let parsed = null;
     try { parsed = JSON.parse(run.stdout); } catch { /* checked below */ }
     check(run.status === 0 && parsed?.status === 'no-github', `CLI with no candidate.github -> exit 0, JSON on stdout (got ${run.status}: ${run.stdout.slice(0, 80)})`);
 
-    const help = spawnSync(NODE, [join(ROOT, 'evidence-freshness.mjs'), '--help'], { cwd: ROOT, encoding: 'utf8', timeout: 30000, env });
-    const bogus = spawnSync(NODE, [join(ROOT, 'evidence-freshness.mjs'), '--bogus'], { cwd: ROOT, encoding: 'utf8', timeout: 30000, env });
+    const help = spawnSync(NODE, [join(ROOT, 'packages/core/evidence-freshness.mjs'), '--help'], { cwd: ROOT, encoding: 'utf8', timeout: 30000, env });
+    const bogus = spawnSync(NODE, [join(ROOT, 'packages/core/evidence-freshness.mjs'), '--bogus'], { cwd: ROOT, encoding: 'utf8', timeout: 30000, env });
     check(help.status === 0 && /Usage:/.test(help.stdout) && bogus.status === 1, '--help prints usage; an unknown flag is a usage error');
   }
 
   // ── 10. Wiring: modes, batch schema, example profile, updater ──────
   {
     const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
-    const oferta = read('modes/oferta.md');
+    const oferta = read('packages/skills/modes/oferta.md');
     const at = (text, marker) => text.indexOf(marker);
     const section = oferta.slice(at(oferta, '## GitHub evidence freshness'), at(oferta, '## Bounded Research Budget'));
     check(at(oferta, '## Agency confirmation gate') < at(oferta, '## GitHub evidence freshness')
@@ -318,11 +318,11 @@ try {
       'oferta: outside the research budget, never changes a score, never runs expand');
     check(/^\*\*GitHub evidence:\*\* \{/m.test(oferta), 'oferta report header has the stale-only GitHub evidence line');
 
-    const auto = read('modes/auto-pipeline.md');
+    const auto = read('packages/skills/modes/auto-pipeline.md');
     check(auto.includes('`modes/oferta.md` → **GitHub evidence freshness**') && at(auto, 'GitHub evidence freshness') < at(auto, '## Step 2'),
       'auto-pipeline runs the oferta check once, before Block A');
 
-    const batch = read('batch/batch-prompt.md');
+    const batch = read('packages/core/batch/batch-prompt.md');
     check(at(batch, '### Step 1.6') < at(batch, '### Step 1.7 — GitHub evidence freshness')
       && at(batch, '### Step 1.7 — GitHub evidence freshness') < at(batch, '### Step 2 — Evaluate A-G'),
       'batch runs the check as Step 1.7, before Step 2');
@@ -330,7 +330,7 @@ try {
     check(/once per batch run, not once per worker/.test(step17) && /Do not run the script yourself/.test(step17)
       && step17.includes('**Runtime: GitHub evidence freshness**'),
       'batch workers read the run-wide result from their prompt instead of running the check');
-    const runner = read('batch/batch-runner.sh');
+    const runner = read('packages/core/batch/batch-runner.sh');
     check(runner.includes("printf '## Runtime: GitHub evidence freshness\\n\\n'"),
       'batch-runner.sh appends the section Step 1.7 names');
     check((batch.match(/^evidence_freshness: "\{fresh \| stale \| not_evaluated\}"$/gm) ?? []).length === 2,
@@ -344,7 +344,7 @@ try {
       && documented?.[3] === String(DEFAULTS.maxAgeDays),
       'config/profile.example.yml documents the same defaults the script uses (off, 5 PRs, 30 days)');
 
-    check(read('lib/update-manifest.mjs').includes("  'evidence-freshness.mjs',\n"), 'evidence-freshness.mjs is in lib/update-manifest.mjs SYSTEM_PATHS');
+    check(read('packages/core/lib/update-manifest.mjs').includes("  'packages/core/evidence-freshness.mjs',\n"), 'packages/core/evidence-freshness.mjs is in lib/update-manifest.mjs SYSTEM_PATHS');
   }
 } finally {
   for (const root of roots) rmSync(root, { recursive: true, force: true });

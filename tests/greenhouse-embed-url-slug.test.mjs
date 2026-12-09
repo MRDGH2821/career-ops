@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import greenhouse from '../providers/greenhouse.mjs';
+import greenhouse from '../packages/core/providers/greenhouse.mjs';
 
 test('greenhouse.detect() resolves EU legacy embed URLs and case-variant /embed paths', () => {
   for (const [careers_url, expectedSlug] of [

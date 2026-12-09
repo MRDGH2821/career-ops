@@ -2,7 +2,7 @@
 // the rank segment before each row's line break, not after its \r.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { appendRankAnnotation, applyAnnotations, formatRankSegment, parsePendingEntries } from '../rank-pipeline.mjs';
+import { appendRankAnnotation, applyAnnotations, formatRankSegment, parsePendingEntries } from '../packages/core/rank-pipeline.mjs';
 
 const CRLF = '# Pipeline\r\n\r\n## Pending\r\n\r\n- [ ] https://e.test/1 | Acme | Eng\r\n- [ ] https://e.test/2 | Beta | Dev\r\n';
 

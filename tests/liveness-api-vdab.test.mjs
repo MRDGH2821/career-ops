@@ -17,8 +17,8 @@
 //   a record for another id, no flag, any other 404, 410, 403 -> null (the browser decides)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveAtsApi, checkLivenessViaApi, classifyVdabVacancy } from '../liveness-api.mjs';
-import { VEJ_KEY_MONITOR } from '../providers/vdab.mjs';
+import { resolveAtsApi, checkLivenessViaApi, classifyVdabVacancy } from '../packages/core/liveness-api.mjs';
+import { VEJ_KEY_MONITOR } from '../packages/core/providers/vdab.mjs';
 
 const ID = '74748133';
 const POSTING = `https://www.vdab.be/vindeenjob/vacatures/${ID}`;

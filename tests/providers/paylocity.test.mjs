@@ -45,7 +45,7 @@ const SAMPLE = {
 };
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/paylocity.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/paylocity.mjs')).href);
   const paylocity = mod.default;
   const { parsePaylocityBoard, resolveBoardUrl, boardUrl } = mod;
 

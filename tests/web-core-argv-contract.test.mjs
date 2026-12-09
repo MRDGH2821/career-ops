@@ -17,7 +17,7 @@ import { spawnSync } from 'child_process';
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join, relative, sep } from 'path';
-import { parseTrackerRow, resolveColumns, trackerRowIdentity } from '../tracker-parse.mjs';
+import { parseTrackerRow, resolveColumns, trackerRowIdentity } from '../packages/core/tracker-parse.mjs';
 
 console.log('\nweb → core argv contract');
 
@@ -42,19 +42,19 @@ console.log('\nweb → core argv contract');
 const CALL_SITES = [
   {
     source: 'web/src/app/api/followups/route.ts',
-    script: 'followup-cadence.mjs',
+    script: 'packages/core/followup-cadence.mjs',
     args: ['--json'],
     probe: 'run',
   },
   {
     source: 'web/src/app/api/followups/cadence/route.ts',
-    script: 'followup-cadence.mjs',
+    script: 'packages/core/followup-cadence.mjs',
     args: ['--json'],
     probe: 'run',
   },
   {
     source: 'web/src/app/api/doctor/route.ts',
-    script: 'doctor.mjs',
+    script: 'packages/core/doctor.mjs',
     args: ['--json'],
     probe: 'run',
   },
@@ -62,14 +62,14 @@ const CALL_SITES = [
     // Before the set-status probe, which moves row 1 off Applied.
     source: 'web/src/lib/core-cli.ts',
     argvSource: 'web/src/app/api/followups/seed/route.ts',
-    script: 'followup-seed.mjs',
+    script: 'packages/core/followup-seed.mjs',
     args: ['1', '--json'],
     probe: 'run',
   },
   {
     source: 'web/src/lib/core-cli.ts',
     argvSource: 'web/src/app/api/status/route.ts',
-    script: 'set-status.mjs',
+    script: 'packages/core/set-status.mjs',
     // Both expectations match the fixture row. Stale identity and status
     // behavior is covered in web/tests/lib/status-expect-route.test.mjs.
     args: ['--row', '1', 'Responded', '--source', 'web', '--detach-jd-archive', '--json', '--expect-status', 'Applied', '--expect-row', '{{tracker-identity}}'],
@@ -78,7 +78,7 @@ const CALL_SITES = [
   {
     source: 'web/src/lib/core-cli.ts',
     argvSource: 'web/src/app/api/status/route.ts',
-    script: 'set-status.mjs',
+    script: 'packages/core/set-status.mjs',
     // The route builds ['--row', row, canon, '--source', 'web', '--detach-jd-archive', '--json'];
     // row 1 and Responded are the fixture tracker's row and a canonical state.
     // Idempotent after the probe above, which already moved the row there.
@@ -90,19 +90,19 @@ const CALL_SITES = [
     // write above, so row 1 is Applied again for the probes below.
     source: 'web/src/lib/core-cli.ts',
     argvSource: 'web/src/app/api/status/route.ts',
-    script: 'set-status.mjs',
+    script: 'packages/core/set-status.mjs',
     args: ['--row', '1', '--undo', '--source', 'web', '--detach-jd-archive', '--json'],
     probe: 'run',
   },
   {
     source: 'web/src/app/api/portals/verify/route.ts',
-    script: 'verify-portals.mjs',
+    script: 'packages/core/verify-portals.mjs',
     args: [],
     probe: 'run',
   },
   {
     source: 'web/src/app/api/tracker/delete/route.ts',
-    script: 'tracker.mjs',
+    script: 'packages/core/tracker.mjs',
     // --dry-run is conditional in the route (added when the caller asks for a
     // preview); passing it keeps the probe off the fixture tracker.
     args: ['delete', '--num', '1', '--dry-run'],
@@ -110,14 +110,14 @@ const CALL_SITES = [
   },
   {
     source: 'web/src/lib/core/scan.ts',
-    script: 'scan-ats-full.mjs',
+    script: 'packages/core/scan-ats-full.mjs',
     // The values are the route's own defaults; only the flag names matter here.
     args: ['--dry-run', '--since', '7', '--ats', 'greenhouse', '--limit', '150', '--json'],
     probe: 'flags-only',
   },
   {
     source: 'web/src/app/api/quiet-companies/route.ts',
-    script: 'rejection-latency.mjs',
+    script: 'packages/core/rejection-latency.mjs',
     // The route parses stdout, so the payload is the contract, not just exit 0.
     expectJson: true,
     // No flags: it prints JSON by default, like stats.mjs and upskill.mjs. With
@@ -128,7 +128,7 @@ const CALL_SITES = [
   },
   {
     source: 'web/src/app/api/stats/route.ts',
-    script: 'stats.mjs',
+    script: 'packages/core/stats.mjs',
     // NO FLAGS. stats.mjs prints JSON by default and rejects `--json` outright
     // ("unrecognized flag(s): --json"), unlike every other route here — which is
     // exactly the drift this file exists to catch, so the empty argv is the
@@ -138,7 +138,7 @@ const CALL_SITES = [
   },
   {
     source: 'web/src/app/api/patterns/route.ts',
-    script: 'analyze-patterns.mjs',
+    script: 'packages/core/analyze-patterns.mjs',
     // Exits 1 on this one-row fixture, by design: it is under its minimum
     // sample and says so in a JSON payload the route renders. The contract is
     // the payload, not the status.
@@ -147,7 +147,7 @@ const CALL_SITES = [
   },
   {
     source: 'web/src/app/api/keyword-match/route.ts',
-    script: 'keyword-match.mjs',
+    script: 'packages/core/keyword-match.mjs',
     // {{report}} and {{cv}} are replaced with the fixture files below. This
     // script takes a FILE as its first argument, so unlike every other site
     // here the argv is only meaningful against a real report — and `--help`
@@ -158,7 +158,7 @@ const CALL_SITES = [
   },
   {
     source: 'web/src/app/api/upskill/route.ts',
-    script: 'upskill.mjs',
+    script: 'packages/core/upskill.mjs',
     // No flags: upskill.mjs prints JSON by default and rejects a --json flag,
     // the same convention stats.mjs and company-history.mjs follow while the
     // follow-up routes pass one. The empty argv is the assertion.
@@ -167,7 +167,7 @@ const CALL_SITES = [
   },
   {
     source: 'web/src/app/api/company-history/route.ts',
-    script: 'company-history.mjs',
+    script: 'packages/core/company-history.mjs',
     // The fixture tracker's own company, so the probe exercises a real lookup
     // rather than the not-found fallback.
     args: ['--company', 'Northwind Robotics'],
@@ -175,7 +175,7 @@ const CALL_SITES = [
   },
   {
     source: 'web/src/app/api/linkedin-import/route.ts',
-    script: 'linkedin-import.mjs',
+    script: 'packages/core/linkedin-import.mjs',
     // The route pipes the pasted alert on stdin. The probe sends none; the
     // route only needs the JSON payload the paste box shows.
     args: ['--json'],
@@ -183,7 +183,7 @@ const CALL_SITES = [
   },
   {
     source: 'web/src/app/api/answers/route.ts',
-    script: 'application-answers.mjs',
+    script: 'packages/core/application-answers.mjs',
     // The route stages the payload in a temp file, so a 'run' probe would
     // write a section onto the fixture report for no assertion gain: --help
     // stands in for the write. parseArgs() rejects an unrecognized flag

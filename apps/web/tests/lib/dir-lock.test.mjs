@@ -19,9 +19,9 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import * as web from "../../src/lib/core/dir-lock.mjs";
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-const CORE_FILE = path.join(ROOT, "lib", "dir-lock.mjs");
-const WEB_FILE = path.join(ROOT, "web", "src", "lib", "core", "dir-lock.mjs");
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
+const CORE_FILE = path.join(ROOT, "packages", "core", "lib", "dir-lock.mjs");
+const WEB_FILE = path.join(ROOT, "apps", "web", "src", "lib", "core", "dir-lock.mjs");
 
 test("the web copy of the directory lock is byte-for-byte the core's", () => {
   const core = fs.readFileSync(CORE_FILE);

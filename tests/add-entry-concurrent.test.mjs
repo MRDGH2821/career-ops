@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const cli = fileURLToPath(new URL('../add-entry.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../packages/core/add-entry.mjs', import.meta.url));
 const payload = name => ({
   cv: { section: 'Projects', dedupKey: name, entry: `- **${name}** — fictional project` },
   articleDigest: { dedupKey: name, entry: `## ${name} -- fictional project\n\nDetails.` },

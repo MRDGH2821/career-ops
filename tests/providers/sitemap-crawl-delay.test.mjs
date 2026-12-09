@@ -22,7 +22,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 const { detailPaceMs, crawlDelayRefusal, paceRequests, MAX_CRAWL_DELAY_S } = await import(
-  pathToFileURL(join(ROOT, "providers/sitemap.mjs")).href
+  pathToFileURL(join(ROOT, "packages/core/providers/sitemap.mjs")).href
 );
 
 const DEFAULT_PACE = 250;

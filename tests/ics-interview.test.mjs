@@ -9,11 +9,11 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
-import { parseIcsDate, parseIcs, unfoldLines, parseDurationMinutes, buildRow, dateTimeCell, wallToInstant } from '../ics-interview.mjs';
+import { parseIcsDate, parseIcs, unfoldLines, parseDurationMinutes, buildRow, dateTimeCell, wallToInstant } from '../packages/core/ics-interview.mjs';
 import { pass, fail } from './helpers.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const SCRIPT = join(__dirname, '..', 'ics-interview.mjs');
+const SCRIPT = join(__dirname, '..', 'packages/core/ics-interview.mjs');
 
 console.log('\nics-interview.mjs — .ics to active-interviews row');
 

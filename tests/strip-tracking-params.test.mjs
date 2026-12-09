@@ -11,8 +11,8 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { stripTrackingParams, canonicalJobKey } from '../url-key.mjs';
-import { formatPipelineOffer } from '../scan.mjs';
+import { stripTrackingParams, canonicalJobKey } from '../packages/core/url-key.mjs';
+import { formatPipelineOffer } from '../packages/core/scan.mjs';
 
 const STRIPPED = [
   ['utm params', 'https://jobs.example.com/j/7?utm_source=li&utm_medium=social&utm_campaign=x', 'https://jobs.example.com/j/7'],

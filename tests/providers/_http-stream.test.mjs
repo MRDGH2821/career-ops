@@ -12,7 +12,7 @@ import { pass, fail, ROOT, withLocalServerAs } from '../helpers.mjs';
 
 console.log('\nProvider — _http fetchTextStream');
 
-const { fetchTextStream } = await import(pathToFileURL(join(ROOT, 'providers/_http.mjs')).href);
+const { fetchTextStream } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_http.mjs')).href);
 
 const check = (ok, label, detail) => (ok ? pass(label) : fail(detail ? `${label} — ${detail}` : label));
 

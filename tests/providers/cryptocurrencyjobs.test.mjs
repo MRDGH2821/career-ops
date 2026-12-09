@@ -7,8 +7,8 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — cryptocurrencyjobs');
 
 try {
-  const ccj = (await import(pathToFileURL(join(ROOT, 'providers/cryptocurrencyjobs.mjs')).href)).default;
-  const { parseCryptocurrencyJobsRss, splitTitle, teaserLocationClause, locationFromClause } = await import(pathToFileURL(join(ROOT, 'providers/cryptocurrencyjobs.mjs')).href);
+  const ccj = (await import(pathToFileURL(join(ROOT, 'packages/core/providers/cryptocurrencyjobs.mjs')).href)).default;
+  const { parseCryptocurrencyJobsRss, splitTitle, teaserLocationClause, locationFromClause } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/cryptocurrencyjobs.mjs')).href);
 
   if (ccj.id === 'cryptocurrencyjobs') pass('cryptocurrencyjobs.id is "cryptocurrencyjobs"');
   else fail(`cryptocurrencyjobs.id is ${JSON.stringify(ccj.id)}`);
@@ -163,7 +163,7 @@ try {
   // The format is chosen for scan.mjs's location_filter. Pin that it reads
   // the way it should for a US-only allow-list (onboarding's "United States"
   // + "USA" shape) and a country-only list elsewhere.
-  const { buildLocationFilter } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+  const { buildLocationFilter } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
   const usOnly = buildLocationFilter({ always_allow: ['United States', 'USA'], allow: ['United States', 'USA'] });
   const germanyOnly = buildLocationFilter({ always_allow: ['Germany'], allow: ['Germany'] });
   const filterCases = [

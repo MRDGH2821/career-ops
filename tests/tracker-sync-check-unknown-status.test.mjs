@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildSyncReport, compareLifecycle } from '../tracker-sync-check.mjs';
+import { buildSyncReport, compareLifecycle } from '../packages/core/tracker-sync-check.mjs';
 
 test('unknown and terminal statuses have no lifecycle order in either direction', () => {
   const incomparable = { comparable: false, cmp: 0 };

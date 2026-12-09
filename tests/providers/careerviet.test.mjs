@@ -40,7 +40,7 @@ const CARD_MINIMAL = `
 const PAGE = `<html><body><div class="jobs-side-list">${CARD_FULL}${CARD_MINIMAL}</div></body></html>`;
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/careerviet.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/careerviet.mjs')).href);
   const careerviet = mod.default;
   const { parseListingPage, buildListUrl, citySegment, visibleText, parsePostedAt, assertParsedSomething } = mod;
 

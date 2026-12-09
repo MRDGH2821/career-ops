@@ -36,14 +36,14 @@ const read = (rel) => readFileSync(join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n
 const USER_RULE_FILES = ['modes/_custom.md', 'modes/_profile.md', 'config/profile.yml'];
 
 test('the batch worker prompt forbids writes to every user rule and profile file', () => {
-  const prompt = read('batch/batch-prompt.md');
+  const prompt = read('packages/core/batch/batch-prompt.md');
   const neverWrite = prompt.split('\n').filter((line) => /^- Never write\b/.test(line)).join('\n');
   for (const file of USER_RULE_FILES) {
     assert.ok(neverWrite.includes(`\`${file}\``), `batch/batch-prompt.md has no "Never write" rule naming ${file}`);
   }
 });
 
-for (const file of ['modes/_shared.md', 'modes/pdf.md']) {
+for (const file of ['packages/skills/modes/_shared.md', 'packages/skills/modes/pdf.md']) {
   test(`${file} sends a lasting preference through retro, and only in an interactive session`, () => {
     const sentences = read(file).split(/(?<=\.\*{0,2})\s+/);
     const direct = sentences.filter((s) => /write (it|them) (to|into) `modes\/_custom\.md`/.test(s));
@@ -63,7 +63,7 @@ for (const file of ['modes/_shared.md', 'modes/pdf.md']) {
   });
 }
 
-const RUNNER_SRC = read('batch/batch-runner.sh');
+const RUNNER_SRC = read('packages/core/batch/batch-runner.sh');
 
 const WORKER_STUB = [
   '#!/usr/bin/env bash',
@@ -83,7 +83,7 @@ test('batch-runner.sh launches every worker with CAREER_OPS_HEADLESS=1', () => {
     chmodSync(join(dir, 'batch', 'batch-runner.sh'), 0o755);
     writeFileSync(join(dir, 'batch', 'batch-prompt.md'), 'Fixture worker prompt.\n');
     writeFileSync(join(dir, 'batch', 'batch-input.tsv'), 'id\turl\tsource\tnotes\n1\thttps://example.com/one\tfixture\t-\n');
-    writeFileSync(join(dir, 'path-resolver.mjs'), read('path-resolver.mjs'));
+    writeFileSync(join(dir, 'path-resolver.mjs'), read('packages/core/path-resolver.mjs'));
     writeFileSync(join(dir, 'reserve-report-num.mjs'), "if (!process.argv.includes('--release')) console.log('001');\n");
     for (const name of ['merge-tracker.mjs', 'reconcile-pipeline.mjs', 'verify-pipeline.mjs']) writeFileSync(join(dir, name), '// Not under test here.\n');
     writeFileSync(join(binDir, 'claude'), WORKER_STUB);

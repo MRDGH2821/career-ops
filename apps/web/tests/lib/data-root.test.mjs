@@ -6,7 +6,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { resolveDataRoot, unsafeDataRootMessage, UnsafeDataRootError } from "../../src/lib/core/data-root.mjs";
 
-const CORE = path.resolve(import.meta.dirname, "../../..");
+const CORE = path.resolve(import.meta.dirname, "../../../../packages/core");
 
 /**
  * The plugin-copy check's view of the machine. `env.HOME` stands in for the home

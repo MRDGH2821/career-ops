@@ -18,8 +18,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpath
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { parseCoverArgs, DEFAULT_COVER_MAX_PAGES } from '../generate-cover-letter.mjs';
-import { enforcePageBudget } from '../generate-pdf.mjs';
+import { parseCoverArgs, DEFAULT_COVER_MAX_PAGES } from '../packages/core/generate-cover-letter.mjs';
+import { enforcePageBudget } from '../packages/core/generate-pdf.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CAPTURE_REGISTER = fileURLToPath(new URL('./fixtures/cover-pdf-capture-register.mjs', import.meta.url));
@@ -110,7 +110,7 @@ function runCover(flags, extraEnv = {}) {
   }));
   const res = spawnSync(process.execPath, [
     '--import', pathToFileURL(CAPTURE_REGISTER).href,
-    join(ROOT, 'generate-cover-letter.mjs'),
+    join(ROOT, 'packages/core/generate-cover-letter.mjs'),
     '--payload', payloadPath,
     ...flags,
   ], {
@@ -183,7 +183,7 @@ test('renderHtmlToPdf reports an overflowing cover letter as a cover letter', ()
     import { join } from 'node:path';
     import { pathToFileURL } from 'node:url';
     const [root, dataRoot] = process.argv.slice(1);
-    const { renderHtmlToPdf } = await import(pathToFileURL(join(root, 'generate-pdf.mjs')).href);
+    const { renderHtmlToPdf } = await import(pathToFileURL(join(root, 'packages/core', 'generate-pdf.mjs')).href);
     const stubBrowser = async () => ({
       async newPage() {
         return {

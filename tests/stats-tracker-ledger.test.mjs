@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pass, fail, ROOT, NODE, rmSync } from './helpers.mjs';
-import { computeAllStats } from '../stats.mjs';
+import { computeAllStats } from '../packages/core/stats.mjs';
 
 const header = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |\n|---|---|---|---|---|---|---|---|---|\n';
 const trackerContent = status => header + `| 1 | 2026-06-01 | Acme | Backend Engineer | 4/5 | ${status} | - | - | |\n`;
@@ -33,7 +33,7 @@ function check(label, status, run) {
 }
 
 function cli(f, script, args = []) {
-  const result = spawnSync(NODE, [join(ROOT, script), ...args], {
+  const result = spawnSync(NODE, [join(ROOT, 'packages/core', script), ...args], {
     cwd: f.root, encoding: 'utf8', timeout: 15_000,
     env: { ...process.env, CAREER_OPS_ROOT: f.dataRoot, CAREER_OPS_DATA_DIR: '', CAREER_OPS_TRACKER: f.tracker },
   });

@@ -31,7 +31,7 @@ try {
   const missing = join(dir, 'does-not-exist.md');
   // CAREER_OPS_ROOT points at the temp dir so the default paths never reach the
   // caller's real workspace.
-  const run = (args) => spawnSync(NODE, [join(ROOT, 'rejection-latency.mjs'), ...args], {
+  const run = (args) => spawnSync(NODE, [join(ROOT, 'packages/core/rejection-latency.mjs'), ...args], {
     encoding: 'utf-8', env: { ...process.env, CAREER_OPS_ROOT: dir },
   });
 
@@ -58,7 +58,7 @@ try {
   ok('absent default paths still report zero rows at exit 0', () => {
     const empty = mkdtempSync(join(tmpdir(), 'rejection-latency-empty-root-'));
     try {
-      const r = spawnSync(NODE, [join(ROOT, 'rejection-latency.mjs')], {
+      const r = spawnSync(NODE, [join(ROOT, 'packages/core/rejection-latency.mjs')], {
         encoding: 'utf-8', env: { ...process.env, CAREER_OPS_ROOT: empty },
       });
       assert.strictEqual(r.status, 0, r.stderr);

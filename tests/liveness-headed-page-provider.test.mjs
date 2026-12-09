@@ -7,7 +7,7 @@
 // been closed" rather than a real verdict. The headless path was unaffected, so
 // nothing in the output showed the fallback had stopped working.
 import { pass, fail } from './helpers.mjs';
-import { createHeadedPageProvider } from '../liveness-browser.mjs';
+import { createHeadedPageProvider } from '../packages/core/liveness-browser.mjs';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';

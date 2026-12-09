@@ -32,7 +32,7 @@ function applyRowOne(withOverride) {
     ].join('\n'));
     const override = join(dir, 'elsewhere', 'follow-ups.md');
     const { CAREER_OPS_FOLLOWUPS: _unset, ...env } = process.env;
-    const r = spawnSync(NODE, [join(ROOT, 'set-status.mjs'), '1', 'Applied'], {
+    const r = spawnSync(NODE, [join(ROOT, 'packages/core/set-status.mjs'), '1', 'Applied'], {
       cwd: dir, encoding: 'utf-8', timeout: 30000,
       env: { ...env, CAREER_OPS_ROOT: dir, CAREER_OPS_TRACKER: tracker, CAREER_OPS_DATA_DIR: '', ...(withOverride ? { CAREER_OPS_FOLLOWUPS: override } : {}) },
     });

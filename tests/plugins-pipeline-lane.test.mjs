@@ -20,7 +20,7 @@ import { pathToFileURL } from 'node:url';
 import { ROOT, rmSync } from './helpers.mjs';
 
 const PROBE = `
-const m = await import(${JSON.stringify(pathToFileURL(join(ROOT, 'plugins.mjs')).href)});
+const m = await import(${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/plugins.mjs')).href)});
 const snap = m._testBuildSnapshot();
 // The same de-dup path cmdRun's ingest/search branch takes: the lane's URLs
 // feed admitPluginJobs(), which keeps only leads the lane does not hold yet.

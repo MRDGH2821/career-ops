@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { backupSystemFiles } from '../update-system.mjs';
+import { backupSystemFiles } from '../packages/core/update-system.mjs';
 import { pass, fail } from './helpers.mjs';
 
 const dir = mkdtempSync(join(tmpdir(), 'co-bootstrap-backup-'));
@@ -32,7 +32,7 @@ try {
     fail('backup failures must retain both the path and error');
   }
 
-  const source = readFileSync(join(root, 'update-system.mjs'), 'utf8');
+  const source = readFileSync(join(root, 'packages', 'core', 'update-system.mjs'), 'utf8');
   // apply() pins FETCH_HEAD to an immutable SHA once per run and addresses that
   // SHA everywhere afterwards (#3052), so this ordering check follows the pinned
   // ref rather than the pseudo-ref it replaced.

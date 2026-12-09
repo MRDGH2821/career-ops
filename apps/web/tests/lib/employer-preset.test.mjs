@@ -20,11 +20,11 @@ import {
   runEmployerDiscovery,
   runEmployerWorker,
 } from "../../src/lib/core/employer-discovery.mjs";
-import * as core from "../../../scan.mjs";
-import { listTree } from "../../../lib/walk-tree.mjs";
-import tencent from "../../../providers/tencent.mjs";
-import bytedance from "../../../providers/feishu-jobs.mjs";
-import meituan from "../../../providers/meituan.mjs";
+import * as core from "../../../../packages/core/scan.mjs";
+import { listTree } from "../../../../packages/core/lib/walk-tree.mjs";
+import tencent from "../../../../packages/core/providers/tencent.mjs";
+import bytedance from "../../../../packages/core/providers/feishu-jobs.mjs";
+import meituan from "../../../../packages/core/providers/meituan.mjs";
 
 const request = {
   preset: CHINA_PRESET,
@@ -357,8 +357,8 @@ const payload = JSON.parse(readFileSync(new URL("./tencent-response.json", impor
 export const makeHttpCtx = () => ({ fetchJson: async () => structuredClone(payload) });`,
   );
   writeFileSync(path.join(dir, "modules.json"), JSON.stringify({
-    scan: new URL("../../../scan.mjs", import.meta.url).href,
-    tencent: new URL("../../../providers/tencent.mjs", import.meta.url).href,
+    scan: new URL("../../../../packages/core/scan.mjs", import.meta.url).href,
+    tencent: new URL("../../../../packages/core/providers/tencent.mjs", import.meta.url).href,
   }));
   writeFileSync(path.join(dir, "providers/tencent-response.json"), JSON.stringify(payloads.tencent));
   const before = listTree(dir).sort();

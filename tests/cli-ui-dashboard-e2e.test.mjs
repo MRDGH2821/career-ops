@@ -98,8 +98,8 @@ test('career-ops ui launches against fixture workspace, resolves core, and exerc
     const externalWebDir = join(base, 'external-web');
     mkdirSync(join(externalWebDir, 'src', 'lib'), { recursive: true });
     mkdirSync(join(externalWebDir, 'node_modules', 'next', 'dist', 'bin'), { recursive: true });
-    cpSync(join(ROOT, 'web', 'server.mjs'), join(externalWebDir, 'server.mjs'));
-    cpSync(join(ROOT, 'web', 'src', 'lib'), join(externalWebDir, 'src', 'lib'), { recursive: true });
+    cpSync(join(ROOT, 'apps', 'web', 'server.mjs'), join(externalWebDir, 'server.mjs'));
+    cpSync(join(ROOT, 'apps', 'web', 'src', 'lib'), join(externalWebDir, 'src', 'lib'), { recursive: true });
     writeFileSync(
       join(externalWebDir, 'package.json'),
       JSON.stringify({ name: '@career-ops/web', version: '0.19.0' }),
@@ -119,7 +119,6 @@ writeFileSync(${JSON.stringify(capturedEnvPath)}, JSON.stringify({
   CAREER_OPS_TRACKER: process.env.CAREER_OPS_TRACKER,
   argv: process.argv.slice(2),
 }));
-process.exit(0);
 `,
     );
 
@@ -132,12 +131,12 @@ process.exit(0);
     assert.equal(receipt.ok, true);
     assert.equal(receipt.app, 'ui');
     assert.equal(receipt.reused, true);
-    assert.equal(receipt.codeRoot, ROOT);
+    assert.equal(receipt.codeRoot, join(ROOT, 'packages', 'core'));
     assert.equal(receipt.workspace.path, ws);
 
     const captured = JSON.parse(readFileSync(capturedEnvPath, 'utf8'));
     assert.equal(captured.CAREER_OPS_ROOT, ws);
-    assert.equal(captured.CAREER_OPS_CODE_ROOT, ROOT);
+    assert.equal(captured.CAREER_OPS_CODE_ROOT, join(ROOT, 'packages', 'core'));
     assert.equal(captured.CAREER_OPS_TRACKER, join(ws, 'data', 'applications.md'));
     assert.ok(captured.argv.includes('4567'));
 
@@ -216,7 +215,7 @@ writeFileSync(${JSON.stringify(capturedDashPath)}, JSON.stringify({
     assert.equal(receipt.ok, true);
     assert.equal(receipt.app, 'dashboard');
     assert.equal(receipt.reused, true);
-    assert.equal(receipt.codeRoot, ROOT);
+    assert.equal(receipt.codeRoot, join(ROOT, 'packages', 'core'));
     assert.equal(receipt.workspace.path, ws);
     assert.equal(existsSync(receipt.binaryPath), true);
 
@@ -225,8 +224,8 @@ writeFileSync(${JSON.stringify(capturedDashPath)}, JSON.stringify({
       assert.equal(captured.cwd, ws);
       assert.deepEqual(captured.argv, ['--path', ws, '--lang', 'en']);
       assert.equal(captured.CAREER_OPS_ROOT, ws);
-      assert.equal(captured.CAREER_OPS_CODE_ROOT, ROOT);
-      assert.equal(captured.CAREER_OPS_RUNTIME_DIR, ROOT);
+      assert.equal(captured.CAREER_OPS_CODE_ROOT, join(ROOT, 'packages', 'core'));
+      assert.equal(captured.CAREER_OPS_RUNTIME_DIR, join(ROOT, 'packages', 'core'));
       assert.equal(captured.CAREER_OPS_TRACKER, join(ws, 'data', 'applications.md'));
     }
   } finally {

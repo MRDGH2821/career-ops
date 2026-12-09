@@ -17,13 +17,13 @@
 // A recorded fixture that scanHtml disagrees with is reported, and a mismatch is the signal to fix the
 // scanner or to choose another seed or count, not to edit the fixture by hand.
 import { chromium } from 'playwright';
-import { isMainModule } from '../lib/is-main-module.mjs';
+import { isMainModule } from '../packages/core/lib/is-main-module.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { generateTags, EXPLICIT_TAGS } from './render-lint-tag-grammar.mjs';
 import { generateDocs, generateEntityValues, EXPLICIT_DOCS } from './render-lint-doc-grammar.mjs';
-import { scanHtml, tagAttributes } from '../cv-templates.mjs';
-import { decodeEntities } from '../providers/_html-entities.mjs';
+import { scanHtml, tagAttributes } from '../packages/core/cv-templates.mjs';
+import { decodeEntities } from '../packages/core/providers/_html-entities.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 const FIXTURES = join(import.meta.dirname, 'fixtures');
@@ -159,7 +159,7 @@ export const ENTITIES = Object.assign(Object.create(null), {
   for (const n of names) out += `  ${n}: '${esc(spec['&' + n + ';'].characters)}',\n`;
   out += `});\n\nexport const LEGACY_NAMES = new Set([\n`;
   out += legacy.map((n) => `'${n}'`).join(', ').replace(/(.{1,110})(, |$)/g, '  $1,\n').trimEnd() + `\n]);\n`;
-  writeFileSync(join(ROOT, 'providers', '_html-entity-table.mjs'), out);
+  writeFileSync(join(ROOT, 'packages/core/providers', '_html-entity-table.mjs'), out);
   // Chromium's own answer for each name in the spec file: the name with its semicolon, and a legacy name
   // with none before a space (decoded) and before a letter or `=` (left as written).
   const probes = [];

@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT } from './helpers.mjs';
 
-const { extractJdSkills, extractJdSkillsByClass } = await import(pathToFileURL(join(ROOT, 'jd-skill-gap.mjs')).href);
+const { extractJdSkills, extractJdSkillsByClass } = await import(pathToFileURL(join(ROOT, 'packages/core/jd-skill-gap.mjs')).href);
 
 const BULLETS = '\n- Pythonの経験3年以上\n- Kubernetesの運用経験\n- Terraformの知識\n';
 const EXPECTED = ['Kubernetes', 'Python', 'Terraform'];

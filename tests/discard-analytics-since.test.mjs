@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
-const SCRIPT = fileURLToPath(new URL('../discard-analytics.mjs', import.meta.url));
+const SCRIPT = fileURLToPath(new URL('../packages/core/discard-analytics.mjs', import.meta.url));
 
 const LOG = [
   '2026-10-30T10:00:00Z\thttps://example.com/jobs/1\twrong domain',

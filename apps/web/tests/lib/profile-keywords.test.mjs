@@ -21,7 +21,7 @@ import { profileTargetKeywords } from "../../src/lib/profile-keywords.mjs";
 test("the shipped config/profile.example.yml yields its roles", () => {
   // Not a synthetic fixture: if the template's shape changes, this fails here
   // rather than silently emptying the fallback again.
-  const doc = yaml.load(readFileSync(new URL("../../../config/profile.example.yml", import.meta.url), "utf8"));
+  const doc = yaml.load(readFileSync(new URL("../../../../config/profile.example.yml", import.meta.url), "utf8"));
   const kws = profileTargetKeywords(doc);
   assert.ok(kws.length >= 2, `expected the template's roles, got ${JSON.stringify(kws)}`);
   for (const k of kws) assert.equal(typeof k, "string");

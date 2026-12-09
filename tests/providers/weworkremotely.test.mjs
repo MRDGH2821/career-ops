@@ -12,7 +12,7 @@ const ENGLAND = tagFlag('gbeng');
 const SCOTLAND = tagFlag('gbsct');
 
 try {
-  const wwrModule = await import(pathToFileURL(join(ROOT, 'providers/weworkremotely.mjs')).href);
+  const wwrModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/weworkremotely.mjs')).href);
   const weworkremotely = wwrModule.default;
   const { parseWwrFeed } = wwrModule;
 

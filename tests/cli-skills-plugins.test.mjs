@@ -70,6 +70,8 @@ test('e2e: exercises a supported skill with selected workspace and installed run
       CAREER_OPS_RUNTIME_DIR: ROOT,
       NO_COLOR: '1',
     };
+    delete env.CAREER_OPS_ROOT;
+    delete env.CAREER_OPS_DATA_DIR;
 
     // Remember workspace and agent
     const openRes = runBin(['open', ws, '--yes', '--no-backup', '--json'], { cwd: unrelatedCwd, env });
@@ -82,7 +84,7 @@ test('e2e: exercises a supported skill with selected workspace and installed run
     assert.equal(listRes.status, 0, listRes.stderr);
     const listJson = JSON.parse(listRes.stdout);
     assert.equal(listJson.ok, true);
-    assert.equal(listJson.runtimeRoot, ROOT);
+    assert.equal(listJson.runtimeRoot, join(ROOT, 'packages', 'core'));
     assert.equal(listJson.workspace.path, ws);
     assert.equal(listJson.agent.agentId, 'codex');
 
@@ -93,7 +95,7 @@ test('e2e: exercises a supported skill with selected workspace and installed run
     assert.equal(dryJson.ok, true);
     assert.equal(dryJson.dryRun, true);
     assert.equal(dryJson.mode, 'deep');
-    assert.equal(dryJson.modeFile, join(ROOT, 'modes', 'deep.md'));
+    assert.equal(dryJson.modeFile, join(ROOT, 'packages', 'skills', 'modes', 'deep.md'));
     assert.deepEqual(dryJson.marketOverlays, ['modes/de']);
 
     // 3. skill run executing the selected agent
@@ -107,7 +109,7 @@ test('e2e: exercises a supported skill with selected workspace and installed run
     assert.equal(probe.cwd, ws);
     assert.equal(probe.root, ws);
     assert.equal(probe.dataDir, ws);
-    assert.equal(probe.runtimeDir, ROOT);
+    assert.equal(probe.runtimeDir, join(ROOT, 'packages', 'core'));
   } finally {
     rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   }
@@ -132,6 +134,8 @@ test('e2e: discovers and runs workspace plugins with shared runtime while preser
       CAREER_OPS_RUNTIME_DIR: ROOT,
       NO_COLOR: '1',
     };
+    delete env.CAREER_OPS_ROOT;
+    delete env.CAREER_OPS_DATA_DIR;
 
     const openRes = runBin(['open', ws, '--yes', '--no-backup', '--json'], { cwd: unrelatedCwd, env });
     assert.equal(openRes.status, 0, openRes.stderr);

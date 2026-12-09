@@ -6,7 +6,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import * as core from "../../../followup-cadence.mjs";
+import * as core from "../../../../packages/core/followup-cadence.mjs";
 import { appliedDatesByRow } from "../../src/lib/application-dates.mjs";
 
 const HEADER = "# tracker#\tdate\tfrom\tto\tsource\tnote";

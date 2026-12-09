@@ -16,8 +16,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 const spec = (rel) => pathToFileURL(join(ROOT, rel)).href;
 
-const { isRetryableError } = await import(spec('providers/_http.mjs'));
-const { blockedAddressError } = await import(spec('providers/_ip-guard.mjs'));
+const { isRetryableError } = await import(spec('packages/core/providers/_http.mjs'));
+const { blockedAddressError } = await import(spec('packages/core/providers/_ip-guard.mjs'));
 
 test('a blocked address is not retried', () => {
   const err = blockedAddressError('metadata.example', '169.254.169.254');

@@ -6,7 +6,7 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — taleez');
 
 try {
-  const taleezModule = await import(pathToFileURL(join(ROOT, 'providers/taleez.mjs')).href);
+  const taleezModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/taleez.mjs')).href);
   const taleez = taleezModule.default;
   const { parseTaleezResponse, taleezListingIdentity } = taleezModule;
 
@@ -207,7 +207,7 @@ try {
 
   // ── listingIdentity ──
   {
-    const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+    const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
     const [row] = parseTaleezResponse({ jobs: [{ id: 586128, label: 'Data Engineer', slug: 'data-engineer-paris-acme-cdi' }] }, 'Acme', 'acme');
     const id = row?.listingIdentity;
     if (id?.ats_provider === 'taleez' && id?.board_slug === 'acme' && id?.posting_id === '586128' && Object.keys(id).length === 3) {

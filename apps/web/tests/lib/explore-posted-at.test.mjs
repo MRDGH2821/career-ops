@@ -18,12 +18,12 @@ import path from 'node:path';
 import { dirname, resolve as resolvePath } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const repo = resolvePath(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const sourcePath = path.join(repo, 'web', 'src', 'lib', 'core', 'pipeline.ts');
-const scanPath = path.join(repo, 'scan.mjs');
-const todayPath = path.join(repo, 'lib', 'local-today.mjs');
-const pipelineReaderPath = path.join(repo, 'web', 'src', 'lib', 'pipeline-table.mjs');
-const historyReaderPath = path.join(repo, 'lib', 'scan-history-columns.mjs');
+const repo = resolvePath(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
+const sourcePath = path.join(repo, 'apps', 'web', 'src', 'lib', 'core', 'pipeline.ts');
+const scanPath = path.join(repo, 'packages', 'core', 'scan.mjs');
+const todayPath = path.join(repo, 'packages', 'core', 'lib', 'local-today.mjs');
+const pipelineReaderPath = path.join(repo, 'apps', 'web', 'src', 'lib', 'pipeline-table.mjs');
+const historyReaderPath = path.join(repo, 'packages', 'core', 'lib', 'scan-history-columns.mjs');
 
 function historyRows(tsv, parseRow) {
   return tsv.split(/\r?\n/).filter(Boolean).slice(1).map(parseRow);
@@ -78,7 +78,7 @@ test('Explore add preserves a valid posting date in pipeline and scan history', 
   assert.match(original, /export function addOffersToPipeline\(/);
   const shim = `const careerOpsRoot = () => ${JSON.stringify(tmp)};\n`
     + `const resolveCodeRoot = () => ${JSON.stringify(tmp)};\n`
-    + `import { portalsConfigPath } from ${JSON.stringify(pathToFileURL(path.join(repo, 'web/src/lib/portals-config.mjs')).href)};\n`
+    + `import { portalsConfigPath } from ${JSON.stringify(pathToFileURL(path.join(repo, 'apps/web/src/lib/portals-config.mjs')).href)};\n`
     + `const rootScript = (name) => {\n`
     + `  if (name !== "scan") throw new Error("Unexpected script name: " + name);\n`
     + `  return ${JSON.stringify(scanPath)};\n};`;
@@ -94,7 +94,7 @@ test('Explore add preserves a valid posting date in pipeline and scan history', 
     );
   }
   const runtimePath = path.join(tmp, 'pipeline-for-test.mts');
-  fs.writeFileSync(runtimePath, original.replace(alias, shim).replace(codeRootAlias, '').replace(profileAlias, `import { coreProfileEnv } from ${JSON.stringify(pathToFileURL(path.join(repo, 'web/src/lib/core/profile-path.mjs')).href)};`), 'utf8');
+  fs.writeFileSync(runtimePath, original.replace(alias, shim).replace(codeRootAlias, '').replace(profileAlias, `import { coreProfileEnv } from ${JSON.stringify(pathToFileURL(path.join(repo, 'apps/web/src/lib/core/profile-path.mjs')).href)};`), 'utf8');
   const webWriter = await import(pathToFileURL(runtimePath).href);
   const { parseInbox } = await import(pathToFileURL(pipelineReaderPath).href);
   const { parseScanHistoryLine } = await import(pathToFileURL(historyReaderPath).href);

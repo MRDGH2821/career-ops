@@ -29,7 +29,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const { validateProfile, knownKeysFromExample, UNDOCUMENTED_KEYS, EXAMPLE_PATH } =
-  await import(pathToFileURL(join(ROOT, 'validate-profile.mjs')).href);
+  await import(pathToFileURL(join(ROOT, 'packages/core/validate-profile.mjs')).href);
 
 const EXAMPLE = existsSync(EXAMPLE_PATH) ? readFileSync(EXAMPLE_PATH, 'utf-8') : '';
 
@@ -172,7 +172,7 @@ test('doctor surfaces it as a warning, and does not fail the run', () => {
   try {
     mkdirSync(join(dir, 'config'), { recursive: true });
     writeFileSync(join(dir, 'config', 'profile.yml'), 'langauge:\n  output: ja\n');
-    const r = spawnSync(process.execPath, [join(ROOT, 'doctor.mjs'), '--target', dir], {
+    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/doctor.mjs'), '--target', dir], {
       cwd: dir, encoding: 'utf-8', timeout: 60_000,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '' },
     });
@@ -192,7 +192,7 @@ test('a clean profile adds no doctor noise', () => {
     // profile that sets them is as clean as one that does not.
     writeFileSync(join(dir, 'config', 'profile.yml'),
       'language:\n  output: ja\npage_format: a4\nstyle:\n  accent_color: "#2563eb"\n');
-    const r = spawnSync(process.execPath, [join(ROOT, 'doctor.mjs'), '--target', dir], {
+    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/doctor.mjs'), '--target', dir], {
       cwd: dir, encoding: 'utf-8', timeout: 60_000,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '' },
     });

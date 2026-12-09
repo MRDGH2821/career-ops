@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import oraclecloud, { buildJobUrl, parseOracleResponse, resolveSite } from '../../providers/oraclecloud.mjs';
-import smartrecruiters, { parseSmartRecruitersResponse } from '../../providers/smartrecruiters.mjs';
-import personio, { parsePersonioHtml } from '../../providers/personio.mjs';
-import hibob, { parseHibobJobAds } from '../../providers/hibob.mjs';
-import hirehive, { buildLocation, parseHireHiveJob } from '../../providers/hirehive.mjs';
+import oraclecloud, { buildJobUrl, parseOracleResponse, resolveSite } from '../../packages/core/providers/oraclecloud.mjs';
+import smartrecruiters, { parseSmartRecruitersResponse } from '../../packages/core/providers/smartrecruiters.mjs';
+import personio, { parsePersonioHtml } from '../../packages/core/providers/personio.mjs';
+import hibob, { parseHibobJobAds } from '../../packages/core/providers/hibob.mjs';
+import hirehive, { buildLocation, parseHireHiveJob } from '../../packages/core/providers/hirehive.mjs';
 
 test('oraclecloud: guards null/credentials/ports, blank Id fallback, unsafe ExternalURL, and NaN TotalJobsCount', async () => {
   assert.equal(resolveSite(null), null);

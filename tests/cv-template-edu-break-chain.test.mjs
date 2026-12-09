@@ -22,7 +22,7 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const TEMPLATES = join(ROOT, 'templates');
+const TEMPLATES = join(ROOT, 'packages/core/templates');
 
 const shipped = readdirSync(TEMPLATES)
   .filter((f) => /^(cv-template(\.[\w-]+)?|resume-template)\.html$/.test(f));

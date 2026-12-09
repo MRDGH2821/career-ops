@@ -13,7 +13,7 @@ import "../helpers/web-ts-alias-loader.mjs";
 // directory. What the route accepts is compared against the core's own
 // normalizePageFormat, never against a list restated here, so the web and the
 // PDF scripts cannot drift apart on which values count.
-const CODE_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
+const CODE_ROOT = fileURLToPath(new URL("../../../../packages/core", import.meta.url));
 const webPageFormats = fileURLToPath(new URL("../../src/lib/page-formats.mjs", import.meta.url));
 
 // lib/page-format.mjs imports js-yaml through lib/yaml-document.mjs. Probe
@@ -29,7 +29,7 @@ const needsCore = { skip: core ? false : "the core's lib/page-format.mjs cannot 
 
 const { GET, POST } = await import("../../src/app/api/page-format/route.ts");
 
-const example = readFileSync(path.join(CODE_ROOT, "config", "profile.example.yml"), "utf8");
+const example = readFileSync(new URL("../../../../config/profile.example.yml", import.meta.url), "utf8");
 const commentLines = (text) => text.split(/\r?\n/).filter((line) => /^\s*#/.test(line));
 
 async function withFixture(source, fn, env = {}) {

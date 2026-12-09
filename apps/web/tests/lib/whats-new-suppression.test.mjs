@@ -19,7 +19,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { evaluatedKeys, isEvaluated, suppressionKey } from "../../src/lib/whats-new-suppression.mjs";
 import { normalizeTextKey as norm } from "../../src/lib/core/normalize-text-key.mjs";
-import { aggregatorPostingId, isAggregatorUrl } from "../../../url-key.mjs";
+import { aggregatorPostingId, isAggregatorUrl } from "../../../../packages/core/url-key.mjs";
 
 const evaluatedAt = (...pairs) => evaluatedKeys(pairs.map(([company, role]) => ({ company, role })), norm);
 

@@ -6,7 +6,7 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — google');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/google.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/google.mjs')).href);
   const provider = mod.default;
   const { resolveMaxPages } = mod;
   const PAGE_SIZE = 20; // must match providers/google.mjs

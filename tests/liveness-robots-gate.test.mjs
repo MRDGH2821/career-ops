@@ -14,8 +14,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { checkUrlLivenessWithFallback } from '../liveness-browser.mjs';
-import { robotsAllows } from '../robots-check.mjs';
+import { checkUrlLivenessWithFallback } from '../packages/core/liveness-browser.mjs';
+import { robotsAllows } from '../packages/core/robots-check.mjs';
 import { ROOT } from './helpers.mjs';
 
 const URL = 'https://example.com/jobs/1004870954';
@@ -118,9 +118,9 @@ test('the real robotsAllows works as the gate, end to end', async () => {
 
 test('both real callers pass the gate', () => {
   // Structural: a gate nothing passes is indistinguishable from no gate.
-  const checkLiveness = readFileSync(join(ROOT, 'check-liveness.mjs'), 'utf-8');
+  const checkLiveness = readFileSync(join(ROOT, 'packages/core/check-liveness.mjs'), 'utf-8');
   assert.match(checkLiveness, /checkUrlLivenessWithFallback\(page, url, \{ getHeadedPage, robotsGate: robotsAllows \}\)/);
-  const scan = readFileSync(join(ROOT, 'scan.mjs'), 'utf-8');
+  const scan = readFileSync(join(ROOT, 'packages/core/scan.mjs'), 'utf-8');
   assert.match(scan, /robotsGate = robotsAllows,/, 'verifyOffers defaults its gate to robotsAllows');
   assert.match(scan, /checkUrlLivenessWithFallback\(page, url, \{ getHeadedPage: \(\) => headed\.get\(\), robotsGate, expectedTitle \}\)/);
 });

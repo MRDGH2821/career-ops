@@ -22,7 +22,7 @@ function fixture(t, mode = 'CAREER_OPS_ROOT') {
   mkdirSync(code); mkdirSync(data);
   // Copy the actual entry's relative import closure, so its code root differs
   // from both the data root and cwd. No installed CLI or network is involved.
-  const stack = [join(ROOT, 'reconcile-pipeline.mjs')], seen = new Set();
+  const stack = [join(ROOT, 'packages/core/reconcile-pipeline.mjs')], seen = new Set();
   const imports = /(?:import|export)\s[^'"]*?from\s*['"](\.[^'"]+)['"]|import\(\s*['"](\.[^'"]+)['"]\s*\)|^import\s*['"](\.[^'"]+)['"]/gm;
   while (stack.length) {
     const file = stack.pop();
@@ -33,11 +33,12 @@ function fixture(t, mode = 'CAREER_OPS_ROOT') {
       if (existsSync(target)) stack.push(target);
     }
   }
+  const coreRoot = join(ROOT, 'packages', 'core');
   for (const file of seen) {
-    const target = join(code, relative(ROOT, file));
+    const target = join(code, relative(coreRoot, file));
     mkdirSync(dirname(target), { recursive: true }); copyFileSync(file, target);
   }
-  copyFileSync(join(ROOT, 'tracker-aliases.json'), join(code, 'tracker-aliases.json'));
+  copyFileSync(join(coreRoot, 'tracker-aliases.json'), join(code, 'tracker-aliases.json'));
   const depsReason = linkNodeModules(code, ROOT);
   if (depsReason) {
     t.skip(depsReason);

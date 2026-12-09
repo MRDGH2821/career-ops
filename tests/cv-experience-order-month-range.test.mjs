@@ -4,7 +4,7 @@
 // a summer role "Jun - Aug 2022" looked older than it, because August > July.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseExperienceStart, validateCvExperienceOrder } from '../cv-experience-order.mjs';
+import { parseExperienceStart, validateCvExperienceOrder } from '../packages/core/cv-experience-order.mjs';
 
 test('a month range inside one year starts in its first month', () => {
   for (const period of ['Jun - Aug 2022', 'Jun – Aug 2022', 'Jun — Aug 2022', 'June to August 2022', 'Jun-Aug 2022']) {

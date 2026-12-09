@@ -1,8 +1,8 @@
 // Shared by the inline locale gate and its regression tests. These are checks
 // of mode documentation, not parsers for user reports or other Markdown files.
-import { closeSync, constants, fstatSync, openSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
+import { closeSync, constants, existsSync, fstatSync, openSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { isNestedCheckout } from '../lib/mjs-files.mjs';
+import { isNestedCheckout } from '../packages/core/lib/mjs-files.mjs';
 
 // Shared inventory for the harness and regression suite. Remove a re-synced
 // locale from FROZEN_EVALUATION_MODES here; keep it in KNOWN_EVALUATION_MODES.
@@ -53,7 +53,10 @@ export function readModeText(root, path) {
       closeSync(fd);
     }
   };
-  const fullPath = resolve(canonicalRoot, path);
+  const candidates = [resolve(canonicalRoot, path)];
+  if (path.startsWith('modes/')) candidates.push(resolve(canonicalRoot, 'packages/skills', path));
+  if (path.startsWith('batch/')) candidates.push(resolve(canonicalRoot, 'packages/core', path));
+  const fullPath = candidates.find((p) => existsSync(p)) || candidates[0];
   const content = readRegular(fullPath);
   const pointer = content.trim();
   if (pointer.startsWith('..') && !/[\r\n]/.test(pointer)) {
@@ -68,8 +71,9 @@ export function readModeText(root, path) {
  */
 export function discoverEvaluationModes(root) {
   const found = [];
-  for (const dir of readdirSync(join(root, 'modes'), { withFileTypes: true })) {
-    const languageDir = join(root, 'modes', dir.name);
+  const modesBase = existsSync(join(root, 'modes')) ? join(root, 'modes') : join(root, 'packages/skills/modes');
+  for (const dir of readdirSync(modesBase, { withFileTypes: true })) {
+    const languageDir = join(modesBase, dir.name);
     // Match the earlier modeDocs walk's boundary (#3762). A copied checkout's
     // README may contain a report example, but it is not one of our modes.
     if (!dir.isDirectory() || isNestedCheckout(languageDir)) continue;

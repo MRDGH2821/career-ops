@@ -59,7 +59,7 @@ function useRoot(t, mode) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "co-cv-ingest-spill-"));
   const previous = { root: process.env.CAREER_OPS_ROOT, code: process.env.CAREER_OPS_CODE_ROOT };
   process.env.CAREER_OPS_ROOT = root;
-  process.env.CAREER_OPS_CODE_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
+  process.env.CAREER_OPS_CODE_ROOT = fileURLToPath(new URL("../../../../packages/core/", import.meta.url));
   globalThis.__ingestSpawnMode = mode;
   t.after(() => {
     if (previous.root === undefined) delete process.env.CAREER_OPS_ROOT;

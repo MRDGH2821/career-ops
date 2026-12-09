@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'funnel-velocity.mjs');
+const SCRIPT = join(ROOT, 'packages/core/funnel-velocity.mjs');
 // realpath: the tracker path is canonicalized, and macOS tmpdir is a /var -> /private/var symlink.
 const SANDBOX = realpathSync(mkdtempSync(join(tmpdir(), 'career-ops-funnel-flags-')));
 const NO_TRACKER = join(SANDBOX, 'applications.md');

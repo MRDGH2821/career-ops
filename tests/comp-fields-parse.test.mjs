@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { normalizeCompFields } from '../lib/comp-fields.mjs';
+import { normalizeCompFields } from '../packages/core/lib/comp-fields.mjs';
 
 test('non-scalar comp values are rejected, not coerced', () => {
   const base = { comp_source: 'jd_stated', comp_period: 'year', comp_type: 'base', comp_currency: 'USD' };
@@ -18,7 +18,7 @@ test('non-scalar comp values are rejected, not coerced', () => {
   assert.equal(normalizeCompFields({ ...base, comp_min: 1, comp_period: ['year'] }).comp_period, null);
 });
 
-import { parseCompText } from '../lib/comp-fields.mjs';
+import { parseCompText } from '../packages/core/lib/comp-fields.mjs';
 
 test('the basis named with the range wins over a component word', () => {
   assert.equal(parseCompText('Total compensation range $150K-$190K, including base and equity').type, 'total');
@@ -26,7 +26,7 @@ test('the basis named with the range wins over a component word', () => {
   assert.equal(parseCompText('Base salary $150K-$190K').type, 'base');
 });
 
-import { baseShare, normalizeSalary } from '../lib/comp-fields.mjs';
+import { baseShare, normalizeSalary } from '../packages/core/lib/comp-fields.mjs';
 
 test('baseShare reads the whole percentage, decimals included', () => {
   assert.equal(baseShare('62.50% base, 37.50% variable'), 0.625);
@@ -60,7 +60,7 @@ test('bands in different currencies are not combined', () => {
   assert.equal(inherited.currency, 'USD');
 });
 
-import { compFromReport, writeCompFields, readMachineSummary, compFromAts } from '../lib/comp-fields.mjs';
+import { compFromReport, writeCompFields, readMachineSummary, compFromAts } from '../packages/core/lib/comp-fields.mjs';
 
 function report({ comp = '', adv = 'null', blockD = '' } = {}) {
   return `# Eval\n\n## Machine Summary\n\n\`\`\`yaml\ncompany: "X"\nrole: "Y"\nscore: 4.0\nadvertised_comp: ${adv}\n${comp}\`\`\`\n\n## D) Comp\n\n${blockD}\n\n## E) Next\n`;

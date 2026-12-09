@@ -2,7 +2,7 @@
 // the guard missed, and ordinary posting copy that must not be flagged.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { guard } from '../posting-guard.mjs';
+import { guard } from '../packages/core/posting-guard.mjs';
 
 const labels = (line) => guard(line, 'text').findings.instruction_shaped.map((f) => f.label);
 

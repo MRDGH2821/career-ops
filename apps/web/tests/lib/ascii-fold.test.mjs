@@ -10,7 +10,7 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 import { join, dirname } from "node:path";
 import { asciiFold as webFold } from "../../src/lib/core/ascii-fold.mjs";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "packages", "core");
 const { asciiFold: coreFold } = await import(pathToFileURL(join(ROOT, "lib", "ascii-fold.mjs")).href);
 
 const CASES = [

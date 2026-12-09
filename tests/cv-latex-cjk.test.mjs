@@ -59,7 +59,7 @@ try {
   const output = join(dir, 'cjk.tex');
   writeFileSync(input, JSON.stringify(PAYLOAD), 'utf-8');
 
-  if (run(NODE, [join(ROOT, 'build-cv-latex.mjs'), input, output, '--template=cjk']) === null) {
+  if (run(NODE, [join(ROOT, 'packages/core/build-cv-latex.mjs'), input, output, '--template=cjk']) === null) {
     const f = lastRunFailure();
     fail(`build-cv-latex.mjs --template=cjk crashed (exit ${f?.status}) - ${(f?.stderr || '').trim().split('\n').pop()}`);
   } else if (!existsSync(output)) {
@@ -104,7 +104,7 @@ try {
     // produced, fed through validateLatexContent() with engine='tectonic', must
     // validate clean — proof generation and validation agree end to end, not
     // just in isolation against hand-built fixtures.
-    const { validateLatexContent } = await import(new URL('../generate-latex.mjs', import.meta.url).href);
+    const { validateLatexContent } = await import(new URL('../packages/core/generate-latex.mjs', import.meta.url).href);
     const { issues } = validateLatexContent(tex, false, 'tectonic');
     if (issues.length === 0) {
       pass('generated CJK .tex validates clean under validateLatexContent(engine=tectonic)');

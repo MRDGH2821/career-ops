@@ -29,19 +29,19 @@
 // the root it passes.
 
 import { pass, fail, ROOT } from './helpers.mjs';
-import { getProfilePath as coreGetProfilePath } from '../path-resolver.mjs';
+import { getProfilePath as coreGetProfilePath } from '../packages/core/path-resolver.mjs';
 import { existsSync } from 'fs';
 import { join, resolve } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nprofile path — web mirror contract');
 
-const MIRROR = join(ROOT, 'web', 'src', 'lib', 'core', 'profile-path.mjs');
+const MIRROR = join(ROOT, 'apps/web', 'src', 'lib', 'core', 'profile-path.mjs');
 
 // web/ is not in update-system.mjs's SYSTEM_PATHS, so an install may have no web/
 // at all; that absence is real and skipped. A web/ with the mirror missing is a
 // move, and a skip there is how a parity guard quietly stops guarding.
-if (!existsSync(join(ROOT, 'web'))) {
+if (!existsSync(join(ROOT, 'apps/web'))) {
   pass('profile path parity skipped: no web/ in this checkout');
 } else if (!existsSync(MIRROR)) {
   fail('web/src/lib/core/profile-path.mjs is missing; the web has no profile.yml path resolver to check');
@@ -70,7 +70,7 @@ if (!existsSync(join(ROOT, 'web'))) {
 
 console.log('\nprofile path — web mirror against the core helper');
 
-if (!existsSync(join(ROOT, 'web'))) {
+if (!existsSync(join(ROOT, 'apps/web'))) {
   pass('core comparison skipped: no web/ in this checkout');
 } else if (!existsSync(MIRROR)) {
   fail('web profile-path mirror is missing; nothing to compare with the core helper');
@@ -174,12 +174,12 @@ for (const [line, want] of probes) {
   else fail(`scan misclassifies (want ${want}): ${line}`);
 }
 
-if (existsSync(join(ROOT, 'web', 'src'))) {
+if (existsSync(join(ROOT, 'apps/web', 'src'))) {
   const { execFileSync } = await import('child_process');
   const { readFileSync } = await import('fs');
   let tracked = [];
   try {
-    tracked = execFileSync('git', ['ls-files', '-z', '--', 'web/src'], { cwd: ROOT, encoding: 'utf8' })
+    tracked = execFileSync('git', ['ls-files', '-z', '--', 'apps/web/src'], { cwd: ROOT, encoding: 'utf8' })
       .split('\0')
       .filter((f) => /\.(ts|tsx|mjs|js)$/.test(f));
   } catch (err) {
@@ -189,8 +189,8 @@ if (existsSync(join(ROOT, 'web', 'src'))) {
   // variable), and cv-template.mjs, which must read the variable itself to hand
   // cv-templates.mjs an absolute path (see its header). Nothing else is exempt.
   const EXEMPT = new Set([
-    'web/src/lib/core/profile-path.mjs',
-    'web/src/lib/core/cv-template.mjs',
+    'apps/web/src/lib/core/profile-path.mjs',
+    'apps/web/src/lib/core/cv-template.mjs',
   ]);
   const scanned = tracked.filter((f) => !EXEMPT.has(f));
   if (scanned.length > 50) pass(`scanned ${scanned.length} tracked web/src files`);

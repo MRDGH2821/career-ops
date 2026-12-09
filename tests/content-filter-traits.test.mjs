@@ -28,11 +28,11 @@ import { pathToFileURL } from 'node:url';
 import {
   buildContentFilter, compileContentTraits, matchContentTraits, foldContentText,
   matchedTitleKeywords, buildTitleGate,
-} from '../scan.mjs';
-import { passesFilters, warnRescueTitleMissesIgnored, RESCUE_TITLE_MISSES_IGNORED_WARNING } from '../scan-ats-full.mjs';
-import { scanBoard } from '../scan-dayforce.mjs';
-import { buildTitleFilter, buildLocationFilter } from '../scan.mjs';
-import { validatePortalsConfig } from '../validate-portals.mjs';
+} from '../packages/core/scan.mjs';
+import { passesFilters, warnRescueTitleMissesIgnored, RESCUE_TITLE_MISSES_IGNORED_WARNING } from '../packages/core/scan-ats-full.mjs';
+import { scanBoard } from '../packages/core/scan-dayforce.mjs';
+import { buildTitleFilter, buildLocationFilter } from '../packages/core/scan.mjs';
+import { validatePortalsConfig } from '../packages/core/validate-portals.mjs';
 
 // The child scanners get none of the caller's CAREER_OPS_* settings: each one
 // points at the developer's own data.
@@ -270,13 +270,13 @@ function scan(contentFilterYaml, jobs, { titleFilterYaml = ['title_filter:', '  
     const preload = join(dir, 'preload.mjs');
     writeFileSync(preload, [
       "import { readFileSync } from 'node:fs';",
-      `import provider from ${JSON.stringify(pathToFileURL(join(ROOT, 'providers', 'builtin.mjs')).href)};`,
+      `import provider from ${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/providers', 'builtin.mjs')).href)};`,
       "const jobs = JSON.parse(readFileSync(new URL('./jobs.json', import.meta.url), 'utf-8'));",
       'provider.fetch = async () => jobs;',
       "globalThis.fetch = async () => { throw new Error('Unexpected network request'); };",
       '',
     ].join('\n'));
-    const r = spawnSync(NODE, ['--import', pathToFileURL(preload).href, join(ROOT, 'scan.mjs'), ...args], {
+    const r = spawnSync(NODE, ['--import', pathToFileURL(preload).href, join(ROOT, 'packages/core/scan.mjs'), ...args], {
       cwd: dir, encoding: 'utf-8', timeout: 30000,
       env: { ...cleanEnv(), CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '', CAREER_OPS_PORTALS: portals, CAREER_OPS_PROFILE: profile,
         // Empty, so a caller's own pipeline lane or history file is never written to.
@@ -494,7 +494,7 @@ function runWithPortals(script, lines, args = []) {
     writeFileSync(portals, [...lines, ''].join('\n'));
     const preload = join(dir, 'preload.mjs');
     writeFileSync(preload, "globalThis.fetch = async () => { throw new Error('Unexpected network request'); };\n");
-    return spawnSync(NODE, ['--import', pathToFileURL(preload).href, join(ROOT, script), ...args], {
+    return spawnSync(NODE, ['--import', pathToFileURL(preload).href, join(ROOT, 'packages/core', script), ...args], {
       cwd: dir, encoding: 'utf-8', timeout: 30000,
       env: { ...cleanEnv(), CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '', CAREER_OPS_PORTALS: portals, CAREER_OPS_PROFILE: join(dir, 'profile.yml') },
     });

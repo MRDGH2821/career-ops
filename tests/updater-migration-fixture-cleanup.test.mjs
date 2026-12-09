@@ -25,11 +25,11 @@ import { spawnSync } from 'child_process';
 import { tmpdir } from 'os';
 import { dirname, join } from 'path';
 import { pass, fail, NODE, ROOT, rmSync, hermeticGitEnv } from './helpers.mjs';
-import { gitIn } from '../update-system.mjs';
+import { gitIn } from '../packages/core/update-system.mjs';
 
 console.log('\n🧪 Testing updater-migration-tests.mjs fixture cleanup...');
 
-const SUITE_FILES = ['update-system.mjs', 'lib/update-manifest.mjs', 'updater-migration-tests.mjs', 'AGENTS.md', 'VERSION'];
+const SUITE_FILES = ['packages/core/update-system.mjs', 'packages/core/lib/update-manifest.mjs', 'tests/updater-migration-tests.mjs', 'AGENTS.md', 'VERSION'];
 
 // Every proxy variable curl and git read, pointed at a closed local port. With
 // the fixture repository leaked, `check` gets past its guard and reaches for
@@ -69,7 +69,7 @@ function spawnIn(cwd, fixtureDir, args) {
     const nested = join(dir, 'tools', 'career-ops');
     makeCopy(nested);
 
-    const suite = spawnIn(nested, dir, ['updater-migration-tests.mjs']);
+    const suite = spawnIn(nested, dir, ['tests/updater-migration-tests.mjs']);
     // Proof the fixture existed while the suite ran, so the absence checked
     // below is not vacuous: without a repository of its own, apply() refuses
     // the nested copy before its confirmation gate and this line reads FAIL.
@@ -85,7 +85,7 @@ function spawnIn(cwd, fixtureDir, args) {
     }
 
     // ── 2. ...so `check`, run next from the same directory, trips the guard ──
-    const check = spawnIn(nested, dir, ['update-system.mjs', 'check']);
+    const check = spawnIn(nested, dir, ['packages/core/update-system.mjs', 'check']);
     let status;
     try { status = JSON.parse(check.stdout).status; } catch { status = undefined; }
     if (check.status === 0 && status === 'not-a-git-toplevel') {

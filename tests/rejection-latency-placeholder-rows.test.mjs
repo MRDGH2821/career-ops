@@ -30,7 +30,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const { placeholderInterviewRows, parseTrackerInterviewRows, groupIdentity } =
-  await import(pathToFileURL(join(ROOT, 'rejection-latency.mjs')).href);
+  await import(pathToFileURL(join(ROOT, 'packages/core/rejection-latency.mjs')).href);
 
 // One named employer and three that name nothing: the `?` of #1596 and both
 // no-data sentinels. All four are in Interview state.
@@ -90,7 +90,7 @@ test('the CLI states the gap in its warnings and metadata', () => {
       '| Acme | Backend Engineer | 2026-01-20 | 2 | n |',
       '',
     ].join('\n'));
-    const r = spawnSync(process.execPath, [join(ROOT, 'rejection-latency.mjs'), '--today', '2026-06-01'], {
+    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/rejection-latency.mjs'), '--today', '2026-06-01'], {
       cwd: ROOT, encoding: 'utf-8', timeout: 30_000,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '' },
     });
@@ -187,7 +187,7 @@ test('an unattributable round in active-interviews.md is reported too', () => {
       '|---|---|---|---|---|',
       '| ? | Staff Engineer | 2026-01-21 | 2 | agency-brokered |', '',
     ].join('\n'));
-    const r = spawnSync(process.execPath, [join(ROOT, 'rejection-latency.mjs'), '--today', '2026-06-01'], {
+    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/rejection-latency.mjs'), '--today', '2026-06-01'], {
       cwd: ROOT, encoding: 'utf-8', timeout: 30_000,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '' },
     });
@@ -215,7 +215,7 @@ test('--summary does not print an all-clear over rows it could not assess', () =
       '| 1 | 2026-01-05 | ? | Staff Engineer | 4.5/5 | Interview | ✅ | [1](r1.md) | n |', '',
     ].join('\n'));
     writeFileSync(join(dir, 'data', 'active-interviews.md'), '| Company | Role | Date | Round | Notes |\n|---|---|---|---|---|\n');
-    const r = spawnSync(process.execPath, [join(ROOT, 'rejection-latency.mjs'), '--summary', '--today', '2026-06-01'], {
+    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/rejection-latency.mjs'), '--summary', '--today', '2026-06-01'], {
       cwd: ROOT, encoding: 'utf-8', timeout: 30_000,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '' },
     });

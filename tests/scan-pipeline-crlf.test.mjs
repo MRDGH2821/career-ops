@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { appendToPipeline } from '../scan.mjs';
+import { appendToPipeline } from '../packages/core/scan.mjs';
 
 const offer = { url: 'https://example.test/jobs/engineer-1', title: 'Engineer', company: 'Example' };
 

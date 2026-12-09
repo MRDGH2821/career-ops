@@ -14,7 +14,7 @@
 
 import { pass, fail } from './helpers.mjs';
 import { join } from 'path';
-import { staleSystemFiles, isReferencedByPreservedFile } from '../update-system.mjs';
+import { staleSystemFiles, isReferencedByPreservedFile } from '../packages/core/update-system.mjs';
 
 console.log('\n🧪 Testing preserved-file vs. stale-file prune interaction...');
 

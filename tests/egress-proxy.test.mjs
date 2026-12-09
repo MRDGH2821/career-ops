@@ -20,7 +20,7 @@ import {
   isPrivateUseName,
   startEgressProxy,
   egressLaunchOptions,
-} from '../lib/egress-proxy.mjs';
+} from '../packages/core/lib/egress-proxy.mjs';
 
 console.log('\nlib/egress-proxy.mjs — the browser egress filter');
 
@@ -120,7 +120,7 @@ function tableResolver(table) {
   const bare = /from\s+['"]playwright['"]|import\(\s*['"]playwright['"]\s*\)(?!\.)/;
   const hardened = /['"]\.\/lib\/hardened-chromium\.mjs['"]/;
   const offenders = sites.filter((f) => {
-    const src = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+    const src = readFileSync(new URL(`../packages/core/${f}`, import.meta.url), 'utf8');
     return bare.test(src) || !hardened.test(src);
   });
   check(offenders.length === 0, 'every launch site for third-party pages imports chromium from lib/hardened-chromium.mjs',
@@ -137,10 +137,10 @@ function tableResolver(table) {
   const launchCall = /\b(?:chromium|firefox|webkit)\.(?:launch|launchPersistentContext)\(/;
   const unlisted = [];
   for (const dir of ['', 'lib/', 'batch/']) {
-    for (const name of readdirSync(new URL(`../${dir}`, import.meta.url))) {
+    for (const name of readdirSync(new URL(`../packages/core/${dir}`, import.meta.url))) {
       const f = `${dir}${name}`;
       if (!/\.(?:mjs|js)$/.test(name) || sites.includes(f) || localOnly.has(f)) continue;
-      const code = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')
+      const code = readFileSync(new URL(`../packages/core/${f}`, import.meta.url), 'utf8')
         .split('\n').filter((line) => !/^\s*(?:\/\/|\*|\/\*)/.test(line)).join('\n');
       if (launchCall.test(code) && bare.test(code)) unlisted.push(f);
     }
@@ -150,7 +150,7 @@ function tableResolver(table) {
 
   // The dashboard's apply session uses playwright-core from web/, so it puts the
   // same filter on its two launches (system Chrome, then the bundled fallback).
-  const session = readFileSync(new URL('../web/src/lib/apply/session.ts', import.meta.url), 'utf8');
+  const session = readFileSync(new URL('../apps/web/src/lib/apply/session.ts', import.meta.url), 'utf8');
   const launches = session.match(/chromium\.launch\([^)]*\)/g) ?? [];
   check(launches.length === 2 && launches.every((l) => l.startsWith('chromium.launch(await withEgressFilter('))
     && /rootScriptFile\("lib\/egress-proxy"\)/.test(session),

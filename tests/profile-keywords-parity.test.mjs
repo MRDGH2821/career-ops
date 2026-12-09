@@ -27,7 +27,7 @@ import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import * as yaml from 'js-yaml';
-import { profileTargetKeywords as core } from '../providers/_profile-keywords.mjs';
+import { profileTargetKeywords as core } from '../packages/core/providers/_profile-keywords.mjs';
 
 console.log('\nprofile-keywords — web mirror vs core helper');
 
@@ -38,8 +38,8 @@ console.log('\nprofile-keywords — web mirror vs core helper');
 // freeze: an absent web/ is a real absence, but a mirror missing under a
 // present web/ is a move, and a skip is how a parity freeze quietly stops
 // guarding.
-const WEB_MIRROR = join(ROOT, 'web', 'src', 'lib', 'profile-keywords.mjs');
-if (!existsSync(join(ROOT, 'web', 'src'))) {
+const WEB_MIRROR = join(ROOT, 'apps/web', 'src', 'lib', 'profile-keywords.mjs');
+if (!existsSync(join(ROOT, 'apps/web', 'src'))) {
   warn('web/ not present in this checkout — skipping the profile-keywords parity check');
 } else if (!existsSync(WEB_MIRROR)) {
   fail('web/ exists but web/src/lib/profile-keywords.mjs is missing — the parity check cannot verify (moved?)');

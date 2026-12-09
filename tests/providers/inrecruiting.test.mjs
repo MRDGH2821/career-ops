@@ -20,7 +20,7 @@ import { pathToFileURL } from 'url';
 
 console.log('\nProvider — inrecruiting');
 
-const mod = await import(pathToFileURL(join(ROOT, 'providers', 'inrecruiting.mjs')).href);
+const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers', 'inrecruiting.mjs')).href);
 const provider = mod.default;
 
 const HOST = 'acme.intervieweb.it';

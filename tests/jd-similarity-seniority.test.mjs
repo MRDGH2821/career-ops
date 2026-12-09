@@ -22,7 +22,7 @@ console.log('\njd-similarity.mjs — the seniority gate only fires on real level
 
 try {
   const { recommendCvReuse, hardMismatch, jaccardSimilarity } = await import(
-    pathToFileURL(join(ROOT, 'jd-similarity.mjs')).href
+    pathToFileURL(join(ROOT, 'packages/core/jd-similarity.mjs')).href
   );
 
   const check = (label, actual, expected) => {

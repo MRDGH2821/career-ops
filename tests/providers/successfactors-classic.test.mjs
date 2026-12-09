@@ -6,9 +6,9 @@ import { pathToFileURL } from 'url';
 
 console.log('\nProvider — successfactors-classic (SAP classic career site, DWR)');
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/successfactors-classic.mjs')).href);
-  const rmk = (await import(pathToFileURL(join(ROOT, 'providers/successfactors.mjs')).href)).default;
-  const { isOfferSeen, markOfferSeen } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/successfactors-classic.mjs')).href);
+  const rmk = (await import(pathToFileURL(join(ROOT, 'packages/core/providers/successfactors.mjs')).href)).default;
+  const { isOfferSeen, markOfferSeen } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
   const sfc = mod.default;
   const { resolveConfig, parseDwr, dwrParams, dateParser, parseSearchReply } = mod;
 

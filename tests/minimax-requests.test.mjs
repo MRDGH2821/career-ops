@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, pass, fail } from './helpers.mjs';
-import { untrustedInput } from '../lib/untrusted-input.mjs';
+import { untrustedInput } from '../packages/core/lib/untrusted-input.mjs';
 
 const work = mkdtempSync(join(tmpdir(), 'career-ops-minimax-'));
 const hook = join(work, 'fetch.mjs');
@@ -41,7 +41,7 @@ try {
   for (const [label, settings, args, model] of cases) {
     check(`MiniMax request: ${label}`, () => {
       const result = spawnSync(process.execPath, [
-        '--import', pathToFileURL(hook).href, join(ROOT, 'openai-eval.mjs'),
+        '--import', pathToFileURL(hook).href, join(ROOT, 'packages/core/openai-eval.mjs'),
         '--no-save', ...args, 'Fictional job description',
       ], {
         cwd: work, encoding: 'utf8', timeout: 15000,
@@ -97,7 +97,7 @@ try {
       requests.push(JSON.parse(init.body));
       return Response.json({ choices: [{ message: { content: 'Fixture answer' } }] });
     };
-    const load = suffix => import(`${pathToFileURL(join(ROOT, 'openrouter-runner.mjs')).href}?minimax=${suffix}`);
+    const load = suffix => import(`${pathToFileURL(join(ROOT, 'packages/core/openrouter-runner.mjs')).href}?minimax=${suffix}`);
     const runner = await load('rotation');
     await runner.callOpenRouter('System fixture', 'User fixture');
     check('MiniMax gateway prefers Flash over M3 in free rotation', () => {

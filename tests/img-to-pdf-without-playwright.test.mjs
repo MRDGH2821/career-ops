@@ -20,7 +20,7 @@ export async function resolve(specifier, context, next) {
 `);
 
 function run(args) {
-  return spawnSync(NODE, ['--import', SIMULATE_PLAYWRIGHT_NOT_INSTALLED, join(ROOT, 'img-to-pdf.mjs'), ...args], {
+  return spawnSync(NODE, ['--import', SIMULATE_PLAYWRIGHT_NOT_INSTALLED, join(ROOT, 'packages/core/img-to-pdf.mjs'), ...args], {
     encoding: 'utf-8',
     timeout: 20000,
     env: { ...process.env, FORCE_COLOR: '0' },

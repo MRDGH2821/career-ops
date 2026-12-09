@@ -11,7 +11,7 @@ import {
   EXIT_EVERY_TARGET_FAILED,
   everyTargetFailed,
   exitIfEveryTargetFailed,
-} from '../lib/scan-exit.mjs';
+} from '../packages/core/lib/scan-exit.mjs';
 
 function fakeIo() {
   const lines = [];
@@ -80,16 +80,16 @@ test('the message matches scan.mjs\'s frame', () => {
 
 test('every standalone scanner calls the shared rule and documents exit 2', () => {
   for (const file of ['scan-topdev.mjs', 'scan-interamt.mjs', 'scan-dayforce.mjs', 'scan-seek.mjs']) {
-    const src = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+    const src = readFileSync(new URL(`../packages/core/${file}`, import.meta.url), 'utf8');
     assert.match(src, /from '\.\/lib\/scan-exit\.mjs'/, `${file} imports lib/scan-exit.mjs`);
     assert.match(src, /exitIfEveryTargetFailed\(\{/, `${file} calls exitIfEveryTargetFailed`);
     assert.match(src, /Exit status: 0 when the scan ran, 1 on a configuration or fatal error, 2 when every/, `${file} documents exit 2 in its usage`);
   }
-  const seek = readFileSync(new URL('../scan-seek.mjs', import.meta.url), 'utf8');
+  const seek = readFileSync(new URL('../packages/core/scan-seek.mjs', import.meta.url), 'utf8');
   assert.doesNotMatch(seek, /errors === searches\.length\) process\.exitCode = 1/, 'SEEK no longer exits 1 on total failure');
 });
 
 test('lib/scan-exit.mjs ships to updated installs', () => {
-  const manifest = readFileSync(new URL('../lib/update-manifest.mjs', import.meta.url), 'utf8');
-  assert.match(manifest, /'lib\/scan-exit\.mjs',/);
+  const manifest = readFileSync(new URL('../packages/core/lib/update-manifest.mjs', import.meta.url), 'utf8');
+  assert.match(manifest, /'packages\/core\/lib\/scan-exit\.mjs',/);
 });

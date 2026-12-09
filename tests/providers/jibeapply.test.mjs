@@ -6,7 +6,7 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — jibeapply');
 
 try {
-  const jibeapplyModule = await import(pathToFileURL(join(ROOT, 'providers/jibeapply.mjs')).href);
+  const jibeapplyModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/jibeapply.mjs')).href);
   const jibeapply = jibeapplyModule.default;
   const { parseJibeapplyResponse } = jibeapplyModule;
 

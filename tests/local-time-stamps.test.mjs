@@ -65,7 +65,7 @@ test('agent-inbox add stamps the local date and time, not UTC', () => {
     const preload = join(dir, 'freeze.mjs');
     writeFileSync(preload, FREEZE);
     const inbox = join(dir, 'agent-inbox.md');
-    const r = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, join(ROOT, 'agent-inbox.mjs'), 'add', 'evaluate https://acme.example/jobs/42'], {
+    const r = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, join(ROOT, 'packages/core/agent-inbox.mjs'), 'add', 'evaluate https://acme.example/jobs/42'], {
       cwd: dir, encoding: 'utf-8', timeout: 30000,
       env: { ...process.env, TZ, CAREER_OPS_INBOX: inbox },
     });
@@ -94,7 +94,7 @@ test('apify JD frontmatter dates the capture with the local day, not UTC', async
       }
       throw new Error(`unexpected request in test: ${u}`);
     };
-    const { default: apify } = await import('../plugins/apify/index.mjs');
+    const { default: apify } = await import('../packages/plugins/apify/index.mjs');
     process.env.TZ = TZ;
     const frozen = new RealDate(INSTANT).getTime();
     globalThis.Date = class extends RealDate {
@@ -138,7 +138,7 @@ test('generate-pdf dates its PDF index row with the local day, not UTC', () => {
     // The browser is a test double, as in generate-pdf-manifest-concurrency.test.mjs.
     const r = runPinned(dir, {
       source: `
-const { renderHtmlToPdf } = await import(${href('generate-pdf.mjs')});
+const { renderHtmlToPdf } = await import(${href('packages/core/generate-pdf.mjs')});
 const pdf = Buffer.from('%PDF-1.7\\n1 0 obj\\n<< /Type /Catalog /Pages 2 0 R >>\\nendobj\\n'
   + '2 0 obj\\n<< /Type /Pages /Count 1 >>\\nendobj\\n%%EOF');
 const launchBrowser = async () => ({
@@ -165,7 +165,7 @@ test('fix-slugs dates the note it writes into portals.yml with the local day, no
   try {
     const r = runPinned(dir, {
       source: `
-const { computeFixes } = await import(${href('fix-slugs.mjs')});
+const { computeFixes } = await import(${href('packages/core/fix-slugs.mjs')});
 const text = ['tracked_companies:', '  - name: Foo Bar', '    careers_url: https://job-boards.greenhouse.io/foobar', ''].join('\\n');
 const results = [{ name: 'Foo Bar', status: 'missing', ats: 'greenhouse', suggested: { ats: 'lever', slug: 'foobar' } }];
 process.stdout.write(computeFixes(text, results).text);
@@ -179,7 +179,7 @@ process.stdout.write(computeFixes(text, results).text);
 });
 
 const FUNDED = (title) => `
-const { discoverFundedCompanies } = await import(${href('company-funded.mjs')});
+const { discoverFundedCompanies } = await import(${href('packages/core/company-funded.mjs')});
 const item = { source: 'hacker_news', title: ${JSON.stringify(title)}, url: 'https://news.ycombinator.com/item?id=77',
   observedDate: null, text: 'Acme raises funding.', categories: [] };
 const result = await discoverFundedCompanies({ discoveryItems: [item], months: 3 });
@@ -218,7 +218,7 @@ test('discover-new-companies dates its YAML banner with the local day, not UTC',
     writeFileSync(hist, `url\tfirst_seen\tportal\ttitle\tcompany\tstatus\tlocation\n${rows.join('\n')}\n`);
     writeFileSync(join(dir, 'portals.yml'), '{}\n');
     const r = runPinned(dir, {
-      script: join(ROOT, 'discover-new-companies.mjs'),
+      script: join(ROOT, 'packages/core/discover-new-companies.mjs'),
       env: { CAREER_OPS_SCAN_HISTORY: hist, CAREER_OPS_PORTALS: join(dir, 'portals.yml'), CAREER_OPS_BLACKLIST: join(dir, 'blacklist.md') },
     });
     assert.equal(r.status, 0, r.stderr);

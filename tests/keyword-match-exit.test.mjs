@@ -50,7 +50,7 @@ process.on('exit', () => { if (requests === 0) writeSync(2, 'no posting request 
     delete env.CAREER_OPS_DATA_DIR;
     // With trusted proxy egress, the request would go through undici, past the stub.
     delete env.CAREER_OPS_TRUST_PROXY_EGRESS;
-    return spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, join(ROOT, 'keyword-match.mjs'),
+    return spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, join(ROOT, 'packages/core/keyword-match.mjs'),
       '--url', POSTING, '--json'], { cwd: dir, encoding: 'utf8', timeout: 20000, env });
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }

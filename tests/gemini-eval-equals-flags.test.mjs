@@ -52,7 +52,7 @@ globalThis.fetch = async (url, init) => {
 function run(dir, args) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(CAREER_OPS_|GEMINI_)/.test(key)));
   const capture = join(dir, 'requests.jsonl');
-  const r = spawnSync(process.execPath, ['--import', pathToFileURL(join(dir, 'gemini-fetch.mjs')).href, join(ROOT, 'gemini-eval.mjs'), ...args], {
+  const r = spawnSync(process.execPath, ['--import', pathToFileURL(join(dir, 'gemini-fetch.mjs')).href, join(ROOT, 'packages/core/gemini-eval.mjs'), ...args], {
     cwd: dir, encoding: 'utf-8', timeout: 90_000,
     env: { ...env, HOME: dir, CAREER_OPS_ROOT: dir, GEMINI_API_KEY: 'test-key-not-real', MODEL_REPLY: REPLY, CAPTURE: capture },
   });

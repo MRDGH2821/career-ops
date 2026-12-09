@@ -49,7 +49,7 @@ try {
     '',
   ].join('\n'));
 
-  const run = spawnSync(process.execPath, [join(ROOT, 'salary-gap.mjs')], {
+  const run = spawnSync(process.execPath, [join(ROOT, 'packages/core/salary-gap.mjs')], {
     cwd: ROOT,
     env: { ...process.env, CAREER_OPS_ROOT: dataRoot },
     encoding: 'utf8',

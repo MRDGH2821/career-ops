@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseDraftAnswersBlockH } from '../application-answers.mjs';
+import { parseDraftAnswersBlockH } from '../packages/core/application-answers.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -30,23 +30,23 @@ None.
 // below, so this list cannot drift from the modes without the drift test
 // failing. The last eleven wrote these titles under `G)` until #5843.
 const LOCALIZED = [
-  ['modes/es/oferta.md', 'Borradores de respuestas para la candidatura'],
-  ['modes/ru/oferta.md', 'Черновики ответов на форму'],
-  ['modes/tr/is-ilani.md', 'Başvuru Formu Taslak Yanıtları'],
-  ['modes/zh/oferta.md', '开放性问题拟答草稿'],
-  ['modes/zh-TW/oferta.md', '開放式問題擬答草稿'],
-  ['modes/da/oferta.md', 'Udkast til svar til ansøgningen'],
-  ['modes/de/angebot.md', 'Draft-Antworten für die Bewerbung'],
-  ['modes/fr/offre.md', 'Brouillons de reponses pour la candidature'],
-  ['modes/hi/naukri.md', 'Application के लिए Draft Responses'],
-  ['modes/id/lowongan.md', 'Draft jawaban untuk lamaran'],
-  ['modes/it/annuncio.md', 'Bozze di risposta per la candidatura'],
-  ['modes/ko/gonggo.md', '지원서 답변 초안'],
-  ['modes/nb/stilling.md', 'Utkast til svar i søknadsskjemaet'],
-  ['modes/nl/vacature.md', 'Conceptantwoorden voor de sollicitatie'],
-  ['modes/pl/oferta.md', 'Szkice odpowiedzi do aplikacji'],
-  ['modes/pt/oferta.md', 'Rascunhos de Respostas para Candidatura'],
-  ['modes/ua/oferta.md', 'Чернетки відповідей на форму'],
+  ['packages/skills/modes/es/oferta.md', 'Borradores de respuestas para la candidatura'],
+  ['packages/skills/modes/ru/oferta.md', 'Черновики ответов на форму'],
+  ['packages/skills/modes/tr/is-ilani.md', 'Başvuru Formu Taslak Yanıtları'],
+  ['packages/skills/modes/zh/oferta.md', '开放性问题拟答草稿'],
+  ['packages/skills/modes/zh-TW/oferta.md', '開放式問題擬答草稿'],
+  ['packages/skills/modes/da/oferta.md', 'Udkast til svar til ansøgningen'],
+  ['packages/skills/modes/de/angebot.md', 'Draft-Antworten für die Bewerbung'],
+  ['packages/skills/modes/fr/offre.md', 'Brouillons de reponses pour la candidature'],
+  ['packages/skills/modes/hi/naukri.md', 'Application के लिए Draft Responses'],
+  ['packages/skills/modes/id/lowongan.md', 'Draft jawaban untuk lamaran'],
+  ['packages/skills/modes/it/annuncio.md', 'Bozze di risposta per la candidatura'],
+  ['packages/skills/modes/ko/gonggo.md', '지원서 답변 초안'],
+  ['packages/skills/modes/nb/stilling.md', 'Utkast til svar i søknadsskjemaet'],
+  ['packages/skills/modes/nl/vacature.md', 'Conceptantwoorden voor de sollicitatie'],
+  ['packages/skills/modes/pl/oferta.md', 'Szkice odpowiedzi do aplikacji'],
+  ['packages/skills/modes/pt/oferta.md', 'Rascunhos de Respostas para Candidatura'],
+  ['packages/skills/modes/ua/oferta.md', 'Чернетки відповідей на форму'],
 ];
 
 for (const [mode, title] of LOCALIZED) {

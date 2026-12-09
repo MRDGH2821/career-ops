@@ -9,7 +9,7 @@
 // in hiredRows(); both are pinned here against the exported function.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hiredRows } from '../hired-share.mjs';
+import { hiredRows } from '../packages/core/hired-share.mjs';
 
 const HEADER = `# Applications Tracker
 

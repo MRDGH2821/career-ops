@@ -4,7 +4,7 @@
 // The resolver is injected (`lookup`), so nothing here touches the network.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveAndValidate, DEFAULT_DNS_TIMEOUT_MS } from '../plugins/_net.mjs';
+import { resolveAndValidate, DEFAULT_DNS_TIMEOUT_MS } from '../packages/plugins/_net.mjs';
 
 const never = () => new Promise(() => {});
 

@@ -23,7 +23,7 @@ function run(...args) {
   const env = { ...process.env };
   for (const key of Object.keys(env)) if (key.toUpperCase().startsWith('CAREER_OPS_')) delete env[key];
   env.CAREER_OPS_ROOT = root;
-  const r = spawnSync(process.execPath, [join(ROOT, 'hired-share.mjs'), ...args], { cwd: root, encoding: 'utf-8', env, timeout: 60_000 });
+  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/hired-share.mjs'), ...args], { cwd: root, encoding: 'utf-8', env, timeout: 60_000 });
   assert.equal(r.error, undefined, describeSpawn(r));
   return r;
 }

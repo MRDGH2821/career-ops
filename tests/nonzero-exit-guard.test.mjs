@@ -28,7 +28,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { trackedFiles } from '../lib/mjs-files.mjs';
+import { trackedFiles } from '../packages/core/lib/mjs-files.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -48,9 +48,9 @@ const KNOWN_NOT_A_SPAWN_RESULT = new Map([
     'custom {code,timedOut,output}; the test asserts probe.timedOut === false itself, so it is already correct'],
   ['tests/exited-nonzero.test.mjs',
     'demonstrates the old form on purpose, to prove it accepts a killed child'],
-  ['web/tests/lib/server-launcher.test.mjs',
+  ['apps/web/tests/lib/server-launcher.test.mjs',
     'asserts a SIGTERM-terminated child "must not look successful" — termination IS the point there'],
-  ['web/tests/lib/scan-schedule-scripts.test.mjs',
+  ['apps/web/tests/lib/scan-schedule-scripts.test.mjs',
     'web/ keeps to its own test tree and does not import tests/helpers; needs its own copy or a shared move first'],
 ]);
 

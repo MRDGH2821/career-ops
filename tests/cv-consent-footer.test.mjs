@@ -15,18 +15,18 @@ import { execFileSync } from 'child_process';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pass, fail, ROOT, NODE } from './helpers.mjs';
-import { stripEmptySections } from '../cv-sections-core.mjs';
+import { stripEmptySections } from '../packages/core/cv-sections-core.mjs';
 
 console.log('\nCV consent footer ({{CONSENT}} + .cv-consent)');
 
 const TEMPLATES = [
-  { file: 'templates/cv-template.html', label: 'base' },
-  { file: 'templates/resume-template.html', label: 'resume' },
-  { file: 'templates/cv-template.compact.html', label: 'compact' },
-  { file: 'templates/cv-template.executive.html', label: 'executive' },
-  { file: 'templates/cv-template.jake.html', label: 'jake' },
-  { file: 'templates/cv-template.leadership.html', label: 'leadership' },
-  { file: 'templates/cv-template.modern.html', label: 'modern' },
+  { file: 'packages/core/templates/cv-template.html', label: 'base' },
+  { file: 'packages/core/templates/resume-template.html', label: 'resume' },
+  { file: 'packages/core/templates/cv-template.compact.html', label: 'compact' },
+  { file: 'packages/core/templates/cv-template.executive.html', label: 'executive' },
+  { file: 'packages/core/templates/cv-template.jake.html', label: 'jake' },
+  { file: 'packages/core/templates/cv-template.leadership.html', label: 'leadership' },
+  { file: 'packages/core/templates/cv-template.modern.html', label: 'modern' },
 ];
 
 const CONSENT_TEXT = 'I consent to the processing of my personal data for recruitment purposes (GDPR Art. 6(1)(a)).';
@@ -81,7 +81,7 @@ for (const { file, label } of TEMPLATES) {
   // (b) Rendering WITH consent escapes the text and emits it inside the div.
   const outputWith = join(dir, `${label}-with.html`);
   try {
-    execFileSync(NODE, ['build-cv-html.mjs', inputWith, outputWith, path], { cwd: ROOT, encoding: 'utf-8' });
+    execFileSync(NODE, ['packages/core/build-cv-html.mjs', inputWith, outputWith, path], { cwd: ROOT, encoding: 'utf-8' });
     const rendered = readFileSync(outputWith, 'utf-8');
     if (rendered.includes('cv-consent')) pass(`${label}: rendered output contains the cv-consent div`);
     else fail(`${label}: rendered output is missing the cv-consent div`);
@@ -94,7 +94,7 @@ for (const { file, label } of TEMPLATES) {
     const xssInput = join(dir, `${label}-xss.json`);
     writeFileSync(xssInput, xssPayload);
     const xssOutput = join(dir, `${label}-xss.html`);
-    execFileSync(NODE, ['build-cv-html.mjs', xssInput, xssOutput, path], { cwd: ROOT, encoding: 'utf-8' });
+    execFileSync(NODE, ['packages/core/build-cv-html.mjs', xssInput, xssOutput, path], { cwd: ROOT, encoding: 'utf-8' });
     const xssRendered = readFileSync(xssOutput, 'utf-8');
     if (
       xssRendered.includes('&lt;script&gt;alert(1)&lt;/script&gt;') &&
@@ -110,7 +110,7 @@ for (const { file, label } of TEMPLATES) {
   // (so the CSS can target it) but must NOT contain any consent text.
   const outputWithout = join(dir, `${label}-without.html`);
   try {
-    execFileSync(NODE, ['build-cv-html.mjs', inputWithout, outputWithout, path], { cwd: ROOT, encoding: 'utf-8' });
+    execFileSync(NODE, ['packages/core/build-cv-html.mjs', inputWithout, outputWithout, path], { cwd: ROOT, encoding: 'utf-8' });
     const rendered = readFileSync(outputWithout, 'utf-8');
     if (/<div class="cv-consent"><\/div>/.test(rendered)) {
       pass(`${label}: empty consent renders as <div class="cv-consent"></div> (CSS hides it)`);
@@ -129,7 +129,7 @@ for (const { file, label } of TEMPLATES) {
   // leaving a bordered footer with no text.
   const outputBlank = join(dir, `${label}-blank.html`);
   try {
-    execFileSync(NODE, ['build-cv-html.mjs', inputBlank, outputBlank, path], { cwd: ROOT, encoding: 'utf-8' });
+    execFileSync(NODE, ['packages/core/build-cv-html.mjs', inputBlank, outputBlank, path], { cwd: ROOT, encoding: 'utf-8' });
     const rendered = readFileSync(outputBlank, 'utf-8');
     if (/<div class="cv-consent"><\/div>/.test(rendered)) {
       pass(`${label}: blank-after-trim consent renders as an empty div (:empty hides it)`);

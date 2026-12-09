@@ -16,16 +16,16 @@ import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, copyEmployerRegistry, employerRegistryToday, unlistedEmployerBoard, unusedEmployerContributionDay, writeOwnDomainInbox } from './helpers.mjs';
-import { OWN_DOMAIN_ATS } from '../lib/ats-board-url.mjs';
-import { listTree } from '../lib/walk-tree.mjs';
+import { OWN_DOMAIN_ATS } from '../packages/core/lib/ats-board-url.mjs';
+import { listTree } from '../packages/core/lib/walk-tree.mjs';
 
-import { applyFold, formatManifest, looseManifest, planFold } from '../seeds/employers-fold.mjs';
-import { INBOX_DIR } from '../seeds/employers-inbox.mjs';
-import { compareContributionIds, validateRegistry } from '../seeds/employers-validate.mjs';
+import { applyFold, formatManifest, looseManifest, planFold } from '../packages/core/seeds/employers-fold.mjs';
+import { INBOX_DIR } from '../packages/core/seeds/employers-inbox.mjs';
+import { compareContributionIds, validateRegistry } from '../packages/core/seeds/employers-validate.mjs';
 
-const FOLD = join(ROOT, 'seeds', 'employers-fold.mjs');
-const IMPORTER = join(ROOT, 'seeds', 'employers-import.mjs');
-const VALIDATOR = join(ROOT, 'seeds', 'employers-validate.mjs');
+const FOLD = join(ROOT, 'packages/core/seeds', 'employers-fold.mjs');
+const IMPORTER = join(ROOT, 'packages/core/seeds', 'employers-import.mjs');
+const VALIDATOR = join(ROOT, 'packages/core/seeds', 'employers-validate.mjs');
 const { GITHUB_ACTIONS: _ga, GITHUB_STEP_SUMMARY: _gss, ...PLAIN_ENV } = process.env;
 const node = (script, args, cwd) => spawnSync(process.execPath, [script, ...args], { cwd, encoding: 'utf8', env: PLAIN_ENV });
 
@@ -57,7 +57,7 @@ function withInbox(files, body) {
 const unlisted = (line) => ({ ...line, board: unlistedEmployerBoard(line.ats, line.board) });
 /** The board file a line folds into, and whether the committed registry has it yet. */
 const boardFile = (line) => `employers/boards/${line.ats}/${line.board[0].toLowerCase()}.ndjson`;
-const isNewFile = (path) => !existsSync(join(ROOT, path));
+const isNewFile = (path) => !existsSync(join(ROOT, 'packages', 'core', path));
 /** The row a fold wrote for `line`, read back from its board file. */
 const foldedRow = (dir, line) => readFileSync(join(dir, boardFile(line)), 'utf8').split('\n').filter(Boolean)
   .map((l) => JSON.parse(l)).find((row) => row.board === line.board);
@@ -88,10 +88,14 @@ const INBOX = {
   [`${DATE}-acme-hr.json`]: sheet(),
 };
 
+const assertNoErrors = (errors) => {
+  assert.equal(errors.length, 0, `expected 0 errors, got ${errors.length}: ${JSON.stringify(errors.slice(0, 5))}`);
+};
+
 test('dry run: the plan, and nothing written', () => withInbox(INBOX, (dir) => {
   const before = snapshot(dir);
   const { errors, plan } = planFold({ root: dir, today: TODAY });
-  assert.deepEqual(errors, []);
+  assertNoErrors(errors);
   assert.deepEqual(plan.contributions, [
     { inboxId: `${DATE}-acme-hr`, id: `${DATE}-acme-hr`, login: 'acme-hr', source: 'employer-list:acme', added: 3, skipped: 0, manifest: 'organization' },
     { inboxId: `${DATE}-octocat`, id: `${DATE}-octocat`, login: 'octocat', source: 'community', added: 2, skipped: 1, manifest: 'written' },
@@ -119,7 +123,7 @@ test('apply: a valid registry, also against the one it started from, with the in
   assert.ok(!existsSync(join(dir, INBOX_DIR)), 'the empty inbox directory is removed');
 
   const after = validateRegistry({ root: dir, base: ROOT, today: TODAY });
-  assert.deepEqual(after.errors, []);
+  assertNoErrors(after.errors);
   assert.deepEqual(after.warnings, []);
   assert.equal(after.stats.rows, validateRegistry({ root: ROOT }).stats.rows + 5);
   const cli = node(VALIDATOR, ['--base', ROOT], dir);
@@ -165,8 +169,8 @@ test('idempotent and deterministic: a second fold changes nothing, and two copie
 });
 
 // A committed contribution id without a number whose -2 is still free.
-const TAKEN = readdirSync(join(ROOT, 'employers/contributions')).map((f) => f.replace(/\.json$/, ''))
-  .sort().find((id) => !id.includes('.') && !existsSync(join(ROOT, 'employers/contributions', `${id}-2.json`)));
+const TAKEN = readdirSync(join(ROOT, 'packages/core/employers/contributions')).map((f) => f.replace(/\.json$/, ''))
+  .sort().find((id) => !id.includes('.') && !existsSync(join(ROOT, 'packages/core/employers/contributions', `${id}-2.json`)));
 const [TAKEN_DATE, TAKEN_LOGIN] = [TAKEN.slice(0, 10), TAKEN.slice(11)];
 
 test('a taken contribution id gets -2, and an organization manifest is rewritten with the rows it really added', () => withInbox({
@@ -178,7 +182,7 @@ test('a taken contribution id gets -2, and an organization manifest is rewritten
   applyFold(plan, dir);
   const m = JSON.parse(readFileSync(join(dir, `employers/contributions/${TAKEN}-2.json`), 'utf8'));
   assert.deepEqual([m.id, m.rows, m.contributor, m.signed_by], [`${TAKEN}-2`, 1, TAKEN_LOGIN, 'A founder of Acme']);
-  assert.deepEqual(validateRegistry({ root: dir, base: ROOT, today: TODAY }).errors, []);
+  assertNoErrors(validateRegistry({ root: dir, base: ROOT, today: TODAY }).errors);
 }));
 
 // Three contributions of one login on one day: the first with no number, then
@@ -197,7 +201,7 @@ const DAY_INBOX = {
 
 test('several contributions of one login on one day: each folds with its own id, source, manifest and credit line, in number order', () => withInbox(DAY_INBOX, (dir) => {
   const { errors, plan } = planFold({ root: dir, today: TODAY });
-  assert.deepEqual(errors, []);
+  assertNoErrors(errors);
   assert.deepEqual(plan.contributions.map((c) => [c.inboxId, c.id, c.login, c.source, c.added, c.manifest]), [
     [`${DATE}-acme-hr`, `${DATE}-acme-hr`, 'acme-hr', 'employer-list:acme', 1, 'organization'],
     [`${DATE}-acme-hr.2`, `${DATE}-acme-hr.2`, 'acme-hr', `web-index:wayback@${DATE}`, 1, 'organization'],
@@ -225,7 +229,7 @@ test('several contributions of one login on one day: each folds with its own id,
   assert.deepEqual(lines, [lines[0], lines[0] + 1, lines[0] + 2]);
 
   const after = validateRegistry({ root: dir, base: ROOT, today: TODAY });
-  assert.deepEqual(after.errors, []);
+  assertNoErrors(after.errors);
   assert.deepEqual(after.warnings, []);
 }));
 
@@ -250,13 +254,13 @@ test('a numbered id already in contributions/ is an error that names a free numb
   writeFileSync(join(dir, INBOX_DIR, `${DATE}-acme-hr.3.ndjson`), readFileSync(join(dir, INBOX_DIR, `${DATE}-acme-hr.2.ndjson`)));
   rmSync(join(dir, INBOX_DIR, `${DATE}-acme-hr.2.ndjson`));
   const { errors, plan } = planFold({ root: dir, today: TODAY });
-  assert.deepEqual(errors, []);
+  assertNoErrors(errors);
   assert.deepEqual(plan.contributions.map((c) => [c.inboxId, c.id]), [[`${DATE}-acme-hr`, `${DATE}-acme-hr-2`], [`${DATE}-acme-hr.3`, `${DATE}-acme-hr.3`]]);
 }));
 
 test('ids without a number keep their order: compareContributionIds sorts them as plain text', () => {
   // Only the committed ids that carry no number: a numbered one sorts by its number (.9 before .10), which is the second half of this test.
-  const committed = readdirSync(join(ROOT, 'employers/contributions')).map((f) => f.replace(/\.json$/, '')).filter((id) => !/\.\d+$/.test(id));
+  const committed = readdirSync(join(ROOT, 'packages/core/employers/contributions')).map((f) => f.replace(/\.json$/, '')).filter((id) => !/\.\d+$/.test(id));
   const plain = [...committed, '2026-11-10-octocat', '2026-11-10-octocat-2', '2026-11-10-octo', '2026-11-10-octo-cat', '2026-11-09-zed', '2026-11-10-a1', '2026-11-10-a-1'];
   assert.deepEqual([...plain].sort(compareContributionIds), [...plain].sort());
   const numbered = ['2026-11-10-octocat.10', '2026-11-10-octocat-2', '2026-11-10-octocat.2', '2026-11-10-octocat', '2026-11-10-octocat.9'];
@@ -274,7 +278,7 @@ test('a contribution whose boards are all listed adds no manifest and no credit 
   applyFold(plan, dir);
   assert.ok(!existsSync(join(dir, INBOX_DIR)));
   assert.equal(readFileSync(join(dir, 'employers/CHANGELOG.md'), 'utf8'), changelog);
-  assert.deepEqual(validateRegistry({ root: dir, today: TODAY }).errors, []);
+  assertNoErrors(validateRegistry({ root: dir, today: TODAY }).errors);
 }));
 
 test('an invalid registry is not folded', () => withInbox({ [`${DATE}-octocat.ndjson`]: [{ ats: 'ashby', board: 'acme', name: 'Acme', extra: 1 }] }, (dir) => {

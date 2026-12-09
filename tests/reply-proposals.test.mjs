@@ -11,14 +11,14 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readReplyProposals } from '../lib/reply-proposals.mjs';
-import { resolveColumns, parseTrackerRow } from '../tracker-parse.mjs';
-import { loadCanonicalStates } from '../tracker-utils.mjs';
+import { readReplyProposals } from '../packages/core/lib/reply-proposals.mjs';
+import { resolveColumns, parseTrackerRow } from '../packages/core/tracker-parse.mjs';
+import { loadCanonicalStates } from '../packages/core/tracker-utils.mjs';
 import { linkNodeModules } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const STATES = loadCanonicalStates(join(ROOT, 'templates', 'states.yml'));
+const STATES = loadCanonicalStates(join(ROOT, 'packages/core/templates', 'states.yml'));
 const HEADER = '# Applications\n\n| # | Date | Company | Role | Score | Status | PDF | Report | Notes |\n|---|---|---|---|---|---|---|---|---|\n';
 const ROWS = [
   { num: 7, date: '2026-09-01', company: 'Example Labs', role: 'Backend Engineer', report: '[12](../reports/012-example.md)' },
@@ -47,7 +47,12 @@ function importClosure(entries) {
   return [...seen];
 }
 
-const ASSETS = [...importClosure(['reply-watch.mjs', 'set-status.mjs']), 'tracker-aliases.json', 'templates/states.yml'];
+const ASSETS = [
+  ...importClosure(['packages/core/reply-watch.mjs', 'packages/core/set-status.mjs']),
+  'packages/core/tracker-aliases.json',
+  'packages/core/templates/states.yml',
+  'package.json',
+];
 
 function fixture(t) {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'career-ops-proposals-')));
@@ -116,7 +121,7 @@ function envFor(f, env = {}) {
 
 function run(f, input = '', env = {}) {
   prepareCode(f);
-  const result = spawnSync(process.execPath, [join(f.code, 'reply-watch.mjs')], {
+  const result = spawnSync(process.execPath, [join(f.code, 'packages/core/reply-watch.mjs')], {
     cwd: f.cwd, input, encoding: 'utf8', timeout: 30_000, env: envFor(f, env),
   });
   assert.equal(result.error, undefined, result.error?.message);
@@ -137,7 +142,7 @@ function unchanged(f, expected = tracker()) {
 function duringReview(t, f, mutate) {
   prepareCode(f);
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [join(f.code, 'reply-watch.mjs')], {
+    const child = spawn(process.execPath, [join(f.code, 'packages/core/reply-watch.mjs')], {
       cwd: f.cwd, env: envFor(f), stdio: ['pipe', 'pipe', 'pipe'],
     });
     let stdout = '';
@@ -499,7 +504,7 @@ test('failed canonical write leaves no receipt and may be reviewed again', async
   const f = fixture(t);
   drop(f);
   prepareCode(f);
-  const statesPath = join(f.code, 'templates', 'states.yml');
+  const statesPath = join(f.code, 'packages/core/templates', 'states.yml');
   const states = readFileSync(statesPath, 'utf8');
   // The reader already loaded its states. Losing the writer's template now
   // models an interrupted system update without permissions-dependent tests.

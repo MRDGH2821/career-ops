@@ -123,7 +123,7 @@ const OK_CHILD = 'console.log("OK");';
   const { readFileSync } = await import('node:fs');
   const { join } = await import('node:path');
   const { ROOT } = await import('./helpers.mjs');
-  const src = readFileSync(join(ROOT, 'test-all.mjs'), 'utf8');
+  const src = readFileSync(join(ROOT, 'tests', 'test-all.mjs'), 'utf8');
 
   // The site, found by the thing that makes it distinctive: it is the only
   // fail() whose message interpolates the discovered web-unit list.

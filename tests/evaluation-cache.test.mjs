@@ -7,11 +7,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dump as yamlDump, load as yamlLoad } from 'js-yaml';
 import { rmSync } from './helpers.mjs';
-import { extractJobFacts, invalidateJobFacts, lookupJobFacts } from '../evaluation-cache.mjs';
+import { extractJobFacts, invalidateJobFacts, lookupJobFacts } from '../packages/core/evaluation-cache.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const identityUrl = new URL('../listing-fingerprint.mjs', import.meta.url);
+const identityUrl = new URL('../packages/core/listing-fingerprint.mjs', import.meta.url);
 // The dependency PR owns the identity contract. Never substitute a copied
 // implementation here: extraction tests run now; integration runs once that
 // module is available, including when testing both changes together locally.
@@ -345,7 +345,7 @@ test('report symlinks cannot read or mutate files outside the reports directory'
 });
 
 function runCli(...args) {
-  const result = spawnSync(process.execPath, [join(ROOT, 'evaluation-cache.mjs'), ...args], {
+  const result = spawnSync(process.execPath, [join(ROOT, 'packages/core/evaluation-cache.mjs'), ...args], {
     cwd: ROOT, encoding: 'utf8', timeout: 10_000,
   });
   assert.equal(result.error, undefined);

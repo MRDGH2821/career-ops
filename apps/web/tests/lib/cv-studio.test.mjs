@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { parseBlocks, renderBlocks, htmlText } from "../../src/lib/cv-studio/html-blocks.mjs";
 import { parseBaseCv } from "../../src/lib/cv-studio/base-cv.mjs";
-import * as cvMarkdown from "../../../lib/cv-markdown.mjs";
+import * as cvMarkdown from "../../../../packages/core/lib/cv-markdown.mjs";
 import {
   alignBullets,
   buildStudioDoc,

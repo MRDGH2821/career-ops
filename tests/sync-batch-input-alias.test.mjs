@@ -5,8 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { ROOT } from './helpers.mjs';
-import { acquirePipelineLock } from '../pipeline-lock.mjs';
-import { batchInputLockTarget } from '../sync-batch-input.mjs';
+import { acquirePipelineLock } from '../packages/core/pipeline-lock.mjs';
+import { batchInputLockTarget } from '../packages/core/sync-batch-input.mjs';
 
 for (const kind of ['file', 'directory', 'missing-directory']) {
   test(`batch sync shares its target lock through a ${kind} symlink`, async t => {
@@ -27,7 +27,7 @@ for (const kind of ['file', 'directory', 'missing-directory']) {
       const pipeline = join(root, 'pipeline.md');
       writeFileSync(pipeline, '## Pending\n- [ ] https://example.com/new | Fictional | Engineer\n');
       lock = await acquirePipelineLock(batchInputLockTarget(input));
-      const result = spawnSync(process.execPath, [join(ROOT, 'sync-batch-input.mjs'), '--pipeline', pipeline, '--input', kind === 'file' ? alias : join(alias, 'input.tsv'), '--state', join(root, 'state.tsv')], {
+      const result = spawnSync(process.execPath, [join(ROOT, 'packages/core/sync-batch-input.mjs'), '--pipeline', pipeline, '--input', kind === 'file' ? alias : join(alias, 'input.tsv'), '--state', join(root, 'state.tsv')], {
         env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_PIPELINE_LOCK_TIMEOUT_MS: '200', CAREER_OPS_PIPELINE_LOCK_MAX_WAIT_MS: '400' }, encoding: 'utf8', timeout: 10000,
       });
       assert.equal(result.error, undefined);
@@ -56,7 +56,7 @@ test('batch sync rejects a dangling input symlink before creating its target', a
     const pipeline = join(root, 'pipeline.md');
     writeFileSync(pipeline, '## Pending\n- [ ] https://example.com/new | Fictional | Engineer\n');
     lock = await acquirePipelineLock(batchInputLockTarget(input));
-    const result = spawnSync(process.execPath, [join(ROOT, 'sync-batch-input.mjs'), '--pipeline', pipeline, '--input', alias, '--state', join(root, 'state.tsv')], {
+    const result = spawnSync(process.execPath, [join(ROOT, 'packages/core/sync-batch-input.mjs'), '--pipeline', pipeline, '--input', alias, '--state', join(root, 'state.tsv')], {
       env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_PIPELINE_LOCK_TIMEOUT_MS: '200', CAREER_OPS_PIPELINE_LOCK_MAX_WAIT_MS: '400' }, encoding: 'utf8', timeout: 10000,
     });
     assert.equal(result.error, undefined);
@@ -75,7 +75,7 @@ test('batch sync can still create an ordinary missing nested input', () => {
     const input = join(root, 'new', 'nested', 'input.tsv');
     const pipeline = join(root, 'pipeline.md');
     writeFileSync(pipeline, '## Pending\n- [ ] https://example.com/new | Fictional | Engineer\n');
-    const result = spawnSync(process.execPath, [join(ROOT, 'sync-batch-input.mjs'), '--pipeline', pipeline, '--input', input, '--state', join(root, 'state.tsv')], {
+    const result = spawnSync(process.execPath, [join(ROOT, 'packages/core/sync-batch-input.mjs'), '--pipeline', pipeline, '--input', input, '--state', join(root, 'state.tsv')], {
       env: { ...process.env, CAREER_OPS_ROOT: root }, encoding: 'utf8', timeout: 10000,
     });
     assert.equal(result.error, undefined);
@@ -97,7 +97,7 @@ test('batch sync ignores a lock root another account left in a shared temp dir',
     const input = join(root, 'input.tsv');
     const pipeline = join(root, 'pipeline.md');
     writeFileSync(pipeline, '## Pending\n- [ ] https://example.com/new | Fictional | Engineer\n');
-    const result = spawnSync(process.execPath, [join(ROOT, 'sync-batch-input.mjs'), '--pipeline', pipeline, '--input', input, '--state', join(root, 'state.tsv')], {
+    const result = spawnSync(process.execPath, [join(ROOT, 'packages/core/sync-batch-input.mjs'), '--pipeline', pipeline, '--input', input, '--state', join(root, 'state.tsv')], {
       env: { ...process.env, CAREER_OPS_ROOT: root, TMPDIR: sharedTmp, CAREER_OPS_PIPELINE_LOCK_TIMEOUT_MS: '200', CAREER_OPS_PIPELINE_LOCK_MAX_WAIT_MS: '400' }, encoding: 'utf8', timeout: 10000,
     });
     assert.equal(result.error, undefined);

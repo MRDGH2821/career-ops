@@ -22,11 +22,11 @@ const writeYml = (name, body) => {
   writeFileSync(p, body, 'utf-8');
   return p;
 };
-const validate = (file) => run(NODE, ['validate-portals.mjs', '--file', file]);
+const validate = (file) => run(NODE, ['packages/core/validate-portals.mjs', '--file', file]);
 // run() maps every non-zero exit to null, so a crash would look like a reported error;
 // keep the exit status and the output to assert on the message itself.
 const validateWithOutput = (file) => {
-  const r = spawnSync(NODE, ['validate-portals.mjs', '--file', file], { cwd: ROOT, encoding: 'utf-8' });
+  const r = spawnSync(NODE, ['packages/core/validate-portals.mjs', '--file', file], { cwd: ROOT, encoding: 'utf-8' });
   return { status: r.status, output: `${r.stdout}${r.stderr}` };
 };
 

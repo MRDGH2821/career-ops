@@ -73,7 +73,7 @@ test("doctorState agrees with core on empty YAML and keeps the missing list sepa
   const root = makeRoot();
   const portals = join(root, "alt-portals.yml");
   const profile = join(root, "config/profile.yml");
-  const doctor = fileURLToPath(new URL("../../../doctor.mjs", import.meta.url));
+  const doctor = fileURLToPath(new URL("../../../../packages/core/doctor.mjs", import.meta.url));
 
   withEnv(root, portals, () => {
     for (const [profileText, portalsText, expected] of [

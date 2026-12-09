@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { rememberCli } from '../remember-cli.mjs';
+import { rememberCli } from '../packages/core/remember-cli.mjs';
 
 function envAfter(t, before) {
   const dir = mkdtempSync(join(tmpdir(), 'co-remember-crlf-'));

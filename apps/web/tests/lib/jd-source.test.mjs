@@ -6,8 +6,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { isJdRef, jdRefPath, JD_REF_PREFIX, MAX_JD_CHARS, MIN_JD_CHARS, validateJdText } from "../../src/lib/jd-source.mjs";
-import * as core from "../../../capture-jd.mjs";
-import { jdReference } from "../../../lib/inbox-skip.mjs";
+import * as core from "../../../../packages/core/capture-jd.mjs";
+import { jdReference } from "../../../../packages/core/lib/inbox-skip.mjs";
 
 const GOOD = [
   "local:jds/2026-11-20_acme_senior-engineer_0123456789abcdef.md",

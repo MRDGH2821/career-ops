@@ -20,7 +20,7 @@ console.log('\nrole-matcher.mjs — a short acronym on each side keeps titles ap
 
 try {
   const { roleFuzzyMatch, extractShortAcronyms } = await import(
-    pathToFileURL(join(ROOT, 'role-matcher.mjs')).href
+    pathToFileURL(join(ROOT, 'packages/core/role-matcher.mjs')).href
   );
 
   const same = (label, a, b) => {

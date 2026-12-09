@@ -38,14 +38,14 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { atsLint, listTemplates, DEFAULT_TEMPLATES_DIR } from '../cv-templates.mjs';
+import { atsLint, listTemplates, DEFAULT_TEMPLATES_DIR } from '../packages/core/cv-templates.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const templates = [
   ...listTemplates('cv', { dir: DEFAULT_TEMPLATES_DIR }).map((t) => ({ path: t.path, kind: 'cv' })),
   ...listTemplates('cover', { dir: DEFAULT_TEMPLATES_DIR }).map((t) => ({ path: t.path, kind: 'cover' })),
-  { path: join(ROOT, 'templates', 'resume-template.html'), kind: 'cv' },
+  { path: join(ROOT, 'packages/core/templates', 'resume-template.html'), kind: 'cv' },
 ].filter((t) => existsSync(t.path));
 
 // Derived the way build-cv-html.mjs resolves them, from a sections/ directory
@@ -64,14 +64,14 @@ test('the sweep actually has templates to sweep', () => {
   // below into a loop over an empty list — green, and checking nothing.
   assert.ok(shipped.length >= 8, `expected the shipped template set, found ${shipped.length}`);
   const names = shipped.map((t) => relative(ROOT, t.path));
-  assert.ok(names.includes(join('templates', 'cv-template.html')), 'the default CV template must be in the sweep');
-  assert.ok(names.includes(join('templates', 'cover-letter-template.html')), 'the cover-letter template must be in the sweep');
+  assert.ok(names.includes(join('packages', 'core', 'templates', 'cv-template.html')), 'the default CV template must be in the sweep');
+  assert.ok(names.includes(join('packages', 'core', 'templates', 'cover-letter-template.html')), 'the cover-letter template must be in the sweep');
 
   // The partial set has its own floor. Without it a rename of sections/ leaves
   // the templates asserted and the fragments silently unswept, which is the
   // state this suite was in before they were added.
   assert.ok(partials.length >= 7, `expected the shipped section partials, found ${partials.length}`);
-  assert.ok(names.includes(join('templates', 'sections', 'experience.html')), 'the experience partial must be in the sweep');
+  assert.ok(names.includes(join('packages', 'core', 'templates', 'sections', 'experience.html')), 'the experience partial must be in the sweep');
 });
 
 for (const { path, kind } of shipped) {

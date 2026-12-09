@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const script = fileURLToPath(new URL('../extract-latex-content.mjs', import.meta.url));
+const script = fileURLToPath(new URL('../packages/core/extract-latex-content.mjs', import.meta.url));
 const source = fileURLToPath(new URL('../examples/latex-tex/resume-subheading.tex', import.meta.url));
 const run = (...args) => spawnSync(process.execPath, [script, source, ...args], { encoding: 'utf8' });
 

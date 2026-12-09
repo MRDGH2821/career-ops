@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { linkNodeModules } from './helpers.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SHIPPED_FILES = spawnSync('git', ['ls-files', '-z', '--', '.', ':!tests', ':!web', ':!docs'], { cwd: ROOT, encoding: 'utf-8' })
+const SHIPPED_FILES = spawnSync('git', ['ls-files', '-z', '--', '.', ':!tests', ':!apps/web', ':!docs'], { cwd: ROOT, encoding: 'utf-8' })
   .stdout.split('\0').filter(Boolean);
 
 // One copy of the shipped tree for the whole file: copying all of it per test
@@ -42,7 +42,7 @@ function doctorCheckout({ packageJson, nodeModules }) {
 }
 
 function runDoctor(dir, args) {
-  const run = spawnSync(process.execPath, [join(dir, 'doctor.mjs'), ...args], {
+  const run = spawnSync(process.execPath, [join(dir, 'packages', 'core', 'doctor.mjs'), ...args], {
     cwd: dir, encoding: 'utf-8', timeout: 60_000,
     env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '', NODE_PATH: '' },
   });

@@ -3,7 +3,7 @@
 // (#7315), and leaves a whole-board read alone.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { markKeywordScope, markTruncated, boardTruncation } from '../lib/board-truncation.mjs';
+import { markKeywordScope, markTruncated, boardTruncation } from '../packages/core/lib/board-truncation.mjs';
 
 test('non-blank keywords scope the board, trimmed, on the same array', () => {
   const jobs = [{ title: 'a' }];

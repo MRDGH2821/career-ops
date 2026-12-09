@@ -46,7 +46,7 @@ function eq(label, actual, expected) {
 
 console.log('\ndiscover-new-companies.mjs — scan-history → discover-ats bridge');
 
-const scriptPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'discover-new-companies.mjs');
+const scriptPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/discover-new-companies.mjs');
 const HEADER = 'url\tfirst_seen\tportal\ttitle\tcompany\tstatus\tlocation\n';
 const today = new Date().toISOString().slice(0, 10);
 const old = '2000-01-01';

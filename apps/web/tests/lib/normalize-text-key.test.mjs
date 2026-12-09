@@ -10,9 +10,9 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { normalizeTextKey as webKey } from "../../src/lib/core/normalize-text-key.mjs";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
 const { normalizeTextKey: coreKey } = await import(
-  pathToFileURL(join(ROOT, "tracker-parse.mjs")).href
+  pathToFileURL(join(ROOT, "packages", "core", "tracker-parse.mjs")).href
 );
 
 const CASES = [

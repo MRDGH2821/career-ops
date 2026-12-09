@@ -55,7 +55,7 @@ globalThis.fetch = async (url) => {
   });
 };
 `);
-  return spawnSync(process.execPath, ['--import', pathToFileURL(hook).href, join(ROOT, 'gemini-eval.mjs'),
+  return spawnSync(process.execPath, ['--import', pathToFileURL(hook).href, join(ROOT, 'packages/core/gemini-eval.mjs'),
     '--no-save', 'Senior Data Analyst at Marrowfield Grocers. Own the pricing dashboards.'], {
     cwd: dir, encoding: 'utf-8', timeout: 60_000,
     env: { PATH: process.env.PATH, HOME: dir, CAREER_OPS_ROOT: dir, GEMINI_API_KEY: 'test-key-not-real',

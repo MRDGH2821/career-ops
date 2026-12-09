@@ -4,7 +4,7 @@
 // company slug, job slug or query string happened to contain "click", "track"
 // or "newsletter".
 import { pass, fail } from '../helpers.mjs';
-import { isCleanUrl } from '../../plugins/gmail/_helpers.mjs';
+import { isCleanUrl } from '../../packages/plugins/gmail/_helpers.mjs';
 
 console.log('\ngmail — isCleanUrl() matches tracker words as whole words, not substrings');
 try {

@@ -5,10 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { loadYaml } from '../lib/yaml-document.mjs';
+import { loadYaml } from '../packages/core/lib/yaml-document.mjs';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
-const SCRIPT = fileURLToPath(new URL('../debrief-sync.mjs', import.meta.url));
+const SCRIPT = fileURLToPath(new URL('../packages/core/debrief-sync.mjs', import.meta.url));
 const SENTENCE = 'On-site relocation is not possible';
 const SUMMARY = '## Machine Summary\n\n```yaml\ncompany: "Northwind"\nrole: "Platform Engineer"\nscore: 4.2\nfinal_decision: "Apply"\nhard_stops: []\n```\n';
 

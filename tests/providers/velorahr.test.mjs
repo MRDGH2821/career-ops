@@ -5,10 +5,10 @@ import { pathToFileURL } from 'url';
 
 console.log('\nProvider — velorahr (VeloraHR career sites)');
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/velorahr.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/velorahr.mjs')).href);
   const velorahr = mod.default;
   const { parseVeloraHrPage } = mod;
-  const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+  const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
 
   const ORIGIN = 'https://acme.career.velorahr.com';
   const CAREERS = `${ORIGIN}/acme-careers-123`;

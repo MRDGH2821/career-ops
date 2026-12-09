@@ -61,7 +61,7 @@ function useRoot(t, mode, profile) {
   fs.writeFileSync(path.join(root, "modes", "_profile.md"), profile);
   const previous = { root: process.env.CAREER_OPS_ROOT, code: process.env.CAREER_OPS_CODE_ROOT, profile: process.env.CAREER_OPS_PROFILE };
   process.env.CAREER_OPS_ROOT = root;
-  process.env.CAREER_OPS_CODE_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
+  process.env.CAREER_OPS_CODE_ROOT = fileURLToPath(new URL("../../../../packages/core/", import.meta.url));
   delete process.env.CAREER_OPS_PROFILE;
   globalThis.__exploreSpawnMode = mode;
   t.after(() => {

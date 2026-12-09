@@ -4,7 +4,7 @@
 // company names, titles and ids are fictional.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import provider, { parseHibobJobAds, parseHibobSalary, resolveHibobTenant } from '../../providers/hibob.mjs';
+import provider, { parseHibobJobAds, parseHibobSalary, resolveHibobTenant } from '../../packages/core/providers/hibob.mjs';
 
 const ORIGIN = 'https://acme.careers.hibob.com';
 const API = `${ORIGIN}/api/job-ad`;

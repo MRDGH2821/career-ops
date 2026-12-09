@@ -3,8 +3,8 @@ import { readFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { pass, fail } from './helpers.mjs';
-import { estimateCost, normalizeOpenAIUsage, TokenAccumulator, formatBreakdown, formatK, RATES } from '../utils/token-tracker.mjs';
-import { parseTokenVal } from '../batch/aggregate-tokens.mjs';
+import { estimateCost, normalizeOpenAIUsage, TokenAccumulator, formatBreakdown, formatK, RATES } from '../packages/core/utils/token-tracker.mjs';
+import { parseTokenVal } from '../packages/core/batch/aggregate-tokens.mjs';
 
 console.log('\ntoken-tracker.mjs & aggregate-tokens.mjs unit tests');
 
@@ -169,7 +169,7 @@ try {
   // 11. Every model batch/batch-runner.sh maps a spend_tier to has a row of its
   //     own under its exact id, so a tier change there that forgets this table
   //     fails here instead of pricing the new model as a sibling.
-  const runner = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'batch', 'batch-runner.sh'), 'utf8');
+  const runner = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/batch', 'batch-runner.sh'), 'utf8');
   const tierBody = (runner.match(/spend_tier_to_model\(\)\s*\{([\s\S]*?)\n\}/) || [])[1] || '';
   const tierModels = [...tierBody.matchAll(/echo\s+"(claude-[a-z0-9-]+)"/g)].map((m) => m[1]);
   const unpriced = tierModels.filter((id) => !Object.hasOwn(RATES, id));

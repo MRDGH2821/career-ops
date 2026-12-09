@@ -26,7 +26,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { listTemplates, DEFAULT_TEMPLATES_DIR } from '../../cv-templates.mjs';
+import { listTemplates, DEFAULT_TEMPLATES_DIR } from '../../packages/core/cv-templates.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -79,7 +79,7 @@ function payload(lang, portfolioDisplay = 'candidate.example.com') {
 /** Every HTML template that renders a contact row (see the source-side suite). */
 function contactRowTemplates() {
   const paths = listTemplates('cv', { dir: DEFAULT_TEMPLATES_DIR }).filter((t) => t.format === 'html').map((t) => t.path);
-  paths.push(join(ROOT, 'templates', 'resume-template.html'));
+  paths.push(join(ROOT, 'packages/core/templates', 'resume-template.html'));
   return paths
     .filter((p) => readFileSync(p, 'utf-8').includes('class="contact-row"'))
     .map((p) => ({ path: p, rel: relative(ROOT, p).replace(/\\/g, '/') }));
@@ -189,7 +189,7 @@ for (const t of contactRowTemplates()) {
           const input = join(dir, 'payload.json');
           const html = join(dir, 'cv.html');
           writeFileSync(input, JSON.stringify(payload(lang, portfolio)));
-          execFileSync(process.execPath, ['build-cv-html.mjs', input, html, t.path],
+          execFileSync(process.execPath, ['packages/core/build-cv-html.mjs', input, html, t.path],
             { cwd: ROOT, stdio: 'pipe' });
           await page.goto(pathToFileURL(html).href, { waitUntil: 'load' });
           await page.emulateMedia({ media: 'print' });

@@ -17,10 +17,10 @@ import { cpSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { scaffoldNew } from '../plugin-install.mjs';
+import { scaffoldNew } from '../packages/core/plugin-install.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const TEMPLATE = join(ROOT, 'plugins', '_template');
+const TEMPLATE = join(ROOT, 'packages/plugins', '_template');
 
 test('a freshly scaffolded plugin passes its own smoke test', () => {
   const root = mkdtempSync(join(tmpdir(), 'co-smoke #1 %41-'));

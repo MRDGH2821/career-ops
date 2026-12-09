@@ -51,7 +51,7 @@ try {
   ].join('\n'));
 
   const run = (script, ...args) => {
-    const r = spawnSync(NODE, [join(ROOT, script), ...args], {
+    const r = spawnSync(NODE, [join(ROOT, 'packages', 'core', script), ...args], {
       cwd: dir, encoding: 'utf-8', timeout: 30000,
       env: { ...process.env, CAREER_OPS_ROOT: empty, CAREER_OPS_TRACKER: '', CAREER_OPS_DATA_DIR: '' },
     });

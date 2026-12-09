@@ -9,7 +9,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync, readdirSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkOutputNames } from '../check-output-names.mjs';
+import { checkOutputNames } from '../packages/core/check-output-names.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -139,7 +139,7 @@ test('the checker never writes to output/', () => {
 
 test('CLI exits 0 even when there are findings', () => {
   withTree(['024-acme-cv-david-gitman-2026-11-07.pdf'], (_o, _r, dir) => {
-    const res = spawnSync(process.execPath, ['check-output-names.mjs', '--summary'], {
+    const res = spawnSync(process.execPath, ['packages/core/check-output-names.mjs', '--summary'], {
       cwd: ROOT,
       env: { ...process.env, CAREER_OPS_ROOT: dir },
       encoding: 'utf8',

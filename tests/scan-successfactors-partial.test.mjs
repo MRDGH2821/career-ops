@@ -41,7 +41,7 @@ test('a failed SuccessFactors CSB page does not discard a successful sibling or 
       };
     `);
     const result = spawnSync(process.execPath, [
-      '--import', pathToFileURL(preload).href, fileURLToPath(new URL('../scan.mjs', import.meta.url)), '--json', '--quiet',
+      '--import', pathToFileURL(preload).href, fileURLToPath(new URL('../packages/core/scan.mjs', import.meta.url)), '--json', '--quiet',
     ], {
       cwd: root,
       env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_PORTALS: portals },
@@ -64,8 +64,8 @@ test('a failed SuccessFactors CSB page does not discard a successful sibling or 
 
 for (const outcome of ['failed', 'missing-probe', 'complete']) {
   test(`raised-limit fallback reports only real full-read failures (${outcome})`, async () => {
-    const { default: provider } = await import('../providers/successfactors.mjs');
-    const { boardTruncation } = await import('../lib/board-truncation.mjs');
+    const { default: provider } = await import('../packages/core/providers/successfactors.mjs');
+    const { boardTruncation } = await import('../packages/core/lib/board-truncation.mjs');
     const posting = (id) => ({ response: { id, unifiedStandardTitle: 'Engineer ' + id, unifiedUrlTitle: 'Engineer-' + id } });
     let calls = 0;
     const jobs = await provider.fetch({ name: 'Example Careers', careers_url: 'https://careers.example.com', max_pages: 200 }, {

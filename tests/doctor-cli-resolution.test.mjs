@@ -12,7 +12,7 @@ import { delimiter, join } from 'path';
 
 console.log('\ndoctor.mjs — CLI resolution');
 
-const DOCTOR = join(ROOT, 'doctor.mjs');
+const DOCTOR = join(ROOT, 'packages/core/doctor.mjs');
 
 function runDoctor(cwd, args, env) {
   const baseEnv = { ...process.env };

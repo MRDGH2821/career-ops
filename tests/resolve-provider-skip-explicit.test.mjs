@@ -28,9 +28,9 @@ console.log('\nresolveProvider — skipIds also covers an explicit provider: fie
 
 try {
   const load = (file) => import(pathToFileURL(join(ROOT, file)).href);
-  const { resolveProvider } = await load('providers/_registry.mjs');
-  const { verifyCompanies } = await load('verify-portals.mjs');
-  const { auditCompanies } = await load('audit-portals.mjs');
+  const { resolveProvider } = await load('packages/core/providers/_registry.mjs');
+  const { verifyCompanies } = await load('packages/core/verify-portals.mjs');
+  const { auditCompanies } = await load('packages/core/audit-portals.mjs');
 
   let parserRuns = 0;
   const localParser = {
@@ -130,7 +130,7 @@ ${withField ? '    provider: local-parser\n' : ''}    parser:
       const env = { ...process.env };
       for (const name of Object.keys(env)) if (name.toUpperCase().startsWith('CAREER_OPS_')) delete env[name];
       try {
-        execFileSync(NODE, [join(ROOT, 'scan.mjs')], {
+        execFileSync(NODE, [join(ROOT, 'packages/core/scan.mjs')], {
           cwd: dir,
           env: { ...env, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals, CO_TEST_PARSER_MARKER: marker },
           encoding: 'utf-8',

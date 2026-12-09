@@ -5,7 +5,7 @@ import { isDeepStrictEqual } from 'util';
 
 console.log('\nProviders — department and team');
 
-const load = (file) => import(pathToFileURL(join(ROOT, 'providers', file)).href);
+const load = (file) => import(pathToFileURL(join(ROOT, 'packages/core/providers', file)).href);
 const labels = (jobs) => jobs.map((j) => [
   'department' in j ? j.department : '<absent>',
   'team' in j ? j.team : '<absent>',

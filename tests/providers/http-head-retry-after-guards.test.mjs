@@ -10,12 +10,12 @@ import {
   fetchJsonWithRetry,
   parseRetryAfterMs,
   resolveDefaultTimeoutMs,
-} from '../../providers/_http.mjs';
+} from '../../packages/core/providers/_http.mjs';
 import {
   createPacer,
   resolveRequestsPerMinute,
-} from '../../providers/_host-pacing.mjs';
-import { resolveHttpCacheTtlMs } from '../../providers/_http-cache.mjs';
+} from '../../packages/core/providers/_host-pacing.mjs';
+import { resolveHttpCacheTtlMs } from '../../packages/core/providers/_http-cache.mjs';
 
 test('parseRetryAfterMs returns null on blank and negative numeric headers (no 0ms backoff bypass)', async () => {
   for (const raw of [null, undefined, '', '   ', '\t\n', '-5', '-120', '-0.5', -5, NaN, Infinity, -Infinity, true, false, 'not-a-date']) {

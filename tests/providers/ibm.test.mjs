@@ -7,7 +7,7 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — ibm');
 
 try {
-  const ibmModule = await import(pathToFileURL(join(ROOT, 'providers/ibm.mjs')).href);
+  const ibmModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/ibm.mjs')).href);
   const ibm = ibmModule.default;
   const { parseIbmResponse, buildPostFilter } = ibmModule;
 

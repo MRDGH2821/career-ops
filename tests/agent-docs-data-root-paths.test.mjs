@@ -74,7 +74,7 @@ function bareTsvPaths(text, allowedLinePrefixes) {
 
 test('AGENTS.md and modes/_shared.md write tracker TSVs under {DATA_ROOT}', () => {
   const agents = read('AGENTS.md');
-  const shared = read('modes/_shared.md');
+  const shared = read('packages/skills/modes/_shared.md');
   assert.deepEqual(bareTsvPaths(agents, ['- **User Layer', '- **System Layer']), []);
   assert.deepEqual(bareTsvPaths(shared, ['All User Layer files']), []);
   assert.ok(agents.includes('`{DATA_ROOT}/batch/tracker-additions/{num}-{company-slug}.tsv`'));
@@ -100,7 +100,7 @@ test('a TSV written where AGENTS.md says merges under a configured data root', (
       'num\tdate\tcompany\trole\tstatus\tscore\tpdf\treport\tnotes\n' +
       '901\t2026-10-16\tExample Co\tEngineer\tEvaluated\t4.0/5\t❌\t—\tsynthetic\n');
 
-    const r = spawnSync(process.execPath, [join(ROOT, 'merge-tracker.mjs')], {
+    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/merge-tracker.mjs')], {
       cwd: ROOT, encoding: 'utf-8', timeout: 60_000,
       env: {
         ...process.env,

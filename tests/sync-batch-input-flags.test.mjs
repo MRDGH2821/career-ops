@@ -20,7 +20,7 @@ function withPipeline(fn) {
     writeFileSync(pipeline, '# Pipeline\n\n## Pending\n\n- [ ] https://jobs.example.com/acme/1 | Acme | Engineer\n');
     const env = { ...process.env, CAREER_OPS_ROOT: root };
     for (const key of OVERRIDES) env[key] = '';
-    const run = (...args) => spawnSync(process.execPath, [join(ROOT, 'sync-batch-input.mjs'), ...args], { cwd: root, encoding: 'utf8', timeout: 30000, env });
+    const run = (...args) => spawnSync(process.execPath, [join(ROOT, 'packages/core/sync-batch-input.mjs'), ...args], { cwd: root, encoding: 'utf8', timeout: 30000, env });
     fn({ root, pipeline, run });
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -87,7 +87,7 @@ test('dropped aggregator rows are reported before the empty-result exits', () =>
   try {
     const env = { ...process.env, CAREER_OPS_ROOT: root };
     for (const key of OVERRIDES) env[key] = '';
-    const run = (...args) => spawnSync(process.execPath, [join(ROOT, 'sync-batch-input.mjs'), '--dry-run', ...args], { cwd: root, encoding: 'utf8', timeout: 30000, env });
+    const run = (...args) => spawnSync(process.execPath, [join(ROOT, 'packages/core/sync-batch-input.mjs'), '--dry-run', ...args], { cwd: root, encoding: 'utf8', timeout: 30000, env });
     const empty = join(root, 'empty.tsv');
     writeFileSync(empty, '');
     const only = join(root, 'only.md');

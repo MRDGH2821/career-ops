@@ -2,11 +2,11 @@
 // eploy.mjs, applicantpro.mjs, and paylocity.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isJobPosting } from '../../providers/_json-ld.mjs';
-import { boundedPositiveInt, intInRange } from '../../providers/_config-utils.mjs';
-import { parseEployDetail } from '../../providers/eploy.mjs';
-import { parseDetail as parseApplicantProDetail } from '../../providers/applicantpro.mjs';
-import { resolveBoardUrl } from '../../providers/paylocity.mjs';
+import { isJobPosting } from '../../packages/core/providers/_json-ld.mjs';
+import { boundedPositiveInt, intInRange } from '../../packages/core/providers/_config-utils.mjs';
+import { parseEployDetail } from '../../packages/core/providers/eploy.mjs';
+import { parseDetail as parseApplicantProDetail } from '../../packages/core/providers/applicantpro.mjs';
+import { resolveBoardUrl } from '../../packages/core/providers/paylocity.mjs';
 
 test('isJobPosting matches bare, IRI, CURIE, and array @type values', () => {
   assert.equal(isJobPosting({ '@type': 'JobPosting' }), true);

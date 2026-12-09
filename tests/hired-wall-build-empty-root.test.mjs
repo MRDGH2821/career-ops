@@ -21,7 +21,7 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const WALL = join(ROOT, 'HIRED.md');
 
 function run(...args) {
-  const r = spawnSync(process.execPath, [join(ROOT, 'hired-wall-build.mjs'), ...args], { encoding: 'utf-8', timeout: 60_000 });
+  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/hired-wall-build.mjs'), ...args], { encoding: 'utf-8', timeout: 60_000 });
   assert.equal(r.error, undefined, describeSpawn(r));
   return r;
 }

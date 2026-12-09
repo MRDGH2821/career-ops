@@ -7,7 +7,7 @@ import {
   resolveUpdateCommitBranch,
   skippedBranchCommitNotice,
   updateCommitCommand,
-} from '../update-system.mjs';
+} from '../packages/core/update-system.mjs';
 
 console.log('\n🧪 Testing updater branch recovery...');
 

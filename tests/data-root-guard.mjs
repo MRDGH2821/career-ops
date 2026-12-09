@@ -18,7 +18,7 @@
 import { createHash } from 'crypto';
 import { existsSync, readFileSync, realpathSync, statSync } from 'fs';
 import { join, relative, resolve, sep } from 'path';
-import { walkTree } from '../lib/walk-tree.mjs';
+import { walkTree } from '../packages/core/lib/walk-tree.mjs';
 
 /**
  * The user layer, relative to the data root — the content half of
