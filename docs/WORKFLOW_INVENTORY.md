@@ -20,7 +20,7 @@ The machine-checkable source of truth lives in [apps/cli/src/workflow-inventory.
 | `release-updates` | Installation, updates, rollback, and full release verification | Planned | #16 |
 | `cv-docs` | CV generation, ATS/fact verification, LaTeX, and cover letters | Implemented | #26 |
 | `pipeline-discovery` | Inbox/pipeline processing, capture, triage, batch, and portal discovery | Implemented | #27 |
-| `outreach-apply` | Application assistant, draft-only emails/proposals, outreach, and gambit | Planned | #28 |
+| `outreach-apply` | Application assistant, draft-only emails/proposals, outreach, and gambit | Implemented | #28 |
 | `profile-skills` | Profile onboarding/intake, portfolio additions, upskilling, and ideas | Planned | #29 |
 | `interview-offers` | Company research, interview prep/practice/debrief, red flags, and offers | Planned | #30 |
 | `analytics-lifecycle` | Patterns, calibration, follow-up, reply-watch, outcome, retro, privacy, backup | Planned | #31 |
@@ -49,11 +49,11 @@ The machine-checkable source of truth lives in [apps/cli/src/workflow-inventory.
 | `batch` | — | `career-ops batch` | `pipeline-discovery` | Implemented | #27 |
 | `discover` | — | `career-ops discover` | `pipeline-discovery` | Implemented | #27 |
 | `agent-inbox` | `inbox` | `career-ops inbox` | `pipeline-discovery` | Implemented | #27 |
-| `apply` | — | `career-ops apply` | `outreach-apply` | Planned | #28 |
-| `email` | — | `career-ops email` | `outreach-apply` | Planned | #28 |
-| `proposal` | — | `career-ops proposal` | `outreach-apply` | Planned | #28 |
-| `contacto` | — | `career-ops outreach` | `outreach-apply` | Planned | #28 |
-| `gambit` | — | `career-ops gambit` | `outreach-apply` | Planned | #28 |
+| `apply` | — | `career-ops apply` | `outreach-apply` | Implemented | #28 |
+| `email` | — | `career-ops email` | `outreach-apply` | Implemented | #28 |
+| `proposal` | — | `career-ops proposal` | `outreach-apply` | Implemented | #28 |
+| `contacto` | — | `career-ops outreach` | `outreach-apply` | Implemented | #28 |
+| `gambit` | — | `career-ops gambit` | `outreach-apply` | Implemented | #28 |
 | `interview` | — | `career-ops profile interview` | `profile-skills` | Planned | #29 |
 | `master-profile` | — | `career-ops profile master` | `profile-skills` | Planned | #29 |
 | `intake` | — | `career-ops profile intake` | `profile-skills` | Planned | #29 |
