@@ -21,7 +21,7 @@ The machine-checkable source of truth lives in [apps/cli/src/workflow-inventory.
 | `cv-docs` | CV generation, ATS/fact verification, LaTeX, and cover letters | Implemented | #26 |
 | `pipeline-discovery` | Inbox/pipeline processing, capture, triage, batch, and portal discovery | Implemented | #27 |
 | `outreach-apply` | Application assistant, draft-only emails/proposals, outreach, and gambit | Implemented | #28 |
-| `profile-skills` | Profile onboarding/intake, portfolio additions, upskilling, and ideas | Planned | #29 |
+| `profile-skills` | Profile onboarding/intake, portfolio additions, upskilling, and ideas | Implemented | #29 |
 | `interview-offers` | Company research, interview prep/practice/debrief, red flags, and offers | Planned | #30 |
 | `analytics-lifecycle` | Patterns, calibration, follow-up, reply-watch, outcome, retro, privacy, backup | Planned | #31 |
 
@@ -54,16 +54,16 @@ The machine-checkable source of truth lives in [apps/cli/src/workflow-inventory.
 | `proposal` | — | `career-ops proposal` | `outreach-apply` | Implemented | #28 |
 | `contacto` | — | `career-ops outreach` | `outreach-apply` | Implemented | #28 |
 | `gambit` | — | `career-ops gambit` | `outreach-apply` | Implemented | #28 |
-| `interview` | — | `career-ops profile interview` | `profile-skills` | Planned | #29 |
-| `master-profile` | — | `career-ops profile master` | `profile-skills` | Planned | #29 |
-| `intake` | — | `career-ops profile intake` | `profile-skills` | Planned | #29 |
-| `add` | — | `career-ops profile add` | `profile-skills` | Planned | #29 |
-| `expand` | — | `career-ops profile expand` | `profile-skills` | Planned | #29 |
-| `training` | — | `career-ops training` | `profile-skills` | Planned | #29 |
-| `project` | — | `career-ops project` | `profile-skills` | Planned | #29 |
-| `ideas` | — | `career-ops ideas` | `profile-skills` | Planned | #29 |
-| `titles` | — | `career-ops titles` | `profile-skills` | Planned | #29 |
-| `upskill` | — | `career-ops upskill` | `profile-skills` | Planned | #29 |
+| `interview` | — | `career-ops profile interview` | `profile-skills` | Implemented | #29 |
+| `master-profile` | — | `career-ops profile master` | `profile-skills` | Implemented | #29 |
+| `intake` | — | `career-ops profile intake` | `profile-skills` | Implemented | #29 |
+| `add` | — | `career-ops profile add` | `profile-skills` | Implemented | #29 |
+| `expand` | — | `career-ops profile expand` | `profile-skills` | Implemented | #29 |
+| `training` | — | `career-ops training` | `profile-skills` | Implemented | #29 |
+| `project` | — | `career-ops project` | `profile-skills` | Implemented | #29 |
+| `ideas` | — | `career-ops ideas` | `profile-skills` | Implemented | #29 |
+| `titles` | — | `career-ops titles` | `profile-skills` | Implemented | #29 |
+| `upskill` | — | `career-ops upskill` | `profile-skills` | Implemented | #29 |
 | `deep` | — | `career-ops research` | `interview-offers` | Planned | #30 |
 | `interview-prep` | — | `career-ops interview prep` | `interview-offers` | Planned | #30 |
 | `interview/plan` | — | `career-ops interview plan` | `interview-offers` | Planned | #30 |
