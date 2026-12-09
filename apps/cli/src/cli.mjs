@@ -12,7 +12,9 @@ import { writeCliConfig } from './config.mjs';
 import { checkOptionalDependencies } from './deps.mjs';
 import { handleEvaluate } from './evaluate.mjs';
 import { createWorkspace } from './init.mjs';
+import { formatPluginsHelp, handlePlugins } from './plugins.mjs';
 import { formatScanHelp, handleScan } from './scan.mjs';
+import { formatSkillHelp, handleSkill } from './skill.mjs';
 import { formatTrackerHelp, handleTracker } from './tracker.mjs';
 import {
   formatDashboardHelp,
@@ -50,6 +52,8 @@ function formatHelp(meta) {
     '  evaluate [url]        Evaluate one role end to end (report, tailored CV, tracker update)',
     '  scan [target]         Run configured portal or ATS scans against the active workspace',
     '  tracker [action]      Query, find, inspect, and update applications in the active tracker',
+    '  skill [list|run]      List or run a coding-agent skill mode with the active workspace',
+    '  plugins [action]      Discover, enable, install, and run plugins against the active workspace',
     '  ui [options]          Launch the local web UI against the active workspace',
     '  dashboard [options]   Launch the terminal dashboard against the active workspace',
     '  agent [id|check]      Detect agents, select default agent, or check workflow permissions',
@@ -101,6 +105,7 @@ const CORE_VALUE_OPTIONS = [
   ['--port', 'port'],
   ['--host', 'host'],
   ['--lang', 'lang'],
+  ['--sha', 'sha'],
 ];
 
 const SCAN_VALUE_OPTIONS = [
@@ -202,9 +207,11 @@ function parseArgs(argv) {
     noPdf: false,
     noOpen: false,
     install: false,
+    dryRun: false,
     port: null,
     host: null,
     lang: null,
+    sha: null,
     resume: null,
   };
   let error = null;
@@ -233,6 +240,7 @@ function parseArgs(argv) {
     } else if (arg === '--install') {
       flags.install = true;
     } else if (SCAN_BOOLEAN_FLAGS.has(arg) || TRACKER_BOOLEAN_FLAGS.has(arg)) {
+      if (arg === '--dry-run') flags.dryRun = true;
       if (SCAN_BOOLEAN_FLAGS.has(arg)) scanArgs.push(arg);
       if (TRACKER_BOOLEAN_FLAGS.has(arg)) trackerArgs.push(arg);
     } else if (arg === '--throttle') {
@@ -832,6 +840,10 @@ export async function runCli(argv, io = {}) {
       stdout.write(`${formatScanHelp()}\n`);
     } else if (command === 'tracker') {
       stdout.write(`${formatTrackerHelp()}\n`);
+    } else if (command === 'skill') {
+      stdout.write(`${formatSkillHelp()}\n`);
+    } else if (command === 'plugins') {
+      stdout.write(`${formatPluginsHelp()}\n`);
     } else if (command === 'ui' || command === 'web') {
       stdout.write(`${formatUiHelp()}\n`);
     } else if (command === 'dashboard' || command === 'tui') {
@@ -853,6 +865,8 @@ export async function runCli(argv, io = {}) {
     trackerArgs: parsed.trackerArgs,
     runScan: io.runScan,
     runTrackerScript: io.runTrackerScript,
+    runPluginScript: io.runPluginScript,
+    runSkillAgent: io.runSkillAgent,
     runAgent: io.runAgent,
     renderPdf: io.renderPdf,
     mergeTracker: io.mergeTracker,
@@ -894,6 +908,14 @@ export async function runCli(argv, io = {}) {
 
   if (command === 'tracker') {
     return handleTracker(positionals, flags, ctx);
+  }
+
+  if (command === 'skill') {
+    return handleSkill(positionals, flags, ctx);
+  }
+
+  if (command === 'plugins') {
+    return handlePlugins(positionals, flags, ctx);
   }
 
   if (command === 'ui' || command === 'web') {
