@@ -22,6 +22,17 @@ const TRACKER_ACTIONS = new Map([
   ['normalize', { action: 'normalize', script: 'normalize-statuses.mjs', subcommand: null, nativeJson: false }],
   ['dedup', { action: 'dedup', script: 'dedup-tracker.mjs', subcommand: null, nativeJson: false }],
   ['fix-links', { action: 'fix-links', script: 'fix-report-links.mjs', subcommand: null, nativeJson: false }],
+  ['import', { action: 'import', script: 'import-tracker.mjs', subcommand: null, nativeJson: false, forwardConfirm: true }],
+  ['closing-soon', { action: 'closing-soon', script: 'closing-soon.mjs', subcommand: null, nativeJson: true, summaryWhenText: true }],
+  ['close-stale', { action: 'close-stale', script: 'close-stale.mjs', subcommand: null, nativeJson: true, summaryWhenText: true, forwardConfirm: true }],
+  ['reeval', { action: 'reeval', script: 'reeval-candidates.mjs', subcommand: null, nativeJson: true, summaryWhenText: true }],
+  ['verify', { action: 'verify', script: 'verify-pipeline.mjs', subcommand: null, nativeJson: false }],
+  ['stats', { action: 'stats', script: 'stats.mjs', subcommand: null, nativeJson: false, jsonByDefault: true }],
+  ['freshness', { action: 'freshness', script: 'check-table-freshness.mjs', subcommand: null, nativeJson: false, jsonByDefault: true }],
+  ['jd-archive', { action: 'jd-archive', script: 'check-jd-archive.mjs', subcommand: null, nativeJson: false, jsonByDefault: true }],
+  ['rejection-latency', { action: 'rejection-latency', script: 'rejection-latency.mjs', subcommand: null, nativeJson: false, jsonByDefault: true }],
+  ['company-history', { action: 'company-history', script: 'company-history.mjs', subcommand: null, nativeJson: false, jsonByDefault: true }],
+  ['interview-jd-terms', { action: 'interview-jd-terms', script: 'interview-jd-terms.mjs', subcommand: null, nativeJson: true }],
 ]);
 
 const CANONICAL_ACTIONS = [
@@ -34,6 +45,17 @@ const CANONICAL_ACTIONS = [
   'normalize',
   'dedup',
   'fix-links',
+  'import',
+  'closing-soon',
+  'close-stale',
+  'reeval',
+  'verify',
+  'stats',
+  'freshness',
+  'jd-archive',
+  'rejection-latency',
+  'company-history',
+  'interview-jd-terms',
 ];
 
 function parseJsonValue(text) {
@@ -66,6 +88,17 @@ export function formatTrackerHelp() {
     '  normalize [--dry-run]              Normalize non-canonical statuses in applications.md',
     '  dedup [--dry-run]                  Deduplicate matching company/role entries',
     '  fix-links [--dry-run]              Repair dead single-link Report cells to "—"',
+    '  import <export.csv> [--confirm]    Import LinkedIn/ATS CSV rows into applications.md',
+    '  closing-soon [--within N]          Surface tracked postings closing within N days',
+    '  close-stale [--days N] [--confirm] Close long-silent Applied rows as Discarded',
+    '  reeval [--status <list>]           Identify rows needing re-evaluation after profile edits',
+    '  verify [--no-hints]                Verify tracker/report/pipeline integrity',
+    '  stats [--prune]                    Compute pipeline & application statistics',
+    '  freshness [--max-age-months N]     Check freshness of tracker/reference tables',
+    '  jd-archive                         Verify archived JD snapshots for reports',
+    '  rejection-latency [--threshold N]  Flag slow post-interview employer response times',
+    '  company-history [--company <name>] Show per-company responsiveness & reposting cards',
+    '  interview-jd-terms [--top N]       Extract recurring JD terms from interviewed roles',
     '',
     'Common options:',
     '  -w, --workspace <path>             Use a specific workspace for this run only',
@@ -144,8 +177,18 @@ export async function handleTracker(positionals, flags, ctx) {
     ...(ctx.trackerArgs ?? []),
   ];
 
-  if (flags.json && spec.nativeJson && !childArgs.includes('--json')) {
-    childArgs.push('--json');
+  if (spec.forwardConfirm && flags.yes && !childArgs.includes('--confirm')) {
+    childArgs.push('--confirm');
+  }
+
+  if (spec.nativeJson) {
+    if (flags.json && !childArgs.includes('--json')) {
+      childArgs.push('--json');
+    } else if (!flags.json && spec.summaryWhenText && !childArgs.includes('--summary')) {
+      childArgs.push('--summary');
+    }
+  } else if (spec.jsonByDefault && !flags.json && !childArgs.includes('--summary')) {
+    childArgs.push('--summary');
   }
 
   const runner = ctx.runTrackerScript ?? runRuntimeScript;
@@ -177,7 +220,7 @@ export async function handleTracker(positionals, flags, ctx) {
     reportsDir: active.resolved.reportsDir,
   };
 
-  if (spec.nativeJson) {
+  if (spec.nativeJson || spec.jsonByDefault) {
     const parsed = parseJsonValue(stdoutText);
     if (exitCode === 0 && parsed !== null) {
       const payload = Array.isArray(parsed)
