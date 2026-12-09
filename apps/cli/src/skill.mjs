@@ -337,6 +337,68 @@ export async function executeSkillMode(rawMode, inputText, flags, ctx) {
     );
   }
 
+  const inputParts = [...positionals.slice(3)];
+  if (flags.url) inputParts.push(`URL: ${flags.url}`);
+  if (flags.jd) inputParts.push(flags.jd);
+  const inputText = inputParts.join('\n').trim();
+
+  return executeSkillMode({
+    mode: modeEntry.mode,
+    inputText,
+    flags,
+    ctx,
+    runtimeRoot,
+    skillEntrypoint,
+  });
+}
+
+/**
+ * Execute a named career-ops skill mode against the active workspace and agent.
+ *
+ * @param {{
+ *   mode: string,
+ *   inputText?: string,
+ *   flags: Record<string, any>,
+ *   ctx: {
+ *     cwd: string,
+ *     env: NodeJS.ProcessEnv,
+ *     stdout: { write: (s: string) => void },
+ *     stderr: { write: (s: string) => void },
+ *     runSkillAgent?: (opts: any) => Promise<{ output: string }>,
+ *   },
+ *   runtimeRoot?: string,
+ *   skillEntrypoint?: string,
+ * }} opts
+ * @returns {Promise<number>}
+ */
+export async function executeSkillMode({
+  mode,
+  inputText = '',
+  flags,
+  ctx,
+  runtimeRoot: providedRuntimeRoot,
+  skillEntrypoint: providedSkillEntrypoint,
+}) {
+  const { cwd, env, stdout, stderr } = ctx;
+
+  let runtimeRoot = providedRuntimeRoot;
+  if (!runtimeRoot) {
+    try {
+      runtimeRoot = resolveRuntimeRoot(env, 'AGENTS.md');
+    } catch (err) {
+      return emitScriptError(stderr, err.message, flags.json);
+    }
+  }
+
+  const skillEntrypoint = providedSkillEntrypoint || join(runtimeRoot, '.agents', 'skills', 'career-ops', 'SKILL.md');
+  if (!existsSync(skillEntrypoint)) {
+    return emitScriptError(
+      stderr,
+      `Skill entrypoint not found at ${skillEntrypoint}.`,
+      flags.json,
+    );
+  }
+
   let active;
   try {
     active = resolveActiveWorkspace(cwd, env, flags.workspace);
@@ -365,19 +427,19 @@ export async function executeSkillMode(rawMode, inputText, flags, ctx) {
     );
   }
 
-  const permCheck = checkAgentPermissions(activeAgent.agentId, modeEntry.mode, env);
+  const permCheck = checkAgentPermissions(activeAgent.agentId, mode, env);
   if (!permCheck.sufficient) {
     return emitScriptError(stderr, permCheck.message, flags.json);
   }
 
-  const modeFile = resolveModeFile(runtimeRoot, modeEntry.mode);
+  const modeFile = resolveModeFile(runtimeRoot, mode);
   const { outputLanguage, marketOverlays } = await readProfileLanguage(runtimeRoot, active.resolved.profile);
 
   const prompt = buildSkillPrompt({
     runtimeRoot,
     workspacePath: active.workspace.path,
     skillEntrypoint,
-    mode: modeEntry.mode,
+    mode,
     modeFile,
     outputLanguage,
     marketOverlays,
@@ -394,7 +456,7 @@ export async function executeSkillMode(rawMode, inputText, flags, ctx) {
       ok: true,
       action: 'run',
       dryRun: true,
-      mode: modeEntry.mode,
+      mode,
       modeFile,
       runtimeRoot,
       skillEntrypoint,
@@ -408,7 +470,7 @@ export async function executeSkillMode(rawMode, inputText, flags, ctx) {
       stdout.write(`${JSON.stringify(payload, null, 2)}\n`);
     } else {
       stdout.write([
-        `Skill dry-run: ${modeEntry.mode}`,
+        `Skill dry-run: ${mode}`,
         `Runtime: ${runtimeRoot}`,
         `Workspace: ${active.workspace.path}`,
         `Agent: ${activeAgent.agentId}`,
@@ -434,7 +496,7 @@ export async function executeSkillMode(rawMode, inputText, flags, ctx) {
     const runner = ctx.runSkillAgent || invokeSkillAgent;
     result = await runner({
       agent: activeAgent,
-      mode: modeEntry.mode,
+      mode,
       prompt,
       workspacePath: active.workspace.path,
       runtimeRoot,
@@ -448,7 +510,7 @@ export async function executeSkillMode(rawMode, inputText, flags, ctx) {
     ok: true,
     action: 'run',
     dryRun: false,
-    mode: modeEntry.mode,
+    mode,
     modeFile,
     runtimeRoot,
     workspace: active.workspace,
