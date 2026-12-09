@@ -62,7 +62,7 @@ export const WORKFLOW_FAMILIES = [
     id: 'outreach-apply',
     title: 'Application, outreach, and role-pitching workflows',
     issue: 28,
-    status: 'planned',
+    status: 'implemented',
   },
   {
     id: 'profile-skills',
@@ -112,11 +112,11 @@ export const MODE_INVENTORY = [
   { mode: 'agent-inbox', aliases: ['inbox'], family: 'pipeline-discovery', status: 'implemented', command: 'career-ops inbox', issue: 27 },
 
   // #28 — Applications, Outreach & Role Pitching
-  { mode: 'apply', family: 'outreach-apply', status: 'planned', command: 'career-ops apply', issue: 28 },
-  { mode: 'email', family: 'outreach-apply', status: 'planned', command: 'career-ops email', issue: 28 },
-  { mode: 'proposal', family: 'outreach-apply', status: 'planned', command: 'career-ops proposal', issue: 28 },
-  { mode: 'contacto', family: 'outreach-apply', status: 'planned', command: 'career-ops outreach', issue: 28 },
-  { mode: 'gambit', family: 'outreach-apply', status: 'planned', command: 'career-ops gambit', issue: 28 },
+  { mode: 'apply', family: 'outreach-apply', status: 'implemented', command: 'career-ops apply', issue: 28 },
+  { mode: 'email', family: 'outreach-apply', status: 'implemented', command: 'career-ops email', issue: 28 },
+  { mode: 'proposal', family: 'outreach-apply', status: 'implemented', command: 'career-ops proposal', issue: 28 },
+  { mode: 'contacto', family: 'outreach-apply', status: 'implemented', command: 'career-ops outreach', issue: 28 },
+  { mode: 'gambit', family: 'outreach-apply', status: 'implemented', command: 'career-ops gambit', issue: 28 },
 
   // #29 — Profile, Portfolio & Skill Strategy
   { mode: 'interview', family: 'profile-skills', status: 'planned', command: 'career-ops profile interview', issue: 29 },
@@ -251,11 +251,11 @@ export const SCRIPT_INVENTORY = [
   { script: 'reposts', status: 'implemented', command: 'career-ops portals reposts', issue: 27 },
   { script: 'filter-audit', status: 'implemented', command: 'career-ops portals filter-audit', issue: 27 },
 
-  // Planned: #28 application & outreach
-  { script: 'or:apply', status: 'planned', command: 'career-ops apply --agent openrouter', issue: 28 },
-  { script: 'star', status: 'planned', command: 'career-ops apply star', issue: 28 },
-  { script: 'prepare:application', status: 'planned', command: 'career-ops apply prepare', issue: 28 },
-  { script: 'application:init', status: 'planned', command: 'career-ops apply init', issue: 28 },
+  // #28 application & outreach
+  { script: 'or:apply', status: 'implemented', command: 'career-ops apply --agent openrouter', issue: 28 },
+  { script: 'star', status: 'implemented', command: 'career-ops apply star', issue: 28 },
+  { script: 'prepare:application', status: 'implemented', command: 'career-ops apply prepare', issue: 28 },
+  { script: 'application:init', status: 'implemented', command: 'career-ops apply init', issue: 28 },
 
   // Planned: #29 profile, portfolio & skill strategy
   { script: 'skill-proof', status: 'planned', command: 'career-ops profile skill-proof', issue: 29 },
