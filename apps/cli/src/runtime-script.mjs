@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { resolveActiveWorkspace } from './workspace.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_RUNTIME_ROOT = resolve(__dirname, '..', '..', '..');
@@ -103,4 +104,181 @@ export function emitScriptJsonFailure(stderr, payload) {
     ...rest,
   }, null, 2)}\n`);
   return exitCode || 1;
+}
+
+/**
+ * Parse JSON from stdout (full text or last JSON line).
+ *
+ * @param {string} text
+ * @returns {any}
+ */
+export function parseScriptJson(text) {
+  const trimmed = String(text || '').trim();
+  if (!trimmed) return null;
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    const lines = trimmed.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    for (let i = lines.length - 1; i >= 0; i -= 1) {
+      try {
+        return JSON.parse(lines[i]);
+      } catch {
+        // continue
+      }
+    }
+    return null;
+  }
+}
+
+/**
+ * Execute a workspace-anchored runtime script and format text or --json output.
+ *
+ * @param {{
+ *   command: string,
+ *   action: string,
+ *   scriptFile: string,
+ *   args: string[],
+ *   flags: Record<string, any>,
+ *   ctx: { cwd: string, env: NodeJS.ProcessEnv, stdout: { write: (s: string) => void }, stderr: { write: (s: string) => void } },
+ *   runner?: (opts: { command: string, action: string, scriptPath: string, args: string[], cwd: string, env: NodeJS.ProcessEnv }) => Promise<{ status: number, stdout: string, stderr: string }> | { status: number, stdout: string, stderr: string },
+ *   nativeJson?: boolean,
+ *   appendJsonFlag?: boolean,
+ *   resolvedPaths?: (active: any, childEnv: NodeJS.ProcessEnv) => Record<string, string>,
+ * }} opts
+ * @returns {Promise<number>}
+ */
+export async function executeWorkspaceScript(opts) {
+  const {
+    command,
+    action,
+    scriptFile,
+    args,
+    flags,
+    ctx,
+    runner,
+    nativeJson = false,
+    appendJsonFlag = false,
+    resolvedPaths,
+  } = opts;
+  const { cwd, env, stdout, stderr } = ctx;
+
+  let runtimeRoot;
+  try {
+    runtimeRoot = resolveRuntimeRoot(env, scriptFile);
+  } catch (err) {
+    return emitScriptError(stderr, err.message, flags.json);
+  }
+
+  const scriptPath = join(runtimeRoot, scriptFile);
+  if (!existsSync(scriptPath)) {
+    return emitScriptError(stderr, `Script not found: ${scriptPath}`, flags.json);
+  }
+
+  let active;
+  try {
+    active = resolveActiveWorkspace(cwd, env, flags.workspace);
+  } catch (err) {
+    return emitScriptError(stderr, err.message, flags.json);
+  }
+
+  if (!active.workspace.exists) {
+    return emitScriptError(
+      stderr,
+      'No active workspace configured. Run "career-ops init <path>" or pass "--workspace <path>".',
+      flags.json,
+    );
+  }
+
+  const childEnv = buildWorkspaceChildEnv(env, active);
+  const childArgs = [...args];
+  if (flags.json && appendJsonFlag && !childArgs.includes('--json')) {
+    childArgs.push('--json');
+  }
+
+  const runFn = runner ?? runRuntimeScript;
+  const result = await runFn({
+    command,
+    action,
+    scriptPath,
+    args: childArgs,
+    cwd: active.workspace.path,
+    env: childEnv,
+  });
+
+  const exitCode = typeof result.status === 'number' ? result.status : 1;
+  const stdoutText = String(result.stdout || '');
+  const stderrText = String(result.stderr || '');
+
+  if (!flags.json) {
+    if (stdoutText) stdout.write(stdoutText);
+    if (stderrText) stderr.write(stderrText);
+    return exitCode;
+  }
+
+  const workspaceInfo = {
+    path: active.workspace.path,
+    source: active.workspace.source,
+  };
+  const resolved = resolvedPaths
+    ? resolvedPaths(active, childEnv)
+    : {
+        dataRoot: active.resolved.dataRoot,
+        tracker: active.resolved.tracker,
+        portals: active.resolved.portals,
+      };
+
+  if (nativeJson) {
+    const parsed = parseScriptJson(stdoutText);
+    if (parsed !== null && exitCode === 0) {
+      stdout.write(`${JSON.stringify({
+        ok: true,
+        command,
+        action,
+        exitCode: 0,
+        workspace: workspaceInfo,
+        resolved,
+        data: parsed,
+      }, null, 2)}\n`);
+      return 0;
+    }
+
+    const message = (parsed && !Array.isArray(parsed) && parsed.error)
+      || stderrText.trim()
+      || stdoutText.trim()
+      || `${command} ${action} failed with exit status ${exitCode}`;
+    return emitScriptJsonFailure(stderr, {
+      command,
+      action,
+      exitCode,
+      error: message,
+      workspace: workspaceInfo,
+      resolved,
+      ...(parsed !== null ? { data: parsed } : {}),
+    });
+  }
+
+  if (exitCode === 0) {
+    stdout.write(`${JSON.stringify({
+      ok: true,
+      command,
+      action,
+      exitCode: 0,
+      workspace: workspaceInfo,
+      resolved,
+      output: stdoutText.trim(),
+    }, null, 2)}\n`);
+    return 0;
+  }
+
+  const message = stderrText.trim()
+    || stdoutText.trim()
+    || `${command} ${action} failed with exit status ${exitCode}`;
+  return emitScriptJsonFailure(stderr, {
+    command,
+    action,
+    exitCode,
+    error: message,
+    workspace: workspaceInfo,
+    resolved,
+  });
 }
