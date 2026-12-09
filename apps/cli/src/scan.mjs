@@ -69,6 +69,7 @@ export function formatScanHelp() {
     '',
     'Options:',
     '  -w, --workspace <path>       Use a specific workspace for this run only',
+    '  -a, --agent <id>             Use openrouter (`--agent openrouter`) for OpenRouter scan',
     '      --dry-run                Preview without writing pipeline.md or scan-history.tsv',
     '      --company <name>         Scan a single company (portals)',
     '      --since <days>           Postings from the last N days',
@@ -128,15 +129,25 @@ export async function handleScan(positionals, flags, ctx) {
   }
 
   const target = normalizeTargetName(rawTarget);
+  const useOpenRouter = flags.agent === 'openrouter';
+
+  if (useOpenRouter && target !== 'portals') {
+    return emitScriptError(
+      stderr,
+      `OpenRouter scan only supports the default portals target (got "${target}").`,
+      flags.json,
+    );
+  }
 
   let runtimeRoot;
   try {
-    runtimeRoot = resolveRuntimeRoot(env, 'scan.mjs');
+    runtimeRoot = resolveRuntimeRoot(env, useOpenRouter ? 'openrouter-runner.mjs' : 'scan.mjs');
   } catch (err) {
     return emitScriptError(stderr, err.message, flags.json);
   }
 
-  const scriptPath = join(runtimeRoot, targetSpec.script);
+  const scriptFile = useOpenRouter ? 'openrouter-runner.mjs' : targetSpec.script;
+  const scriptPath = join(runtimeRoot, scriptFile);
   if (!existsSync(scriptPath)) {
     return emitScriptError(stderr, `Scan script not found: ${scriptPath}`, flags.json);
   }
@@ -157,14 +168,16 @@ export async function handleScan(positionals, flags, ctx) {
   }
 
   const childEnv = buildWorkspaceChildEnv(env, active);
-  const childArgs = [...(ctx.scanArgs ?? [])];
-  if (flags.json && targetSpec.nativeJson && !childArgs.includes('--json')) {
+  const nativeJson = useOpenRouter ? false : targetSpec.nativeJson;
+  const childArgs = useOpenRouter ? ['scan'] : [...(ctx.scanArgs ?? [])];
+  if (flags.json && nativeJson && !childArgs.includes('--json')) {
     childArgs.push('--json');
   }
 
+  const effectiveTarget = useOpenRouter ? 'openrouter' : target;
   const runner = ctx.runScan ?? runRuntimeScript;
   const result = await runner({
-    target,
+    target: effectiveTarget,
     scriptPath,
     args: childArgs,
     cwd: active.workspace.path,
@@ -193,12 +206,12 @@ export async function handleScan(positionals, flags, ctx) {
     source: active.workspace.source,
   };
 
-  if (targetSpec.nativeJson) {
+  if (nativeJson) {
     const receipt = parseJsonReceipt(stdoutText);
     if (receipt) {
       stdout.write(`${JSON.stringify({
         ok: exitCode === 0,
-        target,
+        target: effectiveTarget,
         exitCode,
         workspace: workspaceInfo,
         resolved: resolvedPaths,
@@ -209,7 +222,7 @@ export async function handleScan(positionals, flags, ctx) {
 
     const message = stderrText.trim() || stdoutText.trim() || `Scan failed with exit status ${exitCode}`;
     return emitScriptJsonFailure(stderr, {
-      target,
+      target: effectiveTarget,
       exitCode,
       error: message,
       workspace: workspaceInfo,
@@ -220,7 +233,7 @@ export async function handleScan(positionals, flags, ctx) {
   if (exitCode === 0) {
     stdout.write(`${JSON.stringify({
       ok: true,
-      target,
+      target: effectiveTarget,
       exitCode: 0,
       workspace: workspaceInfo,
       resolved: resolvedPaths,
@@ -231,7 +244,7 @@ export async function handleScan(positionals, flags, ctx) {
 
   const message = stderrText.trim() || stdoutText.trim() || `Scan failed with exit status ${exitCode}`;
   return emitScriptJsonFailure(stderr, {
-    target,
+    target: effectiveTarget,
     exitCode,
     error: message,
     workspace: workspaceInfo,

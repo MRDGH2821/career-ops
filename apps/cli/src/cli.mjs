@@ -8,15 +8,24 @@ import {
   inspectAgent,
   resolveActiveAgent,
 } from './agent.mjs';
+import { formatBatchHelp, handleBatch } from './batch.mjs';
+import { formatCaptureHelp, handleCapture } from './capture.mjs';
 import { writeCliConfig } from './config.mjs';
 import { formatCoverHelp, formatCvHelp, handleCover, handleCv } from './cv.mjs';
 import { checkOptionalDependencies } from './deps.mjs';
+import { formatDiscoverHelp, handleDiscover } from './discover.mjs';
 import { handleEvaluate } from './evaluate.mjs';
+import { formatExtractHelp, handleExtract } from './extract.mjs';
+import { formatInboxHelp, handleInbox } from './inbox.mjs';
 import { createWorkspace } from './init.mjs';
+import { formatLivenessHelp, handleLiveness } from './liveness.mjs';
+import { formatPipelineHelp, handlePipeline } from './pipeline.mjs';
 import { formatPluginsHelp, handlePlugins } from './plugins.mjs';
+import { formatPortalsHelp, handlePortals } from './portals.mjs';
 import { formatScanHelp, handleScan } from './scan.mjs';
 import { formatSkillHelp, handleSkill } from './skill.mjs';
 import { formatTrackerHelp, handleTracker } from './tracker.mjs';
+import { formatTriageHelp, handleTriage } from './triage.mjs';
 import {
   formatDashboardHelp,
   formatUiHelp,
@@ -54,6 +63,15 @@ function formatHelp(meta) {
     '  cv <subcommand>       Generate, tailor, verify, and manage CVs (pdf, ats, text, latex, verify, ...)',
     '  cover [input]         Draft or render a tailored cover letter',
     '  scan [target]         Run configured portal or ATS scans against the active workspace',
+    '  pipeline [action]     Process, reconcile, rank, or check liveness of pipeline URLs',
+    '  capture [options]     Capture a posting into pipeline.md & jds/, run server, or archive',
+    '  triage [action]       First-pass quick score, prescore gate, posting-guard, or analytics',
+    '  batch [action]        Run batch evaluation workflow, reconcile, or discard analytics',
+    '  discover [options]    Resolve companies to ATS boards, scan history, funded, or buildlist',
+    '  inbox [action]        List, add, resolve, or drain items in data/agent-inbox.md',
+    '  portals <action>      Validate, verify, audit, fix-slugs, reposts, or filter-audit portals',
+    '  liveness [urls...]    Check posting liveness across ATS APIs and Playwright',
+    '  extract <url>         Extract JD or listing content via browser or fetch-jd',
     '  tracker [action]      Query, find, inspect, and update applications in the active tracker',
     '  skill [list|run]      List or run a coding-agent skill mode with the active workspace',
     '  plugins [action]      Discover, enable, install, and run plugins against the active workspace',
@@ -171,11 +189,50 @@ const CV_VALUE_OPTIONS = [
   ['--date', 'date'],
 ];
 
+const PASSTHROUGH_VALUE_OPTIONS = [
+  ['--state', 'state'],
+  ['--cli', 'cli'],
+  ['--model', 'model'],
+  ['--threshold', 'threshold'],
+  ['--title', 'title'],
+  ['--text-file', 'textFile'],
+  ['--find', 'find'],
+  ['--file', 'file'],
+  ['--mode', 'mode'],
+  ['--max', 'max'],
+  ['--max-chars', 'maxChars'],
+  ['--timeout', 'timeout'],
+  ['--in', 'inFile'],
+  ['--out', 'outFile'],
+  ['--log', 'logFile'],
+  ['--reason', 'reason'],
+  ['--top', 'top'],
+  ['--months', 'months'],
+  ['--sort', 'sort'],
+  ['--sources', 'sources'],
+  ['--min-rows', 'minRows'],
+  ['--delay', 'delay'],
+  ['--portals-file', 'portalsFile'],
+  ['--small-threshold', 'smallThreshold'],
+  ['--add', 'addCompany'],
+  ['--baseline', 'baseline'],
+  ['--window', 'window'],
+  ['--min-span', 'minSpan'],
+  ['--retain-days', 'retainDays'],
+  ['--supersede', 'supersede'],
+  ['--expect', 'expect'],
+  ['--result', 'resultText'],
+  ['--location', 'location'],
+  ['--count', 'count'],
+  ['--release', 'release'],
+];
+
 const VALUE_OPTIONS = new Map([
   ...CORE_VALUE_OPTIONS,
   ...SCAN_VALUE_OPTIONS,
   ...TRACKER_VALUE_OPTIONS,
   ...CV_VALUE_OPTIONS,
+  ...PASSTHROUGH_VALUE_OPTIONS,
 ]);
 
 const CV_VALUE_FLAGS = new Set([
@@ -239,12 +296,63 @@ const TRACKER_BOOLEAN_FLAGS = new Set([
 
 const SCAN_VALUE_FLAGS = new Set(SCAN_VALUE_OPTIONS.map(([flag]) => flag));
 const TRACKER_VALUE_FLAGS = new Set(TRACKER_VALUE_OPTIONS.map(([flag]) => flag));
+const PASSTHROUGH_VALUE_FLAGS = new Set([
+  ...PASSTHROUGH_VALUE_OPTIONS.map(([flag]) => flag),
+  '--url',
+  '--company',
+  '--role',
+  '--since',
+  '--limit',
+  '--status',
+  '--report',
+  '--note',
+  '--vendors',
+  '--port',
+  '--host',
+]);
+
+const PASSTHROUGH_BOOLEAN_FLAGS = new Set([
+  '--server',
+  '--archive',
+  '--fetch',
+  '--funded',
+  '--buildlist',
+  '--from-history',
+  '--one',
+  '-1',
+  '--commit',
+  '--push',
+  '--no-eval',
+  '--no-fallback',
+  '--no-record',
+  '--tracker',
+  '--discard-expired',
+  '--apply',
+  '--summary',
+  '--html',
+  '--text',
+  '--strict',
+  '--page-only',
+  '--write',
+  '--added-only',
+  '--disabled',
+  '--include-tracked',
+  '--unmined',
+  '--queries',
+  '--fix',
+  '--gc',
+  '--self-test',
+  '--dry-run',
+  '--all',
+  '--force',
+]);
 
 function parseArgs(argv) {
   const positionals = [];
   const scanArgs = [];
   const trackerArgs = [];
   const cvArgs = [];
+  const passthroughArgs = [];
   const flags = {
     help: false,
     version: false,
@@ -275,6 +383,13 @@ function parseArgs(argv) {
     jdText: null,
     payload: null,
     report: null,
+    server: false,
+    archive: false,
+    fetch: false,
+    funded: false,
+    buildlist: false,
+    fromHistory: false,
+    one: false,
     port: null,
     host: null,
     lang: null,
@@ -298,6 +413,7 @@ function parseArgs(argv) {
       flags.force = true;
       trackerArgs.push(arg);
       cvArgs.push(arg);
+      passthroughArgs.push(arg);
     } else if (arg === '--backup') {
       flags.backup = true;
     } else if (arg === '--no-backup') {
@@ -316,15 +432,40 @@ function parseArgs(argv) {
       if (arg === '--structure') flags.structure = true;
       if (arg === '--titles') flags.titles = true;
       cvArgs.push(arg);
-    } else if (SCAN_BOOLEAN_FLAGS.has(arg) || TRACKER_BOOLEAN_FLAGS.has(arg)) {
+    } else if (arg === '--pipeline') {
+      const next = argv[i + 1];
+      if (next && !next.startsWith('-') && (next.endsWith('.md') || next.includes('/') || next.includes('\\'))) {
+        passthroughArgs.push(arg, next);
+        i += 1;
+      } else {
+        passthroughArgs.push(arg);
+      }
+    } else if (arg.startsWith('--pipeline=')) {
+      const val = arg.slice('--pipeline='.length);
+      if (!val) {
+        if (error === null) error = 'Option --pipeline= requires a non-empty value';
+      } else {
+        passthroughArgs.push(arg);
+      }
+    } else if (SCAN_BOOLEAN_FLAGS.has(arg) || TRACKER_BOOLEAN_FLAGS.has(arg) || PASSTHROUGH_BOOLEAN_FLAGS.has(arg)) {
       if (arg === '--dry-run') flags.dryRun = true;
+      if (arg === '--server') flags.server = true;
+      if (arg === '--archive') flags.archive = true;
+      if (arg === '--fetch') flags.fetch = true;
+      if (arg === '--funded') flags.funded = true;
+      if (arg === '--buildlist') flags.buildlist = true;
+      if (arg === '--from-history') flags.fromHistory = true;
+      if (arg === '--one' || arg === '-1') flags.one = true;
       if (SCAN_BOOLEAN_FLAGS.has(arg)) scanArgs.push(arg);
       if (TRACKER_BOOLEAN_FLAGS.has(arg)) trackerArgs.push(arg);
+      if (PASSTHROUGH_BOOLEAN_FLAGS.has(arg)) passthroughArgs.push(arg);
     } else if (arg === '--throttle') {
       scanArgs.push(arg);
+      passthroughArgs.push(arg);
       const next = argv[i + 1];
       if (next && !next.startsWith('-') && /^\d+$/.test(next)) {
         scanArgs.push(next);
+        passthroughArgs.push(next);
         i += 1;
       }
     } else if (arg.startsWith('--throttle=')) {
@@ -333,13 +474,16 @@ function parseArgs(argv) {
         if (error === null) error = 'Option --throttle= requires a non-empty value';
       } else {
         scanArgs.push(arg);
+        passthroughArgs.push(arg);
       }
     } else if (arg === '--resume') {
       scanArgs.push(arg);
+      passthroughArgs.push(arg);
       const next = argv[i + 1];
       if (next && !next.startsWith('-') && !/^https?:\/\//i.test(next)) {
         flags.resume = next;
         scanArgs.push(next);
+        passthroughArgs.push(next);
         i += 1;
       } else {
         flags.resume = true;
@@ -360,6 +504,9 @@ function parseArgs(argv) {
         if (CV_VALUE_FLAGS.has(arg)) {
           cvArgs.push(arg, next);
         }
+        if (PASSTHROUGH_VALUE_FLAGS.has(arg)) {
+          passthroughArgs.push(arg, next);
+        }
         i += 1;
       }
     } else if (arg.startsWith('--') && arg.includes('=')) {
@@ -372,6 +519,7 @@ function parseArgs(argv) {
         } else {
           flags.resume = val;
           scanArgs.push(arg);
+          passthroughArgs.push(arg);
         }
         continue;
       }
@@ -391,6 +539,9 @@ function parseArgs(argv) {
         if (CV_VALUE_FLAGS.has(optName)) {
           cvArgs.push(arg);
         }
+        if (PASSTHROUGH_VALUE_FLAGS.has(optName)) {
+          passthroughArgs.push(arg);
+        }
       }
     } else if (arg !== '-' && arg.startsWith('-') && error === null) {
       error = `Unknown option: ${arg}`;
@@ -399,7 +550,7 @@ function parseArgs(argv) {
     }
   }
 
-  return { positionals, flags, scanArgs, trackerArgs, cvArgs, error };
+  return { positionals, flags, scanArgs, trackerArgs, cvArgs, passthroughArgs, error };
 }
 
 function writeError(stderr, message, json) {
@@ -921,10 +1072,31 @@ export async function runCli(argv, io = {}) {
   if (flags.help || command === 'help') {
     if (command === 'scan') {
       stdout.write(`${formatScanHelp()}\n`);
+<<<<<<< HEAD
     } else if (command === 'cv') {
       stdout.write(`${formatCvHelp()}\n`);
     } else if (command === 'cover') {
       stdout.write(`${formatCoverHelp()}\n`);
+=======
+    } else if (command === 'pipeline') {
+      stdout.write(`${formatPipelineHelp()}\n`);
+    } else if (command === 'capture') {
+      stdout.write(`${formatCaptureHelp()}\n`);
+    } else if (command === 'triage') {
+      stdout.write(`${formatTriageHelp()}\n`);
+    } else if (command === 'batch') {
+      stdout.write(`${formatBatchHelp()}\n`);
+    } else if (command === 'discover') {
+      stdout.write(`${formatDiscoverHelp()}\n`);
+    } else if (command === 'inbox' || command === 'agent-inbox') {
+      stdout.write(`${formatInboxHelp()}\n`);
+    } else if (command === 'portals') {
+      stdout.write(`${formatPortalsHelp()}\n`);
+    } else if (command === 'liveness') {
+      stdout.write(`${formatLivenessHelp()}\n`);
+    } else if (command === 'extract') {
+      stdout.write(`${formatExtractHelp()}\n`);
+>>>>>>> da071c27 (feat(cli): migrate triage, batch, discover, inbox, and portals commands)
     } else if (command === 'tracker') {
       stdout.write(`${formatTrackerHelp()}\n`);
     } else if (command === 'skill') {
@@ -951,7 +1123,17 @@ export async function runCli(argv, io = {}) {
     scanArgs: parsed.scanArgs,
     trackerArgs: parsed.trackerArgs,
     cvArgs: parsed.cvArgs,
+    passthroughArgs: parsed.passthroughArgs,
     runScan: io.runScan,
+    runPipelineScript: io.runPipelineScript,
+    runCaptureScript: io.runCaptureScript,
+    runLivenessScript: io.runLivenessScript,
+    runExtractScript: io.runExtractScript,
+    runTriageScript: io.runTriageScript,
+    runBatchScript: io.runBatchScript,
+    runDiscoverScript: io.runDiscoverScript,
+    runInboxScript: io.runInboxScript,
+    runPortalsScript: io.runPortalsScript,
     runTrackerScript: io.runTrackerScript,
     runCvScript: io.runCvScript,
     runPluginScript: io.runPluginScript,
@@ -1001,6 +1183,42 @@ export async function runCli(argv, io = {}) {
 
   if (command === 'scan') {
     return handleScan(positionals, flags, ctx);
+  }
+
+  if (command === 'pipeline') {
+    return handlePipeline(positionals, flags, ctx);
+  }
+
+  if (command === 'capture') {
+    return handleCapture(positionals, flags, ctx);
+  }
+
+  if (command === 'triage') {
+    return handleTriage(positionals, flags, ctx);
+  }
+
+  if (command === 'batch') {
+    return handleBatch(positionals, flags, ctx);
+  }
+
+  if (command === 'discover') {
+    return handleDiscover(positionals, flags, ctx);
+  }
+
+  if (command === 'inbox' || command === 'agent-inbox') {
+    return handleInbox(positionals, flags, ctx);
+  }
+
+  if (command === 'portals') {
+    return handlePortals(positionals, flags, ctx);
+  }
+
+  if (command === 'liveness') {
+    return handleLiveness(positionals, flags, ctx);
+  }
+
+  if (command === 'extract') {
+    return handleExtract(positionals, flags, ctx);
   }
 
   if (command === 'tracker') {

@@ -56,7 +56,7 @@ export const WORKFLOW_FAMILIES = [
     id: 'pipeline-discovery',
     title: 'Pipeline, triage, batch, and portal discovery workflows',
     issue: 27,
-    status: 'planned',
+    status: 'implemented',
   },
   {
     id: 'outreach-apply',
@@ -104,12 +104,12 @@ export const MODE_INVENTORY = [
   { mode: 'cover', family: 'cv-docs', status: 'implemented', command: 'career-ops cover', issue: 26 },
 
   // #27 — Pipeline, Triage, Batch & Portal Discovery
-  { mode: 'pipeline', family: 'pipeline-discovery', status: 'planned', command: 'career-ops pipeline', issue: 27 },
-  { mode: 'capture', family: 'pipeline-discovery', status: 'planned', command: 'career-ops capture', issue: 27 },
-  { mode: 'triage', family: 'pipeline-discovery', status: 'planned', command: 'career-ops triage', issue: 27 },
-  { mode: 'batch', family: 'pipeline-discovery', status: 'planned', command: 'career-ops batch', issue: 27 },
-  { mode: 'discover', family: 'pipeline-discovery', status: 'planned', command: 'career-ops discover', issue: 27 },
-  { mode: 'agent-inbox', aliases: ['inbox'], family: 'pipeline-discovery', status: 'planned', command: 'career-ops inbox', issue: 27 },
+  { mode: 'pipeline', family: 'pipeline-discovery', status: 'implemented', command: 'career-ops pipeline', issue: 27 },
+  { mode: 'capture', family: 'pipeline-discovery', status: 'implemented', command: 'career-ops capture', issue: 27 },
+  { mode: 'triage', family: 'pipeline-discovery', status: 'implemented', command: 'career-ops triage', issue: 27 },
+  { mode: 'batch', family: 'pipeline-discovery', status: 'implemented', command: 'career-ops batch', issue: 27 },
+  { mode: 'discover', family: 'pipeline-discovery', status: 'implemented', command: 'career-ops discover', issue: 27 },
+  { mode: 'agent-inbox', aliases: ['inbox'], family: 'pipeline-discovery', status: 'implemented', command: 'career-ops inbox', issue: 27 },
 
   // #28 — Applications, Outreach & Role Pitching
   { mode: 'apply', family: 'outreach-apply', status: 'planned', command: 'career-ops apply', issue: 28 },
@@ -235,21 +235,21 @@ export const SCRIPT_INVENTORY = [
   { script: 'keyword-match', status: 'implemented', command: 'career-ops cv keywords', issue: 26 },
   { script: 'openai:tailor', status: 'implemented', command: 'career-ops cv pdf --agent openai', issue: 26 },
 
-  // Planned: #27 pipeline, triage, batch & portal discovery
-  { script: 'or:scan', status: 'planned', command: 'career-ops scan --agent openrouter', issue: 27 },
-  { script: 'or:pipeline', status: 'planned', command: 'career-ops pipeline --agent openrouter', issue: 27 },
-  { script: 'reconcile', status: 'planned', command: 'career-ops pipeline reconcile', issue: 27 },
-  { script: 'liveness', status: 'planned', command: 'career-ops liveness', issue: 27 },
-  { script: 'capture', status: 'planned', command: 'career-ops capture', issue: 27 },
-  { script: 'capture:server', status: 'planned', command: 'career-ops capture --server', issue: 27 },
-  { script: 'extract', status: 'planned', command: 'career-ops extract', issue: 27 },
-  { script: 'archive', status: 'planned', command: 'career-ops capture --archive', issue: 27 },
-  { script: 'company:funded', status: 'planned', command: 'career-ops discover --funded', issue: 27 },
-  { script: 'harvest:buildlist', status: 'planned', command: 'career-ops discover --buildlist', issue: 27 },
-  { script: 'validate:portals', status: 'planned', command: 'career-ops portals validate', issue: 27 },
-  { script: 'verify:portals', status: 'planned', command: 'career-ops portals verify', issue: 27 },
-  { script: 'reposts', status: 'planned', command: 'career-ops portals reposts', issue: 27 },
-  { script: 'filter-audit', status: 'planned', command: 'career-ops portals filter-audit', issue: 27 },
+  // Implemented: #27 pipeline, triage, batch & portal discovery
+  { script: 'or:scan', status: 'implemented', command: 'career-ops scan --agent openrouter', issue: 27 },
+  { script: 'or:pipeline', status: 'implemented', command: 'career-ops pipeline --agent openrouter', issue: 27 },
+  { script: 'reconcile', status: 'implemented', command: 'career-ops pipeline reconcile', issue: 27 },
+  { script: 'liveness', status: 'implemented', command: 'career-ops liveness', issue: 27 },
+  { script: 'capture', status: 'implemented', command: 'career-ops capture', issue: 27 },
+  { script: 'capture:server', status: 'implemented', command: 'career-ops capture --server', issue: 27 },
+  { script: 'extract', status: 'implemented', command: 'career-ops extract', issue: 27 },
+  { script: 'archive', status: 'implemented', command: 'career-ops capture --archive', issue: 27 },
+  { script: 'company:funded', status: 'implemented', command: 'career-ops discover --funded', issue: 27 },
+  { script: 'harvest:buildlist', status: 'implemented', command: 'career-ops discover --buildlist', issue: 27 },
+  { script: 'validate:portals', status: 'implemented', command: 'career-ops portals validate', issue: 27 },
+  { script: 'verify:portals', status: 'implemented', command: 'career-ops portals verify', issue: 27 },
+  { script: 'reposts', status: 'implemented', command: 'career-ops portals reposts', issue: 27 },
+  { script: 'filter-audit', status: 'implemented', command: 'career-ops portals filter-audit', issue: 27 },
 
   // Planned: #28 application & outreach
   { script: 'or:apply', status: 'planned', command: 'career-ops apply --agent openrouter', issue: 28 },
