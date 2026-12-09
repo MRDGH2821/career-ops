@@ -29,7 +29,7 @@ function atsVendorFile() {
   const candidates = [
     resolveRootScript(resolveCodeRoot(process.cwd(), process.env), "ats-vendor"),
     resolveRootScript(path.resolve(process.cwd()), "ats-vendor"),
-    resolveRootScript(path.resolve(here, "../../../.."), "ats-vendor"),
+    resolveRootScript(path.resolve(here, "../../../../../packages/core"), "ats-vendor"),
   ];
   return candidates.find((file) => existsSync(file)) || candidates[0];
 }

@@ -15,7 +15,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, linkSync, mkdtempSync, rmSync, readdirSync, lstatSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { renameSyncWithRetry } from '../lib/rename-retry.mjs';
+import { renameSyncWithRetry } from '../core/lib/rename-retry.mjs';
 
 const LOCK_VERSION = 1;
 

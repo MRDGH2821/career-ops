@@ -65,7 +65,7 @@ import { buildTrustValidator } from './providers/_trust-validator.mjs';
 import { loadProviders, resolveProvider } from './providers/_registry.mjs';
 import { normalizeWorkplaceType } from './providers/_workplace-type.mjs';
 import { openProviderIdCache, PROVIDER_ID_CACHE_DIR } from './provider-id-cache.mjs';
-import { mergeProviderPlugins } from './plugins/_engine.mjs';
+import { mergeProviderPlugins } from '../plugins/_engine.mjs';
 import { classifyFetchError } from './verify-portals.mjs';
 import { portalTopLevelTypos } from './validate-portals.mjs';
 import { fingerprintText, findCrossListings } from './fingerprint-core.mjs';

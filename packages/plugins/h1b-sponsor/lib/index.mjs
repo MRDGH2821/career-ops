@@ -18,7 +18,7 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { normalize, num, pickBestMatch, plausibleMatch } from './api.mjs';
-import { getCareerOpsRoot } from '../../../path-resolver.mjs';
+import { getCareerOpsRoot } from '../../../core/path-resolver.mjs';
 
 // Under the data root, for the same reason lib/cache.mjs is: a split install
 // keeps the index with the user layer instead of in the code tree, which a

@@ -114,10 +114,16 @@ func CheckoutScriptPath(name string) (string, error) {
 		roots = append(roots, filepath.Dir(executable), filepath.Dir(filepath.Dir(executable)))
 	}
 	for _, root := range roots {
-		if info, err := os.Stat(filepath.Join(root, "path-resolver.mjs")); err != nil || info.IsDir() {
+		coreDir := ""
+		if info, err := os.Stat(filepath.Join(root, "packages", "core", "path-resolver.mjs")); err == nil && !info.IsDir() {
+			coreDir = filepath.Join(root, "packages", "core")
+		} else if info, err := os.Stat(filepath.Join(root, "path-resolver.mjs")); err == nil && !info.IsDir() {
+			coreDir = root
+		}
+		if coreDir == "" {
 			continue
 		}
-		script := filepath.Join(root, name)
+		script := filepath.Join(coreDir, name)
 		if info, err := os.Stat(script); err == nil && !info.IsDir() {
 			return filepath.Abs(script)
 		}

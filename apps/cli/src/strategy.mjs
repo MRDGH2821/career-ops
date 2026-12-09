@@ -5,6 +5,7 @@ import {
   buildWorkspaceChildEnv,
   emitScriptError,
   emitScriptJsonFailure,
+  resolveMonorepoRoot,
   resolveRuntimeRoot,
   runRuntimeScript,
 } from './runtime-script.mjs';
@@ -435,7 +436,10 @@ export async function handleManifesto(_positionals, flags, ctx) {
     return emitScriptError(stderr, err.message, flags.json);
   }
 
-  const manifestoPath = join(runtimeRoot, 'MANIFESTO.md');
+  const monorepoRoot = resolveMonorepoRoot(runtimeRoot, env);
+  const manifestoPath = existsSync(join(monorepoRoot, 'MANIFESTO.md'))
+    ? join(monorepoRoot, 'MANIFESTO.md')
+    : join(runtimeRoot, 'MANIFESTO.md');
   let couplet = '';
   if (existsSync(manifestoPath)) {
     const lines = readFileSync(manifestoPath, 'utf8').split(/\r?\n/);

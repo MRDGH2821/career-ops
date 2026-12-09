@@ -7,18 +7,18 @@ import net from "node:net";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { getCareerOpsRoot } from "../path-resolver.mjs";
+import { getCareerOpsRoot, getCodeRoot } from "../packages/core/path-resolver.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, "..");
 const webDir = process.env.CAREER_OPS_WEB_DIR?.trim()
   ? path.resolve(process.env.CAREER_OPS_WEB_DIR.trim())
-  : path.join(rootDir, "web");
+  : path.join(rootDir, "apps", "web");
 
 const bindHostCandidates = [
   path.join(webDir, "src", "lib", "bind-host.mjs"),
-  path.join(rootDir, "web", "src", "lib", "bind-host.mjs"),
+  path.join(rootDir, "apps", "web", "src", "lib", "bind-host.mjs"),
 ];
 const bindHostPath = bindHostCandidates.find((p) => fs.existsSync(p));
 if (!bindHostPath) {
@@ -132,8 +132,8 @@ try {
   createRequire(path.join(webDir, "package.json")).resolve("next/package.json");
 } catch (err) {
   if (err.code !== "MODULE_NOT_FOUND") throw err;
-  console.error("\x1b[31mError:\x1b[0m Web UI dependencies are not installed (next was not found from web/).");
-  installCommands.push("npm --prefix web ci");
+  console.error("\x1b[31mError:\x1b[0m Web UI dependencies are not installed (next was not found from apps/web/).");
+  installCommands.push("npm --prefix apps/web ci");
 }
 
 if (installCommands.length > 0) {
@@ -162,7 +162,7 @@ if (!plan.ok) {
 }
 if (host !== "127.0.0.1" && plan.grantsNoNewHost) {
   console.error(`\x1b[31mError:\x1b[0m --host cannot open the UI to the network without CAREER_OPS_WEB_ALLOWED_HOSTS opt-in.`);
-  console.error(`To allow network access, set CAREER_OPS_WEB_ALLOWED_HOSTS="${host}". See web/README.md.\n`);
+  console.error(`To allow network access, set CAREER_OPS_WEB_ALLOWED_HOSTS="${host}". See apps/web/README.md.\n`);
   process.exit(1);
 }
 
@@ -233,7 +233,7 @@ const childEnv = {
   PORT: String(port),
   HOSTNAME: bindHost,
   CAREER_OPS_ROOT: dataRoot,
-  CAREER_OPS_CODE_ROOT: process.env.CAREER_OPS_CODE_ROOT?.trim() || rootDir,
+  CAREER_OPS_CODE_ROOT: process.env.CAREER_OPS_CODE_ROOT?.trim() || getCodeRoot(),
 };
 
 // Spawn Next.js server directly via node executable (no shell parsing, avoiding shell escaping issues)

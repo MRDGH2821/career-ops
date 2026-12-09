@@ -28,8 +28,8 @@ import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'f
 import path from 'path';
 import { pathToFileURL } from 'url';
 import { resolveAndValidate } from './_net.mjs';
-import { normalizeUrl, aggregatorPostingId } from '../url-key.mjs';
-import { getCareerOpsRoot } from '../path-resolver.mjs';
+import { normalizeUrl, aggregatorPostingId } from '../core/url-key.mjs';
+import { getCareerOpsRoot } from '../core/path-resolver.mjs';
 import { readLock, readLockForUpdate, writeLockEntry, diffPlugin, describeDrift, hashPluginTree, consentSurface, migrateLegacyLock } from './_lock.mjs';
 import { loadRegistry } from './_registry.mjs';
 
@@ -169,7 +169,7 @@ export async function loadPluginConfig(root) {
   const file = pluginsConfigPath(root);
   if (!existsSync(file)) return {};
   try {
-    const { loadYaml } = await import('../lib/yaml-document.mjs');
+    const { loadYaml } = await import('../core/lib/yaml-document.mjs');
     const parsed = loadYaml(readFileSync(file, 'utf8'));
     return parsed && typeof parsed === 'object' ? parsed : {};
   } catch (err) {
@@ -444,7 +444,18 @@ export function resolveSuccessorIds(root, dataRoot = root) {
  * @param {string} [dataRoot]
  */
 export function pluginRoots(root, dataRoot = root) {
-  return [path.join(root, 'plugins'), path.join(dataRoot, 'plugins.local')];
+  const direct = path.join(root, 'plugins');
+  let bundled = direct;
+  if (!existsSync(bundled)) {
+    const monorepo = path.join(root, 'packages', 'plugins');
+    const sibling = path.join(root, '..', 'plugins');
+    if (existsSync(monorepo)) {
+      bundled = monorepo;
+    } else if (path.basename(root) === 'core' && path.basename(path.dirname(root)) === 'packages' && existsSync(sibling)) {
+      bundled = sibling;
+    }
+  }
+  return [bundled, path.join(dataRoot, 'plugins.local')];
 }
 
 /**
@@ -693,7 +704,10 @@ export function loadSkill(manifest, root) {
 export function pluginSource(manifest, root) {
   if (!manifest?.dir) return 'local';
   const normDir = path.resolve(manifest.dir);
-  const normBundled = path.resolve(root, 'plugins');
+  const bundledRoots = [
+    path.resolve(root, 'plugins'),
+    path.resolve(root, 'packages', 'plugins'),
+  ];
   // A plugins.local/ directory marks a local plugin wherever it sits at or
   // below the checkout — including inside plugins/ itself, so nothing under a
   // plugins.local name can claim bundled trust. Segments ABOVE root are not
@@ -702,7 +716,7 @@ export function pluginSource(manifest, root) {
   // review).
   const belowRoot = path.relative(path.resolve(root), normDir).split(path.sep);
   if (belowRoot.includes('plugins.local')) return 'local';
-  if (normDir === normBundled || normDir.startsWith(normBundled + path.sep)) return 'bundled';
+  if (bundledRoots.some((b) => normDir === b || normDir.startsWith(b + path.sep))) return 'bundled';
   return 'local';
 }
 

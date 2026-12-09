@@ -15,8 +15,8 @@ import { existsSync, mkdtempSync, mkdirSync, rmSync, cpSync, readdirSync, readFi
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateManifest } from './plugins/_engine.mjs';
-import { hashPluginTree } from './plugins/_lock.mjs';
+import { validateManifest } from '../plugins/_engine.mjs';
+import { hashPluginTree } from '../plugins/_lock.mjs';
 import { auditPlugin } from './plugin-audit.mjs';
 import { validateFlags } from './lib/cli-flags.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
@@ -126,12 +126,21 @@ export function scaffoldNew(dataRoot, name, root = dataRoot) {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) throw new Error(`plugin name must match [a-z0-9-] (got "${name}")`);
   let tpl = path.join(root, 'plugins', '_template');
   if (!existsSync(tpl)) {
-    const fallbackTpl = path.join(dataRoot, 'plugins', '_template');
-    if (existsSync(fallbackTpl)) {
-      tpl = fallbackTpl;
+    const monorepoTpl = path.join(root, 'packages', 'plugins', '_template');
+    if (existsSync(monorepoTpl)) {
+      tpl = monorepoTpl;
     } else {
-      const codeTpl = path.join(path.dirname(fileURLToPath(import.meta.url)), 'plugins', '_template');
-      if (existsSync(codeTpl)) tpl = codeTpl;
+      const fallbackTpl = path.join(dataRoot, 'plugins', '_template');
+      if (existsSync(fallbackTpl)) {
+        tpl = fallbackTpl;
+      } else {
+        const coreDir = path.dirname(fileURLToPath(import.meta.url));
+        const codeTpl = [
+          path.resolve(coreDir, '..', 'plugins', '_template'),
+          path.join(coreDir, 'plugins', '_template'),
+        ].find((candidate) => existsSync(candidate));
+        if (codeTpl) tpl = codeTpl;
+      }
     }
   }
   if (!existsSync(tpl)) throw new Error('plugins/_template/ not found');

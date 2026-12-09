@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 
 /**
@@ -25,7 +26,29 @@ import path from "node:path";
 export function resolveCodeRoot(cwd, env = process.env) {
   const explicit = (env.CAREER_OPS_CODE_ROOT || "").trim();
   if (explicit) return path.resolve(cwd, explicit);
+  if (path.basename(cwd) === "web" && path.basename(path.dirname(cwd)) === "apps") {
+    return path.resolve(cwd, "../..", "packages", "core");
+  }
+  if (fs.existsSync(path.join(cwd, "packages", "core"))) {
+    return path.join(cwd, "packages", "core");
+  }
   return path.resolve(cwd, "..");
+}
+
+/**
+ * Resolve the skills root (the directory containing `modes/`).
+ * In the monorepo layout (`<repo>/packages/core`), modes live in
+ * `<repo>/packages/skills`; in flat checkouts or test fixtures they live
+ * directly under `codeRoot`.
+ *
+ * @param {string} codeRoot
+ * @returns {string}
+ */
+export function resolveSkillsRoot(codeRoot) {
+  if (path.basename(codeRoot) === "core" && path.basename(path.dirname(codeRoot)) === "packages") {
+    return path.resolve(codeRoot, "../skills");
+  }
+  return codeRoot;
 }
 
 /**

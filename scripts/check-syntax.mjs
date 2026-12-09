@@ -9,8 +9,8 @@
 
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { collectMjsFiles } from '../lib/mjs-files.mjs';
-import { checkSyntax } from '../lib/syntax-check.mjs';
+import { collectMjsFiles } from '../packages/core/lib/mjs-files.mjs';
+import { checkSyntax } from '../packages/core/lib/syntax-check.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

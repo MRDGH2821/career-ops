@@ -19,13 +19,15 @@ import { execFileSync } from 'child_process';
 import { readFileSync, existsSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
+import { getMonorepoRoot } from './path-resolver.mjs';
 import { extractArrayFromSource, localUserPaths, LOCAL_PATHS_FILE } from './update-system.mjs';
 
-const ROOT = dirname(fileURLToPath(import.meta.url));
+const CORE_ROOT = dirname(fileURLToPath(import.meta.url));
+const ROOT = getMonorepoRoot();
 // SYSTEM_PATHS lives in lib/update-manifest.mjs (#5554); USER_PATHS is still in
 // the updater. Both are read with the updater's own parser, as it reads them.
-const sourcePath = join(ROOT, 'update-system.mjs');
-const manifestPath = join(ROOT, 'lib', 'update-manifest.mjs');
+const sourcePath = join(CORE_ROOT, 'update-system.mjs');
+const manifestPath = join(CORE_ROOT, 'lib', 'update-manifest.mjs');
 
 for (const path of [sourcePath, manifestPath]) {
   if (!existsSync(path)) {
@@ -65,8 +67,8 @@ const EXCLUDES = [
   'release-please-config.json',
   'flake.lock',
   'flake.nix',
-  'batch/logs/.gitkeep',
-  'batch/tracker-additions/.gitkeep',
+  'packages/core/batch/logs/.gitkeep',
+  'packages/core/batch/tracker-additions/.gitkeep',
   'interview-prep/.gitkeep',
   // The declaration file itself. Normally untracked, so normally invisible to
   // this check — but a FORK that runs this suite in CI has to commit it, or CI
@@ -114,7 +116,7 @@ const REPO_ONLY = ['SIGNATURES.md'];
 // employers/boards/. The registry itself ships with each release (SYSTEM_PATHS),
 // with its manifests and licence; the inbox is a PR's staging area and stays in
 // the repo.
-const EXCLUDE_PREFIXES = ['web/', 'employers/inbox/'];
+const EXCLUDE_PREFIXES = ['apps/web/', 'packages/core/employers/inbox/'];
 
 function covered(file) {
   // If explicitly excluded, it is covered
@@ -178,19 +180,19 @@ if (process.argv.includes('--self-test')) {
   assert(covered('.claude/hooks/pre-push-backup.sh') === true, '.claude/hooks/ scripts must be covered (USER_PATHS dir prefix match, same class as #1408)');
 
   // Test directory prefix matches (which end in '/')
-  assert(covered('providers/justjoin.mjs') === true, 'providers/justjoin.mjs must be covered (dir prefix match)');
+  assert(covered('packages/core/providers/justjoin.mjs') === true, 'packages/core/providers/justjoin.mjs must be covered (dir prefix match)');
 
   // Test sibling mismatch (strict prefix match)
-  assert(covered('providers-sibling/justjoin.mjs') === false, 'providers-sibling/justjoin.mjs must NOT be covered');
-  assert(covered('web/package.json') === true, 'web/ tree must be covered (isolation-contract prefix exclude)');
-  assert(covered('web-dashboard/index.html') === false, 'web-dashboard/ must NOT ride the web/ prefix exclude');
+  assert(covered('packages/core/providers-sibling/justjoin.mjs') === false, 'packages/core/providers-sibling/justjoin.mjs must NOT be covered');
+  assert(covered('apps/web/package.json') === true, 'apps/web/ tree must be covered (isolation-contract prefix exclude)');
+  assert(covered('apps/web-dashboard/index.html') === false, 'apps/web-dashboard/ must NOT ride the apps/web/ prefix exclude');
   // The registry ships with each release, with the manifests that carry its
   // attribution; the inbox stays repo-only.
-  assert(SYSTEM_PATHS.includes('employers/boards/'), 'employers/boards/ must be in SYSTEM_PATHS: the registry ships with each release');
-  assert(SYSTEM_PATHS.includes('employers/contributions/') && SYSTEM_PATHS.includes('employers/LICENSE') && SYSTEM_PATHS.includes('employers/THIRD_PARTY_NOTICES.md'), 'the registry ships with its manifests, LICENSE and THIRD_PARTY_NOTICES.md (attribution travels with the data)');
-  assert(!SYSTEM_PATHS.some((p) => p.startsWith('employers/inbox')), 'employers/inbox/ must NOT enter SYSTEM_PATHS: it is a PR staging area');
-  assert(covered('employers/inbox/2026-11-20-octocat.ndjson') === true, 'employers/inbox/ must be covered (repo-only prefix exclude)');
-  assert(covered('employers-sibling/a.ndjson') === false, 'employers-sibling/ must NOT ride an employers/ path');
+  assert(SYSTEM_PATHS.includes('packages/core/employers/boards/'), 'packages/core/employers/boards/ must be in SYSTEM_PATHS: the registry ships with each release');
+  assert(SYSTEM_PATHS.includes('packages/core/employers/contributions/') && SYSTEM_PATHS.includes('packages/core/employers/LICENSE') && SYSTEM_PATHS.includes('packages/core/employers/THIRD_PARTY_NOTICES.md'), 'the registry ships with its manifests, LICENSE and THIRD_PARTY_NOTICES.md (attribution travels with the data)');
+  assert(!SYSTEM_PATHS.some((p) => p.startsWith('packages/core/employers/inbox')), 'packages/core/employers/inbox/ must NOT enter SYSTEM_PATHS: it is a PR staging area');
+  assert(covered('packages/core/employers/inbox/2026-11-20-octocat.ndjson') === true, 'packages/core/employers/inbox/ must be covered (repo-only prefix exclude)');
+  assert(covered('packages/core/employers-sibling/a.ndjson') === false, 'packages/core/employers-sibling/ must NOT ride an employers/ path');
   // Asserted through the MECHANISM as well as covered(): if SIGNATURES.md ever
   // went back into SYSTEM_PATHS, covered() would still answer true while the
   // #4062 false-positive drift came back on every install.

@@ -31,7 +31,7 @@ import { readFileSync, existsSync, writeFileSync, mkdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { randomUUID } from 'crypto';
-import { getCareerOpsRoot, getProfilePath } from './path-resolver.mjs';
+import { getCareerOpsRoot, getModesDir, getMonorepoRoot, getProfilePath } from './path-resolver.mjs';
 import { flagValue, hasFlag } from './lib/cli-flags.mjs';
 import { localToday } from './lib/local-today.mjs';
 import { withJdArchiveSection } from './lib/jd-archive-section.mjs';
@@ -75,8 +75,8 @@ const DATA_ROOT = getCareerOpsRoot();
 // Paths
 // ---------------------------------------------------------------------------
 const PATHS = {
-  shared:  join(ROOT, 'modes', '_shared.md'),
-  oferta:  join(ROOT, 'modes', 'oferta.md'),
+  shared:  join(getModesDir(), '_shared.md'),
+  oferta:  join(getModesDir(), 'oferta.md'),
   cv:        join(DATA_ROOT, 'cv.md'),
   profileYml: getProfilePath(),
   profile:    join(DATA_ROOT, 'modes', '_profile.md'),
@@ -455,7 +455,7 @@ console.log(`🤖  Calling ${modelName} via ${endpointHost} (output cap ${maxTok
 const SESSION_ID = randomUUID();
 // VERSION may carry a release-please marker ("1.38.0 # x-release-please-version").
 let careerOpsVersion;
-try { careerOpsVersion = readFileSync(join(ROOT, 'VERSION'), 'utf-8').trim().split(/\s+/)[0] || undefined; } catch { /* default User-Agent version */ }
+try { careerOpsVersion = readFileSync(join(getMonorepoRoot(), 'VERSION'), 'utf-8').trim().split(/\s+/)[0] || undefined; } catch { /* default User-Agent version */ }
 
 const headers = { 'Content-Type': 'application/json' };
 if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`;

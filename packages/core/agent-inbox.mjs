@@ -43,9 +43,9 @@ import { withPipelineLock } from './pipeline-lock.mjs';
 import { writeFileAtomic } from './tracker-utils.mjs';
 import { localToday } from './lib/local-today.mjs';
 import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
-import { getCareerOpsRoot } from './path-resolver.mjs';
+import { getCareerOpsRoot, getMonorepoRoot } from './path-resolver.mjs';
 
-const CODE_ROOT = dirname(fileURLToPath(import.meta.url));
+const CODE_ROOT = getMonorepoRoot();
 const DEFAULT_REL = 'data/agent-inbox.md';
 // The inbox is user data, so it lives under the data root like every other
 // data/ file (learn.mjs reads it from there). It used to be relative to the

@@ -28,20 +28,20 @@ import {
   discoverPlugins, pluginRoots, loadPluginConfig, pluginStatus,
   runHook, filterResultsForId, loadDotenvOnce, HOOK_KINDS, loadSkill, resolveSuccessorIds,
   warnConfigLeftInCodeRoot, ID_RE, pluginSource,
-} from './plugins/_engine.mjs';
-import { loadRegistry, findInRegistry, classifySource, sourceBadge, successorFor } from './plugins/_registry.mjs';
-import { readLock, readLockForUpdate, writeLockEntry, removeLockEntry, hashPluginTree, consentSurface } from './plugins/_lock.mjs';
+} from '../plugins/_engine.mjs';
+import { loadRegistry, findInRegistry, classifySource, sourceBadge, successorFor } from '../plugins/_registry.mjs';
+import { readLock, readLockForUpdate, writeLockEntry, removeLockEntry, hashPluginTree, consentSurface } from '../plugins/_lock.mjs';
 import { installFromRepo, scaffoldNew, parseRepoArg } from './plugin-install.mjs';
 import { appendToPipeline, appendToScanHistory, PORTALS_PATH } from './scan.mjs';
 import { createAdmissionGate, formatSkipCounts } from './lib/admission-gate.mjs';
 import { localToday } from './lib/local-today.mjs';
 import { canonicalJobKey } from './url-key.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
-import { getCareerOpsRoot, resolveTrackerPath } from './path-resolver.mjs';
+import { getCareerOpsRoot, getMonorepoRoot, getPluginsDir, resolveTrackerPath } from './path-resolver.mjs';
 import { resolveColumns, parseTrackerRow, isHeaderRow, isSeparatorRow } from './tracker-parse.mjs';
 import { renameSyncWithRetry } from './lib/rename-retry.mjs';
 
-const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = getMonorepoRoot();
 const DATA_ROOT = getCareerOpsRoot();
 // The same read resolution as set-status.mjs and every other tracker reader:
 // CAREER_OPS_TRACKER, then data/applications.md, then the legacy root copy.
@@ -659,7 +659,7 @@ export function registryAuthor(entry) {
 
 async function cmdAvailable() {
   const reg = loadRegistry(ROOT);
-  const bundled = discoverPlugins([path.join(ROOT, 'plugins')]);
+  const bundled = discoverPlugins([getPluginsDir()]);
   console.log('📦 Bundled reference plugins (always present, reviewed in-tree):\n');
   for (const m of bundled) {
     const succ = successorFor(ROOT, m.id);

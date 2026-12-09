@@ -85,13 +85,25 @@ const repoRootMarker = "path-resolver.mjs"
 func ancestorWithMarker(start string) (string, error) {
 	dir := start
 	for {
-		_, err := os.Stat(filepath.Join(dir, repoRootMarker))
-		if err == nil {
+		monorepoMarker := filepath.Join(dir, "packages", "core", repoRootMarker)
+		if info, err := os.Stat(monorepoMarker); err == nil && !info.IsDir() {
 			return dir, nil
-		}
-		if !errors.Is(err, fs.ErrNotExist) {
+		} else if err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return "", fmt.Errorf("look for %s in %s: %w", repoRootMarker, dir, err)
 		}
+
+		flatMarker := filepath.Join(dir, repoRootMarker)
+		if info, err := os.Stat(flatMarker); err == nil && !info.IsDir() {
+			// If we are inside <repo>/packages/core, keep walking up to <repo>.
+			if filepath.Base(dir) == "core" && filepath.Base(filepath.Dir(dir)) == "packages" {
+				// fall through to parent
+			} else {
+				return dir, nil
+			}
+		} else if err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return "", fmt.Errorf("look for %s in %s: %w", repoRootMarker, dir, err)
+		}
+
 		parent := filepath.Dir(dir)
 		if parent == dir {
 			return "", nil

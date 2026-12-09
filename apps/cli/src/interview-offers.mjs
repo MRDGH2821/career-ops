@@ -8,7 +8,9 @@ import {
   buildWorkspaceChildEnv,
   emitScriptError,
   emitScriptJsonFailure,
+  resolveModesDir,
   resolveRuntimeRoot,
+  resolveSkillEntrypoint,
   runRuntimeScript,
 } from './runtime-script.mjs';
 import { invokeSkillAgent, readProfileLanguage } from './skill.mjs';
@@ -56,7 +58,7 @@ function parseJsonOutput(text) {
 }
 
 function resolveModeFilePath(runtimeRoot, mode) {
-  const filePath = join(runtimeRoot, 'modes', `${mode}.md`);
+  const filePath = join(resolveModesDir(runtimeRoot), `${mode}.md`);
   return existsSync(filePath) ? filePath : null;
 }
 
@@ -116,7 +118,7 @@ function buildModePrompt({
   provenanceCheck,
   extraRules = [],
 }) {
-  const skillEntrypoint = join(runtimeRoot, '.agents', 'skills', 'career-ops', 'SKILL.md');
+  const skillEntrypoint = resolveSkillEntrypoint(runtimeRoot);
   const lines = [
     `Run career-ops mode "${mode}".`,
     '',
@@ -178,7 +180,7 @@ async function executeAgentMode({
 
   let runtimeRoot;
   try {
-    runtimeRoot = resolveRuntimeRoot(env, 'AGENTS.md');
+    runtimeRoot = resolveRuntimeRoot(env, 'path-resolver.mjs');
   } catch (err) {
     return emitScriptError(stderr, err.message, flags.json);
   }

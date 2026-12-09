@@ -6,7 +6,7 @@ import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { getCareerOpsRoot } from '../../../path-resolver.mjs';
+import { getCareerOpsRoot } from '../../../core/path-resolver.mjs';
 
 // Under the data root every other writer uses (CAREER_OPS_ROOT, the
 // .career-ops-data marker, the plugin-install default), so a split install

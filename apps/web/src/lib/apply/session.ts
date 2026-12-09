@@ -30,7 +30,7 @@ function rootScriptFile(name: string): string {
   const candidates = [
     resolveRootScript(resolveCodeRoot(process.cwd(), process.env), name),
     resolveRootScript(path.resolve(process.cwd()), name),
-    resolveRootScript(path.resolve(here, "../../../.."), name),
+    resolveRootScript(path.resolve(here, "../../../../../packages/core"), name),
   ];
   return candidates.find((file) => existsSync(file)) || candidates[0];
 }

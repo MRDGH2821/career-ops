@@ -84,7 +84,7 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 // ---------------------------------------------------------------------------
 // Paths
 // ---------------------------------------------------------------------------
-import { getCareerOpsRoot, getProfilePath, resolveTrackerPath } from './path-resolver.mjs';
+import { getCareerOpsRoot, getModesDir, getProfilePath, resolveTrackerPath } from './path-resolver.mjs';
 import { flagValue, hasFlag } from './lib/cli-flags.mjs';
 import { localToday } from './lib/local-today.mjs';
 import { withJdArchiveSection } from './lib/jd-archive-section.mjs';
@@ -98,12 +98,13 @@ import { installPiiInterceptor } from './lib/pii-interceptor.mjs';
 installPiiInterceptor();
 
 const CODE_ROOT = dirname(fileURLToPath(import.meta.url));
+const SKILLS_ROOT = dirname(getModesDir());
 const DATA_ROOT = getCareerOpsRoot();
 
 const PATHS = {
   // Primary evaluation logic lives in these two mode files (default values)
-  shared:      join(CODE_ROOT, 'modes', '_shared.md'),
-  oferta:      join(CODE_ROOT, 'modes', 'oferta.md'),
+  shared:      join(getModesDir(), '_shared.md'),
+  oferta:      join(getModesDir(), 'oferta.md'),
   // Canonical skill path referenced in Issue #344
   evaluate:    join(CODE_ROOT, '.claude', 'skills', 'career-ops', 'SKILL.md'),
   cv:          join(DATA_ROOT, 'cv.md'),
@@ -134,8 +135,8 @@ function stripBom(str) {
 /** Validate one modes_dir candidate: must stay inside the project root and exist. */
 function resolveModesDirCandidate(customModesDir) {
   if (typeof customModesDir !== 'string' || !customModesDir.trim()) return null;
-  const dirPath = resolve(CODE_ROOT, customModesDir);
-  const rel = relative(CODE_ROOT, dirPath);
+  const dirPath = resolve(SKILLS_ROOT, customModesDir);
+  const rel = relative(SKILLS_ROOT, dirPath);
   if (rel.startsWith('..') || isAbsolute(customModesDir)) {
     console.warn(`⚠️   modes_dir "${customModesDir}" escapes project root; skipping`);
     return null;
@@ -157,14 +158,14 @@ const EVAL_MODE_TITLE_RE = /A[-\u2010-\u2015][F-H]/;
 function findEvaluationModeFile(dir) {
   let names;
   try {
-    names = readdirSync(join(CODE_ROOT, dir));
+    names = readdirSync(join(SKILLS_ROOT, dir));
   } catch {
     return null;
   }
   for (const name of names.sort()) {
     if (!name.endsWith('.md') || name.startsWith('_') || name === 'README.md') continue;
     try {
-      const first = readFileSync(join(CODE_ROOT, dir, name), 'utf8').split('\n', 1)[0] ?? '';
+      const first = readFileSync(join(SKILLS_ROOT, dir, name), 'utf8').split('\n', 1)[0] ?? '';
       if (EVAL_MODE_TITLE_RE.test(first)) return name;
     } catch {
       // Unreadable file — keep looking.
@@ -218,8 +219,8 @@ if (existsSync(PATHS.profileYml)) {
 }
 
 const modesDir = modesDirs[0];
-PATHS.shared = join(CODE_ROOT, modesDir, '_shared.md');
-PATHS.oferta = join(CODE_ROOT, modesDir, evalFilename);
+PATHS.shared = join(SKILLS_ROOT, modesDir, '_shared.md');
+PATHS.oferta = join(SKILLS_ROOT, modesDir, evalFilename);
 // Additional declared markets (modes_dir given as an array with 2+ entries):
 // their _shared.md files are read alongside the primary one further below.
 const extraModesDirs = modesDirs.slice(1);
@@ -427,10 +428,10 @@ const ofertaLogic    = readFile(PATHS.oferta,      ofertaLabel);
 // both, in that order. modes/oferta.md itself is not included twice.
 const CANONICAL_OFERTA_REL = 'modes/oferta.md';
 const MARKET_CONTEXT_MARK = '\n\n--- MARKET CONTEXT (canonical scoring rules still apply) ---\n';
-const resolvedOfertaRel = relative(CODE_ROOT, PATHS.oferta).replaceAll('\\', '/');
+const resolvedOfertaRel = relative(SKILLS_ROOT, PATHS.oferta).replaceAll('\\', '/');
 const ofertaPrompt = resolvedOfertaRel === CANONICAL_OFERTA_REL
   ? ofertaLogic
-  : `${readFile(join(CODE_ROOT, CANONICAL_OFERTA_REL), CANONICAL_OFERTA_REL)}${MARKET_CONTEXT_MARK}${ofertaLogic}`;
+  : `${readFile(join(SKILLS_ROOT, CANONICAL_OFERTA_REL), CANONICAL_OFERTA_REL)}${MARKET_CONTEXT_MARK}${ofertaLogic}`;
 
 // Multi-market (#3793): fold in every OTHER declared market's _shared.md so the
 // agent has all declared candidates' vocabulary/legal-concept context, not just
@@ -439,7 +440,7 @@ const ofertaPrompt = resolvedOfertaRel === CANONICAL_OFERTA_REL
 // — see modes/_markets.md "Multiple simultaneous target markets".
 for (const extraDir of extraModesDirs) {
   const extraLabel = join(extraDir, '_shared.md').replace(/\\/g, '/');
-  const extraContent = readFile(join(CODE_ROOT, extraDir, '_shared.md'), extraLabel);
+  const extraContent = readFile(join(SKILLS_ROOT, extraDir, '_shared.md'), extraLabel);
   sharedContext += `\n\n--- Additional declared market: ${extraDir} (${extraLabel}) ---\n${extraContent}`;
 }
 // Opt-in privacy filter (privacy.redact_contact_info in config/profile.yml):
@@ -472,7 +473,7 @@ const { contextBody, budgetReport } = buildBudgetedPrompt({
 });
 
 if (contextOnly) {
-  const resolvedEvalMode = relative(CODE_ROOT, PATHS.oferta).replaceAll('\\', '/');
+  const resolvedEvalMode = relative(SKILLS_ROOT, PATHS.oferta).replaceAll('\\', '/');
   console.log(`🧭  Evaluation mode: ${resolvedEvalMode}`);
   // Fingerprints of the strings actually concatenated into the prompt, so a
   // test can check order without printing the mode files (they name _custom.md,

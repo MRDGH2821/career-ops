@@ -20,7 +20,7 @@ import { execFileSync, execFile } from 'child_process';
 import { promisify } from 'util';
 import { rejectPrivateOrInvalid, checkUrlLiveness, LIVENESS_CONTEXT_OPTIONS } from './liveness-browser.mjs';
 import { isClosureEvidence } from './liveness-core.mjs';
-import { getCareerOpsRoot, getProfilePath } from './path-resolver.mjs';
+import { getCareerOpsRoot, getModesDir, getProfilePath } from './path-resolver.mjs';
 import { withPipelineLock } from './pipeline-lock.mjs';
 import { replaceUserFile } from './tracker-utils.mjs';
 import { localToday } from './lib/local-today.mjs';
@@ -56,8 +56,8 @@ installPiiInterceptor();
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const DATA_ROOT = getCareerOpsRoot();
 export const PATHS = {
-  shared:      join(ROOT, 'modes', '_shared.md'),
-  oferta:      join(ROOT, 'modes', 'oferta.md'),
+  shared:      join(getModesDir(), '_shared.md'),
+  oferta:      join(getModesDir(), 'oferta.md'),
   cv:          join(DATA_ROOT, 'cv.md'),
   // DATA_ROOT, not ROOT. modes/_profile.md is USER LAYER in the Data Contract
   // — doctor.mjs auto-copies it into the user's root from

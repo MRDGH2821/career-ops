@@ -12,14 +12,14 @@ import {
   withScheduledStore,
 } from "../src/lib/scheduled-jobs-store.mjs";
 import { nextScheduledRun, onAllowedWeekday } from "../src/lib/scheduled-cadence.mjs";
-import { isMainModule } from "../../lib/is-main-module.mjs";
+import { isMainModule } from "../../../packages/core/lib/is-main-module.mjs";
 import { scheduledRunnerResourcePath, scheduledStorePath } from "../src/lib/scheduled-runner-path.mjs";
-import { getCareerOpsRoot } from "../../path-resolver.mjs";
-import { pollLinkedInInbox } from "../../lib/linkedin-auto.mjs";
+import { getCareerOpsRoot } from "../../../packages/core/path-resolver.mjs";
+import { pollLinkedInInbox } from "../../../packages/core/lib/linkedin-auto.mjs";
 import { getProfilePath } from "../src/lib/core/profile-path.mjs";
 import { scanFailureMessage } from "../src/lib/scheduled-scan-error.mjs";
 
-const CODE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const CODE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../packages/core");
 export const MAX_RUNS = 100;
 export const MAX_ATTEMPTS = 3;
 export const SCAN_TIMEOUT_MS = 25 * 60 * 1_000;

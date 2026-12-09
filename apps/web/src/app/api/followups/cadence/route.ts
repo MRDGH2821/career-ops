@@ -179,7 +179,12 @@ export async function POST(req: Request) {
     currentRevision = ABSENT_REVISION;
     // First create: seed from the example so we never leave a cadence-only profile.
     try {
-      source = firstProfileText(fs.readFileSync(path.join(resolveCodeRoot(process.cwd(), process.env), "config", "profile.example.yml"), "utf8"));
+      const codeRoot = resolveCodeRoot(process.cwd(), process.env);
+      const examplePath = [
+        path.join(codeRoot, "config", "profile.example.yml"),
+        path.join(codeRoot, "..", "..", "config", "profile.example.yml"),
+      ].find((p) => fs.existsSync(p)) ?? path.join(codeRoot, "config", "profile.example.yml");
+      source = firstProfileText(fs.readFileSync(examplePath, "utf8"));
       const seeded = yaml.load(source);
       base = isObj(seeded) ? seeded : {};
     } catch {

@@ -16,10 +16,19 @@ import path from 'node:path';
 
 import { fileURLToPath } from 'url';
 
-const CODEBASE_ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const PLUGINS_ROOT = path.dirname(fileURLToPath(import.meta.url));
+const CODEBASE_ROOT = PLUGINS_ROOT;
 
 export function registryDirPath(root) {
-  return path.join(root, 'plugins-registry');
+  const direct = path.join(root, 'plugins-registry');
+  if (existsSync(direct)) return direct;
+  const monorepo = path.join(root, 'packages', 'plugins', 'plugins-registry');
+  if (existsSync(monorepo)) return monorepo;
+  const sibling = path.join(root, '..', 'plugins', 'plugins-registry');
+  if (path.basename(root) === 'core' && path.basename(path.dirname(root)) === 'packages' && existsSync(sibling)) {
+    return sibling;
+  }
+  return direct;
 }
 
 /** Legacy single-file location (pre per-plugin-files migration). */
@@ -92,8 +101,11 @@ export function findInRegistry(root, nameOrId) {
 export function classifySource(manifest, root, lockEntry) {
   if (!manifest?.dir) return 'unverified';
   const normDir = path.resolve(manifest.dir);
-  const normBundled = path.resolve(root, 'plugins');
-  const normCodebase = path.resolve(CODEBASE_ROOT, 'plugins');
+  const bundledRoots = [
+    path.resolve(root, 'plugins'),
+    path.resolve(root, 'packages', 'plugins'),
+    path.resolve(CODEBASE_ROOT),
+  ];
   // Same rule as pluginSource(): a plugins.local/ segment counts only at or
   // below a plugin root, never as an ancestor of the checkout itself — a
   // checkout named plugins.local must not reclassify its bundled plugins
@@ -104,7 +116,7 @@ export function classifySource(manifest, root, lockEntry) {
   };
   const underRoot = underBase(root) || underBase(CODEBASE_ROOT);
   const inLocal = underRoot ? underRoot.includes('plugins.local') : true;
-  if (!inLocal && (normDir.startsWith(normBundled + path.sep) || normDir.startsWith(normCodebase + path.sep))) {
+  if (!inLocal && bundledRoots.some((b) => normDir.startsWith(b + path.sep))) {
     return 'bundled';
   }
   const reg = findInRegistry(root, manifest.id);

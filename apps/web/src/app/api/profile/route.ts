@@ -83,7 +83,12 @@ export async function POST(req: Request) {
   // malformed" (NEVER overwrite — that would silently destroy the user's data).
   if (!fs.existsSync(file)) {
     try {
-      source = firstProfileText(fs.readFileSync(path.join(resolveCodeRoot(process.cwd(), process.env), "config", "profile.example.yml"), "utf8"));
+      const codeRoot = resolveCodeRoot(process.cwd(), process.env);
+      const examplePath = [
+        path.join(codeRoot, "config", "profile.example.yml"),
+        path.join(codeRoot, "..", "..", "config", "profile.example.yml"),
+      ].find((p) => fs.existsSync(p)) ?? path.join(codeRoot, "config", "profile.example.yml");
+      source = firstProfileText(fs.readFileSync(examplePath, "utf8"));
       base = (yaml.load(source) as Record<string, unknown>) || {};
       seeded = Object.keys(base).length > 0;
     } catch {

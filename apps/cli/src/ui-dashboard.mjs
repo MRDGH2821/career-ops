@@ -13,7 +13,10 @@ import { getConfigDir } from './config.mjs';
 import {
   buildWorkspaceChildEnv,
   emitScriptError,
+  resolveDashboardDir,
+  resolveMonorepoRoot,
   resolveRuntimeRoot,
+  resolveWebDir,
 } from './runtime-script.mjs';
 import { resolveActiveWorkspace } from './workspace.mjs';
 
@@ -79,7 +82,7 @@ function isNextInstalled(webDir) {
  */
 export function resolveWebAppState(runtimeRoot, env = process.env) {
   const explicit = env.CAREER_OPS_WEB_DIR?.trim();
-  const checkoutWeb = join(runtimeRoot, 'web');
+  const checkoutWeb = resolveWebDir(runtimeRoot, env);
   const cachedWeb = join(getAppsCacheDir(env), 'web');
 
   let webDir;
@@ -117,7 +120,7 @@ export function resolveWebAppState(runtimeRoot, env = process.env) {
 export function resolveDashboardAppState(runtimeRoot, env = process.env) {
   const binName = process.platform === 'win32' ? 'career-dashboard.exe' : 'career-dashboard';
   const explicit = env.CAREER_OPS_DASHBOARD_BIN?.trim();
-  const runtimeBin = join(runtimeRoot, 'dashboard', binName);
+  const runtimeBin = join(resolveDashboardDir(runtimeRoot, env), binName);
   const cacheDir = join(getAppsCacheDir(env), 'dashboard');
   const cacheBin = join(cacheDir, binName);
   const cliVersion = readCliVersion();
@@ -150,7 +153,7 @@ export function resolveDashboardAppState(runtimeRoot, env = process.env) {
 }
 
 function defaultInstallWeb({ webDir, runtimeRoot, env, json = false }) {
-  const checkoutWeb = join(runtimeRoot, 'web');
+  const checkoutWeb = resolveWebDir(runtimeRoot, env);
   if (resolve(webDir) !== resolve(checkoutWeb)) {
     if (!existsSync(join(checkoutWeb, 'package.json'))) {
       throw new Error(`Web UI source files not found at ${checkoutWeb}.`);
@@ -188,7 +191,7 @@ function defaultInstallWeb({ webDir, runtimeRoot, env, json = false }) {
 }
 
 function defaultInstallDashboard({ installTarget, runtimeRoot, env, json = false }) {
-  const dashboardSrcDir = join(runtimeRoot, 'dashboard');
+  const dashboardSrcDir = resolveDashboardDir(runtimeRoot, env);
   if (!existsSync(join(dashboardSrcDir, 'go.mod'))) {
     throw new Error(`Dashboard source files not found at ${dashboardSrcDir}.`);
   }
@@ -381,7 +384,11 @@ export async function handleUi(_positionals, flags, ctx) {
     return emitScriptError(stderr, err.message, flags.json);
   }
 
-  const serverScript = join(runtimeRoot, 'scripts', 'ui-server.mjs');
+  const monorepoRoot = resolveMonorepoRoot(runtimeRoot, env);
+  const monorepoServer = join(monorepoRoot, 'scripts', 'ui-server.mjs');
+  const serverScript = existsSync(monorepoServer)
+    ? monorepoServer
+    : join(runtimeRoot, 'scripts', 'ui-server.mjs');
   if (!existsSync(serverScript)) {
     return emitScriptError(stderr, `Web UI launcher not found: ${serverScript}`, flags.json);
   }

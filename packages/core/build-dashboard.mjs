@@ -7,10 +7,11 @@
 // dashboard/career-dashboard on Unix, dashboard/career-dashboard.exe on Windows.
 
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateFlags } from './lib/cli-flags.mjs';
+import { getMonorepoRoot } from './path-resolver.mjs';
 
 const KNOWN_FLAGS = ['--help', '-h'];
 const USAGE = `Usage:
@@ -26,21 +27,27 @@ process.once('exit', printUsageOnError);
 validateFlags(process.argv.slice(2), KNOWN_FLAGS, USAGE);
 process.off('exit', printUsageOnError);
 
-const root = dirname(fileURLToPath(import.meta.url));
+const root = getMonorepoRoot();
+const dashboardDir = existsSync(join(root, 'apps', 'dashboard', 'go.mod'))
+  ? join(root, 'apps', 'dashboard')
+  : join(root, 'dashboard');
+const dashboardLabel = existsSync(join(root, 'apps', 'dashboard', 'go.mod'))
+  ? 'apps/dashboard'
+  : 'dashboard';
 const out = process.platform === 'win32' ? 'career-dashboard.exe' : 'career-dashboard';
 
 // The minimum Go is go.mod's `go` line, read here so this message can't fall
 // behind it again (it said 1.24+ while go.mod required 1.26.0).
 function goFloor() {
   try {
-    return readFileSync(join(root, 'dashboard', 'go.mod'), 'utf8').match(/^go\s+(\d+\.\d+)/m)?.[1] ?? null;
+    return readFileSync(join(dashboardDir, 'go.mod'), 'utf8').match(/^go\s+(\d+\.\d+)/m)?.[1] ?? null;
   } catch {
     return null;
   }
 }
 
 const result = spawnSync('go', ['build', '-o', out, '.'], {
-  cwd: join(root, 'dashboard'),
+  cwd: dashboardDir,
   stdio: 'inherit',
 });
 
@@ -58,4 +65,4 @@ if (result.status !== 0) {
   process.exit(result.status ?? 1);
 }
 
-console.log(`Built dashboard/${out} — run it with: npm run serve:dashboard (or dashboard/${out} --path .)`);
+console.log(`Built ${dashboardLabel}/${out} — run it with: npm run serve:dashboard (or ${dashboardLabel}/${out} --path .)`);

@@ -484,7 +484,13 @@ export async function readPdf(bytes, { load } = {}) {
 
 /** The child's script, in the checkout: assembled at run time, like the root scripts. */
 function pdfScript() {
-  return path.join(/* turbopackIgnore: true */ resolveCodeRoot(process.cwd(), process.env), "web", "scripts", `jd-pdf-text${".mjs"}`);
+  const codeRoot = resolveCodeRoot(process.cwd(), process.env);
+  const name = `jd-pdf-text${".mjs"}`;
+  const candidates = [
+    path.join(/* turbopackIgnore: true */ codeRoot, "..", "..", "apps", "web", "scripts", name),
+    path.join(/* turbopackIgnore: true */ codeRoot, "web", "scripts", name),
+  ];
+  return candidates.find((p) => existsSync(p)) || candidates[0];
 }
 
 /**

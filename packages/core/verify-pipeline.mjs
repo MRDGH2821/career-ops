@@ -769,7 +769,7 @@ async function checkPortalsCoverage() {
     try {
       const { findUnclaimedEntries } = await import('./audit-portals.mjs');
       const { loadProviders } = await import('./providers/_registry.mjs');
-      const { mergeProviderPlugins } = await import('./plugins/_engine.mjs');
+      const { mergeProviderPlugins } = await import('../plugins/_engine.mjs');
       const { loadYaml } = await import('./lib/yaml-document.mjs');
 
       const cfg = loadYaml(readFileSync(PORTALS_FILE, 'utf-8')) || {};

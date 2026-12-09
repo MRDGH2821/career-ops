@@ -9,7 +9,7 @@ import { getProfilePath } from "@/lib/core/profile-path.mjs";
 import { portalsConfigPath as resolvePortalsPath } from "@/lib/portals-config.mjs";
 import { readTrackerFile, resolveTrackerPath, trackerLinkDirs } from "@/lib/core/tracker-files.mjs";
 import { cachedFileValue } from "@/lib/stat-file-cache.mjs";
-import { resolveCodeRoot, resolveRootScript } from "@/lib/core/code-root.mjs";
+import { resolveCodeRoot, resolveRootScript, resolveSkillsRoot } from "@/lib/core/code-root.mjs";
 import { classifyTracker, parseApplications } from "@/lib/tracker-table.mjs";
 import { awaitingAge, agesByUrl } from "@/lib/home/awaiting-age.mjs";
 import { parseStatusLog } from "@/lib/pipeline-sankey.mjs";
@@ -950,7 +950,7 @@ function resolveEvalModeFile(root: string, modesDir: string): string {
   if (modesDir === "modes") return DEFAULT_EVAL_MODE;
   let names: string[];
   try {
-    names = fs.readdirSync(path.join(root, modesDir));
+    names = fs.readdirSync(path.join(resolveSkillsRoot(root), modesDir));
   } catch {
     return DEFAULT_EVAL_MODE;
   }
@@ -958,7 +958,7 @@ function resolveEvalModeFile(root: string, modesDir: string): string {
     // `_shared.md`, `_profile.md` and friends are includes, never entry points.
     if (!name.endsWith(".md") || name.startsWith("_") || name === "README.md") continue;
     try {
-      const first = fs.readFileSync(path.join(root, modesDir, name), "utf8").split("\n", 1)[0] ?? "";
+      const first = fs.readFileSync(path.join(resolveSkillsRoot(root), modesDir, name), "utf8").split("\n", 1)[0] ?? "";
       if (EVAL_MODE_TITLE_RE.test(first)) return `${modesDir}/${name}`;
     } catch {
       /* unreadable file — keep looking */
@@ -996,7 +996,7 @@ export function readLanguageConfig(): LanguageConfig {
           if (typeof value !== "string" || !value.trim()) return null;
           const candidate = value.trim().replace(/\/+$/, "");
           if (!MODES_DIR_RE.test(candidate)) return null;
-          return fs.existsSync(path.join(codeRoot, candidate)) ? candidate : null;
+          return fs.existsSync(path.join(resolveSkillsRoot(codeRoot), candidate)) ? candidate : null;
         };
         // The first declared entry is primary. Do not filter it away and
         // silently promote a later market into the evaluation slot. This

@@ -66,7 +66,11 @@ export async function POST(req: Request) {
     // Without a usable template there is nothing to seed from, so write nothing.
     let seeded: unknown;
     try {
-      source = firstProfileText(fs.readFileSync(path.join(codeRoot, "config", "profile.example.yml"), "utf8"));
+      const examplePath = [
+        path.join(codeRoot, "config", "profile.example.yml"),
+        path.join(codeRoot, "..", "..", "config", "profile.example.yml"),
+      ].find((p) => fs.existsSync(p)) ?? path.join(codeRoot, "config", "profile.example.yml");
+      source = firstProfileText(fs.readFileSync(examplePath, "utf8"));
       seeded = yaml.load(source);
     } catch {
       seeded = undefined;

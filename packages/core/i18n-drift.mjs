@@ -18,14 +18,15 @@
  * Report all possible missing locations instead of inventing a missing name.
  */
 import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs';
-import { basename, join, posix, relative, sep } from 'node:path';
+import { basename, dirname, join, posix, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { getModesDir } from './path-resolver.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { isNestedCheckout } from './lib/mjs-files.mjs';
 import { isLanguageModeSet, isMarketModeSet } from './lib/mode-sets.mjs';
 import { walkTree } from './lib/walk-tree.mjs';
 
-const ROOT = fileURLToPath(new URL('.', import.meta.url));
+const ROOT = dirname(getModesDir());
 
 /** Top-level Markdown ATX/setext headings, with one-based source lines. */
 export function extractHeadings(text) {

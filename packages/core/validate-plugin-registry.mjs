@@ -9,8 +9,8 @@
 
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { loadRegistry, loadRegistryFiles, validateRegistryEntry } from './plugins/_registry.mjs';
-import { HOOK_KINDS, RESERVED_ENV } from './plugins/_engine.mjs';
+import { loadRegistry, loadRegistryFiles, validateRegistryEntry } from '../plugins/_registry.mjs';
+import { HOOK_KINDS, RESERVED_ENV } from '../plugins/_engine.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
@@ -36,7 +36,13 @@ export function validateRegistry(root) {
     if (e.id && ids.has(e.id)) problems.push(`duplicate id: ${e.id}`);
     // A supersedesBundled entry must name a REAL bundled plugin (anti-typo/phantom):
     // its id has to correspond to an in-tree plugins/<id>/ before it can be granted precedence.
-    if (e.supersedesBundled === true && e.id && !existsSync(path.join(root, 'plugins', e.id, 'manifest.json'))) {
+    if (
+      e.supersedesBundled === true
+      && e.id
+      && !existsSync(path.join(root, 'plugins', e.id, 'manifest.json'))
+      && !existsSync(path.join(root, 'packages', 'plugins', e.id, 'manifest.json'))
+      && !existsSync(path.join(root, '..', 'plugins', e.id, 'manifest.json'))
+    ) {
       problems.push(`${e.name || e.id}: supersedesBundled names "${e.id}" but no bundled plugin (plugins/${e.id}/) exists to supersede`);
     }
     names.add(e.name); ids.add(e.id);
@@ -218,7 +224,7 @@ if (isMainModule(import.meta.url)) {
   // plugin code is executed). Used by the registry-validate CI in a sandbox.
   if (deep && problems.length === 0) {
     const { auditRegistryEntry } = await import('./plugin-install.mjs');
-    const { loadRegistry } = await import('./plugins/_registry.mjs');
+    const { loadRegistry } = await import('../plugins/_registry.mjs');
     for (const e of loadRegistry(root).plugins) {
       const warn = (w) => console.log(`⚠ ${e.name}: ${w}`);
       for (const p of auditRegistryEntry(e.repo, e.sha, e.id, warn)) problems.push(`${e.name}: ${p}`);

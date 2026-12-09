@@ -12,7 +12,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import {
   checkAgentPermissions,
   detectAgents,
@@ -24,20 +24,10 @@ import {
   pluginDefaultDataRoot,
   resolveActiveWorkspace,
 } from './workspace.mjs';
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const DEFAULT_RUNTIME_ROOT = resolve(__dirname, '..', '..', '..');
+import { resolveRuntimeRoot as resolveCoreRuntimeRoot } from './runtime-script.mjs';
 
 function resolveRuntimeRoot(env = process.env) {
-  const candidate = env.CAREER_OPS_RUNTIME_DIR?.trim()
-    ? resolve(env.CAREER_OPS_RUNTIME_DIR.trim())
-    : DEFAULT_RUNTIME_ROOT;
-  if (!existsSync(join(candidate, 'posting-guard.mjs'))) {
-    throw new Error(
-      `career-ops runtime scripts not found at ${candidate}. Run from a career-ops checkout or set CAREER_OPS_RUNTIME_DIR.`,
-    );
-  }
-  return candidate;
+  return resolveCoreRuntimeRoot(env, 'posting-guard.mjs');
 }
 
 async function loadCoreModules(runtimeRoot) {

@@ -4,6 +4,35 @@ import { existsSync, readFileSync, realpathSync } from 'fs';
 import { homedir } from 'os';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+const PARENT_ROOT = resolve(__dirname, '..', '..');
+const IS_MONOREPO_CORE =
+  basename(__dirname) === 'core'
+  && basename(dirname(__dirname)) === 'packages'
+  && (
+    existsSync(join(PARENT_ROOT, 'package.json'))
+    || existsSync(join(PARENT_ROOT, 'packages', 'skills'))
+    || existsSync(join(PARENT_ROOT, 'packages', 'plugins'))
+    || existsSync(join(PARENT_ROOT, 'apps'))
+  );
+const CHECKOUT_ROOT = IS_MONOREPO_CORE ? PARENT_ROOT : __dirname;
+
+export function getCodeRoot() {
+  return __dirname;
+}
+
+export function getMonorepoRoot() {
+  return CHECKOUT_ROOT;
+}
+
+export function getModesDir() {
+  const monorepoModes = join(CHECKOUT_ROOT, 'packages', 'skills', 'modes');
+  return existsSync(monorepoModes) ? monorepoModes : join(__dirname, 'modes');
+}
+
+export function getPluginsDir() {
+  const monorepoPlugins = join(CHECKOUT_ROOT, 'packages', 'plugins');
+  return existsSync(monorepoPlugins) ? monorepoPlugins : join(__dirname, 'plugins');
+}
 
 // The directories under Claude Code's plugins root that hold a plugin's files
 // on Claude Code's behalf: cache/ (the per-version copy an install loads),
@@ -133,9 +162,9 @@ export function getCareerOpsRoot() {
   const envName = process.env.CAREER_OPS_ROOT?.trim() ? 'CAREER_OPS_ROOT' : 'CAREER_OPS_DATA_DIR';
   const env = process.env.CAREER_OPS_ROOT?.trim() || process.env.CAREER_OPS_DATA_DIR?.trim();
   if (env) {
-    return explicitRoot(resolve(__dirname, env), envName);
+    return explicitRoot(resolve(CHECKOUT_ROOT, env), envName);
   }
-  const markerFile = join(__dirname, '.career-ops-data');
+  const markerFile = join(CHECKOUT_ROOT, '.career-ops-data');
   if (existsSync(markerFile)) {
     let content = '';
     try {
@@ -144,15 +173,15 @@ export function getCareerOpsRoot() {
       // ignore read errors
     }
     if (content) {
-      return explicitRoot(resolve(__dirname, content), 'The .career-ops-data marker');
+      return explicitRoot(resolve(CHECKOUT_ROOT, content), 'The .career-ops-data marker');
     }
   }
   // A plugin install copy is replaced on every plugin update, so the code
   // root can't double as the data root there.
-  if (isPluginInstallCopy(__dirname)) {
+  if (isPluginInstallCopy(CHECKOUT_ROOT)) {
     return pluginDefaultDataRoot();
   }
-  return __dirname;
+  return CHECKOUT_ROOT;
 }
 
 /**
@@ -293,7 +322,7 @@ export function resolveTrackerPath(rootDir) {
 export function rawTrackerPath(rootDir) {
   const env = process.env.CAREER_OPS_TRACKER?.trim();
   return env
-    ? resolve(__dirname, env)
+    ? resolve(CHECKOUT_ROOT, env)
     : existsSync(join(rootDir, 'data/applications.md'))
       ? join(rootDir, 'data/applications.md')
       : join(rootDir, 'applications.md');
@@ -313,7 +342,7 @@ export function resolveTrackerPathForWrite(root) {
     // Same canonicalization as the read path (see canonicalizeTrackerPath): an
     // un-canonicalized env override derives divergent lock paths on symlinked
     // tmpdirs and breaks shared writer exclusion.
-    return canonicalizeTrackerPath(resolve(__dirname, env));
+    return canonicalizeTrackerPath(resolve(CHECKOUT_ROOT, env));
   }
   return join(root, 'data/applications.md');
 }

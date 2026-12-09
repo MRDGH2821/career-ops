@@ -4658,7 +4658,7 @@ function runSelfTest() {
   };
   // --json names the source line behind a claim that passed (#1033), and only
   // when asked: the text report and the PDF generators get the same result.
-  const exampleCv = fileURLToPath(new URL('./examples/cv-example.md', import.meta.url));
+  const exampleCv = fileURLToPath(new URL('../../examples/cv-example.md', import.meta.url));
   const backed = verifyFacts('- Reduced model deployment time to 4 hours.', { sourcePaths: [exampleCv], configPath: '/nonexistent', evidence: true });
   equal('a passing claim names the source line behind it', [backed.verdict, backed.evidence], ['pass', [{
     kind: 'metric', value: '4 hours', source: exampleCv, line: 23,

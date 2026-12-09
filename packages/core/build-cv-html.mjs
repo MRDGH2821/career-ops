@@ -39,7 +39,7 @@ import { fileURLToPath } from 'url';
 import { tmpdir } from 'os';
 import { loadYaml } from './lib/yaml-document.mjs';
 import { stripEmptySections } from './cv-sections-core.mjs';
-import { getCareerOpsRoot, getProfilePath } from './path-resolver.mjs';
+import { getCareerOpsRoot, getMonorepoRoot, getProfilePath } from './path-resolver.mjs';
 import { validateLockedSections, sectionKey } from './generate-pdf.mjs';
 import { readLockedSections } from './theme-style.mjs';
 import { hasRequiredFields, templateSlotWarnings, validatePayload } from './lib/cv-payload-schema.mjs';
@@ -163,7 +163,7 @@ function profilePhotoValue() {
 function resolveProfileRelative(photo) {
   const fromDataRoot = resolve(DATA_ROOT, photo);
   if (existsSync(fromDataRoot)) return fromDataRoot;
-  const fromCheckout = resolve(__dirname, photo);
+  const fromCheckout = resolve(getMonorepoRoot(), photo);
   return existsSync(fromCheckout) ? fromCheckout : fromDataRoot;
 }
 

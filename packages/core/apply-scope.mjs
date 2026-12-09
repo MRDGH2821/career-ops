@@ -1,7 +1,7 @@
 import { realpathSync } from 'node:fs';
 import { isAbsolute, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getCareerOpsRoot } from './path-resolver.mjs';
+import { getCareerOpsRoot, getMonorepoRoot } from './path-resolver.mjs';
 import { chromiumSandboxStatus, withWindowPosition } from './lib/browser-launch.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { pathIsInsideCanonical } from './tracker-utils.mjs';
@@ -26,7 +26,7 @@ function realOrLexical(p) {
 }
 
 export function projectRoot() {
-  return dirname(fileURLToPath(import.meta.url));
+  return getMonorepoRoot();
 }
 
 export function allowedRoots() {

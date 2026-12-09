@@ -5,7 +5,7 @@ import { resolve, join } from 'path';
 import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
 import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
-import { getCareerOpsRoot } from './path-resolver.mjs';
+import { getCareerOpsRoot, getModesDir } from './path-resolver.mjs';
 import { resolveCliLaunch } from './lib/agent-launch.mjs';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
@@ -133,7 +133,7 @@ for (let i = 0; i < toProcess.length; i++) {
     // the script happens to run from the project root. modes/pdf.md is where
     // the CV fact gate (verify-cv-facts.mjs, step 19) is instructed, so losing
     // it silently drops the anti-fabrication check from a bulk CV run.
-    join(__dirname, 'modes', 'pdf.md'),
+    join(getModesDir(), 'pdf.md'),
     prompt
   ];
   

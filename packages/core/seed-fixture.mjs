@@ -19,7 +19,7 @@ import { isMainModule } from './lib/is-main-module.mjs';
 import { walkTree, isNestedCheckout } from './lib/walk-tree.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
-const FIXTURES = join(ROOT, 'test-fixtures', 'upgrade');
+const FIXTURES = join(ROOT, '..', '..', 'tests', 'test-fixtures', 'upgrade');
 export const DEFAULT_STATE = 'state-v1.18';
 
 function walk(dir, base = dir) {

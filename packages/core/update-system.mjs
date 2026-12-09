@@ -63,7 +63,8 @@ import { fileURLToPath, pathToFileURL } from 'url';
 // updater-migration and test-all suites enforce this invariant.
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const ROOT = __dirname;
+const IS_MONOREPO_CORE = basename(__dirname) === 'core' && basename(dirname(__dirname)) === 'packages';
+const ROOT = IS_MONOREPO_CORE ? resolve(__dirname, '../..') : __dirname;
 
 export function createReexecMarker() {
   const directory = realpathSync(mkdtempSync(join(tmpdir(), 'career-ops-reexec-')));
@@ -272,7 +273,7 @@ export const MANIFEST_USER_PATH_OVERLAPS = Object.freeze([
 // pinned commit (manifestSystemPathsAt) and adopts it as its own
 // (adoptTargetManifest), which is what the child's list always was. What else
 // reads the local list fails closed without it (see requireLocalSystemPaths).
-export const MANIFEST_MODULE = 'lib/update-manifest.mjs';
+export const MANIFEST_MODULE = 'packages/core/lib/update-manifest.mjs';
 const LOCAL_MANIFEST = readLocalManifest();
 const SYSTEM_PATHS = LOCAL_MANIFEST.paths;
 
@@ -305,7 +306,9 @@ function requireLocalSystemPaths(what) {
     try {
       gitQuiet('cat-file', '-e', `HEAD:${MANIFEST_MODULE}`);
     } catch {
-      restore = 'git checkout HEAD -- update-system.mjs';
+      restore = IS_MONOREPO_CORE
+        ? 'git checkout HEAD -- packages/core/update-system.mjs'
+        : 'git checkout HEAD -- update-system.mjs';
     }
     throw new Error(
       `${what} needs the local system manifest, but ${LOCAL_MANIFEST.problem}. `
@@ -355,16 +358,16 @@ function adoptTargetManifest(paths) {
  */
 export function legacyParentManifest() {
   const SYSTEM_PATHS = [
-    'update-system.mjs',
-    'lib/update-manifest.mjs',
-    'scaffolder/bin/skill-entrypoints.mjs',
-    'cv-templates.mjs',
-    'path-resolver.mjs',
-    'providers/_html-entities.mjs',
-    'providers/_html-entity-table.mjs',
-    'lib/is-main-module.mjs',
-    'lib/yaml-document.mjs',
-    'lib/template-manifest.mjs',
+    'packages/core/update-system.mjs',
+    'packages/core/lib/update-manifest.mjs',
+    'packages/core/scaffolder/bin/skill-entrypoints.mjs',
+    'packages/core/cv-templates.mjs',
+    'packages/core/path-resolver.mjs',
+    'packages/core/providers/_html-entities.mjs',
+    'packages/core/providers/_html-entity-table.mjs',
+    'packages/core/lib/is-main-module.mjs',
+    'packages/core/lib/yaml-document.mjs',
+    'packages/core/lib/template-manifest.mjs',
   ];
   return SYSTEM_PATHS;
 }
@@ -375,25 +378,25 @@ const BOOTSTRAP_PATHS = [
   '.antigravitycli/skills/',
   '.grok/skills/',
   '.kimi/skills/',
-  'providers/',
-  'liveness-browser.mjs',
-  'tracker-links.mjs',
-  'role-matcher.mjs',
-  'tracker-utils.mjs',
-  'tracker-parse.mjs',
-  'tracker-aliases.json',
-  'scaffolder/',
-  'reserve-report-num.mjs',
-  'updater-migration-tests.mjs',
-  'validate-portals.mjs',
-  'plugins/',
-  'plugins.mjs',
-  'plugins-registry/',
-  'plugin-install.mjs',
-  'plugin-audit.mjs',
-  'validate-plugin-registry.mjs',
+  'packages/core/providers/',
+  'packages/core/liveness-browser.mjs',
+  'packages/core/tracker-links.mjs',
+  'packages/core/role-matcher.mjs',
+  'packages/core/tracker-utils.mjs',
+  'packages/core/tracker-parse.mjs',
+  'packages/core/tracker-aliases.json',
+  'packages/core/scaffolder/',
+  'packages/core/reserve-report-num.mjs',
+  'tests/updater-migration-tests.mjs',
+  'packages/core/validate-portals.mjs',
+  'packages/plugins/',
+  'packages/core/plugins.mjs',
+  'packages/plugins/plugins-registry/',
+  'packages/core/plugin-install.mjs',
+  'packages/core/plugin-audit.mjs',
+  'packages/core/validate-plugin-registry.mjs',
   'config/plugins.example.yml',
-  'agent-inbox.mjs',
+  'packages/core/agent-inbox.mjs',
   'tests/agent-inbox.test.mjs',
 ];
 
@@ -2400,13 +2403,14 @@ export function worktreeUpdateTarget(root = ROOT, run = (...args) => gitIn(root,
       error: `This is a linked git worktree on branch '${branch}', and no checkout has '${UPDATE_BRANCH}' checked out, so there is no main checkout to update. Nothing was changed. Check out ${UPDATE_BRANCH} in your main checkout${primary ? ` (git -C "${primary}" checkout ${UPDATE_BRANCH})` : ''} and re-run, or ${override}.`,
     };
   }
-  if (!existsSync(join(target.path, 'update-system.mjs'))) {
+  const updaterRel = ['packages/core/update-system.mjs', 'update-system.mjs'].find((rel) => existsSync(join(target.path, rel)));
+  if (!updaterRel) {
     return {
       branch,
       error: `This is a linked git worktree on branch '${branch}'. The checkout with '${UPDATE_BRANCH}' (${target.path}) has no update-system.mjs, so it cannot be updated from here. Nothing was changed. Run the update from that checkout, or ${override}.`,
     };
   }
-  return { path: target.path, branch };
+  return { path: target.path, branch, updaterRel };
 }
 
 /**
@@ -2464,7 +2468,7 @@ function redirectToMainCheckout(cmd, argv = process.argv, env = process.env) {
   if (chatty) {
     console.log(`This is a linked git worktree on branch '${target.branch}'. Running ${cmd} in the ${UPDATE_BRANCH} checkout at ${target.path} instead.`);
   }
-  const res = spawnSync(process.execPath, ['update-system.mjs', ...argv.slice(2)], {
+  const res = spawnSync(process.execPath, [target.updaterRel || 'update-system.mjs', ...argv.slice(2)], {
     cwd: target.path,
     stdio: 'inherit',
     env: { ...env, CAREER_OPS_UPDATE_REDIRECTED: '1' },
@@ -2607,7 +2611,13 @@ export function manifestSystemPathsAt(ref, ctx = {}) {
     }
   });
   const show = ctx.show ?? ((path) => git('show', `${ref}:${path}`));
-  const file = has(MANIFEST_MODULE) ? MANIFEST_MODULE : 'update-system.mjs';
+  const file = has(MANIFEST_MODULE)
+    ? MANIFEST_MODULE
+    : has('lib/update-manifest.mjs')
+      ? 'lib/update-manifest.mjs'
+      : has('packages/core/update-system.mjs')
+        ? 'packages/core/update-system.mjs'
+        : 'update-system.mjs';
   const paths = extractArrayFromSource(show(file), 'SYSTEM_PATHS');
   // `has` answers false on any git error, not only on a missing file. A
   // pre-split update-system.mjs never lists the module, so one that does is
@@ -3117,12 +3127,12 @@ export function wasEverShippedUpstream(candidatePath, ref = 'FETCH_HEAD', revLis
 // and the manifest the target reads from disk at load (MANIFEST_MODULE), so
 // the child's local SYSTEM_PATHS is the target's own list.
 export const REEXEC_FALLBACK_FILES = [
-  'update-system.mjs',
-  'lib/update-manifest.mjs',
-  'scaffolder/bin/skill-entrypoints.mjs',
-  'cv-templates.mjs',
-  'lib/is-main-module.mjs',
-  'path-resolver.mjs',
+  'packages/core/update-system.mjs',
+  'packages/core/lib/update-manifest.mjs',
+  'packages/core/scaffolder/bin/skill-entrypoints.mjs',
+  'packages/core/cv-templates.mjs',
+  'packages/core/lib/is-main-module.mjs',
+  'packages/core/path-resolver.mjs',
 ];
 
 // Extracts static relative import/export specifiers ('./x.mjs', '../y.mjs')
@@ -5655,16 +5665,21 @@ export function webPackageVersion(text) {
  * @returns {{present: false} | {present: true, version: string, detail?: string}}
  */
 export function installedWebVersion(root = ROOT) {
-  if (!existsSync(join(root, 'web'))) return { present: false };
-  const file = join(root, WEB_PACKAGE_JSON);
+  const pkgRel = existsSync(join(root, 'apps', 'web'))
+    ? 'apps/web/package.json'
+    : existsSync(join(root, 'web'))
+      ? WEB_PACKAGE_JSON
+      : null;
+  if (!pkgRel) return { present: false };
+  const file = join(root, ...pkgRel.split('/'));
   let text;
   try {
     text = readFileSync(file, 'utf-8');
   } catch (err) {
-    return { present: true, version: '', detail: `${WEB_PACKAGE_JSON}: ${err.code || err.message}` };
+    return { present: true, version: '', detail: `${pkgRel}: ${err.code || err.message}` };
   }
   const version = webPackageVersion(text);
-  return version ? { present: true, version } : { present: true, version: '', detail: `${WEB_PACKAGE_JSON} declares no X.Y.Z version` };
+  return version ? { present: true, version } : { present: true, version: '', detail: `${pkgRel} declares no X.Y.Z version` };
 }
 
 /**
@@ -6668,8 +6683,15 @@ async function apply() {
     // because a refused import cannot be skipped, and an ordinary user-layer
     // manifest entry is refused per entry, out loud, before any system
     // checkout, with the rest of the update completing (#3782).
+    let targetUpdater = 'update-system.mjs';
     try {
-      git('show', `${targetCommit}:update-system.mjs`);
+      try {
+        gitQuiet('cat-file', '-e', `${targetCommit}:packages/core/update-system.mjs`);
+        targetUpdater = 'packages/core/update-system.mjs';
+      } catch {
+        // Pre-monorepo commits keep update-system.mjs at the repo root.
+      }
+      git('show', `${targetCommit}:${targetUpdater}`);
     } catch (err) {
       throw new Error(`Target updater is unreadable; refusing to update (${err.message})`);
     }
@@ -6734,7 +6756,7 @@ async function apply() {
         // relative-import closure and check out exactly those files, so a future
         // new top-level import can't reintroduce the self-reexec crash (#1245).
         const reexecFiles = assertCanonicalManifestPaths(
-          resolveReexecCheckout(targetCommit, 'update-system.mjs'),
+          resolveReexecCheckout(targetCommit, targetUpdater),
           'Target updater import closure',
         );
         const uncoveredReexecFiles = reexecFiles.filter(
@@ -6803,7 +6825,7 @@ async function apply() {
         git('--literal-pathspecs', 'checkout', targetCommit, '--', ...reexecFiles);
         const marker = createReexecMarker();
         execFileSync(process.execPath, [
-          'update-system.mjs',
+          targetUpdater,
           'apply',
           '--confirm',
           ...(updateForce ? ['--force'] : []),
@@ -7870,7 +7892,12 @@ function rollback() {
     // current+bootstrap coverage still gives a conservative restore set.
     let backupManifestPaths = [];
     try {
-      const backupSource = git('show', `${latest}:update-system.mjs`);
+      let backupUpdater = 'update-system.mjs';
+      try {
+        gitQuiet('cat-file', '-e', `${latest}:packages/core/update-system.mjs`);
+        backupUpdater = 'packages/core/update-system.mjs';
+      } catch {}
+      const backupSource = git('show', `${latest}:${backupUpdater}`);
       const { file: backupManifestFile, paths: backupSystemPaths } = manifestSystemPathsAt(latest);
       const backupBootstrapPaths = extractArrayFromSource(backupSource, 'BOOTSTRAP_PATHS');
       if (backupSystemPaths.length === 0) throw new Error(`SYSTEM_PATHS in ${backupManifestFile} is missing or empty`);
@@ -7898,7 +7925,12 @@ function rollback() {
     try {
       targetRef = targetRefForBackup(latest);
       git('show-ref', '--verify', '--quiet', targetRef);
-      const targetSource = git('show', `${targetRef}:update-system.mjs`);
+      let targetUpdater = 'update-system.mjs';
+      try {
+        gitQuiet('cat-file', '-e', `${targetRef}:packages/core/update-system.mjs`);
+        targetUpdater = 'packages/core/update-system.mjs';
+      } catch {}
+      const targetSource = git('show', `${targetRef}:${targetUpdater}`);
       const { file: targetManifestFile, paths: targetSystemPaths } = manifestSystemPathsAt(targetRef);
       const targetBootstrapPaths = extractArrayFromSource(targetSource, 'BOOTSTRAP_PATHS');
       if (targetSystemPaths.length === 0) throw new Error(`target SYSTEM_PATHS in ${targetManifestFile} is missing or empty`);

@@ -63,9 +63,12 @@ const REQUIRED_FIELDS = ["num", "company", "role", "score", "status"];
 export function loadHeaderAliases(rootDir, fallbackRootDir) {
   const roots = [...new Set([rootDir, fallbackRootDir].filter(Boolean))];
   for (const [i, root] of roots.entries()) {
-    const file = path.resolve(root, "tracker-aliases.json");
-    try {
-      const { mtimeNs, ctimeNs, size } = fs.statSync(file, { bigint: true });
+    for (const file of [
+      path.resolve(root, "tracker-aliases.json"),
+      path.resolve(root, "packages", "core", "tracker-aliases.json"),
+    ]) {
+      try {
+        const { mtimeNs, ctimeNs, size } = fs.statSync(file, { bigint: true });
       const cached = aliasCache.get(file);
       /** @type {Record<string, string>} */
       let aliases;
@@ -86,8 +89,9 @@ export function loadHeaderAliases(rootDir, fallbackRootDir) {
       const mapped = new Set(Object.values(aliases));
       if (i < roots.length - 1 && !REQUIRED_FIELDS.every((f) => mapped.has(f))) continue;
       return aliases;
-    } catch {
-      aliasCache.delete(file);
+      } catch {
+        aliasCache.delete(file);
+      }
     }
   }
   return {};

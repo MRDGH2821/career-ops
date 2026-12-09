@@ -18,7 +18,7 @@ import { loadYaml } from './lib/yaml-document.mjs';
 import { buildLocationFilter, extractPipelineCompanyRole, seenJobKey, APPLICATIONS_PATH, PORTALS_PATH, SCAN_HISTORY_PATH, PIPELINE_PATH } from './scan.mjs';
 import { buildTitleFilter } from './title-keywords.mjs';
 import { loadProviders, resolveProvider } from './providers/_registry.mjs';
-import { mergeProviderPlugins } from './plugins/_engine.mjs';
+import { mergeProviderPlugins } from '../plugins/_engine.mjs';
 import { parseTrackerRow, resolveColumns } from './tracker-parse.mjs';
 import { normalizeCompany } from './tracker-utils.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';

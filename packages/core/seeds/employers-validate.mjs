@@ -94,11 +94,19 @@ const AGGREGATOR_DOMAINS_PATH = join(HERE, '..', 'data-static', 'aggregator-doma
  */
 export const OWN_DOMAIN_CONTRIBUTORS_FILE = 'OWN_DOMAIN_CONTRIBUTORS';
 
+function resolveRegistryPath(rootDir) {
+  const direct = join(rootDir, REGISTRY_DIR);
+  if (existsSync(direct)) return direct;
+  const monorepo = join(rootDir, 'packages', 'core', REGISTRY_DIR);
+  if (existsSync(monorepo)) return monorepo;
+  return direct;
+}
+
 /** The logins of OWN_DOMAIN_CONTRIBUTORS in the registry at `rootDir`; none when the file is missing. */
 export function loadOwnDomainContributors(rootDir) {
   const out = new Set();
   let text = '';
-  try { text = readFileSync(join(rootDir, REGISTRY_DIR, OWN_DOMAIN_CONTRIBUTORS_FILE), 'utf8'); } catch { return out; }
+  try { text = readFileSync(join(resolveRegistryPath(rootDir), OWN_DOMAIN_CONTRIBUTORS_FILE), 'utf8'); } catch { return out; }
   for (const raw of text.replace(/\r/g, '').split('\n')) {
     const login = raw.split('#')[0].trim();
     if (login) out.add(login.toLowerCase());
@@ -536,7 +544,7 @@ function readRegistry(rootDir, report) {
   const err = report || (() => {});
   /** @type {Registry} */
   const reg = { exists: false, rows: [], manifests: new Map(), boardsBytes: 0, boardFiles: 0 };
-  const dir = join(rootDir, REGISTRY_DIR);
+  const dir = resolveRegistryPath(rootDir);
   const st = lstatOrNull(dir);
   if (!st || !st.isDirectory()) {
     err(REGISTRY_DIR, 0, 'registry directory not found (run from the repository root)');
@@ -1179,7 +1187,7 @@ export function validateRegistry({
  */
 export function writeChangelog(root) {
   const reg = readRegistry(root, null);
-  const path = join(root, REGISTRY_DIR, 'CHANGELOG.md');
+  const path = join(resolveRegistryPath(root), 'CHANGELOG.md');
   writeFileSync(path, renderChangelog([...reg.manifests.values()].map((m) => m.data)));
   return path;
 }

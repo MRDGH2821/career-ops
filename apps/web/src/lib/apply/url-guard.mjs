@@ -40,12 +40,15 @@ function coreGuardHref() {
   const script = "liveness-browser";
   const candidates = [];
   try {
-    candidates.push(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", ".."));
+    const webRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
+    candidates.push(join(webRoot, "..", "..", "packages", "core"));
+    candidates.push(webRoot);
   } catch {
     /* bundled: import.meta.url may not map to source */
   }
   let cwd = process.cwd();
   for (let i = 0; i < 5; i++) {
+    candidates.push(join(cwd, "packages", "core"));
     candidates.push(cwd);
     const parent = join(cwd, "..");
     if (parent === cwd) break;

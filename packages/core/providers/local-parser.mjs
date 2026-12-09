@@ -6,7 +6,7 @@ import { realpathSync } from 'fs';
 import { join, resolve, sep } from 'path';
 import { fileURLToPath } from 'url';
 import { promisify } from 'util';
-import { getCareerOpsRoot } from '../path-resolver.mjs';
+import { getCareerOpsRoot, getMonorepoRoot } from '../path-resolver.mjs';
 
 const execFileAsync = promisify(execFile);
 
@@ -17,7 +17,7 @@ const LOCAL_PARSER_MAX_BUFFER_BYTES = 2_000_000;
 // template config is not fully trusted. The command must be a known interpreter
 // or a file inside this project or the data root's local/ folder (see
 // dataLocalRoot) — never an arbitrary binary like `rm` or `curl`.
-const PROJECT_ROOT = realpathSync(resolve(fileURLToPath(new URL('..', import.meta.url))));
+const PROJECT_ROOT = realpathSync(getMonorepoRoot());
 const ALLOWED_INTERPRETERS = new Set(['python3', 'python', 'node', 'deno', 'bun', 'sh', 'bash']);
 
 // `{careers_url}` and `{company}` are interpolated into the parser's argv. Validate

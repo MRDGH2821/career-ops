@@ -12,8 +12,8 @@ import { delimiter, join, dirname, isAbsolute, relative, resolve, sep } from 'pa
 import { fileURLToPath } from 'url';
 import { findTitleFilterConflicts } from './lib/title-filter-conflicts.mjs';
 import { sectionState, scanHeadings, SECTIONS } from './lib/personalization.mjs';
-import { discoverPlugins, pluginRoots, pluginStatus, resolveSuccessorIds } from './plugins/_engine.mjs';
-import { canonicalizeTrackerPath, getCareerOpsRoot, getProfilePath, hasProfileOverride, isPluginInstallCopy, resolveTrackerPath } from './path-resolver.mjs';
+import { discoverPlugins, pluginRoots, pluginStatus, resolveSuccessorIds } from '../plugins/_engine.mjs';
+import { canonicalizeTrackerPath, getCareerOpsRoot, getModesDir, getMonorepoRoot, getProfilePath, hasProfileOverride, isPluginInstallCopy, resolveTrackerPath } from './path-resolver.mjs';
 import { parseConfigByExtension } from './jsonc-parse.mjs';
 import { validateFlags, flagValue } from './lib/cli-flags.mjs';
 import { SKILL_ENTRYPOINTS } from './scaffolder/bin/skill-entrypoints.mjs';
@@ -27,6 +27,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
 const explicitTarget = flagValue(argv, '--target') || null;
 const codeRoot = explicitTarget ? resolve(explicitTarget) : __dirname;
+const checkoutRoot = explicitTarget ? resolve(explicitTarget) : getMonorepoRoot();
 
 // path-resolver.mjs refuses an explicit data root inside a plugin install copy,
 // and some modules loaded below resolve the root as they load. Ask once, first,
@@ -41,7 +42,7 @@ try {
     console.log(JSON.stringify({
       onboardingNeeded: true,
       data_root: null,
-      project_root: codeRoot,
+      project_root: checkoutRoot,
       missing: [],
       unpersonalized: [],
       warnings: [err.message],
@@ -85,11 +86,12 @@ try {
   ]);
 } catch (err) {
   let missing = [];
-  try { missing = findMissingDependencies(__dirname); } catch { /* no readable package.json: the error still names the package */ }
+  const monorepoRoot = getMonorepoRoot();
+  try { missing = findMissingDependencies(monorepoRoot); } catch { /* no readable package.json: the error still names the package */ }
   const name = /Cannot find package '((?:@[^/'\\:]+\/)?[^/'\\:]+)'/.exec(err?.message)?.[1];
   if (name && !missing.includes(name)) missing.unshift(name);
   if (err?.code !== 'ERR_MODULE_NOT_FOUND' || missing.length === 0) throw err;
-  console.error(`career-ops dependencies are not installed in ${__dirname} (missing: ${missing.join(', ')}), so doctor cannot run its checks.\nFix: run \`npm install\` in ${__dirname}, then run doctor again.`);
+  console.error(`career-ops dependencies are not installed in ${monorepoRoot} (missing: ${missing.join(', ')}), so doctor cannot run its checks.\nFix: run \`npm install\` in ${monorepoRoot}, then run doctor again.`);
   process.exit(1);
 }
 
@@ -259,7 +261,7 @@ function findMissingDependencies(root) {
 function checkDependencies() {
   let missing;
   try {
-    missing = findMissingDependencies(codeRoot);
+    missing = findMissingDependencies(checkoutRoot);
   } catch (err) {
     return {
       pass: false,
@@ -297,7 +299,7 @@ function checkPluginInstall(root) {
 // The web UI is optional, so missing web/ dependencies are a warning: only
 // `npm run ui` needs them, and a CLI-only install never does.
 function checkWebDependencies() {
-  const webDir = join(codeRoot, 'web');
+  const webDir = existsSync(join(checkoutRoot, 'apps', 'web')) ? join(checkoutRoot, 'apps', 'web') : join(codeRoot, 'web');
   if (!existsSync(join(webDir, 'package.json'))) return null;
   let missing;
   try {
@@ -1442,7 +1444,7 @@ async function checkPortalSlugs(root) {
   try {
     const { verifyPortalsFile } = await import('./verify-portals.mjs');
     const { loadProviders } = await import('./providers/_registry.mjs');
-    const { mergeProviderPlugins } = await import('./plugins/_engine.mjs');
+    const { mergeProviderPlugins } = await import('../plugins/_engine.mjs');
     const { makeHttpCtx } = await import('./providers/_http.mjs');
     // Load the same provider plugins the scanner uses so tier 2 runs: without
     // them every non-ATS entry (all job_boards, plus any Workday/Avature/…
@@ -1712,8 +1714,8 @@ async function main() {
     checkDependencies(),
     pluginInstall,
     checkWebDependencies(),
-    checkTrackedBakFiles(codeRoot),
-    checkSkillEntrypoints(codeRoot),
+    checkTrackedBakFiles(checkoutRoot),
+    checkSkillEntrypoints(checkoutRoot),
     playwrightCheck,
     ...(skipBrowserLaunch()
       ? []
@@ -1858,7 +1860,9 @@ function unpersonalizedFiles(root) {
     // agree on which sections are still template text even when a separate data
     // root holds an older copy. The data root's copy only covers a checkout
     // that ships none (#5340).
-    const checkoutTemplatePath = join(__dirname, ...template.split('/'));
+    const checkoutTemplatePath = template.startsWith('modes/')
+      ? join(getModesDir(), ...template.slice('modes/'.length).split('/'))
+      : join(__dirname, ...template.split('/'));
     const templatePath = existsSync(checkoutTemplatePath) ? checkoutTemplatePath : join(root, ...template.split('/'));
     if (!existsSync(targetPath) || !existsSync(templatePath)) continue;
     let target, tpl;
@@ -1993,7 +1997,10 @@ function onboardingState(root) {
   for (const { target, template } of templates) {
     const targetPath = join(root, ...target.split('/'));
     const rootTemplatePath = join(root, ...template.split('/'));
-    const templatePath = existsSync(rootTemplatePath) ? rootTemplatePath : join(__dirname, ...template.split('/'));
+    const systemTemplatePath = template.startsWith('modes/')
+      ? join(getModesDir(), ...template.slice('modes/'.length).split('/'))
+      : join(__dirname, ...template.split('/'));
+    const templatePath = existsSync(rootTemplatePath) ? rootTemplatePath : systemTemplatePath;
     // Diagnosis must not create user files. Copy only during explicit onboarding.
     if (INIT_TEMPLATES && userLayerWritable && !existsSync(targetPath) && existsSync(templatePath)) {
       try {
@@ -2026,8 +2033,8 @@ function onboardingState(root) {
   // code-layer exception (#3867 finding 6) — it must read the module-level
   // codeRoot (the code checkout), which only differs from `root` when a real
   // split-checkout data root is in play and no --target was given.
-  const bakCheck = checkTrackedBakFiles(codeRoot);
-  const skillCheck = checkSkillEntrypoints(codeRoot);
+  const bakCheck = checkTrackedBakFiles(checkoutRoot);
+  const skillCheck = checkSkillEntrypoints(checkoutRoot);
   const cvShape = checkCvShape(root);
   const userTemplates = checkUserTemplates(root);
   const envFileProfile = checkEnvFileProfile(root);
@@ -2064,7 +2071,7 @@ function onboardingState(root) {
   return {
     onboardingNeeded: missing.length > 0 || emptyPrereqs.length > 0,
     data_root: root,
-    project_root: codeRoot,
+    project_root: checkoutRoot,
     missing,
     // Template-derived Markdown warnings stay non-blocking. The empty YAML
     // entries also tell onboarding which existing prerequisites need input.

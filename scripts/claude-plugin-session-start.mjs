@@ -29,9 +29,9 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, rmSync, s
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { getCareerOpsRoot, isPluginInstallCopy } from '../path-resolver.mjs';
-import { acquireDirLock, releaseOrWarn } from '../lib/dir-lock.mjs';
-import { isMainModule } from '../lib/is-main-module.mjs';
+import { getCareerOpsRoot, isPluginInstallCopy } from '../packages/core/path-resolver.mjs';
+import { acquireDirLock, releaseOrWarn } from '../packages/core/lib/dir-lock.mjs';
+import { isMainModule } from '../packages/core/lib/is-main-module.mjs';
 
 const STAMP = 'career-ops-deps.json';
 

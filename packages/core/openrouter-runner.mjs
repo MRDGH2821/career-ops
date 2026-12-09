@@ -41,7 +41,7 @@ import {
 import { withPipelineLock } from './pipeline-lock.mjs';
 import { createAdmissionGate, formatSkipCounts } from './lib/admission-gate.mjs';
 import { localToday } from './lib/local-today.mjs';
-import { getCareerOpsRoot, getProfilePath } from './path-resolver.mjs';
+import { getCareerOpsRoot, getModesDir, getProfilePath } from './path-resolver.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { withJdArchiveSection } from './lib/jd-archive-section.mjs';
 import { locateApplyReport } from './apply-scope.mjs';
@@ -390,7 +390,10 @@ function readProfile() {
 }
 
 function readSystemFile(relPath) {
-  try { return fs.readFileSync(path.join(CODE_ROOT, relPath), 'utf-8'); }
+  const fullPath = relPath.startsWith('modes/')
+    ? path.join(getModesDir(), relPath.slice('modes/'.length))
+    : path.join(CODE_ROOT, relPath);
+  try { return fs.readFileSync(fullPath, 'utf-8'); }
   catch { return null; }
 }
 

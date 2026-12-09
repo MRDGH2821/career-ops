@@ -8,12 +8,12 @@ import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { loadYaml } from './lib/yaml-document.mjs';
 import { compileKeyword, foldTitle } from './title-keywords.mjs';
-import { getCareerOpsRoot, getProfilePath } from './path-resolver.mjs';
+import { getCareerOpsRoot, getMonorepoRoot, getProfilePath } from './path-resolver.mjs';
 import { writeFileAtomic } from './tracker-utils.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 
 const CODE_ROOT = dirname(fileURLToPath(import.meta.url));
-const PROFILE_TEMPLATE = join(CODE_ROOT, 'config', 'profile.example.yml');
+const PROFILE_TEMPLATE = join(getMonorepoRoot(), 'config', 'profile.example.yml');
 const PORTALS_TEMPLATE = join(CODE_ROOT, 'templates', 'portals.example.yml');
 const DEFAULT_MAX_AGE_DAYS = 45;
 const CONTACT_KEYS = ['phone', 'linkedin', 'portfolio_url', 'github', 'twitter'];

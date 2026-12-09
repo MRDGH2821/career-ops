@@ -9,7 +9,7 @@ cd "$REPO"
 
 # Same data root as followup-cadence.mjs (CAREER_OPS_ROOT, CAREER_OPS_DATA_DIR,
 # or .career-ops-data), so drafts, logs, and the enabled check stay aligned.
-ROOT="$(node --input-type=module -e "import { getCareerOpsRoot } from './path-resolver.mjs'; process.stdout.write(getCareerOpsRoot())")"
+ROOT="$(node --input-type=module -e "import { getCareerOpsRoot } from './packages/core/path-resolver.mjs'; process.stdout.write(getCareerOpsRoot())")"
 OUT_DIR="$ROOT/output"
 DATE_STR="$(date +%Y-%m-%d)"
 DRAFT_FILE="$OUT_DIR/followup-drafts-$DATE_STR.md"
@@ -21,7 +21,7 @@ mkdir -p "$OUT_DIR" "$(dirname "$LOG_FILE")"
 # Exit 0 = off, 1 = on, anything else = the check itself failed.
 set +e
 node --input-type=module -e "
-import { loadFollowupsEnabled } from './followup-cadence.mjs';
+import { loadFollowupsEnabled } from './packages/core/followup-cadence.mjs';
 try {
   process.exit(loadFollowupsEnabled() ? 1 : 0);
 } catch (err) {

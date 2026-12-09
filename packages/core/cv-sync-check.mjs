@@ -14,7 +14,7 @@ import { readFileSync, existsSync, statSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
-import { getCareerOpsRoot, getProfilePath, hasProfileOverride } from './path-resolver.mjs';
+import { getCareerOpsRoot, getModesDir, getProfilePath, hasProfileOverride } from './path-resolver.mjs';
 import { validateFlags } from './lib/cli-flags.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { loadYaml } from './lib/yaml-document.mjs';
@@ -139,8 +139,8 @@ function main() {
 
   // 3. Check for hardcoded metrics in prompt files
   const filesToCheck = [
-    { path: join(CODE_ROOT, 'modes', '_shared.md'), name: '_shared.md' },
-    { path: join(CODE_ROOT, 'modes', '_writing.md'), name: '_writing.md' },
+    { path: join(getModesDir(), '_shared.md'), name: '_shared.md' },
+    { path: join(getModesDir(), '_writing.md'), name: '_writing.md' },
     { path: join(CODE_ROOT, 'batch', 'batch-prompt.md'), name: 'batch-prompt.md' },
   ];
 

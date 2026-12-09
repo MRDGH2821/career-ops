@@ -17,8 +17,8 @@ case "$OS" in
   *) echo "unsupported OS: $OS" >&2; exit 1 ;;
 esac
 
-ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-RUNNER="$ROOT/web/scripts/scheduled-jobs-runner.mjs"
+ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
+RUNNER="$ROOT/apps/web/scripts/scheduled-jobs-runner.mjs"
 if [ ! -f "$RUNNER" ]; then
   echo "runner not found: $RUNNER" >&2
   exit 1
@@ -65,8 +65,8 @@ done
 STORE=$("$NODE" --input-type=module -e '
 import { pathToFileURL } from "node:url";
 const root = process.argv[1];
-const { getCareerOpsRoot } = await import(pathToFileURL(root + "/path-resolver.mjs"));
-const { scheduledStorePath } = await import(pathToFileURL(root + "/web/src/lib/scheduled-runner-path.mjs"));
+const { getCareerOpsRoot } = await import(pathToFileURL(root + "/packages/core/path-resolver.mjs"));
+const { scheduledStorePath } = await import(pathToFileURL(root + "/apps/web/src/lib/scheduled-runner-path.mjs"));
 console.log(scheduledStorePath(getCareerOpsRoot()));
 ' "$ROOT")
 if [ -z "$STORE" ]; then
@@ -83,7 +83,7 @@ mkdir -p "$(dirname "$STORE")"
 
 # The tick file records the last check time for the status banner.
 TICK="touch '$STORE.tick'"
-RUN="$ENV_PREFIX'$NODE' 'web/scripts/scheduled-jobs-runner.mjs' >/dev/null 2>>'$(dirname "$STORE")/scheduled-jobs.log'"
+RUN="$ENV_PREFIX'$NODE' 'apps/web/scripts/scheduled-jobs-runner.mjs' >/dev/null 2>>'$(dirname "$STORE")/scheduled-jobs.log'"
 CMD="cd '$ROOT' && $TICK && $RUN"
 
 xml_escape() {

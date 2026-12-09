@@ -27,12 +27,16 @@
 import { readFileSync, existsSync, readdirSync } from 'fs';
 import { dirname, join, relative, sep } from 'path';
 import { fileURLToPath } from 'url';
+import { getMonorepoRoot, getModesDir } from './path-resolver.mjs';
 import { USER_PATHS } from './update-system.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { listTree } from './lib/walk-tree.mjs';
 import { isLanguageMirrorPath } from './lib/mode-sets.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = getMonorepoRoot();
+const MODES_DIR = getModesDir();
+const SKILLS_ROOT = dirname(MODES_DIR);
 
 const MARKER = 'Untrusted External Content';
 const CANONICAL_HEADING = `## ${MARKER} (CRITICAL)`;
@@ -250,7 +254,7 @@ if (isMainModule(import.meta.url)) {
     process.exit(0);
   }
 
-  const agentsPath = join(ROOT, 'AGENTS.md');
+  const agentsPath = join(REPO_ROOT, 'AGENTS.md');
   if (!existsSync(agentsPath)) {
     console.error('FAIL: AGENTS.md not found');
     process.exit(1);
@@ -263,7 +267,7 @@ if (isMainModule(import.meta.url)) {
     problems.push(`AGENTS.md is missing the canonical heading "${CANONICAL_HEADING}"`);
   }
 
-  const sharedPath = join(ROOT, 'modes/_shared.md');
+  const sharedPath = join(MODES_DIR, '_shared.md');
   if (!existsSync(sharedPath)) {
     problems.push('modes/_shared.md not found');
   } else if (!hasDirectiveMarker(readFileSync(sharedPath, 'utf-8'))) {
@@ -278,7 +282,7 @@ if (isMainModule(import.meta.url)) {
     // listTree, not globSync: glob has no idea what a nested checkout is, so a
     // worktree parked under modes/ would put a second repository's mode files
     // under this gate (#3818).
-    ...listTree(join(ROOT, 'modes'), { match: /\.md$/ }).map((f) => relative(ROOT, f)),
+    ...listTree(MODES_DIR, { match: /\.md$/ }).map((f) => relative(SKILLS_ROOT, f)),
     // batch/ is flat and gitignored apart from its scripts and prompt, so a
     // plain read is right here — and existsSync keeps a checkout without it
     // from turning a coverage report into an ENOENT.
@@ -287,10 +291,11 @@ if (isMainModule(import.meta.url)) {
       : []),
   ].map((p) => p.split(sep).join('/'));
 
-  const required = deriveIngestingModes(candidates, (rel) => readFileSync(join(ROOT, rel), 'utf-8'));
+  const resolveCandidate = (rel) => join(rel.startsWith('modes/') ? SKILLS_ROOT : ROOT, rel);
+  const required = deriveIngestingModes(candidates, (rel) => readFileSync(resolveCandidate(rel), 'utf-8'));
 
   for (const rel of required) {
-    if (!hasDirectiveMarker(readFileSync(join(ROOT, rel), 'utf-8'))) {
+    if (!hasDirectiveMarker(readFileSync(resolveCandidate(rel), 'utf-8'))) {
       problems.push(`${rel} ingests external text but does not reference "${MARKER}"`);
     }
   }

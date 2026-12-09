@@ -11,7 +11,11 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 function readVersion(): string {
-  const candidates = [path.join(process.cwd(), "..", "VERSION"), path.join(process.cwd(), "VERSION")];
+  const candidates = [
+    path.join(process.cwd(), "..", "..", "VERSION"),
+    path.join(process.cwd(), "..", "VERSION"),
+    path.join(process.cwd(), "VERSION"),
+  ];
   for (const p of candidates) {
     try {
       // Candidate roots differ between `next dev` and the packaged app. They

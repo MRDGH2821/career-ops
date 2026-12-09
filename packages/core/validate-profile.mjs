@@ -44,13 +44,13 @@ import { readFileSync, existsSync } from 'fs';
 import { join, dirname, relative, sep } from 'path';
 import { fileURLToPath } from 'url';
 import { hasYamlContent, loadYaml } from './lib/yaml-document.mjs';
-import { getCareerOpsRoot, getProfilePath } from './path-resolver.mjs';
+import { getCareerOpsRoot, getMonorepoRoot, getProfilePath } from './path-resolver.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { flagValue, validateFlags } from './lib/cli-flags.mjs';
 
 const CODE_ROOT = dirname(fileURLToPath(import.meta.url));
 
-export const EXAMPLE_PATH = join(CODE_ROOT, 'config', 'profile.example.yml');
+export const EXAMPLE_PATH = join(getMonorepoRoot(), 'config', 'profile.example.yml');
 export const DEFAULT_PROFILE_PATH = getProfilePath();
 
 /**

@@ -9,6 +9,7 @@ import {
   emitScriptError,
   emitScriptJsonFailure,
   resolveRuntimeRoot,
+  resolveSkillEntrypoint,
   runRuntimeScript,
 } from './runtime-script.mjs';
 import {
@@ -52,7 +53,7 @@ async function resolveWorkspaceAndAgent(flags, ctx, workflowName) {
 
   let runtimeRoot;
   try {
-    runtimeRoot = resolveRuntimeRoot(env, 'AGENTS.md');
+    runtimeRoot = resolveRuntimeRoot(env, 'path-resolver.mjs');
   } catch (err) {
     emitScriptError(stderr, err.message, flags.json);
     return null;
@@ -112,7 +113,7 @@ async function runAgentMode({
   extraMeta = {},
 }) {
   const { env, stdout, stderr } = ctx;
-  const skillEntrypoint = join(runtimeRoot, '.agents', 'skills', 'career-ops', 'SKILL.md');
+  const skillEntrypoint = resolveSkillEntrypoint(runtimeRoot);
   const modeFile = resolveModeFile(runtimeRoot, mode);
   const { outputLanguage, marketOverlays } = await readProfileLanguage(runtimeRoot, active.resolved.profile);
 

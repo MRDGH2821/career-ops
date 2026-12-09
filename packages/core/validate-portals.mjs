@@ -187,7 +187,7 @@ async function loadProviderIds() {
   // disabled or missing credentials (the runtime installs an actionable
   // inactive-provider stub). Keep validation aligned with that contract.
   try {
-    const { discoverPlugins, pluginRoots, resolveSuccessorIds } = await import('./plugins/_engine.mjs');
+    const { discoverPlugins, pluginRoots, resolveSuccessorIds } = await import('../plugins/_engine.mjs');
     const dataRoot = getCareerOpsRoot();
     const manifests = discoverPlugins(pluginRoots(ROOT, dataRoot), resolveSuccessorIds(ROOT, dataRoot));
     for (const manifest of manifests) {

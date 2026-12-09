@@ -531,7 +531,7 @@ export async function handleProfile(positionals, flags, ctx) {
 
   let runtimeRoot;
   try {
-    runtimeRoot = resolveRuntimeRoot(env, 'AGENTS.md');
+    runtimeRoot = resolveRuntimeRoot(env, 'path-resolver.mjs');
   } catch (err) {
     return emitScriptError(stderr, err.message, flags.json);
   }

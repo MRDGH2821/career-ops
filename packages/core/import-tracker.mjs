@@ -29,7 +29,7 @@ import { parseCsv } from './linkedin-join.mjs';
 import { resolveColumns, parseTrackerRow, normalizeTextKey } from './tracker-parse.mjs';
 import { loadCanonicalStates, resolveCanonicalState } from './tracker-utils.mjs';
 import { normalizeUrl } from './url-key.mjs';
-import { getCareerOpsRoot, resolveTrackerPath, resolveTrackerPathForWrite } from './path-resolver.mjs';
+import { getCareerOpsRoot, getMonorepoRoot, resolveTrackerPath, resolveTrackerPathForWrite } from './path-resolver.mjs';
 import { reserveReportNumbers, releaseReportNumbers } from './reserve-report-num.mjs';
 import { tsvSafe, slugifyCompany, isPostingUrl } from './lib/tracker-addition.mjs';
 import { hasFlag, validateFlags } from './lib/cli-flags.mjs';
@@ -334,7 +334,7 @@ function retryCommand(additionsDir, env = process.env) {
     .filter((name) => env[name]?.trim())
     .map((name) => {
       const value = env[name].trim();
-      const target = name === 'CAREER_OPS_TRACKER' ? resolve(CODE_ROOT, value)
+      const target = name === 'CAREER_OPS_TRACKER' ? resolve(getMonorepoRoot(), value)
         : RETRY_CWD_PATHS.has(name) ? resolve(value) : value;
       return `${name}=${shellQuote(target)} `;
     })

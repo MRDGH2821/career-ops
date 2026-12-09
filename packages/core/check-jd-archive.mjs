@@ -79,7 +79,7 @@ import { tmpdir } from 'os';
 import { fileURLToPath } from 'url';
 import { flagValue } from './lib/cli-flags.mjs';
 import { findCaptureForReport } from './jd-capture.mjs';
-import { getCareerOpsRoot } from './path-resolver.mjs';
+import { getCareerOpsRoot, getModesDir } from './path-resolver.mjs';
 import { resolveColumns, parseTrackerRow, extractTrackerReportNumbers } from './tracker-parse.mjs';
 import { loadCanonicalStates, resolveCanonicalState, resolveTrackerPath } from './tracker-utils.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
@@ -229,7 +229,7 @@ export function collectTemplatePlaceholders(modesDir) {
 const BATCH_TEMPLATE_PLACEHOLDER_RE = /^\{the JD text from .+ pasted here verbatim\}$/i;
 let templatePlaceholders = null;
 function isUnfilledTemplatePlaceholder(strippedSection) {
-  templatePlaceholders ??= collectTemplatePlaceholders(join(CAREER_OPS, 'modes'));
+  templatePlaceholders ??= collectTemplatePlaceholders(getModesDir());
   const withoutPostedLine = strippedSection.replace(POSTED_LINE_RE, '');
   return templatePlaceholders.has(normalizePlaceholder(withoutPostedLine))
     || BATCH_TEMPLATE_PLACEHOLDER_RE.test(withoutPostedLine.replace(/^-{3,}\s*$/gm, '').trim().replace(/\s+/g, ' '));

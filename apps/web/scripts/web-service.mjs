@@ -16,8 +16,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { walkTree } from "../../lib/walk-tree.mjs";
-import { getCareerOpsRoot } from "../../path-resolver.mjs";
+import { walkTree } from "../../../packages/core/lib/walk-tree.mjs";
+import { getCareerOpsRoot } from "../../../packages/core/path-resolver.mjs";
 import { scheduledStorePath } from "../src/lib/scheduled-runner-path.mjs";
 import {
   installService,
@@ -36,7 +36,7 @@ import {
 import { crashRestartDelayMs, parseRunArgs } from "../src/lib/web-service.mjs";
 
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const repoRoot = path.resolve(webDir, "..");
+const repoRoot = path.resolve(webDir, "../..");
 
 const USAGE = `Usage: node web/scripts/web-service.mjs <command>
 

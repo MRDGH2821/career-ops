@@ -16,12 +16,12 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { isMainModule } from "../../lib/is-main-module.mjs";
-import { getCareerOpsRoot } from "../../path-resolver.mjs";
+import { isMainModule } from "../../../packages/core/lib/is-main-module.mjs";
+import { getCareerOpsRoot } from "../../../packages/core/path-resolver.mjs";
 import { scheduledStorePath } from "../src/lib/scheduled-runner-path.mjs";
 
 const SCRIPTS_DIR = path.dirname(fileURLToPath(import.meta.url));
-const CODE_ROOT = path.resolve(SCRIPTS_DIR, "../..");
+const CODE_ROOT = path.resolve(SCRIPTS_DIR, "../../../packages/core");
 const RUNNER = path.join(SCRIPTS_DIR, "scheduled-jobs-runner.mjs");
 
 // The same three variables install-scan-schedule.sh carries.

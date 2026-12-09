@@ -5,6 +5,7 @@
 // can run this against a temp directory under bare `node --test`.
 import fs from "node:fs";
 import path from "node:path";
+import { resolveSkillsRoot } from "./core/code-root.mjs";
 import { NOTES_START, NOTES_END, profilePath } from "./profile-memory.mjs";
 import { renderSection } from "./personalization.mjs";
 
@@ -101,7 +102,7 @@ export function mergeSections(existingMd, rendered, core) {
  * data-only directory) the data root has no template at all.
  */
 export function templatePath(codeRoot) {
-  return path.join(/* turbopackIgnore: true */ codeRoot, "modes", "_profile.template.md");
+  return path.join(/* turbopackIgnore: true */ resolveSkillsRoot(codeRoot), "modes", "_profile.template.md");
 }
 
 // null only for ENOENT. Anything else — and bytes that are not valid UTF-8,

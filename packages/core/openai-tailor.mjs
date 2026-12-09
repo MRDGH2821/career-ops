@@ -20,7 +20,7 @@ import { randomUUID } from 'crypto';
 import { readFileSync, existsSync, writeFileSync, mkdirSync } from 'fs';
 import { join, dirname, basename } from 'path';
 import { fileURLToPath } from 'url';
-import { getCareerOpsRoot, getProfilePath } from './path-resolver.mjs';
+import { getCareerOpsRoot, getModesDir, getMonorepoRoot, getProfilePath } from './path-resolver.mjs';
 import { loadYaml } from './lib/yaml-document.mjs';
 import { validateLockedSections, sectionKey } from './generate-pdf.mjs';
 import { readLockedSections } from './theme-style.mjs';
@@ -49,9 +49,9 @@ const DATA_ROOT = getCareerOpsRoot();
 // Paths
 // ---------------------------------------------------------------------------
 const PATHS = {
-  shared:   join(ROOT, 'modes', '_shared.md'),
-  writing:  join(ROOT, 'modes', '_writing.md'),
-  pdfMode:  join(ROOT, 'modes', 'pdf.md'),
+  shared:   join(getModesDir(), '_shared.md'),
+  writing:  join(getModesDir(), '_writing.md'),
+  pdfMode:  join(getModesDir(), 'pdf.md'),
   cv:       join(DATA_ROOT, 'cv.md'),
   profile:  getProfilePath(),
   template: join(ROOT, 'templates', 'cv-template.html'),
@@ -353,7 +353,7 @@ if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`;
 // https://opencode.ai/v2/docs/console/go/#where-can-i-use-it
 let careerOpsVersion;
 // VERSION may carry a release-please marker ("1.38.0 # x-release-please-version").
-try { careerOpsVersion = readFileSync(join(ROOT, 'VERSION'), 'utf-8').trim().split(/\s+/)[0] || undefined; } catch { /* default User-Agent version */ }
+try { careerOpsVersion = readFileSync(join(getMonorepoRoot(), 'VERSION'), 'utf-8').trim().split(/\s+/)[0] || undefined; } catch { /* default User-Agent version */ }
 Object.assign(headers, endpointHeaders(endpointHost, randomUUID(), careerOpsVersion));
 
 let tailoredHtml;

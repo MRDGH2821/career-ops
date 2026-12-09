@@ -10,7 +10,7 @@ import { localISODate } from "@/lib/followups";
 import { accumulateTokens, createAgentTextJoiner, isFatalGenericStderr, killMsForKind, noOutputError, timeoutMessage } from "@/lib/run-cli-support.mjs";
 import { spawnHeadlessCli } from "@/lib/spawn-cli.mjs";
 import { careerOpsRoot, readMemory, findReportFile, readInbox, readScanDates, readLanguageConfig } from "@/lib/career-ops";
-import { resolveCodeRoot } from "@/lib/core/code-root.mjs";
+import { resolveCodeRoot, resolveSkillsRoot } from "@/lib/core/code-root.mjs";
 import { dataFolderMissingMessage, unsafeDataRootMessage } from "@/lib/core/data-root.mjs";
 import { resolvePdfPaths, type PdfPaths } from "@/lib/pdf-paths.mjs";
 import { renderAndMarkPdf, writeCvHtml, pdfRunOutcome } from "@/lib/pdf-render.mjs";
@@ -100,10 +100,12 @@ export async function POST(req: Request) {
   // Scripts and system modes live in the code checkout, which on a split-layout
   // install is not the data root (cv.md, reports/ and output stay under that).
   const codeRoot = resolveCodeRoot(process.cwd(), process.env);
+  const skillsRoot = resolveSkillsRoot(codeRoot);
   // CAREER_OPS_ROOT is runtime user data, not a build input. Tracing this
   // dynamic path would copy the whole web project into every server bundle.
+  const requiredBase = required && required.startsWith("modes/") ? skillsRoot : codeRoot;
   const requiredPath = required
-    ? path.join(/* turbopackIgnore: true */ codeRoot, required)
+    ? path.join(/* turbopackIgnore: true */ requiredBase, required)
     : "";
   if (required && !fs.existsSync(/* turbopackIgnore: true */ requiredPath)) {
     return new Response(
@@ -123,8 +125,8 @@ export async function POST(req: Request) {
       const root = codeRoot;
       evaluationInstructions = selectedEvaluationInstructions({
         mode: fs.readFileSync(/* turbopackIgnore: true */ requiredPath, "utf8"),
-        canonicalMode: fs.readFileSync(/* turbopackIgnore: true */ path.join(root, "modes/oferta.md"), "utf8"),
-        shared: fs.readFileSync(/* turbopackIgnore: true */ path.join(root, "modes/_shared.md"), "utf8"),
+        canonicalMode: fs.readFileSync(/* turbopackIgnore: true */ path.join(skillsRoot, "modes/oferta.md"), "utf8"),
+        shared: fs.readFileSync(/* turbopackIgnore: true */ path.join(skillsRoot, "modes/_shared.md"), "utf8"),
         batch: fs.readFileSync(/* turbopackIgnore: true */ path.join(root, "batch/batch-prompt.md"), "utf8"),
         sections: evaluation.sections,
       });
