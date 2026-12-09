@@ -9,8 +9,8 @@
  *      exits — so a direct run returns 0 even when assertions fail.
  */
 
-import { parseAmount, compensationPeriod, isCurrencyCode } from '../providers/_salary-text.mjs';
-import { reportToObservation } from '../salary-gap.mjs';
+import { parseAmount, compensationPeriod, isCurrencyCode } from '../packages/core/providers/_salary-text.mjs';
+import { reportToObservation } from '../packages/core/salary-gap.mjs';
 import { pass, fail } from './helpers.mjs';
 
 console.log('\nsalary text parsing (labels, suffixes, notes, periods)');

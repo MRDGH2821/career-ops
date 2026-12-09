@@ -8,7 +8,7 @@ import { runCli } from '../src/cli.mjs';
 import { createWorkspace } from '../src/init.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const RUNTIME_ROOT = resolve(__dirname, '..', '..', '..');
+const RUNTIME_ROOT = resolve(__dirname, '..', '..', '..', 'packages', 'core');
 
 function makeTempDir(prefix) {
   return realpathSync(mkdtempSync(join(tmpdir(), prefix)));

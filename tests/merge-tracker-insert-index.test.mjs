@@ -16,7 +16,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mergeInsertIndex } from '../merge-tracker.mjs';
+import { mergeInsertIndex } from '../packages/core/merge-tracker.mjs';
 
 const TRACKER_HEADER = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |';
 const TRACKER_SEPARATOR = '|---|---|---|---|---|---|---|---|---|';

@@ -13,7 +13,7 @@ import { pathToFileURL } from 'node:url';
 import { rmSync, ROOT } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
-const PLUGINS_CLI = join(ROOT, 'plugins.mjs');
+const PLUGINS_CLI = join(ROOT, 'packages/core/plugins.mjs');
 const NOTION_KEYS = ['NOTION_ACCESS_TOKEN', 'NOTION_PARENT_PAGE_ID'];
 
 function sandbox(prefix) {
@@ -84,7 +84,7 @@ test('scan preloads .env from the data root instead of the caller cwd', () => {
     writeFileSync(join(callerRoot, '.env'), `${key}=from-caller-cwd\n`);
     const env = { ...process.env, CAREER_OPS_ROOT: dataRoot };
     delete env[key];
-    const scanUrl = pathToFileURL(join(ROOT, 'scan.mjs')).href;
+    const scanUrl = pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href;
     const result = spawnSync(
       process.execPath,
       ['--input-type=module', '-e', `await import(${JSON.stringify(scanUrl)}); process.stdout.write(process.env[${JSON.stringify(key)}] || '');`],
@@ -145,7 +145,7 @@ test('provider engine discovers code in code root and config in data root', asyn
     delete process.env[key];
 
     const engine = await import(
-      pathToFileURL(join(ROOT, 'plugins', '_engine.mjs')).href + `?split-root-engine=${Date.now()}`
+      pathToFileURL(join(ROOT, 'packages/plugins', '_engine.mjs')).href + `?split-root-engine=${Date.now()}`
     );
     const providers = new Map();
     await engine.mergeProviderPlugins(providers, { root: codeRoot, dataRoot });
@@ -170,7 +170,7 @@ const LEFT_IN_CODE = /in the code folder/;
 // mergeProviderPlugins in a child, so the warning is checked on the real
 // stderr and the providers it merged come back on stdout.
 function mergeInChild(codeRoot, dataRoot) {
-  const engineUrl = pathToFileURL(join(ROOT, 'plugins', '_engine.mjs')).href;
+  const engineUrl = pathToFileURL(join(ROOT, 'packages/plugins', '_engine.mjs')).href;
   const script = [
     `const { mergeProviderPlugins } = await import(${JSON.stringify(engineUrl)});`,
     'const providers = new Map();',

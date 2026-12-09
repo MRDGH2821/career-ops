@@ -18,9 +18,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 
-import { PrivacyGuard, PrivacyGuardError } from '../lib/privacy-guard.mjs';
-import { assertLlmRequestAllowed, isLlmRequestUrl } from '../lib/llm-outbound.mjs';
-import { wrapFetch } from '../lib/pii-interceptor.mjs';
+import { PrivacyGuard, PrivacyGuardError } from '../packages/core/lib/privacy-guard.mjs';
+import { assertLlmRequestAllowed, isLlmRequestUrl } from '../packages/core/lib/llm-outbound.mjs';
+import { wrapFetch } from '../packages/core/lib/pii-interceptor.mjs';
 
 const FAKE = Object.freeze({
   name: 'Jordan A. Placeholder',

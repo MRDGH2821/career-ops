@@ -2,7 +2,7 @@
 import { pass, fail, ROOT } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { buildLocationFilter } from '../../scan.mjs';
+import { buildLocationFilter } from '../../packages/core/scan.mjs';
 
 console.log('\nProvider — remote-com');
 
@@ -28,7 +28,7 @@ const row = (over) => ({
 });
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/remote-com.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/remote-com.mjs')).href);
   const provider = mod.default;
   const { parseRemoteJobs, formatRemoteLocation } = mod;
 

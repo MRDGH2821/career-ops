@@ -10,7 +10,7 @@
 // the candidate's experience, and an unclear reading keeps the posting.
 import { pass, fail } from './helpers.mjs';
 import assert from 'node:assert';
-import { parseYearsRequirement, classifyYears } from '../jd-years.mjs';
+import { parseYearsRequirement, classifyYears } from '../packages/core/jd-years.mjs';
 
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 

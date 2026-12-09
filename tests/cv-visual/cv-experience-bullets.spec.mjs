@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 test('default CV experience markers survive PDF text extraction', async ({ page }) => {
-  const template = readFileSync(new URL('../../templates/cv-template.html', import.meta.url), 'utf8');
+  const template = readFileSync(new URL('../../packages/core/templates/cv-template.html', import.meta.url), 'utf8');
   const html = template
     .replace('{{SECTION_EXPERIENCE}}', 'Experience')
     .replace('{{EXPERIENCE}}', `

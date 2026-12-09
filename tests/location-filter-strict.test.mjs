@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildLocationFilter } from '../scan.mjs';
+import { buildLocationFilter } from '../packages/core/scan.mjs';
 
 test('location_filter.strict fails closed on empty locations without changing the default', () => {
   const lenient = buildLocationFilter({ allow: ['puerto rico', 'san juan'] });

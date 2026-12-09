@@ -11,7 +11,7 @@ import { pass, fail, ROOT } from './helpers.mjs';
 
 console.log('\nconnection scope — per-board connection pools');
 
-const mod = await import(pathToFileURL(join(ROOT, 'providers/_connection-scope.mjs')).href);
+const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_connection-scope.mjs')).href);
 const { withConnectionScope, currentConnectionScope, _resetConnectionScopeForTests } = mod;
 
 // An inherited CAREER_OPS_CONNECTION_SCOPE=0 would turn scoping off for every
@@ -109,7 +109,7 @@ delete process.env.CAREER_OPS_CONNECTION_SCOPE;
 
 // Only per-tenant-host sources are scoped; single-host directories share one pool.
 {
-  const { SOURCES } = await import(pathToFileURL(join(ROOT, 'scan-ats-full.mjs')).href);
+  const { SOURCES } = await import(pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href);
   const single = ['greenhouse', 'lever', 'ashby', 'paylocity', 'join', 'workable'].every((s) => SOURCES[s].singleHost === true);
   const multi = ['workday', 'icims', 'bamboohr'].every((s) => !SOURCES[s].singleHost);
   if (single && multi) pass('single-host sources unscoped; workday, icims and bamboohr scoped');

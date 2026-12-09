@@ -6,19 +6,22 @@ import { accessSync, appendFileSync, constants, cpSync, existsSync, lstatSync, m
 import { tmpdir } from 'os';
 import { basename, join, dirname, resolve, sep, delimiter } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
-import { isNestedCheckout, trackedFiles } from '../lib/mjs-files.mjs';
-import { localToday } from '../lib/local-today.mjs';
-import { getCareerOpsRoot } from '../path-resolver.mjs';
+import { isNestedCheckout, trackedFiles } from '../packages/core/lib/mjs-files.mjs';
+import { localToday } from '../packages/core/lib/local-today.mjs';
+import { getCareerOpsRoot } from '../packages/core/path-resolver.mjs';
 import { describeDrift, diffSnapshots, snapshotDataRoot } from './data-root-guard.mjs';
 import { REQUIRED_TOOL_ENV, toolRequired } from './required-tools.mjs';
 import { annotations, recapLines, stepSummary } from './failure-recap.mjs';
-import { formatManifest, looseManifest } from '../seeds/employers-fold.mjs';
-import { chunkInbox } from '../seeds/employers-import.mjs';
-import { INBOX_DIR } from '../seeds/employers-inbox.mjs';
-import { loadOwnDomainContributors } from '../seeds/employers-validate.mjs';
+import { formatManifest, looseManifest } from '../packages/core/seeds/employers-fold.mjs';
+import { chunkInbox } from '../packages/core/seeds/employers-import.mjs';
+import { INBOX_DIR } from '../packages/core/seeds/employers-inbox.mjs';
+import { loadOwnDomainContributors } from '../packages/core/seeds/employers-validate.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 export const ROOT = join(__dirname, '..');   // repo root (tests/ lives one level down)
+export const CORE_ROOT = join(ROOT, 'packages', 'core');
+export const SKILLS_ROOT = join(ROOT, 'packages', 'skills');
+export const PLUGINS_ROOT = join(ROOT, 'packages', 'plugins');
 export const QUICK = process.argv.includes('--quick');
 export const NODE = process.execPath;
 
@@ -769,7 +772,7 @@ export function run(cmd, args = [], opts = {}) {
   lastFailure = null;
   const exe = resolveAllowedExecutable(cmd);
   const env = opts.env ?? process.env;
-  const isolatedOpts = args.includes('merge-tracker.mjs') && env.CAREER_OPS_ADDITIONS
+  const isolatedOpts = args.some((a) => a === 'merge-tracker.mjs' || a.endsWith('/merge-tracker.mjs') || a.endsWith('\\merge-tracker.mjs')) && env.CAREER_OPS_ADDITIONS
     ? { ...opts, env: { ...env, CAREER_OPS_BATCH_STATE: isolatedBatchStatePath(env.CAREER_OPS_ADDITIONS) } }
     : opts;
   opts = isolatedOpts;
@@ -2070,7 +2073,7 @@ export async function withLocalServerAs(publicOrigin, localOrigin, fn) {
  * @param {string} destDir
  */
 export function copyEmployerRegistry(destDir) {
-  const src = join(ROOT, 'employers');
+  const src = join(CORE_ROOT, 'employers');
   const inbox = join(src, 'inbox');
   cpSync(src, join(destDir, 'employers'), { recursive: true, filter: (p) => p !== inbox && !p.startsWith(inbox + sep) });
 }
@@ -2094,7 +2097,7 @@ export function writeOwnDomainInbox(root, rows, date) {
 /** Every row of the committed employer registry, parsed. */
 function employerRegistryRows() {
   const rows = [];
-  for (const file of trackedFiles(ROOT, (rel) => /^employers\/boards\/[^/]+\/[^/]+\.ndjson$/.test(rel))) {
+  for (const file of trackedFiles(ROOT, (rel) => /^(?:packages\/core\/)?employers\/boards\/[^/]+\/[^/]+\.ndjson$/.test(rel))) {
     for (const line of readFileSync(file, 'utf8').split('\n')) {
       if (line.trim()) rows.push(JSON.parse(line));
     }
@@ -2104,7 +2107,7 @@ function employerRegistryRows() {
 
 /** The ids of the committed contribution manifests. */
 function employerContributionIds() {
-  return trackedFiles(ROOT, (rel) => /^employers\/contributions\/[^/]+\.json$/.test(rel)).map((file) => basename(file, '.json'));
+  return trackedFiles(ROOT, (rel) => /^(?:packages\/core\/)?employers\/contributions\/[^/]+\.json$/.test(rel)).map((file) => basename(file, '.json'));
 }
 
 /**
@@ -2121,7 +2124,7 @@ export function employerRegistryToday(floor = '2026-11-11') {
   const see = (date) => { if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && date > latest) latest = date; };
   for (const row of employerRegistryRows()) see(row.added);
   for (const id of employerContributionIds()) {
-    see(JSON.parse(readFileSync(join(ROOT, 'employers', 'contributions', `${id}.json`), 'utf8')).date);
+    see(JSON.parse(readFileSync(join(CORE_ROOT, 'employers', 'contributions', `${id}.json`), 'utf8')).date);
   }
   return new Date(`${latest}T12:00:00Z`);
 }

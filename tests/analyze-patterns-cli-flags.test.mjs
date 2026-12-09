@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'analyze-patterns.mjs');
+const SCRIPT = join(ROOT, 'packages/core/analyze-patterns.mjs');
 const VALID_FLAGS = [
   '--min-threshold',
   '--min-vendor-n',

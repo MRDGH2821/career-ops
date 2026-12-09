@@ -147,9 +147,10 @@ function touched(argv, { override, cwd = decoyCwd, dotEnvDir }) {
   });
 }
 
-const module = (file) => pathToFileURL(join(ROOT, file)).href;
+const coreOrScript = (file) => join(ROOT, file.startsWith('scripts/') ? '' : 'packages/core', file);
+const module = (file) => pathToFileURL(coreOrScript(file)).href;
 const inline = (code) => ['--input-type=module', '-e', code];
-const cli = (file, ...args) => [join(ROOT, file), ...args];
+const cli = (file, ...args) => [coreOrScript(file), ...args];
 
 // [class, label, argv]
 const SUBJECTS = [
@@ -330,7 +331,7 @@ try {
   // its source: apply() must hand the snapshot BOTH the profile in force
   // (getProfilePath()) and the data root's own. The templates directory is the data
   // root's, so reading only one profile leaves the other's variants unprotected.
-  const updaterSource = readFileSync(join(ROOT, 'update-system.mjs'), 'utf-8').split('\n').filter((l) => !/^\s*(\/\/|\*)/.test(l)).join('\n');
+  const updaterSource = readFileSync(join(ROOT, 'packages/core/update-system.mjs'), 'utf-8').split('\n').filter((l) => !/^\s*(\/\/|\*)/.test(l)).join('\n');
   const takesProfile = /profilePaths = \[getProfilePath\(\), getProfilePath\(dataRoot\)\];/.test(updaterSource);
   const callAt = updaterSource.indexOf('await snapshotConfiguredTemplateVariantsAcrossProfiles({');
   const snapshotCall = callAt === -1 ? null : [updaterSource.slice(callAt, updaterSource.indexOf('readRemoteContent', callAt))];
@@ -367,7 +368,7 @@ try {
   mkdirSync(join(envWarnRoot, 'config'), { recursive: true });
   writeFileSync(join(envWarnRoot, 'config', 'profile.yml'), profileBody('Root'), 'utf-8');
   writeFileSync(join(envWarnRoot, '.env'), `CAREER_OPS_PROFILE=${profileB}\n`, 'utf-8');
-  const envWarnRun = spawnSync(NODE, [join(ROOT, 'doctor.mjs'), '--json'], {
+  const envWarnRun = spawnSync(NODE, [join(ROOT, 'packages/core/doctor.mjs'), '--json'], {
     cwd: decoyCwd, encoding: 'utf-8', timeout: 60_000,
     env: { ...process.env, CAREER_OPS_ROOT: envWarnRoot, CAREER_OPS_DATA_DIR: '', CAREER_OPS_PROFILE: '' },
   });
@@ -380,7 +381,7 @@ try {
   // file that is not there, "copy the example into config/profile.yml" changes
   // nothing; the message has to name the variable and the path it points at.
   const missingNamed = join(scratch, 'typo-profile.yml');
-  const sync = spawnSync(NODE, [join(ROOT, 'cv-sync-check.mjs')], {
+  const sync = spawnSync(NODE, [join(ROOT, 'packages/core/cv-sync-check.mjs')], {
     cwd: decoyCwd, encoding: 'utf-8', timeout: 60_000,
     env: { ...process.env, CAREER_OPS_ROOT: dataRoot, CAREER_OPS_DATA_DIR: '', CAREER_OPS_PROFILE: missingNamed },
   });

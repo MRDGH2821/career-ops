@@ -7,8 +7,8 @@ import assert from 'node:assert/strict';
 
 import {
   compFromReport, isPosted, normalizeCompFields, normalizeSalary, SOURCE_LABELS,
-} from '../lib/comp-fields.mjs';
-import { payRecord, PAY_SOURCES } from '../lib/pay-record.mjs';
+} from '../packages/core/lib/comp-fields.mjs';
+import { payRecord, PAY_SOURCES } from '../packages/core/lib/pay-record.mjs';
 
 const ESTIMATE = {
   comp_min: 150000, comp_max: 200000, comp_currency: 'USD', comp_period: 'year',

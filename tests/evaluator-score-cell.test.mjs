@@ -16,8 +16,8 @@ import { readdirSync, readFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { pass, fail } from './helpers.mjs';
-import { looksLikeScoreCell } from '../tracker-parse.mjs';
-import { normalizedTrackerScore } from '../lib/tracker-addition.mjs';
+import { looksLikeScoreCell } from '../packages/core/tracker-parse.mjs';
+import { normalizedTrackerScore } from '../packages/core/lib/tracker-addition.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -85,7 +85,7 @@ if (problems.length === 0) {
 // ── Single-sourcing (#3796) ────────────────────────────────────────────────
 // Discovery by definition, as before, but the answer must now be zero. Scanning
 // root and lib/ covers where an evaluator or a helper module would put one.
-const HOME = 'lib/tracker-addition.mjs';
+const HOME = 'packages/core/lib/tracker-addition.mjs';
 const SHARED = ['tsvSafe', 'slugifyCompany', 'isPostingUrl', 'normalizedTrackerScore'];
 // Declarations AND function-valued bindings. Matching only `function NAME(`
 // missed the shape a re-added copy is most likely to take today --
@@ -98,8 +98,8 @@ const defRe = (name) => new RegExp(
 );
 
 const scanned = [
-  ...readdirSync(ROOT).filter(n => n.endsWith('.mjs')),
-  ...readdirSync(join(ROOT, 'lib')).filter(n => n.endsWith('.mjs')).map(n => `lib/${n}`),
+  ...readdirSync(join(ROOT, 'packages/core')).filter(n => n.endsWith('.mjs')).map(n => `packages/core/${n}`),
+  ...readdirSync(join(ROOT, 'packages/core/lib')).filter(n => n.endsWith('.mjs')).map(n => `packages/core/lib/${n}`),
 ].filter(rel => rel !== HOME);
 
 const rogue = [];

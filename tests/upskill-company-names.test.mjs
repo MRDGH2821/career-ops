@@ -31,7 +31,7 @@ console.log('\nupskill.mjs company-name exclusion (a tracked employer is not a s
 
 try {
   const { aggregateGaps, extractSkills, knownSkillsText } =
-    await import(pathToFileURL(join(ROOT, 'upskill.mjs')).href);
+    await import(pathToFileURL(join(ROOT, 'packages/core/upskill.mjs')).href);
 
   // ── the reported bug, reproduced in the shape reports actually write ──────
   {

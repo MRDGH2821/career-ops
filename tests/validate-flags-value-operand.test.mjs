@@ -148,21 +148,21 @@ console.log('\nvalidateFlags — every value-taking caller handles a missing ope
 // Together those make the number monotonic downward. It may go down; it may not
 // go up without someone saying so out loud.
 const OWN_GUARD = new Map([
-  ['scan.mjs',
+  ['packages/core/scan.mjs',
     'requireValue() (scan.mjs) + the shared parseSinceDays(): distinguishes a missing value from a zero, ' +
     'a negative, a non-finite, an out-of-range cutoff and a repeated flag — five diagnostics one generic line would replace.'],
-  ['rejection-latency.mjs',
+  ['packages/core/rejection-latency.mjs',
     'argValue() rejects missing, empty AND `--`-prefixed values, and exits 2 (not 1) — its documented exit code for a usage error.'],
-  ['scan-ats-full.mjs',
+  ['packages/core/scan-ats-full.mjs',
     'valueOf() only accepts a next token that is not `--`-prefixed, and parseSinceDays()/the seed-source check reject the malformed rest.'],
-  ['check-table-freshness.mjs',
+  ['packages/core/check-table-freshness.mjs',
     'parseDate()/parsePositiveInt() validate the operand SHAPE, naming the expected format ("expected YYYY-MM-DD", "a positive integer").'],
-  ['contacts.mjs',
+  ['packages/core/contacts.mjs',
     '--vcf takes an OPTIONAL operand — `node contacts.mjs --vcf` means the default output/contacts.vcf. requireOperand would break that call.'],
   // Not in #3092's audit, found by this sweep: a guard that predates it.
-  ['fix-slugs.mjs',
+  ['packages/core/fix-slugs.mjs',
     'a hand-rolled --file check BEFORE validateFlags, covering more than requireOperand does: `--file=` (empty) and `--file -h` (single-dash next token) are rejected too.'],
-  ['check-liveness.mjs',
+  ['packages/core/check-liveness.mjs',
     '--throttle takes an OPTIONAL operand: bare `--throttle` is the 5000ms default, so requireOperand would reject a call the usage documents. ' +
     '--status keeps its own message ("--status needs a value"), locked by tests/check-liveness-status-flag.test.mjs. ' +
     '--file is rejected beside those, before any token is checked as a URL.'],

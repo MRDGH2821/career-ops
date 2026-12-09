@@ -6,12 +6,12 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { canonicalJobKey } from '../url-key.mjs';
+import { canonicalJobKey } from '../packages/core/url-key.mjs';
 import { ROOT } from './helpers.mjs';
 
-const WEB_MIRROR = join(ROOT, 'web', 'src', 'lib', 'core', 'url-key.mjs');
+const WEB_MIRROR = join(ROOT, 'apps/web', 'src', 'lib', 'core', 'url-key.mjs');
 let webKey = null;
-if (!existsSync(join(ROOT, 'web', 'src'))) {
+if (!existsSync(join(ROOT, 'apps/web', 'src'))) {
   // Core-only install. The CLI key is still tested.
 } else if (!existsSync(WEB_MIRROR)) {
   throw new Error('web/ exists but web/src/lib/core/url-key.mjs is missing');

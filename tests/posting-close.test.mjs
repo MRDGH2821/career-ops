@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { closeDateForUrl, closeDatesByUrl, closesAtIso } from '../lib/posting-close.mjs';
-import { SCAN_HISTORY_COLUMNS } from '../lib/scan-history-columns.mjs';
+import { closeDateForUrl, closeDatesByUrl, closesAtIso } from '../packages/core/lib/posting-close.mjs';
+import { SCAN_HISTORY_COLUMNS } from '../packages/core/lib/scan-history-columns.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -30,7 +30,7 @@ test('a datetime without a zone keeps its date prefix', () => {
 
 test('a naive close instant stays on its date in a zone that would shift it', () => {
   const script = `
-    import { closesAtIso } from './lib/posting-close.mjs';
+    import { closesAtIso } from './packages/core/lib/posting-close.mjs';
     const late = closesAtIso('2026-11-11T23:59:59');
     const early = closesAtIso('2026-11-11T00:30:00');
     process.stdout.write(late + ' ' + early);

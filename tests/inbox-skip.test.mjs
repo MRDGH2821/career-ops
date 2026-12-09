@@ -43,9 +43,9 @@ const FIXTURE = [
 const SKIPPED = FIXTURE.replace(BETA_PENDING, BETA_SKIPPED);
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'inbox-skip.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/inbox-skip.mjs')).href);
   const { applyInboxSkip, postingUrl, setInboxSkip, SKIP_EXIT } = mod;
-  const lockMod = await import(pathToFileURL(join(ROOT, 'pipeline-lock.mjs')).href);
+  const lockMod = await import(pathToFileURL(join(ROOT, 'packages/core/pipeline-lock.mjs')).href);
 
   // ── the rule (lib/inbox-skip.mjs) ──
   const skipped = applyInboxSkip(FIXTURE, BETA, true);
@@ -66,7 +66,7 @@ try {
   // Every row the dashboard's Inbox lists from the shared fixture (the Go
   // reader's expected output) is skippable with the URL the Inbox sends,
   // except the one whose URL is not the first cell: the script exits 4 there.
-  const parityDir = join(ROOT, 'dashboard', 'internal', 'data', 'testdata');
+  const parityDir = join(ROOT, 'apps/dashboard', 'internal', 'data', 'testdata');
   if (existsSync(join(parityDir, 'pending-parity.json'))) {
     const md = readFileSync(join(parityDir, 'pending-parity.md'), 'utf8');
     const listed = JSON.parse(readFileSync(join(parityDir, 'pending-parity.json'), 'utf8'))
@@ -170,7 +170,7 @@ try {
     // ── the CLI the dashboard runs ──
     const runCli = (args, env = {}) => {
       try {
-        const stdout = execFileSync(process.execPath, [join(ROOT, 'inbox-skip.mjs'), ...args], {
+        const stdout = execFileSync(process.execPath, [join(ROOT, 'packages/core/inbox-skip.mjs'), ...args], {
           cwd: ROOT, encoding: 'utf-8', timeout: 15000, stdio: 'pipe', env: { ...process.env, ...env },
         });
         return { exitCode: 0, stdout, stderr: '' };

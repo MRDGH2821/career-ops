@@ -6,7 +6,7 @@
     ".": {
       "release-type": "simple",
       "package-name": "career-ops",
-      "exclude-paths": ["web"],
+      "exclude-paths": ["apps/web"],
       "extra-files": [
         {
           "type": "json",
@@ -15,7 +15,27 @@
         },
         {
           "type": "json",
-          "path": "scaffolder/package.json",
+          "path": "apps/cli/package.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": "packages/core/package.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": "packages/skills/package.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": "packages/plugins/package.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": "packages/core/scaffolder/package.json",
           "jsonpath": "$.version"
         },
         {
@@ -114,7 +134,7 @@
         }
       ]
     },
-    "web": {
+    "apps/web": {
       "release-type": "node",
       "package-name": "career-ops-web",
       "component": "web",

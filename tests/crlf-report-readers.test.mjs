@@ -15,8 +15,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseOutcomeJournal } from '../calibrate.mjs';
-import { parseReportGaps } from '../upskill.mjs';
+import { parseOutcomeJournal } from '../packages/core/calibrate.mjs';
+import { parseReportGaps } from '../packages/core/upskill.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const crlf = (text) => text.replace(/\n/g, '\r\n');
@@ -104,7 +104,7 @@ function analyze(eol) {
       '|---|------|---------|------|-------|--------|-----|--------|-------|',
       ...rows, '',
     ].join('\n'));
-    return JSON.parse(execFileSync(process.execPath, [join(ROOT, 'analyze-patterns.mjs'), '--min-threshold', '1'], {
+    return JSON.parse(execFileSync(process.execPath, [join(ROOT, 'packages/core/analyze-patterns.mjs'), '--min-threshold', '1'], {
       encoding: 'utf-8',
       timeout: 60000,
       env: { ...process.env, CAREER_OPS_TRACKER: '', CAREER_OPS_ROOT: '', CAREER_OPS_DATA_DIR: work },

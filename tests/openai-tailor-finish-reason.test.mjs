@@ -54,7 +54,7 @@ function run() {
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(OPENAI_|CAREER_OPS_)/.test(k)));
   env.CAREER_OPS_ROOT = scratch;
   const argv = [
-    join(ROOT, 'openai-tailor.mjs'),
+    join(ROOT, 'packages/core/openai-tailor.mjs'),
     '--url', base, '--model', 'test/model',
     '--jd', join(scratch, 'jd.txt'), '--report', join(scratch, 'report.md'),
   ];

@@ -24,9 +24,9 @@ import { pass, fail, ROOT, NODE, rmSync } from './helpers.mjs';
 // URL scheme and dynamic import rejects it. Windows is one of the three CI
 // platforms, so a bare path fails there and nowhere a local run would show it.
 const load = (m) => import(pathToFileURL(join(ROOT, m)).href);
-const { migrateScanRuns, schemasByWidth, CURRENT_COLUMNS, writeMigrated, runMigration } = await load('migrate-scan-runs.mjs');
-const { computeRunStats } = await load('stats.mjs');
-const { SCAN_RUNS_HEADER } = await load('scan.mjs');
+const { migrateScanRuns, schemasByWidth, CURRENT_COLUMNS, writeMigrated, runMigration } = await load('packages/core/migrate-scan-runs.mjs');
+const { computeRunStats } = await load('packages/core/stats.mjs');
+const { SCAN_RUNS_HEADER } = await load('packages/core/scan.mjs');
 
 const CURRENT = SCAN_RUNS_HEADER.trim().split('\t');
 
@@ -283,7 +283,7 @@ console.log('\n🧪 Testing migrate-scan-runs (#4423)...');
     // A write that throws (here the pipeline lock times out) still prints the
     // summary, with applied: false and a non-zero code. Before, the throw
     // escaped runMigration and --json printed nothing.
-    const { acquirePipelineLock } = await load('pipeline-lock.mjs');
+    const { acquirePipelineLock } = await load('packages/core/pipeline-lock.mjs');
     lines.length = 0;
     writeFileSync(file, snapshot, 'utf-8');
     const held = await acquirePipelineLock(file, { timeoutMs: 2_000 });
@@ -312,14 +312,14 @@ console.log('\n🧪 Testing migrate-scan-runs (#4423)...');
     const before = [GEN14.join('\t'), rowFor(GEN14, 1)].join('\n') + '\n';
     writeFileSync(file, before, 'utf-8');
 
-    const dry = spawnSync(NODE, [join(ROOT, 'migrate-scan-runs.mjs'), '--file', file], { encoding: 'utf-8' });
+    const dry = spawnSync(NODE, [join(ROOT, 'packages/core/migrate-scan-runs.mjs'), '--file', file], { encoding: 'utf-8' });
     if (dry.status === 0 && readFileSync(file, 'utf-8') === before && !existsSync(`${file}.bak`)) {
       pass('CLI dry run is the default: it reports, writes nothing, and leaves no .bak');
     } else {
       fail(`dry run wrote to disk: status=${dry.status}\n${dry.stdout}${dry.stderr}`);
     }
 
-    const applied = spawnSync(NODE, [join(ROOT, 'migrate-scan-runs.mjs'), '--file', file, '--apply'], { encoding: 'utf-8' });
+    const applied = spawnSync(NODE, [join(ROOT, 'packages/core/migrate-scan-runs.mjs'), '--file', file, '--apply'], { encoding: 'utf-8' });
     const nowText = readFileSync(file, 'utf-8');
     if (applied.status === 0 && nowText.split('\n')[0] === CURRENT.join('\t')) {
       pass('CLI --apply migrates the file in place');
@@ -349,7 +349,7 @@ console.log('\n🧪 Testing migrate-scan-runs (#4423)...');
 //
 // No mkfifo and no timing race, so this runs the same on Windows CI.
 {
-  const { acquirePipelineLock } = await load('pipeline-lock.mjs');
+  const { acquirePipelineLock } = await load('packages/core/pipeline-lock.mjs');
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-msr-lock-'));
   try {
     const file = join(dir, 'scan-runs.tsv');

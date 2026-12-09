@@ -11,7 +11,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { join, basename } from 'node:path';
 import { tmpdir } from 'node:os';
 
-import { livePdfIndex } from '../find.mjs';
+import { livePdfIndex } from '../packages/core/find.mjs';
 
 // The workspace root follows CAREER_OPS_TRACKER, so a stray value from the
 // environment would move the fixture's root out from under these tests.

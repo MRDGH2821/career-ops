@@ -30,8 +30,8 @@ import {
   loadPlugins,
   mergeProviderPlugins,
   warnConfigLeftInCodeRoot,
-} from '../../plugins/_engine.mjs';
-import { classifySource } from '../../plugins/_registry.mjs';
+} from '../../packages/plugins/_engine.mjs';
+import { classifySource } from '../../packages/plugins/_registry.mjs';
 import {
   lockPath,
   readLock,
@@ -39,8 +39,8 @@ import {
   removeLockEntry,
   hashPluginTree,
   migrateLegacyLock,
-} from '../../plugins/_lock.mjs';
-import { scaffoldNew } from '../../plugin-install.mjs';
+} from '../../packages/plugins/_lock.mjs';
+import { scaffoldNew } from '../../packages/core/plugin-install.mjs';
 
 function makeSandbox(prefix) {
   const dir = mkdtempSync(join(tmpdir(), prefix));
@@ -74,7 +74,7 @@ function importClosure(entry) {
 
 function disposableCheckout() {
   const checkout = mkdtempSync(join(tmpdir(), 'plugins-data-root-checkout-'));
-  for (const file of importClosure(join(ROOT, 'plugins.mjs'))) {
+  for (const file of importClosure(join(ROOT, 'packages/core/plugins.mjs'))) {
     const rel = relative(ROOT, file);
     if (rel.startsWith('..')) continue;
     const dest = join(checkout, rel);
@@ -83,8 +83,9 @@ function disposableCheckout() {
   }
   // Runtime reads, not imports: the scaffold template for `new`, and the
   // tracker alias data plugins.mjs loads.
-  cpSync(join(ROOT, 'plugins', '_template'), join(checkout, 'plugins', '_template'), { recursive: true });
-  cpSync(join(ROOT, 'tracker-aliases.json'), join(checkout, 'tracker-aliases.json'));
+  cpSync(join(ROOT, 'package.json'), join(checkout, 'package.json'));
+  cpSync(join(ROOT, 'packages/plugins', '_template'), join(checkout, 'packages/plugins', '_template'), { recursive: true });
+  cpSync(join(ROOT, 'packages/core/tracker-aliases.json'), join(checkout, 'packages/core/tracker-aliases.json'));
   const linkReason = linkNodeModules(checkout, ROOT);
   if (linkReason) throw new Error(`linkNodeModules could not give the fixture a dependency tree: ${linkReason}`);
   return checkout;
@@ -473,7 +474,7 @@ test('CLI commands (new, enable, trust, remove) in plugins.mjs respect CAREER_OP
   // A disposable checkout: the real one's plugins.local/ and legacy
   // plugins.lock would leak into both the run and the assertions.
   const checkout = disposableCheckout();
-  const cli = join(checkout, 'plugins.mjs');
+  const cli = join(checkout, 'packages/core/plugins.mjs');
 
   try {
     mkdirSync(join(dataRoot, 'config'), { recursive: true });
@@ -582,7 +583,7 @@ function cliFixture(prefix) {
   writeFileSync(join(dataRoot, 'data', 'pipeline.md'), '# Pipeline\n');
   const preload = writeCliPreload(tools);
   const run = (args, env = {}) => {
-    const r = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, join(checkout, 'plugins.mjs'), ...args], {
+    const r = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, join(checkout, 'packages/core/plugins.mjs'), ...args], {
       cwd: checkout,
       encoding: 'utf-8',
       timeout: 30_000,
@@ -1063,7 +1064,7 @@ test('remove never lets a concurrent loader accept tampered files once the pin i
 
     // What another process does when it loads plugins: discover, then the lock gate.
     const probe = join(tools, 'probe.mjs');
-    writeFileSync(probe, `import { discoverPlugins, pluginRoots, lockGate } from ${JSON.stringify(pathToFileURL(join(checkout, 'plugins', '_engine.mjs')).href)};
+    writeFileSync(probe, `import { discoverPlugins, pluginRoots, lockGate } from ${JSON.stringify(pathToFileURL(join(checkout, 'packages/plugins', '_engine.mjs')).href)};
 const m = discoverPlugins(pluginRoots(${JSON.stringify(checkout)}, ${JSON.stringify(dataRoot)})).find(p => p.id === 'tamper-plug');
 console.log(m ? JSON.stringify(lockGate(m, ${JSON.stringify(checkout)}, ${JSON.stringify(dataRoot)})) : 'not discoverable');
 `);

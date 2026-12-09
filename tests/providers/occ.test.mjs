@@ -8,7 +8,7 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — occ');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/occ.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/occ.mjs')).href);
   const occ = mod.default;
   const { buildSearchUrl, parseCards, isEmptyResultPage } = mod;
 

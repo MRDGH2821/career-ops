@@ -23,11 +23,11 @@ function check(name, fn) {
   }
 }
 
-const { hasEmbeddedJdArchive, extractStrippedJdSection } = await load('check-jd-archive.mjs');
-const { extractKeywords } = await load('keyword-match.mjs');
-const { readMachineSummary, cardReason } = await load('web/src/lib/machine-summary.mjs');
-const { splitSections, verdictReason, isVerdictHeading } = await load('web/src/lib/report-sections.mjs');
-const { parseReportEnvelope } = await load('web/src/lib/report-envelope.mjs');
+const { hasEmbeddedJdArchive, extractStrippedJdSection } = await load('packages/core/check-jd-archive.mjs');
+const { extractKeywords } = await load('packages/core/keyword-match.mjs');
+const { readMachineSummary, cardReason } = await load('apps/web/src/lib/machine-summary.mjs');
+const { splitSections, verdictReason, isVerdictHeading } = await load('apps/web/src/lib/report-sections.mjs');
+const { parseReportEnvelope } = await load('apps/web/src/lib/report-envelope.mjs');
 
 function templateHeader(text, opener) {
   const start = text.indexOf(opener);
@@ -44,8 +44,8 @@ check('a template with no header terminator fails the check', () => {
 });
 
 const HEADERS = {
-  'batch/batch-prompt.md': templateHeader(read('batch/batch-prompt.md'), 'Report header:\n\n```markdown\n'),
-  'modes/oferta.md': templateHeader(read('modes/oferta.md'), '**Report format:**\n\n```markdown\n'),
+  'batch/batch-prompt.md': templateHeader(read('packages/core/batch/batch-prompt.md'), 'Report header:\n\n```markdown\n'),
+  'modes/oferta.md': templateHeader(read('packages/skills/modes/oferta.md'), '**Report format:**\n\n```markdown\n'),
 };
 
 for (const [file, header] of Object.entries(HEADERS)) {

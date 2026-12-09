@@ -32,7 +32,7 @@ function reconcile(pipelineUrl, stateUrl) {
     writeFileSync(join(root, 'reports', '042-acme-2026-10-01.md'), REPORT);
     const env = { ...process.env, CAREER_OPS_ROOT: root };
     for (const key of OVERRIDES) env[key] = '';
-    const result = spawnSync(process.execPath, [join(ROOT, 'reconcile-pipeline.mjs'), '--pipeline', pipeline, '--state', state], { cwd: root, encoding: 'utf8', timeout: 30000, env });
+    const result = spawnSync(process.execPath, [join(ROOT, 'packages/core/reconcile-pipeline.mjs'), '--pipeline', pipeline, '--state', state], { cwd: root, encoding: 'utf8', timeout: 30000, env });
     assert.equal(result.status, 0, describeSpawn(result));
     return readFileSync(pipeline, 'utf8');
   } finally {

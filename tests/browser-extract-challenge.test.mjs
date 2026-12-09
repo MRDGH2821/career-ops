@@ -57,7 +57,7 @@ const JD_BODY = `Senior Platform Engineer\n\n${'You will own the infrastructure 
 
 function extract(status, pageTitle, h1, body) {
   const raw = { title: h1, text: body, anchors: [], jsonLdDescription: '', jsonLdTitle: '', bodyText: body, pageTitle };
-  const r = spawnSync(NODE, ['--import', pathToFileURL(register).href, join(ROOT, 'browser-extract.mjs'), URL_], {
+  const r = spawnSync(NODE, ['--import', pathToFileURL(register).href, join(ROOT, 'packages/core/browser-extract.mjs'), URL_], {
     cwd: dir, encoding: 'utf8', timeout: 60000,
     env: { ...process.env, FAKE_PAGE: JSON.stringify({ status, url: URL_, raw }) },
   });

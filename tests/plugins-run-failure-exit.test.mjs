@@ -38,11 +38,11 @@ function importClosure(entry) {
   return [...seen];
 }
 
-const DATA_FILES = ['tracker-aliases.json'];
+const DATA_FILES = ['package.json', 'packages/core/tracker-aliases.json'];
 
 function disposableCheckout() {
   const checkout = mkdtempSync(join(tmpdir(), 'plugin-run-fail-checkout-'));
-  for (const file of importClosure(join(ROOT, 'plugins.mjs'))) {
+  for (const file of importClosure(join(ROOT, 'packages/core/plugins.mjs'))) {
     const rel = relative(ROOT, file);
     if (rel.startsWith('..')) continue;
     const dest = join(checkout, rel);
@@ -91,7 +91,7 @@ function dataRoot(indexCode = null, hooks = ['ingest']) {
 }
 
 function run(checkout, root, args = []) {
-  return spawnSync(process.execPath, [join(checkout, 'plugins.mjs'), 'run', 'fixture-run', ...args], {
+  return spawnSync(process.execPath, [join(checkout, 'packages/core/plugins.mjs'), 'run', 'fixture-run', ...args], {
     cwd: checkout,
     encoding: 'utf8',
     timeout: 20000,

@@ -32,7 +32,7 @@ import { mkdtempSync, rmSync, readFileSync, existsSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
 import { promisify } from 'util';
-import { acquirePipelineLock } from '../pipeline-lock.mjs';
+import { acquirePipelineLock } from '../packages/core/pipeline-lock.mjs';
 
 const execFileAsync = promisify(execFile);
 
@@ -66,7 +66,7 @@ const writerSource = `
 // relative to cwd, so a writer that ignored CAREER_OPS_SCAN_HISTORY still
 // lands in the temp dir rather than the developer's real data/.
 const runWriter = (writer) =>
-  execFileAsync(NODE, ['--input-type=module', '-e', writerSource, '--', new URL('../scan.mjs', import.meta.url).href, writer], {
+  execFileAsync(NODE, ['--input-type=module', '-e', writerSource, '--', new URL('../packages/core/scan.mjs', import.meta.url).href, writer], {
     cwd: root,
     env: {
       ...process.env,

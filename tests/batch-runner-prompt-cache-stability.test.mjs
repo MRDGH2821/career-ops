@@ -28,7 +28,7 @@ import { join, delimiter } from 'node:path';
 import { tmpdir } from 'node:os';
 import { getBash, rmSync } from './helpers.mjs';
 
-const SRC = readFileSync(new URL('../batch/batch-runner.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const SRC = readFileSync(new URL('../packages/core/batch/batch-runner.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 test('two offers with different URLs/report numbers/dates/IDs resolve to a byte-identical system prompt', () => {
   const dir = mkdtempSync(join(tmpdir(), 'batch-cache-stability-'));

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { loadYaml } from '../lib/yaml-document.mjs';
+import { loadYaml } from '../packages/core/lib/yaml-document.mjs';
 import { formatAtsText } from '../scripts/export-ats-text.mjs';
 
 test('ATS education keeps quoted and unquoted YAML years and supports a missing year', () => {

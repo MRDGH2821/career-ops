@@ -63,7 +63,7 @@ try {
 
   // Structural: the batch site must describe its end with the helper, and the
   // run() timeout and the message must share one budget const declared as 180000.
-  const src = readFileSync(join(ROOT, 'test-all.mjs'), 'utf8');
+  const src = readFileSync(join(ROOT, 'tests/test-all.mjs'), 'utf8');
   const lines = src.split('\n');
   const runLine = lines.find((l) => l.includes("'--experimental-strip-types'") && l.includes('webUnits'));
   const site = lines.find((l) => l.includes('fail(') && l.includes('webUnits.join('));

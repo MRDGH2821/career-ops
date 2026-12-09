@@ -48,14 +48,14 @@ function scan(jobs) {
     const preload = join(dir, 'preload.mjs');
     writeFileSync(preload, [
       "import { readFileSync } from 'node:fs';",
-      `import provider from ${JSON.stringify(pathToFileURL(join(ROOT, 'providers', 'builtin.mjs')).href)};`,
+      `import provider from ${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/providers', 'builtin.mjs')).href)};`,
       "const jobs = JSON.parse(readFileSync(new URL('./jobs.json', import.meta.url), 'utf-8'));",
       'provider.fetch = async () => jobs;',
       '// Fail closed if the fixture ever starts making real requests.',
       "globalThis.fetch = async () => { throw new Error('Unexpected network request'); };",
       '',
     ].join('\n'));
-    const r = spawnSync(NODE, ['--import', pathToFileURL(preload).href, join(ROOT, 'scan.mjs')], {
+    const r = spawnSync(NODE, ['--import', pathToFileURL(preload).href, join(ROOT, 'packages/core/scan.mjs')], {
       cwd: dir, encoding: 'utf-8', timeout: 30000,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '', CAREER_OPS_PORTALS: portals },
     });

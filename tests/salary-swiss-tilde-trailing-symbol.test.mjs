@@ -3,8 +3,8 @@
 // know used to read as no salary, one half of a range, or the wrong magnitude.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { extractJdComp } from '../prescore.mjs';
-import { parseAmount } from '../providers/_salary-text.mjs';
+import { extractJdComp } from '../packages/core/prescore.mjs';
+import { parseAmount } from '../packages/core/providers/_salary-text.mjs';
 
 const figures = (text) => extractJdComp(text).annual.map(({ min, max, currency }) => [min, max, currency]);
 

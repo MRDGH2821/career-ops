@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = readFileSync(join(ROOT, 'batch/batch-runner.sh'), 'utf-8');
+const SRC = readFileSync(join(ROOT, 'packages/core/batch/batch-runner.sh'), 'utf-8');
 
 function runFixtureBatch({ offers, parallel, workerSeconds = 0 }) {
   const dir = mkdtempSync(join(tmpdir(), 'batch-progress-'));

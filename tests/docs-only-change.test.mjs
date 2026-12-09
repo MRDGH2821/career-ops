@@ -33,10 +33,10 @@ test('isDocsPath accepts prose and images in the documented places', () => {
 test('isDocsPath refuses anything that can change behaviour', () => {
   for (const path of [
     // Read by agents, or shipped as instructions.
-    'AGENTS.md', 'CLAUDE.md', 'DATA_CONTRACT.md', 'modes/oferta.md', 'templates/states.yml',
-    'batch/batch-prompt.md',
+    'AGENTS.md', 'CLAUDE.md', 'DATA_CONTRACT.md', 'packages/skills/modes/oferta.md', 'packages/core/templates/states.yml',
+    'packages/core/batch/batch-prompt.md',
     // A README in the wrong place: the patterns are for the repo root.
-    'batch/README.md', 'modes/README.md', 'web/README.md', 'web/docs/README.md',
+    'packages/core/batch/README.md', 'packages/skills/modes/README.md', 'apps/web/README.md', 'apps/web/docs/README.md',
     // docs/ holds code and fixtures as well as prose.
     'docs/recipes/gojobs/parse-gojobs-html.mjs',
     'docs/recipes/gojobs/fixtures/gojobs-search-results.html',
@@ -285,7 +285,7 @@ test('Ubuntu runs the whole suite for every change, in two shards, and its gate 
   assert.deepEqual(job.strategy.matrix.shard, [1, 2]);
   assert.equal(job.strategy['fail-fast'], false);
   for (const step of job.steps) assert.doesNotMatch(String(step.if ?? ''), /SKIP_LEG|docs_only|event_name/, step.name || step.run || step.uses);
-  assert.ok(job.steps.some((step) => step.run === 'node test-all.mjs --quick --shard "${{ matrix.shard }}/2"'));
+  assert.ok(job.steps.some((step) => step.run === 'node tests/test-all.mjs --quick --shard "${{ matrix.shard }}/2"'));
   const [gate] = jobs.test.steps;
   assert.equal(gate.env.RESULT, '${{ needs.suite-ubuntu.result }}');
   assert.equal(gate.env.MAY_SKIP, undefined);
@@ -305,8 +305,8 @@ test('macOS and Windows shards run only in the merge queue, for a change that is
     assert.equal(job.if, "${{ !cancelled() && github.event_name == 'merge_group' && needs.changes.outputs.docs_only != 'true' }}", suite);
     assert.deepEqual(job.strategy.matrix.shard, Array.from({ length: n }, (_, i) => i + 1), suite);
     assert.equal(job.strategy['fail-fast'], false, `${suite}: one shard failing must not cancel the others`);
-    const run = job.steps.find((step) => String(step.run).startsWith('node test-all.mjs'));
-    assert.equal(run.run, `node test-all.mjs --quick --shard "\${{ matrix.shard }}/${n}"`, suite);
+    const run = job.steps.find((step) => String(step.run).startsWith('node tests/test-all.mjs'));
+    assert.equal(run.run, `node tests/test-all.mjs --quick --shard "\${{ matrix.shard }}/${n}"`, suite);
   }
 });
 
@@ -352,7 +352,7 @@ test('the Go dashboard tests start early and still decide the leg (shard 1 only 
     const steps = jobs[id].steps;
     const start = steps.findIndex((step) => step.id === 'go_start');
     const wait = steps.findIndex((step) => step.name === 'Go dashboard tests');
-    const suite = steps.findIndex((step) => String(step.run).startsWith('node test-all.mjs'));
+    const suite = steps.findIndex((step) => String(step.run).startsWith('node tests/test-all.mjs'));
     const install = steps.findIndex((step) => step.run === 'npm install --ignore-scripts');
     // After the install: the Go tests run the repo's Node scripts, which need
     // the dependencies (the first run of #7778 failed on js-yaml).

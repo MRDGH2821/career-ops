@@ -10,9 +10,9 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { audit, readHistory, readScoresByUrl } from '../filter-audit.mjs';
+import { audit, readHistory, readScoresByUrl } from '../packages/core/filter-audit.mjs';
 
-const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), '..', 'filter-audit.mjs');
+const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/filter-audit.mjs');
 const HEADER = 'url\tfirst_seen\tportal\ttitle\tcompany\tstatus';
 
 const TF = { positive: ['Inference', 'Machine Learning', 'Performance', 'Quantization'] };

@@ -4,10 +4,10 @@ import { test } from 'node:test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { mergeTracker } from '../merge-tracker.mjs';
-import { acquirePipelineLock } from '../pipeline-lock.mjs';
-import { applyManifestRow } from '../generate-pdf.mjs';
-import { parsePdfIndex } from '../find.mjs';
+import { mergeTracker } from '../packages/core/merge-tracker.mjs';
+import { acquirePipelineLock } from '../packages/core/pipeline-lock.mjs';
+import { applyManifestRow } from '../packages/core/generate-pdf.mjs';
+import { parsePdfIndex } from '../packages/core/find.mjs';
 
 test('re-evaluation keeps a CV published after the initial manifest read', async () => {
   const workspace = mkdtempSync(join(tmpdir(), 'career-ops-tracker-pdf-rekey-'));

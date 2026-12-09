@@ -13,7 +13,7 @@
 // it, and -- separately -- every short-name behaviour the fix must NOT weaken.
 
 import { readFileSync } from 'fs';
-import { checkCompanyMatch } from '../reply-matcher.mjs';
+import { checkCompanyMatch } from '../packages/core/reply-matcher.mjs';
 import { pass, fail } from './helpers.mjs';
 
 console.log('\nreply-matcher — company length counts word material, not just letters');
@@ -117,7 +117,7 @@ for (const [company, text, why] of MUST_MATCH) {
 // \p{N} to include \p{M} between them. Source-reading is the same instrument
 // tests/main-guard-convention.test.mjs uses for its own repo-wide rule.
 {
-  const src = readFileSync(new URL('../reply-matcher.mjs', import.meta.url), 'utf8');
+  const src = readFileSync(new URL('../packages/core/reply-matcher.mjs', import.meta.url), 'utf8');
 
   // Any bracketed class mentioning both \p{L} and \p{N}, negated or not.
   const classes = src.match(/\[[^\]\n]*\\p\{L\}[^\]\n]*\\p\{N\}[^\]\n]*\]/g) || [];

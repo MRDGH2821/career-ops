@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkLivenessViaApi, resolveAtsApi } from '../liveness-api.mjs';
+import { checkLivenessViaApi, resolveAtsApi } from '../packages/core/liveness-api.mjs';
 
 async function withFetch(mock, run) {
   const previous = globalThis.fetch;

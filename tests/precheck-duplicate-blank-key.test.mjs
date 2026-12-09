@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
-const script = fileURLToPath(new URL('../precheck-duplicate.mjs', import.meta.url));
+const script = fileURLToPath(new URL('../packages/core/precheck-duplicate.mjs', import.meta.url));
 const posting = 'https://example.test/jobs/123';
 
 test('blank company or URL values are refused while a URL-only lookup remains valid', (t) => {

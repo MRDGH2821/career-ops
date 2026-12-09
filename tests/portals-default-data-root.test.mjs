@@ -46,7 +46,7 @@ function runWithDefaultPath(script, { dataRoot, cwd }) {
   const env = { ...process.env, CAREER_OPS_ROOT: dataRoot };
   delete env.CAREER_OPS_DATA_DIR;
   delete env.CAREER_OPS_PORTALS;
-  const res = spawnSync(process.execPath, [join(ROOT, script)], {
+  const res = spawnSync(process.execPath, [join(ROOT, 'packages/core', script)], {
     cwd,
     env,
     encoding: 'utf-8',

@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 process.env.CAREER_OPS_ROOT = mkdtempSync(join(tmpdir(), 'career-ops-page-title-'));
-const { parsePageTitle } = await import('../archive-posting.mjs?page-title');
+const { parsePageTitle } = await import('../packages/core/archive-posting.mjs?page-title');
 
 const cases = [
   // The live Teamtailor title that produced the "dutch-speaking---teamtailor" capture.

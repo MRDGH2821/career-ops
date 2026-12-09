@@ -9,8 +9,8 @@ import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import tls from 'node:tls';
-import { withHttpCache, httpCacheStats } from '../../providers/_http-cache.mjs';
-import { createDirectConnect } from '../../providers/_tls-connect.mjs';
+import { withHttpCache, httpCacheStats } from '../../packages/core/providers/_http-cache.mjs';
+import { createDirectConnect } from '../../packages/core/providers/_tls-connect.mjs';
 
 test('withHttpCache refuses symlinks on prune/read/write and rejects negative storedAt entries', async (t) => {
   const cacheDir = mkdtempSync(join(tmpdir(), 'co-http-cache-sec-'));
@@ -39,7 +39,7 @@ test('withHttpCache refuses symlinks on prune/read/write and rejects negative st
     symlinkSync(outsideEntry, join(cacheDir, realKey));
 
     await withHttpCache({ dir: cacheDir, ttlMs: 60_000 }, async () => {
-      const { cachedText } = await import('../../providers/_http-cache.mjs');
+      const { cachedText } = await import('../../packages/core/providers/_http-cache.mjs');
       let fetched = 0;
       const res = await cachedText(url, {}, async () => {
         fetched += 1;
@@ -61,7 +61,7 @@ test('withHttpCache refuses symlinks on prune/read/write and rejects negative st
   writeFileSync(join(cache2, key2), JSON.stringify({ storedAt: -10, body: 'bad-neg', etag: null }));
 
   await withHttpCache({ dir: cache2, ttlMs: 60_000, now: () => 500 }, async () => {
-    const { cachedText } = await import('../../providers/_http-cache.mjs');
+    const { cachedText } = await import('../../packages/core/providers/_http-cache.mjs');
     let fetched = 0;
     const res = await cachedText(url2, {}, async () => {
       fetched += 1;

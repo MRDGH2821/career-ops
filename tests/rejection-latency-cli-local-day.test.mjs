@@ -57,7 +57,7 @@ try {
   /** Run the CLI in `tz`; return its JSON and the local day(s) the run spanned. */
   const runIn = (tz) => {
     const before = dayIn(tz);
-    const out = execFileSync(NODE, [join(ROOT, 'rejection-latency.mjs'), '--file', interviews, '--tracker', tracker], {
+    const out = execFileSync(NODE, [join(ROOT, 'packages/core/rejection-latency.mjs'), '--file', interviews, '--tracker', tracker], {
       encoding: 'utf-8', env: { ...process.env, TZ: tz },
     });
     const after = dayIn(tz);

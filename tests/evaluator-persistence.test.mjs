@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { extractStrippedJdSection } from '../check-jd-archive.mjs';
+import { extractStrippedJdSection } from '../packages/core/check-jd-archive.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -55,7 +55,7 @@ globalThis.fetch = async (url) => {
     CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: dir,
     OPENAI_API_KEY: 'fixture-key', OLLAMA_NUM_CTX: '32768',
   };
-  const args = ['--import', pathToFileURL(hook).href, join(ROOT, `${engine}-eval.mjs`),
+  const args = ['--import', pathToFileURL(hook).href, join(ROOT, 'packages/core', `${engine}-eval.mjs`),
     '--url', engine === 'openai' ? 'http://127.0.0.1:11434/v1' : 'http://127.0.0.1:11434',
     '--model', 'synthetic-test'];
   if (scenario === 'no-save') args.push('--no-save');
@@ -92,7 +92,7 @@ for (const engine of ['openai', 'ollama']) {
       assert.doesNotMatch(report, /A model paraphrase/);
       // Check the report itself without allowing an older jds capture to mask
       // a missing embedded section. No fixed filename or UTC-day assumption.
-      const checked = spawnSync(process.execPath, [join(ROOT, 'check-jd-archive.mjs'),
+      const checked = spawnSync(process.execPath, [join(ROOT, 'packages/core/check-jd-archive.mjs'),
         '--no-tracker', '--reports-dir', join(dir, 'reports'), '--jds-dir', join(dir, 'no-captures')],
       {cwd: dir, env, encoding: 'utf8', timeout: 30_000});
       assert.equal(checked.status, 0, describeSpawn(checked, 'archive checker failed: '));

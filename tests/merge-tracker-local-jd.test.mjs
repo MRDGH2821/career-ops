@@ -16,7 +16,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isolatedBatchStatePath } from './helpers.mjs';
 
-const MERGE = join(dirname(fileURLToPath(import.meta.url)), '..', 'merge-tracker.mjs');
+const MERGE = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/merge-tracker.mjs');
 const HEADER = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes | URL |';
 const SEP = '|---|---|---|---|---|---|---|---|---|---|';
 const ROLE = 'Senior Platform Engineer';

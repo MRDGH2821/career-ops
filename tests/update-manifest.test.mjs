@@ -22,7 +22,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { pass, fail, warn, rmSync } from './helpers.mjs';
-import { SYSTEM_PATHS } from '../lib/update-manifest.mjs';
+import { SYSTEM_PATHS } from '../packages/core/lib/update-manifest.mjs';
 import {
   MANIFEST_MODULE,
   REEXEC_FALLBACK_FILES,
@@ -32,7 +32,7 @@ import {
   legacyParentManifest,
   manifestSystemPathsAt,
   resolveReexecCheckout,
-} from '../update-system.mjs';
+} from '../packages/core/update-system.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const read = (file) => readFileSync(join(ROOT, ...file.split('/')), 'utf8');
@@ -40,8 +40,8 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const covers = (paths, file) => paths.some((entry) => (
   entry.endsWith('/') ? file.startsWith(entry) : file === entry
 ));
-const manifestSource = read('lib/update-manifest.mjs');
-const updaterSource = read('update-system.mjs');
+const manifestSource = read('packages/core/lib/update-manifest.mjs');
+const updaterSource = read('packages/core/update-system.mjs');
 
 console.log('\n🧪 Testing lib/update-manifest.mjs (#5554)...');
 
@@ -59,7 +59,7 @@ console.log('\n🧪 Testing lib/update-manifest.mjs (#5554)...');
   } else {
     fail('SYSTEM_PATHS is not frozen');
   }
-  if (MANIFEST_MODULE === 'lib/update-manifest.mjs' && SYSTEM_PATHS.includes(MANIFEST_MODULE)) {
+  if (MANIFEST_MODULE === 'packages/core/lib/update-manifest.mjs' && SYSTEM_PATHS.includes(MANIFEST_MODULE)) {
     pass('the manifest ships itself');
   } else {
     fail(`SYSTEM_PATHS does not list ${MANIFEST_MODULE}, so installs would never receive a new list`);
@@ -101,7 +101,7 @@ console.log('\n🧪 Testing lib/update-manifest.mjs (#5554)...');
 
 // ── 3. legacyParentManifest() covers what a parent checks out ──
 {
-  const closure = resolveReexecCheckout('HEAD', 'update-system.mjs', read);
+  const closure = resolveReexecCheckout('HEAD', 'packages/core/update-system.mjs', read);
   const legacy = legacyParentManifest();
   const uncovered = closure.filter((file) => !covers(legacy, file));
   if (uncovered.length === 0) {

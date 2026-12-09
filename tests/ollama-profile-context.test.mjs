@@ -10,21 +10,22 @@ import {
   copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync,
 } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
-import { listTree } from '../lib/walk-tree.mjs';
+import { listTree } from '../packages/core/lib/walk-tree.mjs';
 import { pass, fail, ownRootEnv, NODE, ROOT } from './helpers.mjs';
 
 console.log('\nollama-eval — includes profile.yml and _profile.md in model context (#2488)');
 
 const fixtureRoot = mkdtempSync(join(ROOT, '.tmp-script-test-ollama-profile-context-'));
+const CORE_ROOT = join(ROOT, 'packages', 'core');
 const copyIntoFixture = (relativePath) => {
   const destination = join(fixtureRoot, relativePath);
   mkdirSync(dirname(destination), { recursive: true });
-  copyFileSync(join(ROOT, relativePath), destination);
+  copyFileSync(join(CORE_ROOT, relativePath), destination);
 };
 
 /** Copy a directory (and everything under it) into the fixture root. */
 const copyDirIntoFixture = (relativeDir) => {
-  for (const abs of listTree(join(ROOT, relativeDir))) copyIntoFixture(relative(ROOT, abs));
+  for (const abs of listTree(join(CORE_ROOT, relativeDir))) copyIntoFixture(relative(CORE_ROOT, abs));
 };
 
 // The fixture is a hand-maintained transitive closure of ollama-eval's imports,

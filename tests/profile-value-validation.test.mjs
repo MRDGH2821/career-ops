@@ -9,7 +9,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateProfile, EXAMPLE_PATH } from '../validate-profile.mjs';
+import { validateProfile, EXAMPLE_PATH } from '../packages/core/validate-profile.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const EXAMPLE = readFileSync(EXAMPLE_PATH, 'utf8');
@@ -85,7 +85,7 @@ test('the cli exits 2 for a bad spend tier', () => {
   try {
     const profile = join(dir, 'profile.yml');
     writeFileSync(profile, 'spend_tier: gold\n');
-    const r = spawnSync(process.execPath, [join(ROOT, 'validate-profile.mjs'), '--profile', profile, '--json'], {
+    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/validate-profile.mjs'), '--profile', profile, '--json'], {
       cwd: ROOT,
       encoding: 'utf8',
       timeout: 30_000,
@@ -107,7 +107,7 @@ function doctorProfileWarning(t, profile) {
   writeFileSync(join(dir, 'config', 'profile.yml'), profile);
   // The scratch root has no CV or portals, so doctor exits 1. Only the
   // profile line matters here, and --json does not carry it.
-  const r = spawnSync(process.execPath, [join(ROOT, 'doctor.mjs'), '--target', dir], {
+  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/doctor.mjs'), '--target', dir], {
     cwd: dir,
     encoding: 'utf8',
     timeout: 60_000,
@@ -138,7 +138,7 @@ test('doctor --target names the target profile even with CAREER_OPS_PROFILE set'
   writeFileSync(join(dir, 'config', 'profile.yml'), 'spend_tier: gold\n');
   const elsewhere = join(other, 'elsewhere.yml');
   writeFileSync(elsewhere, 'spend_tier: standard\n');
-  const r = spawnSync(process.execPath, [join(ROOT, 'doctor.mjs'), '--target', dir], {
+  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/doctor.mjs'), '--target', dir], {
     cwd: dir,
     encoding: 'utf8',
     timeout: 60_000,
@@ -160,7 +160,7 @@ test('doctor names a CAREER_OPS_PROFILE outside the root in the warning summary'
   writeFileSync(join(dir, 'config', 'profile.yml'), 'spend_tier: standard\n');
   const elsewhere = join(other, 'elsewhere.yml');
   writeFileSync(elsewhere, 'spend_tier: gold\n');
-  const r = spawnSync(process.execPath, [join(ROOT, 'doctor.mjs')], {
+  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/doctor.mjs')], {
     cwd: dir,
     encoding: 'utf8',
     timeout: 60_000,

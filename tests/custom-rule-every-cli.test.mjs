@@ -43,7 +43,7 @@ test('the CLI entry files load AGENTS.md', () => {
 });
 
 test('the batch prompt lists _custom.md as a source every worker reads', () => {
-  const row = read('batch/batch-prompt.md')
+  const row = read('packages/core/batch/batch-prompt.md')
     .split('\n')
     .find((line) => line.startsWith('|') && line.includes('`modes/_custom.md`'));
   assert.ok(row, 'the Sources of Truth table has no `modes/_custom.md` row');

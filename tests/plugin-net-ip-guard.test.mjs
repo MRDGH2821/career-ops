@@ -9,8 +9,8 @@ import { pathToFileURL } from 'url';
 console.log('\nPlugin egress — IP guard parity');
 
 try {
-  const net = await import(pathToFileURL(join(ROOT, 'plugins/_net.mjs')).href);
-  const guard = await import(pathToFileURL(join(ROOT, 'providers/_ip-guard.mjs')).href);
+  const net = await import(pathToFileURL(join(ROOT, 'packages/plugins/_net.mjs')).href);
+  const guard = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_ip-guard.mjs')).href);
 
   // These passed the plugin guard while the provider guard refused them.
   const missedBefore = ['198.18.0.1', '198.19.255.1', 'fe90::1', 'febf::1', 'ff02::1', '::127.0.0.1', '::7f00:1', '::a9fe:a9fe'];

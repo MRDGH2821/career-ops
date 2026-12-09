@@ -33,7 +33,7 @@ const page = (body) => `<!DOCTYPE html><html><head><meta name="csrf-token" conte
 <div data-controller='job-filters'>${body}</div><footer>Powered by Factorial</footer></body></html>`;
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/factorial.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/factorial.mjs')).href);
   const provider = mod.default;
   const { parseFactorialBoard, resolveFactorialOrigin } = mod;
 

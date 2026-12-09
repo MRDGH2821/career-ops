@@ -35,7 +35,7 @@ function prepare(dir) {
   const preload = join(dir, 'preload.mjs');
   writeFileSync(preload, `
 import { appendFileSync } from 'node:fs';
-import provider from ${JSON.stringify(pathToFileURL(join(ROOT, 'providers', 'greenhouse.mjs')).href)};
+import provider from ${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/providers', 'greenhouse.mjs')).href)};
 provider.fetchListing = undefined;
 provider.fetch = async (entry, ctx) => {
   appendFileSync(${JSON.stringify(fetched)}, entry.name + '\\n');
@@ -54,7 +54,7 @@ function writeCheckpoint(dir, body) {
 function run(dir, preload, args) {
   return spawnSync(NODE, [
     '--import', pathToFileURL(preload).href,
-    join(ROOT, 'scan-ats-full.mjs'),
+    join(ROOT, 'packages/core/scan-ats-full.mjs'),
     '--ats', 'greenhouse', '--limit', '1', '--since', '7', '--json',
     ...args,
   ], { cwd: dir, encoding: 'utf-8', timeout: 30_000, env: childEnv(dir) });

@@ -37,7 +37,7 @@ function sandbox(fn) {
   const tracker = join(dir, 'applications.md');
   writeFileSync(tracker, TRACKER);
   const cli = (trackerPath, ...args) => {
-    const r = spawnSync(NODE, [join(ROOT, 'tracker.mjs'), 'delete', ...args], {
+    const r = spawnSync(NODE, [join(ROOT, 'packages/core/tracker.mjs'), 'delete', ...args], {
       encoding: 'utf-8',
       timeout: 30_000,
       env: { ...process.env, CAREER_OPS_TRACKER: trackerPath, CAREER_OPS_TRACKER_DB: join(dir, 'applications.db') },

@@ -15,13 +15,13 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { tmpdir } from 'os';
 import { execFileSync } from 'child_process';
-import { parseTrackerRow, resolveColumns, trackerRowIdentity } from '../tracker-parse.mjs';
-import { matchInvite, normalizeCompanyName, companySimilarity, extractCompany, extractInterviewer, extractDate, extractInterviewDate, formatInviteNote, extractReqId, extractPlatform, isAIInterviewerPlatform, classifyEmail, analyzeInvite, applyStatusUpdate, applyRejectionStatus, applyInviteStatus, selectApplyTarget } from '../invite-match.mjs';
+import { parseTrackerRow, resolveColumns, trackerRowIdentity } from '../packages/core/tracker-parse.mjs';
+import { matchInvite, normalizeCompanyName, companySimilarity, extractCompany, extractInterviewer, extractDate, extractInterviewDate, formatInviteNote, extractReqId, extractPlatform, isAIInterviewerPlatform, classifyEmail, analyzeInvite, applyStatusUpdate, applyRejectionStatus, applyInviteStatus, selectApplyTarget } from '../packages/core/invite-match.mjs';
 import { pass, fail } from './helpers.mjs';
 
 console.log('\ninvite-match.mjs — interview invite matching');
 
-const SCRIPT_PATH = join(dirname(fileURLToPath(import.meta.url)), '..', 'invite-match.mjs');
+const SCRIPT_PATH = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/invite-match.mjs');
 
 
 function eq(label, actual, expected) {

@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { sharedPdfSocketPath } from '../lib/pdf-server.mjs';
+import { sharedPdfSocketPath } from '../packages/core/lib/pdf-server.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 

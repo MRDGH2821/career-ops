@@ -9,12 +9,12 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { extractCellUrl } from '../tracker-parse.mjs';
-import { syncTrackerPdfFlags } from '../sync-pdf-flags.mjs';
-import { backupFileAtomically } from '../tracker-utils.mjs';
+import { extractCellUrl } from '../packages/core/tracker-parse.mjs';
+import { syncTrackerPdfFlags } from '../packages/core/sync-pdf-flags.mjs';
+import { backupFileAtomically } from '../packages/core/tracker-utils.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const MERGE = join(HERE, '..', 'merge-tracker.mjs');
+const MERGE = join(HERE, '..', 'packages/core/merge-tracker.mjs');
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 
 const HEADER = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes | URL |';

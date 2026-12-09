@@ -11,8 +11,8 @@ console.log('\nProvider — eploy');
 const fixture = (name) => readFileSync(join(ROOT, 'tests', 'fixtures', name), 'utf8');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/eploy.mjs')).href);
-  const { resolveProvider } = await import(pathToFileURL(join(ROOT, 'providers/_registry.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/eploy.mjs')).href);
+  const { resolveProvider } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_registry.mjs')).href);
   const eploy = mod.default;
 
   if (eploy.id === 'eploy') pass('eploy.id is "eploy"');

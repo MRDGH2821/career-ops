@@ -43,7 +43,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { resolveTemplate } from '../../cv-templates.mjs';
+import { resolveTemplate } from '../../packages/core/cv-templates.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const TEMPLATE = resolveTemplate('cv', 'standard');
@@ -102,7 +102,7 @@ test('style.project_break_inside: avoid removes the one-word project widow', asy
       const input = join(dir, 'payload.json');
       const html = join(dir, 'cv.html');
       writeFileSync(input, JSON.stringify(payload(shape)));
-      execFileSync(process.execPath, ['build-cv-html.mjs', input, html, TEMPLATE],
+      execFileSync(process.execPath, ['packages/core/build-cv-html.mjs', input, html, TEMPLATE],
         { cwd: ROOT, stdio: 'pipe' });
       return readFileSync(html, 'utf-8');
     };

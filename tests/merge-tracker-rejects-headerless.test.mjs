@@ -52,7 +52,7 @@ function mergeOne(content, extraArgs = []) {
     mkdirSync(adds, { recursive: true });
     writeFileSync(tracker, TRACKER);
     writeFileSync(join(adds, 'a.tsv'), content);
-    const res = spawnSync(NODE, [join(ROOT, 'merge-tracker.mjs'), ...extraArgs], {
+    const res = spawnSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs'), ...extraArgs], {
       encoding: 'utf-8',
       timeout: 30000,
       stdio: ['ignore', 'pipe', 'pipe'],

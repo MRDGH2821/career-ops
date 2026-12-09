@@ -9,9 +9,9 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { audit, companyTitleFilters } from '../filter-audit.mjs';
+import { audit, companyTitleFilters } from '../packages/core/filter-audit.mjs';
 
-const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), '..', 'filter-audit.mjs');
+const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/filter-audit.mjs');
 const row = (n, title, company) => ({ url: `https://x.example/${n}`, title, company });
 
 const CFG = {

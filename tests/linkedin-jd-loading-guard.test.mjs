@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const read = (path) => readFileSync(new URL(`../${path.startsWith('modes/') ? `packages/skills/${path}` : path}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const section = (text, start, end) => {
   const from = text.indexOf(start);
   const to = text.indexOf(end, from + start.length);
@@ -14,9 +14,9 @@ const section = (text, start, end) => {
 const guardName = 'LinkedIn JD loading guard (#4121)';
 const agents = read('AGENTS.md');
 const guard = section(agents, `### ${guardName}`, '### Aggregator Listings');
-const auto = read('modes/auto-pipeline.md');
-const oferta = read('modes/oferta.md');
-const pipeline = read('modes/pipeline.md');
+const auto = read('packages/skills/modes/auto-pipeline.md');
+const oferta = read('packages/skills/modes/oferta.md');
+const pipeline = read('packages/skills/modes/pipeline.md');
 
 test('LinkedIn stays browser-first with a single bounded attempt and safe paste fallback', () => {
   const rule = section(pipeline, '- **LinkedIn**:', '\n- **PDF**:');

@@ -23,7 +23,7 @@ export async function resolve(specifier, context, next) {
 const emptyRoot = mkdtempSync(join(tmpdir(), 'archive-no-pw-'));
 
 function run(args) {
-  return spawnSync(NODE, ['--import', SIMULATE_PLAYWRIGHT_NOT_INSTALLED, join(ROOT, 'archive-posting.mjs'), ...args], {
+  return spawnSync(NODE, ['--import', SIMULATE_PLAYWRIGHT_NOT_INSTALLED, join(ROOT, 'packages/core/archive-posting.mjs'), ...args], {
     encoding: 'utf-8',
     timeout: 20000,
     env: { ...process.env, FORCE_COLOR: '0', CAREER_OPS_ROOT: emptyRoot, CAREER_OPS_TRACKER: '' },

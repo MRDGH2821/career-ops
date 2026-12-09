@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'generate-latex.mjs');
+const SCRIPT = join(ROOT, 'packages/core/generate-latex.mjs');
 const VALID_FLAGS = ['--compile-only', '--help', '-h'];
 
 function runLatex(...args) {

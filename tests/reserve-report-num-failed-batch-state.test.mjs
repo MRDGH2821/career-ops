@@ -9,7 +9,7 @@ import { strict as assert } from 'assert';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { reserveReportNumbers, releaseReportNumbers } from '../reserve-report-num.mjs';
+import { reserveReportNumbers, releaseReportNumbers } from '../packages/core/reserve-report-num.mjs';
 import { pass, fail } from './helpers.mjs';
 
 async function reserveIn(dir) {

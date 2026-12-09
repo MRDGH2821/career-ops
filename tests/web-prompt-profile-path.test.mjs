@@ -12,8 +12,8 @@ import { pathToFileURL } from 'url';
 
 console.log('\nweb prompts — profile path under CAREER_OPS_PROFILE');
 
-const lib = join(ROOT, 'web', 'src', 'lib');
-if (!existsSync(join(ROOT, 'web'))) {
+const lib = join(ROOT, 'apps/web', 'src', 'lib');
+if (!existsSync(join(ROOT, 'apps/web'))) {
   pass('web prompt profile path skipped: no web/ in this checkout');
 } else {
   const load = (rel) => import(pathToFileURL(join(lib, rel)).href);

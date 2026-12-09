@@ -39,7 +39,7 @@ try {
     // resolved from the data root rather than the working directory, so the
     // fixture has to be pointed at as the data root for the CLI to find it.
     // cwd is kept so the rest of this test's behaviour is unchanged.
-    const out = run(NODE, [join(ROOT, 'jd-skill-gap.mjs'), fixture], {
+    const out = run(NODE, [join(ROOT, 'packages/core/jd-skill-gap.mjs'), fixture], {
       cwd: dir,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '' },
     });

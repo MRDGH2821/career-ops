@@ -5,7 +5,7 @@ import { pathToFileURL } from 'url';
 
 console.log('\nProvider — join (join.com __NEXT_DATA__ company id + publicJobs GraphQL)');
 try {
-  const joinModule = await import(pathToFileURL(joinPath(ROOT, 'providers/join.mjs')).href);
+  const joinModule = await import(pathToFileURL(joinPath(ROOT, 'packages/core/providers/join.mjs')).href);
   const joinProvider = joinModule.default;
   const { extractSlug, extractNextData, extractIslandData, extractCompany, formatLocation, parseCompanySitemap } = joinModule;
 
@@ -551,7 +551,7 @@ try {
   // becomes the strong ATS-native identity, next to the company slug.
   {
     const { joinListingIdentity } = joinModule;
-    const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(joinPath(ROOT, 'scan.mjs')).href);
+    const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(joinPath(ROOT, 'packages/core/scan.mjs')).href);
     const fetchJobs = (items) => joinProvider.fetch(entry, makeCtx(() => gqlPage(items)));
 
     const [row] = await fetchJobs([job(16751346, 'Senior AI Engineer', 'Remote')]);

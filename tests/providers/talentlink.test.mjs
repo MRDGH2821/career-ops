@@ -11,7 +11,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import talentlink, { resolveBoard, parseBoardPage, parseCriteria, parseJobsResponse, resolveDetailPage } from '../../providers/talentlink.mjs';
+import talentlink, { resolveBoard, parseBoardPage, parseCriteria, parseJobsResponse, resolveDetailPage } from '../../packages/core/providers/talentlink.mjs';
 
 const SITE_ID = 'ABCDE0123456789ABCDEFGHIJ';
 const FO_HOST = 'emea9-foc.lumessetalentlink.com';

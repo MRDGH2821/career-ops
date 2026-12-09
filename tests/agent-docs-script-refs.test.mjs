@@ -24,7 +24,7 @@ import { readFileSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync
 import { dirname, join, relative } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { listTree } from '../lib/walk-tree.mjs';
+import { listTree } from '../packages/core/lib/walk-tree.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -35,7 +35,7 @@ const AGENT_DOCS = [
   'AGENTS.md', 'CLAUDE.md', 'CODEX.md', 'OPENCODE.md',
   'GEMINI.md', 'KIMI.md', 'DATA_CONTRACT.md',
   'batch/batch-prompt.md',
-  ...listTree(join(ROOT, 'modes'), { match: /\.md$/ })
+  ...listTree(join(ROOT, 'packages/skills/modes'), { match: /\.md$/ })
     .map((path) => relative(ROOT, path))
     .sort(),
 ];
@@ -47,10 +47,18 @@ const MJS_REF = /`([A-Za-z0-9_./-]+\.mjs)`/g;
 // The updater does not ship the optional web application. Keep checking its
 // script references in full checkouts, while CLI-only installs omit that tree.
 function missingScriptRefs(src, root) {
-  const webInstalled = existsSync(join(root, 'web'));
+  const webInstalled = existsSync(join(root, 'web')) || existsSync(join(root, 'apps', 'web'));
+  const refExists = (ref) => (
+    existsSync(join(root, ref))
+    || existsSync(join(root, 'packages', 'core', ref))
+    || existsSync(join(root, 'packages', 'plugins', ref))
+    || existsSync(join(root, 'tests', ref))
+    || (ref.startsWith('web/') && existsSync(join(root, 'apps', ref)))
+    || (ref.startsWith('plugins/') && existsSync(join(root, 'packages', ref)))
+  );
   return [...new Set([...src.matchAll(MJS_REF)].map((m) => m[1]))]
     .filter((ref) => !(ref.startsWith('web/') && !webInstalled))
-    .filter((ref) => !existsSync(join(root, ref)))
+    .filter((ref) => !refExists(ref))
     .sort();
 }
 

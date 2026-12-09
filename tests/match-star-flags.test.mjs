@@ -48,7 +48,7 @@ function run(args) {
     mkdirSync(join(dir, 'jds'));
     writeFileSync(join(dir, 'interview-prep', 'story-bank.md'), STORY_BANK);
     writeFileSync(join(dir, 'jds', 'acme.md'), 'We are moving our Postgres databases. Migration experience required.\n');
-    const r = spawnSync(process.execPath, [join(ROOT, 'match-star.mjs'), ...args], {
+    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/match-star.mjs'), ...args], {
       cwd: dir, encoding: 'utf-8', timeout: 60_000,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '' },
     });

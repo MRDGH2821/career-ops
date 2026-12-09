@@ -37,7 +37,7 @@ try {
   const output = join(dir, 'num.tex');
   writeFileSync(input, JSON.stringify(PAYLOAD));
 
-  if (run(NODE, [join(ROOT, 'build-cv-latex.mjs'), input, output]) === null) {
+  if (run(NODE, [join(ROOT, 'packages/core/build-cv-latex.mjs'), input, output]) === null) {
     const f = lastRunFailure();
     fail(`build-cv-latex.mjs crashed (exit ${f?.status}) - ${(f?.stderr || '').trim().split('\n').pop()}`);
   } else if (!existsSync(output)) {

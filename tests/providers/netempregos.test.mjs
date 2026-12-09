@@ -43,7 +43,7 @@ function page(n, offset = 0) {
 }
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/netempregos.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/netempregos.mjs')).href);
   const netempregos = mod.default;
   const { parseNetEmpregosPage, buildPageUrl } = mod;
 

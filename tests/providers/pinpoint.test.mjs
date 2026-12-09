@@ -7,7 +7,7 @@ console.log('\nProvider — pinpoint');
 
 
 try {
-  const pinpointModule = await import(pathToFileURL(join(ROOT, 'providers/pinpoint.mjs')).href);
+  const pinpointModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/pinpoint.mjs')).href);
   const pinpoint = pinpointModule.default;
   const { parsePinpointResponse } = pinpointModule;
 

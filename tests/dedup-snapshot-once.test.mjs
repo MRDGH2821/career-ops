@@ -14,7 +14,7 @@ import {
   collectFingerprintHistory,
   collectPostingAttributes,
   companyRoleDedupKey,
-} from '../scan.mjs';
+} from '../packages/core/scan.mjs';
 
 const HEADER = [
   'url', 'first_seen', 'portal', 'title', 'company', 'status', 'location',

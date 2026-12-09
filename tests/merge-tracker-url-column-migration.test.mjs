@@ -9,7 +9,7 @@ import { isolatedBatchStatePath } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const MERGE = join(ROOT, 'merge-tracker.mjs');
+const MERGE = join(ROOT, 'packages/core/merge-tracker.mjs');
 const LEGACY_HEADER = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |';
 const LEGACY_SEPARATOR = '|---|------|---------|------|-------|--------|-----|--------|-------|';
 

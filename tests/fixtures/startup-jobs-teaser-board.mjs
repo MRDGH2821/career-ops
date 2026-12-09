@@ -2,7 +2,7 @@
 // Startup Jobs parser over a feed whose teasers state sponsorship, refuse it,
 // or say nothing about it, so the scan sees exactly the Job objects the
 // provider builds (teaser in `visaText`, no `description`).
-import { parseStartupJobsFeed } from '../../providers/startup-jobs.mjs';
+import { parseStartupJobsFeed } from '../../packages/core/providers/startup-jobs.mjs';
 
 const item = (slug, role, teaser) => [
   `<item><title>${role} at Fixture Labs</title>`,

@@ -34,7 +34,7 @@ function fixture() {
 function runVp({ tracker, reports, jds }) {
   const env = { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_REPORTS: reports, CAREER_OPS_JDS: jds };
   try {
-    return execFileSync(NODE, [join(ROOT, 'verify-pipeline.mjs')], { cwd: ROOT, env, encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'], timeout: 60_000 });
+    return execFileSync(NODE, [join(ROOT, 'packages/core/verify-pipeline.mjs')], { cwd: ROOT, env, encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'], timeout: 60_000 });
   } catch (err) {
     return typeof err.stdout === 'string' ? err.stdout : '';
   }

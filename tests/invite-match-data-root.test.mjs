@@ -18,7 +18,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
-const CODE_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+const CODE_ROOT = join(dirname(dirname(fileURLToPath(import.meta.url))), 'packages', 'core');
 const TRACKER_HEADER = [
   '# Applications Tracker',
   '',

@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import * as yaml from 'js-yaml';
 import { pass, fail, ROOT } from './helpers.mjs';
-import { extractRows, checkFreshness } from '../check-table-freshness.mjs';
+import { extractRows, checkFreshness } from '../packages/core/check-table-freshness.mjs';
 
 console.log('\nUnpaid-placement signal (#5446, jurisdiction lens #2026)');
 
@@ -11,9 +11,14 @@ function check(label, ok, detail) {
   else fail(`${label}: ${detail}`);
 }
 
-const read = (...p) => readFileSync(join(ROOT, ...p), 'utf8');
-const tablePath = join(ROOT, 'templates', 'jurisdiction-unpaid-placement.yml');
-const signalPath = join(ROOT, 'modes', 'oferta-signals', '20-unpaid-placement.md');
+const read = (...p) => {
+  const base = p[0] === 'modes' ? join(ROOT, 'packages/skills')
+    : (p[0] === 'templates' || p[0] === 'batch' || p[0] === 'lib') ? join(ROOT, 'packages/core')
+    : ROOT;
+  return readFileSync(join(base, ...p), 'utf8');
+};
+const tablePath = join(ROOT, 'packages/core/templates', 'jurisdiction-unpaid-placement.yml');
+const signalPath = join(ROOT, 'packages/skills/modes', 'oferta-signals', '20-unpaid-placement.md');
 
 check('table and signal files exist', existsSync(tablePath) && existsSync(signalPath), 'missing table or signal file');
 

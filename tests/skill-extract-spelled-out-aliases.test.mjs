@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canonicalize, extractSkills } from '../skill-extract.mjs';
-import { classifySkillGaps } from '../jd-skill-gap.mjs';
+import { canonicalize, extractSkills } from '../packages/core/skill-extract.mjs';
+import { classifySkillGaps } from '../packages/core/jd-skill-gap.mjs';
 
 const cv = (spelling) => `## Skills\n\n- ${spelling}\n`;
 

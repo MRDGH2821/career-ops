@@ -12,7 +12,7 @@ import hirehive, {
   parseHireHivePage,
   parseSalary,
   PAGE_SIZE,
-} from '../../providers/hirehive.mjs';
+} from '../../packages/core/providers/hirehive.mjs';
 
 const ORIGIN = 'https://acme.hirehive.com';
 const API = `${ORIGIN}/api/v2/jobs`;

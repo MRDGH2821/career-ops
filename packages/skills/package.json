@@ -1,0 +1,11 @@
+{
+  "name": "@career-ops/skills",
+  "version": "1.41.0",
+  "description": "AI coding-agent skill modes and market overlays for career-ops",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": "^22.13.0 || >=23.4.0"
+  },
+  "license": "MIT"
+}

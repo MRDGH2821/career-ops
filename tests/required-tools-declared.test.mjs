@@ -11,7 +11,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { spawnSync } from 'child_process';
 import { pass, fail, ROOT, NODE, stripJsComments } from './helpers.mjs';
-import { listTree } from '../lib/walk-tree.mjs';
+import { listTree } from '../packages/core/lib/walk-tree.mjs';
 import { REQUIRED_TOOL_ENV, declaresTool } from './required-tools.mjs';
 
 console.log('\nrequired tools — browser suites are selected by --needs browser (#5758)');
@@ -104,6 +104,6 @@ if (strict.failed === 1 && strict.warnings === 0) pass(`toolUnavailable fails un
 else fail(`toolUnavailable with ${REQUIRED_TOOL_ENV.browser}=1: ${JSON.stringify(strict)}`);
 
 // An unknown tool is a usage error, never a run of nothing that reads as green.
-const bad = spawnSync(NODE, [join(ROOT, 'test-all.mjs'), '--needs', 'chromium'], { cwd: ROOT, encoding: 'utf-8', timeout: 60_000 });
+const bad = spawnSync(NODE, [join(ROOT, 'tests', 'test-all.mjs'), '--needs', 'chromium'], { cwd: ROOT, encoding: 'utf-8', timeout: 60_000 });
 if (bad.status === 1 && /--needs takes a comma-separated list of: browser, latex/.test(bad.stdout)) pass('test-all --needs refuses an unknown tool');
 else fail(`test-all --needs chromium: exit ${bad.status}, ${JSON.stringify((bad.stdout || '').slice(-300))}`);

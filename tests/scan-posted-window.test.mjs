@@ -19,7 +19,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ROOT } from './helpers.mjs';
 
-const SCRIPT = join(ROOT, 'scan.mjs');
+const SCRIPT = join(ROOT, 'packages/core/scan.mjs');
 const dataRoot = mkdtempSync(join(tmpdir(), 'co-scan-window-'));
 after(() => rmSync(dataRoot, { recursive: true, force: true }));
 

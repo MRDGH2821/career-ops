@@ -27,7 +27,7 @@ import { join } from 'node:path';
 import { ROOT, rmSync } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
-const SCRIPT = join(ROOT, 'contacts.mjs');
+const SCRIPT = join(ROOT, 'packages/core/contacts.mjs');
 
 const CONTACT = [
   'Jane Doe', 'Acme', 'recruiter', 'Talent Partner', '', 'jane@acme.example', '', '-', 'met at screen',

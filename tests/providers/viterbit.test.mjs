@@ -34,7 +34,7 @@ const page = (cards) => `<!DOCTYPE html><html><body>
 </body></html>`;
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/viterbit.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/viterbit.mjs')).href);
   const provider = mod.default;
   const { parseViterbitBoard, parsePostedAt, resolveViterbitOrigin } = mod;
 

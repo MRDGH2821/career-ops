@@ -27,7 +27,7 @@ import { existsSync, lstatSync, mkdtempSync, mkdirSync, readFileSync, rmSync, sy
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { collectMjsFiles, isNestedCheckout, trackedFiles, SKIP_DIRS } from '../lib/mjs-files.mjs';
+import { collectMjsFiles, isNestedCheckout, trackedFiles, SKIP_DIRS } from '../packages/core/lib/mjs-files.mjs';
 import { hermeticGitEnv } from './helpers.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -162,16 +162,16 @@ test('the syntax gate reaches past the repository root', () => {
   assert.ok(files.length > rootOnly.length * 2,
     `gate must cover far more than the root: ${files.length} total vs ${rootOnly.length} at root`);
   assert.ok(files.some((f) => f.startsWith('tests/')), 'tests/ must be inside the gate');
-  assert.ok(files.some((f) => f.startsWith('providers/')), 'providers/ must be inside the gate');
-  assert.ok(files.some((f) => f.startsWith('lib/')), 'lib/ must be inside the gate');
+  assert.ok(files.some((f) => f.startsWith('packages/core/providers/')), 'packages/core/providers/ must be inside the gate');
+  assert.ok(files.some((f) => f.startsWith('packages/core/lib/')), 'packages/core/lib/ must be inside the gate');
 
   // web/ is the one opt-in subproject in this list (#2360): tests/, providers/
   // and lib/ ship with every install, but a checkout that never took the web UI
   // has no web/ on disk. Assert it's inside the gate when it exists; when it
   // doesn't, the invariant is vacuously true — the same conditional the adjacent
   // 'web/ test discovery contract' check already uses instead of hardcoding it.
-  if (existsSync(join(ROOT, 'web'))) {
-    assert.ok(files.some((f) => f.startsWith('web/')), 'web/ must be inside the gate when present');
+  if (existsSync(join(ROOT, 'apps/web'))) {
+    assert.ok(files.some((f) => f.startsWith('apps/web/')), 'apps/web/ must be inside the gate when present');
   }
 });
 
@@ -564,7 +564,7 @@ test('trackedFiles enumerates this repository, and reaches past its root', () =>
 
   assert.ok(rel.length > rootOnly.length * 2,
     `the guards must cover far more than the root: ${rel.length} total vs ${rootOnly.length} at root`);
-  assert.ok(rel.includes('lib/mjs-files.mjs'), 'the module under test must be inside its own enumeration');
+  assert.ok(rel.includes('packages/core/lib/mjs-files.mjs'), 'the module under test must be inside its own enumeration');
   assert.ok(rel.some((f) => f.startsWith('tests/')), 'tests/ must be enumerated');
   assert.ok(!rel.some((f) => f.startsWith('node_modules/')), 'vendored code is never tracked, so never enumerated');
 });
@@ -593,7 +593,7 @@ test('every repo-scanning guard enumerates through the shared definition', () =>
     const src = readFileSync(join(ROOT, caller), 'utf-8');
     assert.match(
       src,
-      /import\s*\{[^}]*\btrackedFiles\b[^}]*\}\s*from\s*'\.{1,2}\/lib\/mjs-files\.mjs'/,
+      /import\s*\{[^}]*\btrackedFiles\b[^}]*\}\s*from\s*'\.{1,2}\/(?:packages\/core\/)?lib\/mjs-files\.mjs'/,
       `${caller} must enumerate through lib/mjs-files.mjs, not its own walk (#3890)`,
     );
     assert.match(src, /trackedFiles\(/, `${caller} must actually call trackedFiles (#3890)`);
@@ -646,7 +646,7 @@ test('a checkout under tests/ does not get its suites EXECUTED by the runner', (
     let status = 0;
     let output = '';
     try {
-      output = execFileSync(process.execPath, ['test-all.mjs', '--only', only], {
+      output = execFileSync(process.execPath, ['tests/test-all.mjs', '--only', only], {
         cwd: ROOT, encoding: 'utf-8', timeout: 120000,
       });
     } catch (err) {
@@ -672,7 +672,7 @@ test('a checkout parked among the fixture states is not an allowlisted state', (
   // checkout at test-fixtures/upgrade/<state> would be a valid `--state` name
   // and seedFixture would copy a whole second repository into the install
   // under test, hashing every file of it into the manifest (#3762).
-  const FIXTURES = join(ROOT, 'test-fixtures', 'upgrade');
+  const FIXTURES = join(ROOT, 'tests', 'test-fixtures', 'upgrade');
   // mkdtemp for the same reason as the test above — and the `state-` prefix
   // keeps the probe shaped like the thing it is pretending to be.
   const probe = mkdtempSync(join(FIXTURES, 'state-nested-checkout-probe-'));
@@ -683,7 +683,7 @@ test('a checkout parked among the fixture states is not an allowlisted state', (
 
     const listed = execFileSync(
       process.execPath,
-      ['-e', "import('./seed-fixture.mjs').then((m) => console.log(JSON.stringify(m.listStates())))"],
+      ['-e', "import('./packages/core/seed-fixture.mjs').then((m) => console.log(JSON.stringify(m.listStates())))"],
       { cwd: ROOT, encoding: 'utf-8', timeout: 60000 },
     );
     const states = JSON.parse(listed);
@@ -699,7 +699,7 @@ test('a checkout parked among the fixture states is not an allowlisted state', (
 
 
 test('both syntax checkers derive their file list from the shared collector', () => {
-  for (const caller of ['test-all.mjs', 'scripts/check-syntax.mjs']) {
+  for (const caller of ['tests/test-all.mjs', 'scripts/check-syntax.mjs']) {
     const src = readFileSync(join(ROOT, caller), 'utf-8');
     assert.match(src, /collectMjsFiles\(/, `${caller} must use lib/mjs-files.mjs`);
   }
@@ -709,7 +709,7 @@ test('both syntax checkers derive their file list from the shared collector', ()
   // whole-file ban would fail on those. What must not come back is a walk
   // feeding THIS gate — that is the drift, and re-reading a directory here is
   // the only way to reintroduce it.
-  const testAll = readFileSync(join(ROOT, 'test-all.mjs'), 'utf-8');
+  const testAll = readFileSync(join(ROOT, 'tests/test-all.mjs'), 'utf-8');
   const start = testAll.indexOf('1. SYNTAX CHECKS');
   const end = testAll.indexOf('2. SCRIPT EXECUTION');
   assert.ok(start > 0 && end > start, 'section 1 and 2 banners must still be findable');

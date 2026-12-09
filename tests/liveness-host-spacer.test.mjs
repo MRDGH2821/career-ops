@@ -8,7 +8,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createHostSpacer } from '../liveness-browser.mjs';
+import { createHostSpacer } from '../packages/core/liveness-browser.mjs';
 
 function clock(start = 1_000_000) {
   let t = start;

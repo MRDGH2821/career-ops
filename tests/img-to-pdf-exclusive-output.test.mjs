@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { pass, fail, rmSync } from './helpers.mjs';
 
-const cli = fileURLToPath(new URL('../img-to-pdf.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../packages/core/img-to-pdf.mjs', import.meta.url));
 const root = mkdtempSync(join(tmpdir(), 'image-pdf-exclusive-'));
 const input = join(root, 'input.png');
 const preload = join(root, 'browser.cjs');

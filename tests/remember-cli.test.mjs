@@ -36,20 +36,20 @@ function node(dir, args, extra) {
 test('remember-cli writes CAREER_OPS_CLI to the data root .env and keeps other lines', (t) => {
   const dir = sandbox(t);
   writeFileSync(join(dir, '.env'), 'OPENROUTER_MODEL=example/model\nCAREER_OPS_CLI=claude\n');
-  const result = node(dir, [join(ROOT, 'remember-cli.mjs'), 'grok']);
+  const result = node(dir, [join(ROOT, 'packages/core/remember-cli.mjs'), 'grok']);
   assert.equal(result.status, 0, describeSpawn(result));
   assert.equal(readFileSync(join(dir, '.env'), 'utf8'), 'OPENROUTER_MODEL=example/model\nCAREER_OPS_CLI=grok\n');
 });
 
 test('remember-cli creates .env when there is none', (t) => {
   const dir = sandbox(t);
-  assert.equal(node(dir, [join(ROOT, 'remember-cli.mjs'), 'codex']).status, 0);
+  assert.equal(node(dir, [join(ROOT, 'packages/core/remember-cli.mjs'), 'codex']).status, 0);
   assert.equal(readFileSync(join(dir, '.env'), 'utf8'), 'CAREER_OPS_CLI=codex\n');
 });
 
 test('remember-cli refuses an unknown CLI and writes nothing', (t) => {
   const dir = sandbox(t);
-  const result = node(dir, [join(ROOT, 'remember-cli.mjs'), 'not-a-cli']);
+  const result = node(dir, [join(ROOT, 'packages/core/remember-cli.mjs'), 'not-a-cli']);
   assert.equal(result.status, 1, describeSpawn(result));
   assert.match(result.stderr, /not-a-cli/);
   assert.equal(existsSync(join(dir, '.env')), false);
@@ -61,15 +61,15 @@ test('remember-cli keeps the .env file mode', {
   const dir = sandbox(t);
   writeFileSync(join(dir, '.env'), 'EXAMPLE_API_KEY=fake\n', { mode: 0o600 });
   chmodSync(join(dir, '.env'), 0o600);
-  assert.equal(node(dir, [join(ROOT, 'remember-cli.mjs'), 'codex']).status, 0);
+  assert.equal(node(dir, [join(ROOT, 'packages/core/remember-cli.mjs'), 'codex']).status, 0);
   assert.equal(statSync(join(dir, '.env')).mode & 0o777, 0o600);
   assert.equal(readFileSync(join(dir, '.env'), 'utf8'), 'EXAMPLE_API_KEY=fake\nCAREER_OPS_CLI=codex\n');
 });
 
 test('doctor reports the remembered CLI', (t) => {
   const dir = sandbox(t);
-  node(dir, [join(ROOT, 'remember-cli.mjs'), 'grok']);
-  const result = node(dir, [join(ROOT, 'doctor.mjs'), '--json', '--target', dir]);
+  node(dir, [join(ROOT, 'packages/core/remember-cli.mjs'), 'grok']);
+  const result = node(dir, [join(ROOT, 'packages/core/doctor.mjs'), '--json', '--target', dir]);
   const state = JSON.parse(result.stdout);
   assert.equal(state.active_cli, 'grok');
 });
@@ -89,9 +89,9 @@ for (const [remembered, bin, call] of [['opencode', 'opencode', 'opencode run'],
         + `console.log('[{"id":0,"score":3,"reason":"Fixture match"}]');\n`);
       chmodSync(binary, 0o755);
     }
-    node(dir, [join(ROOT, 'remember-cli.mjs'), remembered]);
+    node(dir, [join(ROOT, 'packages/core/remember-cli.mjs'), remembered]);
     const callFile = join(dir, 'call.txt');
-    const result = node(dir, [join(ROOT, 'rank-pipeline.mjs'), '--dry-run'], {
+    const result = node(dir, [join(ROOT, 'packages/core/rank-pipeline.mjs'), '--dry-run'], {
       PATH: `${join(dir, 'bin')}:${process.env.PATH}`,
       RANK_CALL: callFile,
     });

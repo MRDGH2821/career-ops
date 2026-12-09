@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildLocationFilter } from '../scan.mjs';
+import { buildLocationFilter } from '../packages/core/scan.mjs';
 
 // #7293. The city part of Washington, DC is the name of a US state, so
 // `allow: ["Washington"]`, written for the state, admitted every DC posting.

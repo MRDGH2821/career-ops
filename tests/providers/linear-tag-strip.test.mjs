@@ -24,15 +24,15 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseHnComment, replaceAnchorsWithHref } from '../../providers/hackernews.mjs';
-import { visibleText, replaceScriptStyleBlocks } from '../../providers/_html-to-text.mjs';
-import { stripHtml as agenticStripHtml } from '../../providers/agentic-jobs.mjs';
-import { parseWorkableWidget } from '../../providers/workable.mjs';
-import { parsePersonioHtml } from '../../providers/personio.mjs';
-import { parseJobBankFeed } from '../../providers/jobbankca.mjs';
-import { parseSearchPage } from '../../providers/themuse.mjs';
+import { parseHnComment, replaceAnchorsWithHref } from '../../packages/core/providers/hackernews.mjs';
+import { visibleText, replaceScriptStyleBlocks } from '../../packages/core/providers/_html-to-text.mjs';
+import { stripHtml as agenticStripHtml } from '../../packages/core/providers/agentic-jobs.mjs';
+import { parseWorkableWidget } from '../../packages/core/providers/workable.mjs';
+import { parsePersonioHtml } from '../../packages/core/providers/personio.mjs';
+import { parseJobBankFeed } from '../../packages/core/providers/jobbankca.mjs';
+import { parseSearchPage } from '../../packages/core/providers/themuse.mjs';
 
-const PROVIDERS = join(dirname(dirname(dirname(fileURLToPath(import.meta.url)))), 'providers');
+const PROVIDERS = join(dirname(dirname(dirname(fileURLToPath(import.meta.url)))), 'packages', 'core', 'providers');
 
 /** Source with block and line comments blanked, so prose about the pattern is not flagged. */
 function code(src) {

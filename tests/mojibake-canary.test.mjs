@@ -11,7 +11,7 @@
 
 import { readFileSync } from 'fs';
 import { relative } from 'path';
-import { trackedFiles } from '../lib/mjs-files.mjs';
+import { trackedFiles } from '../packages/core/lib/mjs-files.mjs';
 import { pass, fail, ROOT } from './helpers.mjs';
 
 console.log('\nmojibake-canary — double-encoded UTF-8 detection in templates/ and modes/');
@@ -200,7 +200,7 @@ console.log('  Repo-wide scan: templates/ and modes/');
 // it is not this repository's defect to report (#3762). Its files are untracked
 // HERE, so the index never names them, and an initialised submodule arrives as
 // one gitlink the enumerator drops — no per-directory rule to remember.
-const TREES = ['templates/', 'modes/'];
+const TREES = ['packages/core/templates/', 'packages/skills/modes/'];
 let filesScanned = 0;
 let filesWithMojibake = 0;
 

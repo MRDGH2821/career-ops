@@ -21,7 +21,7 @@ import { spawnSync } from 'child_process';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pass, fail, NODE, ROOT, rmSync, hermeticGitEnv } from './helpers.mjs';
-import { gitIn, gitToplevelMismatch } from '../update-system.mjs';
+import { gitIn, gitToplevelMismatch } from '../packages/core/update-system.mjs';
 
 console.log('\n🧪 Testing updater nested-checkout guard (#3334)...');
 
@@ -44,7 +44,7 @@ function makeNestedFixture() {
   g('config', 'core.autocrlf', 'false');
   const nested = join(dir, 'tools', 'career-ops');
   mkdirSync(nested, { recursive: true });
-  copyFileSync(join(ROOT, 'update-system.mjs'), join(nested, 'update-system.mjs'));
+  copyFileSync(join(ROOT, 'packages/core/update-system.mjs'), join(nested, 'update-system.mjs'));
   copyFileSync(join(ROOT, 'VERSION'), join(nested, 'VERSION'));
   g('add', '-A');
   g('commit', '-qm', 'vendored');

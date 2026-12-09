@@ -25,7 +25,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = readFileSync(join(ROOT, 'batch/batch-runner.sh'), 'utf-8').replace(/\r\n/g, '\n');
+const SRC = readFileSync(join(ROOT, 'packages/core/batch/batch-runner.sh'), 'utf-8').replace(/\r\n/g, '\n');
 
 // Extract the curl prefetch block once so flag assertions target only that region,
 // not unrelated SRC matches that happen to share flag names.
@@ -466,7 +466,7 @@ if (!wordCountMatch) {
     '',
   ].join('\n'));
   const savedEnv = { PROJECT_DIR: process.env.PROJECT_DIR, NODE_OPTIONS: process.env.NODE_OPTIONS };
-  process.env.PROJECT_DIR = ROOT;
+  process.env.PROJECT_DIR = join(ROOT, 'packages/core');
   process.env.NODE_OPTIONS = `--import=${pathToFileURL(dnsStub).href}`;
   try {
     // Extract the curl block and word-count block from SRC.

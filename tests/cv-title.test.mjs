@@ -5,10 +5,10 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listTemplates } from '../cv-templates.mjs';
+import { listTemplates } from '../packages/core/cv-templates.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const TEMPLATE_DIR = join(ROOT, 'templates');
+const TEMPLATE_DIR = join(ROOT, 'packages/core/templates');
 const BASE_TEMPLATE = join(TEMPLATE_DIR, 'cv-template.html');
 
 // listTemplates() is the same registry build-cv-html.mjs's callers resolve
@@ -43,7 +43,7 @@ function render(inputPayload, template = BASE_TEMPLATE) {
   const input = join(dir, 'input.json');
   const output = join(dir, 'output.html');
   writeFileSync(input, JSON.stringify(inputPayload));
-  execFileSync(process.execPath, ['build-cv-html.mjs', input, output, template], { cwd: ROOT, encoding: 'utf8' });
+  execFileSync(process.execPath, ['packages/core/build-cv-html.mjs', input, output, template], { cwd: ROOT, encoding: 'utf8' });
   return readFileSync(output, 'utf8');
 }
 

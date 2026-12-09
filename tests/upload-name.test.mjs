@@ -8,13 +8,13 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { ROOT } from './helpers.mjs';
-import { cvUploadName, shortRole } from '../lib/upload-name.mjs';
+import { cvUploadName, shortRole } from '../packages/core/lib/upload-name.mjs';
 
 const {
   uploadCopyPath, writeUploadCopy, writeUploadCopyOrWarn, readUploadCopySettings, trackerRoleForReport,
-} = await import(pathToFileURL(join(ROOT, 'generate-pdf.mjs')).href);
+} = await import(pathToFileURL(join(ROOT, 'packages/core/generate-pdf.mjs')).href);
 
-const NO_WEB = !existsSync(join(ROOT, 'web', 'src')) && 'web/ is not present in this checkout';
+const NO_WEB = !existsSync(join(ROOT, 'apps/web', 'src')) && 'web/ is not present in this checkout';
 
 const headline = (text) => `<html><body><div class="header-title">${text}</div></body></html>`;
 
@@ -25,8 +25,8 @@ function scratch(t) {
 }
 
 test('the web app carries a byte-identical copy of the name builder', { skip: NO_WEB }, () => {
-  assert.equal(readFileSync(join(ROOT, 'web/src/lib/apply/upload-name.mjs'), 'utf8'),
-    readFileSync(join(ROOT, 'lib/upload-name.mjs'), 'utf8'));
+  assert.equal(readFileSync(join(ROOT, 'apps/web/src/lib/apply/upload-name.mjs'), 'utf8'),
+    readFileSync(join(ROOT, 'packages/core/lib/upload-name.mjs'), 'utf8'));
 });
 
 test('a parenthetical inside the role is dropped without cutting the words after it', () => {

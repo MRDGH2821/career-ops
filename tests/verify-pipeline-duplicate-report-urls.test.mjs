@@ -43,7 +43,7 @@ try {
   // every report carries a URL key and no two share one is exempt; a missing
   // or placeholder URL proves nothing, so those groups are still flagged.
   const vpDupFlagged = () => {
-    const o = run(NODE, ['verify-pipeline.mjs'], { env: vpEnv, stdio: ['pipe', 'pipe', 'pipe'] });
+    const o = run(NODE, ['packages/core/verify-pipeline.mjs'], { env: vpEnv, stdio: ['pipe', 'pipe', 'pipe'] });
     return o === null ? null : /Duplicate reports[^\n]*001-acme[^\n]*003-acme/.test(o);
   };
   // AGENTS.md documents the URL INLINE in the Score line; other writers put it

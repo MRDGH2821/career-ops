@@ -5,11 +5,11 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { auditPlugin } from '../plugin-audit.mjs';
+import { auditPlugin } from '../packages/core/plugin-audit.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'plugin-audit.mjs');
+const SCRIPT = join(ROOT, 'packages/core/plugin-audit.mjs');
 
 function runAudit(...args) {
   const r = spawnSync(process.execPath, [SCRIPT, ...args], {
@@ -47,7 +47,7 @@ test('valid directory runs the audit', () => {
   // apify plugin is not held to the community rules (it uses its own pinned
   // client), so a real audit of it reports findings and exits 1; an audit that
   // read nothing would print "audit clean" and exit 0.
-  const r = runAudit('plugins/apify');
+  const r = runAudit('packages/plugins/apify');
   // It shouldn't print usage or flag errors.
   assert.doesNotMatch(r.all, /unrecognized flag/);
   assert.doesNotMatch(r.all, /Usage:/);
@@ -510,7 +510,7 @@ test('a relative import that leaves the plugin directory is flagged', () => {
 
 test('relative imports that stay inside the plugin directory are not flagged', () => {
   const findings = findingsFor({
-    'lib/a.mjs': "import '../index.mjs';\nimport './b.mjs';\nimport '../lib/b.mjs';\nimport './x/../b.mjs';\n",
+    'lib/a.mjs': "import '../index.mjs';\nimport './b.mjs';\nimport '../packages/core/lib/b.mjs';\nimport './x/../b.mjs';\n",
     'lib/b.mjs': 'export const b = 1;\n',
   });
   assert.deepEqual(findings, []);

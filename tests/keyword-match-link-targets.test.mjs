@@ -18,7 +18,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const CLI = join(ROOT, 'keyword-match.mjs');
+const CLI = join(ROOT, 'packages/core/keyword-match.mjs');
 
 const JD = [
   'Senior Platform Engineer at Acme',

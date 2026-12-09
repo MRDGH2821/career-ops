@@ -19,8 +19,8 @@ import { pass, fail, ROOT, codeMask } from './helpers.mjs';
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { relative } from 'node:path';
-import { trackedFiles } from '../lib/mjs-files.mjs';
-import { collectSeenUrls, shouldDedupScanHistoryRow } from '../scan.mjs';
+import { trackedFiles } from '../packages/core/lib/mjs-files.mjs';
+import { collectSeenUrls, shouldDedupScanHistoryRow } from '../packages/core/scan.mjs';
 
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 
@@ -82,7 +82,7 @@ ok('census premise: the scan found the scanners and their statuses', () => {
   written = writtenStatuses();
   const files = new Set([...written.values()].flatMap((s) => [...s]));
   assert.ok(written.size >= 8, `only ${written.size} statuses found: ${[...written.keys()].join(', ')}`);
-  assert.ok(files.has('scan-dayforce.mjs') && files.has('scan.mjs') && files.has('scan-interamt.mjs'),
+  assert.ok(files.has('packages/core/scan-dayforce.mjs') && files.has('packages/core/scan.mjs') && files.has('packages/core/scan-interamt.mjs'),
     `scanners found: ${[...files].join(', ')}`);
 });
 

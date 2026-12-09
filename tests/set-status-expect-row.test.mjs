@@ -15,10 +15,10 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ROOT, rmSync } from './helpers.mjs';
-import { resolveColumns, parseTrackerRow, trackerRowIdentity } from '../tracker-parse.mjs';
+import { resolveColumns, parseTrackerRow, trackerRowIdentity } from '../packages/core/tracker-parse.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
-const SCRIPT = join(ROOT, 'set-status.mjs');
+const SCRIPT = join(ROOT, 'packages/core/set-status.mjs');
 const HEADER = [
   '# Applications',
   '',

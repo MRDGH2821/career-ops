@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { spawn, spawnSync } from 'node:child_process';
-import { atomicWrite, captureJd, captureName, commitCapture, deriveLabels, appendPendingRow, urlAlreadyPresent, today } from '../capture-jd.mjs';
-import { captureIdentity, findCaptureForUrl } from '../jd-capture.mjs';
-import { ensureToken, createServer, startEvaluation, isLoopbackHost } from '../capture-server.mjs';
+import { atomicWrite, captureJd, captureName, commitCapture, deriveLabels, appendPendingRow, urlAlreadyPresent, today } from '../packages/core/capture-jd.mjs';
+import { captureIdentity, findCaptureForUrl } from '../packages/core/jd-capture.mjs';
+import { ensureToken, createServer, startEvaluation, isLoopbackHost } from '../packages/core/capture-server.mjs';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 import { listenOnSafePort } from './helpers/listen-safe-port.mjs';
 
@@ -274,7 +274,7 @@ test('concurrent same URL distinct texts labels and days keep only winner captur
 
 test('independent processes racing one URL keep exactly the winner archive', async () => {
   const root = scratch();
-  const moduleUrl = new URL('../capture-jd.mjs', import.meta.url).href;
+  const moduleUrl = new URL('../packages/core/capture-jd.mjs', import.meta.url).href;
   const script = `import { captureJd } from ${JSON.stringify(moduleUrl)};
     console.log(JSON.stringify(await captureJd(JSON.parse(process.env.CAPTURE_INPUT))));`;
   const results = await Promise.all(Array.from({ length: 4 }, (_, i) => new Promise((resolve, reject) => {
@@ -651,7 +651,7 @@ test('a failed atomic write leaves no temp file behind', () => {
 
 test('--flag=value keeps every = after the first one', () => {
   const root = scratch();
-  const script = path.join(import.meta.dirname, '..', 'capture-jd.mjs');
+  const script = path.join(import.meta.dirname, '..', 'packages/core/capture-jd.mjs');
   const run = spawnSync(process.execPath, [script, '--url=https://acme.test/jobs?id=5', '--json'], {
     cwd: root, encoding: 'utf-8', input: '',
     env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: '' },
@@ -772,7 +772,7 @@ test('the capture endpoint commits without pushing unless the request asks for i
 test('the CLI pushes only with --push', () => {
   const { root, git, remoteHead } = initRepoWithRemote();
   const env = { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: '' };
-  const run = (...args) => spawnSync(process.execPath, [path.join(import.meta.dirname, '..', 'capture-jd.mjs'), ...args, '--json'], { cwd: root, encoding: 'utf-8', env, input: '' });
+  const run = (...args) => spawnSync(process.execPath, [path.join(import.meta.dirname, '..', 'packages/core/capture-jd.mjs'), ...args, '--json'], { cwd: root, encoding: 'utf-8', env, input: '' });
 
   const before = remoteHead();
   const quiet = run('--url', 'https://acme.test/jobs/cli-no-push', '--commit');
@@ -799,7 +799,7 @@ test('startEvaluation keeps the server alive when the spawned child emits error'
 
 // --- R4 review follow-ups ---------------------------------------------------
 
-const captureCli = (root, args, extra = {}) => spawnSync(process.execPath, [path.join(import.meta.dirname, '..', 'capture-jd.mjs'), ...args], {
+const captureCli = (root, args, extra = {}) => spawnSync(process.execPath, [path.join(import.meta.dirname, '..', 'packages/core/capture-jd.mjs'), ...args], {
   cwd: root, encoding: 'utf-8', input: '', env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: '' }, ...extra,
 });
 

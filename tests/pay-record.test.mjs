@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { payRecord, providerPay, clearsFloor, paySourceOf, periodOriginal } from '../lib/pay-record.mjs';
+import { payRecord, providerPay, clearsFloor, paySourceOf, periodOriginal } from '../packages/core/lib/pay-record.mjs';
 
 const fields = (o) => ({ comp_min: 100000, comp_max: 140000, comp_currency: 'USD', comp_period: 'year', comp_type: 'base', comp_source: 'jd_stated', ...o });
 

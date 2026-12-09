@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const CLI = join(ROOT, 'plugins.mjs');
+const CLI = join(ROOT, 'packages/core/plugins.mjs');
 
 // A tab in the indent. js-yaml 4 and 5 both reject it. A bare `: value`
 // parses on js-yaml 5, so it is not a portable broken fixture.
@@ -100,7 +100,7 @@ test('list exits 1 when config/ cannot be searched, instead of calling every plu
 test('scan still fail-opens a broken plugins file', async () => {
   const root = dataRoot(BROKEN);
   try {
-    const { loadPluginConfig } = await import(pathToFileURL(join(ROOT, 'plugins', '_engine.mjs')).href);
+    const { loadPluginConfig } = await import(pathToFileURL(join(ROOT, 'packages/plugins', '_engine.mjs')).href);
     const cfg = await loadPluginConfig(root);
     assert.deepEqual(cfg, {});
   } finally {

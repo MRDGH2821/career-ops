@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const batch = new URL('../batch-evaluate-gemini.mjs', import.meta.url).href;
-const merge = fileURLToPath(new URL('../merge-tracker.mjs', import.meta.url));
+const batch = new URL('../packages/core/batch-evaluate-gemini.mjs', import.meta.url).href;
+const merge = fileURLToPath(new URL('../packages/core/merge-tracker.mjs', import.meta.url));
 const url = 'https://jobs.example.com/positions/42';
 const originalRow = `| 1 | 2026-11-01 | Example Corp | Platform Engineer | 3.0/5 | Applied | ❌ | — | User note | ${url} |`;
 const fixture = `

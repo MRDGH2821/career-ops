@@ -24,7 +24,7 @@ import { tmpdir } from 'os';
 import { delimiter, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { pass, fail, warn, NODE, ROOT, rmSync, hermeticGitEnv, makeUpdaterRepo } from './helpers.mjs';
-import { checkStatus, installedWebVersion, webComponentStatus, webPackageVersion, webStaleNotice } from '../update-system.mjs';
+import { checkStatus, installedWebVersion, webComponentStatus, webPackageVersion, webStaleNotice } from '../packages/core/update-system.mjs';
 
 console.log('\n🧪 Testing update check reports a stale web/ (#3269)...');
 
@@ -283,7 +283,7 @@ try {
     const fixture = () => {
       const { dir, g } = makeUpdaterRepo({ prefix: 'co-web-stale-cli-' });
       scratch.push(dir);
-      copyFileSync(join(ROOT, 'update-system.mjs'), join(dir, 'update-system.mjs'));
+      copyFileSync(join(ROOT, 'packages/core/update-system.mjs'), join(dir, 'update-system.mjs'));
       writeFileSync(join(dir, 'VERSION'), '1.41.0 # x-release-please-version\n');
       mkdirSync(join(dir, 'web'));
       writeFileSync(join(dir, 'web', 'package.json'), PKG('0.16.0'));

@@ -23,7 +23,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
-const spec = (rel) => pathToFileURL(join(ROOT, rel)).href;
+const spec = (rel) => pathToFileURL(join(ROOT, 'packages/core', rel)).href;
 
 const { isBlockedAddress, blockedAddressError, providerFetchContext } = await import(spec('providers/_ip-guard.mjs'));
 const { fetchText } = await import(spec('providers/_http.mjs'));

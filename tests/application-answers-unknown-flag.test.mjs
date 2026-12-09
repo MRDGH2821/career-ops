@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const CLI = join(ROOT, 'application-answers.mjs');
+const CLI = join(ROOT, 'packages/core/application-answers.mjs');
 const ORIGINAL = '# Report\n\n## Application Answers\n';
 
 function run(dir, args) {

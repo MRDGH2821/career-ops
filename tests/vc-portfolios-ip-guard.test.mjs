@@ -17,7 +17,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchSeedPage } from '../seeds/vc-portfolios.mjs';
+import { fetchSeedPage } from '../packages/core/seeds/vc-portfolios.mjs';
 
 test('a loopback literal is refused by the shared transport guard', async () => {
   await assert.rejects(

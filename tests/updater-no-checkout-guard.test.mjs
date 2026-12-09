@@ -25,7 +25,7 @@ console.log('\n🧪 Testing updater on an install that is not a git checkout...'
 
 function makeFixture() {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'co-nogit-')));
-  copyFileSync(join(ROOT, 'update-system.mjs'), join(dir, 'update-system.mjs'));
+  copyFileSync(join(ROOT, 'packages/core/update-system.mjs'), join(dir, 'update-system.mjs'));
   copyFileSync(join(ROOT, 'VERSION'), join(dir, 'VERSION'));
   return dir;
 }

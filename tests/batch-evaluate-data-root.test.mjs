@@ -43,7 +43,7 @@ function resolvedPaths(dataRoot, cwd, { via = 'CAREER_OPS_ROOT' } = {}) {
   // imports dotenv, which prints a banner to stdout that itself contains '{',
   // so indexOf('{') parses the banner and reports confident nonsense.
   const script = `
-    const { PATHS } = await import(${JSON.stringify(pathToFileURL(join(ROOT, 'batch-evaluate-gemini.mjs')).href)});
+    const { PATHS } = await import(${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/batch-evaluate-gemini.mjs')).href)});
     process.stdout.write('<<<PATHS>>>' + JSON.stringify(PATHS) + '<<<END>>>');
   `;
   const r = spawnSync(process.execPath, ['--input-type=module', '-e', script], {
@@ -127,7 +127,7 @@ test('the three evaluators agree on which root each user-layer file uses', () =>
   // The structural half, and the reason this bug existed: two siblings read the
   // same files from the data root and this one did not. Checked as a comparison
   // between them so a future divergence reddens whichever file drifts.
-  const files = ['batch-evaluate-gemini.mjs', 'gemini-eval.mjs', 'ollama-eval.mjs'];
+  const files = ['packages/core/batch-evaluate-gemini.mjs', 'packages/core/gemini-eval.mjs', 'packages/core/ollama-eval.mjs'];
   const offenders = [];
   for (const file of files) {
     const src = readFileSync(join(ROOT, file), 'utf-8');

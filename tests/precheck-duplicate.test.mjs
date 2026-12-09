@@ -5,7 +5,7 @@ import { execFileSync } from 'child_process';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { findDuplicateCandidates, companyRelation, stripLocationSuffix } from '../precheck-duplicate.mjs';
+import { findDuplicateCandidates, companyRelation, stripLocationSuffix } from '../packages/core/precheck-duplicate.mjs';
 
 console.log('\nprecheck-duplicate — read-only pre-apply duplicate check');
 
@@ -32,7 +32,7 @@ try {
   const tracker = join(root, 'data', 'applications.md');
   writeFileSync(tracker, FIXTURE);
 
-  const run = (args, env = {}) => execFileSync(NODE, [join(ROOT, 'precheck-duplicate.mjs'), ...args], {
+  const run = (args, env = {}) => execFileSync(NODE, [join(ROOT, 'packages/core/precheck-duplicate.mjs'), ...args], {
     encoding: 'utf-8', timeout: 30000,
     env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: '', CAREER_OPS_TRACKER: '', ...env },
   });

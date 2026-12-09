@@ -3,9 +3,9 @@ import { mkdtempSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pass, fail } from './helpers.mjs';
-import { computeListingFingerprint } from '../listing-fingerprint.mjs';
-import { parseScanHistoryLine } from '../lib/scan-history-columns.mjs';
-import { isOfferSeen, loadDedupSnapshot, markOfferSeen, formatScanHistoryRow, collectSeenUrls, retainVerifiedListingIdentities, migrateOfferToUrl, refreshListingKey, seenJobKey } from '../scan.mjs';
+import { computeListingFingerprint } from '../packages/core/listing-fingerprint.mjs';
+import { parseScanHistoryLine } from '../packages/core/lib/scan-history-columns.mjs';
+import { isOfferSeen, loadDedupSnapshot, markOfferSeen, formatScanHistoryRow, collectSeenUrls, retainVerifiedListingIdentities, migrateOfferToUrl, refreshListingKey, seenJobKey } from '../packages/core/scan.mjs';
 
 console.log('\nscan.mjs — listing fingerprint participates in scan dedup');
 

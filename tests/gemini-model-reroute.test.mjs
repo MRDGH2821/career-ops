@@ -21,8 +21,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { estimateCost, normalizeGeminiUsage, RATES } from '../utils/token-tracker.mjs';
-import { spendTierToModel } from '../batch-evaluate-gemini.mjs';
+import { estimateCost, normalizeGeminiUsage, RATES } from '../packages/core/utils/token-tracker.mjs';
+import { spendTierToModel } from '../packages/core/batch-evaluate-gemini.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -87,8 +87,8 @@ test('the batch evaluator records each call\'s usage, thought tokens included', 
   sandboxes.push(dir);
   const child = join(dir, 'batch-usage.mjs');
   writeFileSync(child, `
-import { TokenAccumulator } from ${JSON.stringify(pathToFileURL(join(ROOT, 'utils', 'token-tracker.mjs')).href)};
-import { evaluateWithRetry } from ${JSON.stringify(pathToFileURL(join(ROOT, 'batch-evaluate-gemini.mjs')).href)};
+import { TokenAccumulator } from ${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/utils', 'token-tracker.mjs')).href)};
+import { evaluateWithRetry } from ${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/batch-evaluate-gemini.mjs')).href)};
 const tracker = new TokenAccumulator();
 const generate = async () => ({ response: { text: () => 'evaluation text', usageMetadata: ${JSON.stringify(META)} } });
 const texts = [await evaluateWithRetry('Synthetic JD', 1, generate, tracker), await evaluateWithRetry('Synthetic JD', 1, generate, tracker)];
@@ -135,7 +135,7 @@ globalThis.fetch = async (url) => {
   });
 };
 `);
-  const r = spawnSync(process.execPath, ['--import', pathToFileURL(hook).href, join(ROOT, 'gemini-eval.mjs'),
+  const r = spawnSync(process.execPath, ['--import', pathToFileURL(hook).href, join(ROOT, 'packages/core/gemini-eval.mjs'),
     '--no-save', 'Senior Data Analyst at Marrowfield Grocers. Own the pricing dashboards.'], {
     cwd: dir, encoding: 'utf-8', timeout: 60_000,
     env: { PATH: process.env.PATH, HOME: dir, CAREER_OPS_ROOT: dir, GEMINI_API_KEY: 'test-key-not-real',

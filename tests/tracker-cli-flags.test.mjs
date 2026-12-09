@@ -51,7 +51,7 @@ function runTracker(args, sandbox) {
     // own index from this fixture.
     CAREER_OPS_TRACKER_DB: join(sandbox.dir, 'data', 'applications.db'),
   };
-  const r = spawnSync(NODE, [join(ROOT, 'tracker.mjs'), ...args], {
+  const r = spawnSync(NODE, [join(ROOT, 'packages/core/tracker.mjs'), ...args], {
     cwd: ROOT, encoding: 'utf-8', timeout: 30_000, env,
   });
   return { status: r.status, all: `${r.stdout ?? ''}${r.stderr ?? ''}` };

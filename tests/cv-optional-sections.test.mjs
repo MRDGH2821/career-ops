@@ -49,7 +49,7 @@
 import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { pass, fail, ROOT } from './helpers.mjs';
-import { stripEmptySections, isEmptySection, isEmptyRenderedSection, stripEmptyRenderedSections } from '../cv-sections-core.mjs';
+import { stripEmptySections, isEmptySection, isEmptyRenderedSection, stripEmptyRenderedSections } from '../packages/core/cv-sections-core.mjs';
 
 console.log('\ncv-sections-core.mjs — optional sections leave no bare header');
 
@@ -78,16 +78,16 @@ function check(label, actual, expected) {
 // are empty — the `<!-- END -->` / `%%%% END %%%%` marker itself, never the
 // (now-strippable) SKILLS marker or its content.
 const TEMPLATES = [
-  { file: 'templates/cv-template.html', format: 'html', after: '<!-- END -->', hasCertifications: true, hasCompetencies: true, hasInterests: true },
-  { file: 'templates/resume-template.html', format: 'html', after: '<!-- END -->', hasCertifications: false, hasCompetencies: true, hasInterests: false },
-  { file: 'templates/cv-template.zh-minimal.html', format: 'html', after: '<!-- END -->', hasCertifications: true, hasCompetencies: true, hasInterests: false },
-  { file: 'templates/cv-template.compact.html', format: 'html', after: '<!-- END -->', hasCertifications: true, hasCompetencies: true, hasInterests: false },
-  { file: 'templates/cv-template.executive.html', format: 'html', after: '<!-- END -->', hasCertifications: true, hasCompetencies: true, hasInterests: false },
-  { file: 'templates/cv-template.jake.html', format: 'html', after: '<!-- END -->', hasCertifications: true, hasCompetencies: true, hasInterests: false },
-  { file: 'templates/cv-template.leadership.html', format: 'html', after: '<!-- END -->', hasCertifications: true, hasCompetencies: true, hasInterests: false },
-  { file: 'templates/cv-template.modern.html', format: 'html', after: '<!-- END -->', hasCertifications: true, hasCompetencies: true, hasInterests: false },
-  { file: 'templates/cv-template.tex', format: 'tex', after: '%%%%  END  %%%%', hasCertifications: false, hasCompetencies: false, hasInterests: false },
-  { file: 'templates/cv-template.cjk.tex', format: 'tex', after: '%%%%  END  %%%%', hasCertifications: false, hasCompetencies: false, hasInterests: false },
+  { file: 'packages/core/templates/cv-template.html', format: 'html', after: '<!-- END -->', hasCertifications: true, hasCompetencies: true, hasInterests: true },
+  { file: 'packages/core/templates/resume-template.html', format: 'html', after: '<!-- END -->', hasCertifications: false, hasCompetencies: true, hasInterests: false },
+  { file: 'packages/core/templates/cv-template.zh-minimal.html', format: 'html', after: '<!-- END -->', hasCertifications: true, hasCompetencies: true, hasInterests: false },
+  { file: 'packages/core/templates/cv-template.compact.html', format: 'html', after: '<!-- END -->', hasCertifications: true, hasCompetencies: true, hasInterests: false },
+  { file: 'packages/core/templates/cv-template.executive.html', format: 'html', after: '<!-- END -->', hasCertifications: true, hasCompetencies: true, hasInterests: false },
+  { file: 'packages/core/templates/cv-template.jake.html', format: 'html', after: '<!-- END -->', hasCertifications: true, hasCompetencies: true, hasInterests: false },
+  { file: 'packages/core/templates/cv-template.leadership.html', format: 'html', after: '<!-- END -->', hasCertifications: true, hasCompetencies: true, hasInterests: false },
+  { file: 'packages/core/templates/cv-template.modern.html', format: 'html', after: '<!-- END -->', hasCertifications: true, hasCompetencies: true, hasInterests: false },
+  { file: 'packages/core/templates/cv-template.tex', format: 'tex', after: '%%%%  END  %%%%', hasCertifications: false, hasCompetencies: false, hasInterests: false },
+  { file: 'packages/core/templates/cv-template.cjk.tex', format: 'tex', after: '%%%%  END  %%%%', hasCertifications: false, hasCompetencies: false, hasInterests: false },
 ];
 
 // --- Coverage guard: no shipped CV template may sit outside the matrix ------
@@ -105,10 +105,10 @@ const TEMPLATES = [
 // cv-templates.mjs requires of every one (see `required` there), which is why
 // cover-letter-template.html is correctly not swept up. Adding a template
 // without adding it here fails loudly, right here, naming the file.
-const shippedCvTemplates = readdirSync(join(ROOT, 'templates'))
+const shippedCvTemplates = readdirSync(join(ROOT, 'packages/core/templates'))
   .filter((f) => /\.(html|tex)$/.test(f))
-  .filter((f) => readFileSync(join(ROOT, 'templates', f), 'utf-8').includes('{{EXPERIENCE}}'))
-  .map((f) => `templates/${f}`)
+  .filter((f) => readFileSync(join(ROOT, 'packages/core/templates', f), 'utf-8').includes('{{EXPERIENCE}}'))
+  .map((f) => `packages/core/templates/${f}`)
   .sort();
 const covered = new Set(TEMPLATES.map((t) => t.file));
 const uncovered = shippedCvTemplates.filter((f) => !covered.has(f));
@@ -603,7 +603,7 @@ const AGENT_FILLED = {
   INTERESTS: '',
   SKILLS: '<div class="skill">Languages: Rust, Go</div>',
 };
-const agentHtml = readFileSync(join(ROOT, 'templates/cv-template.html'), 'utf-8')
+const agentHtml = readFileSync(join(ROOT, 'packages/core/templates/cv-template.html'), 'utf-8')
   .replace(/\{\{([A-Z_]+)\}\}/g, (whole, key) => {
     if (Object.hasOwn(AGENT_FILLED, key)) return AGENT_FILLED[key];
     // Every other placeholder is a scalar (name, title, a section heading);

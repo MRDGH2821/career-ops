@@ -12,7 +12,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { waitForJobText } from '../openrouter-runner.mjs';
+import { waitForJobText } from '../packages/core/openrouter-runner.mjs';
 import { toolRequired } from './required-tools.mjs';
 
 const SENTENCE =

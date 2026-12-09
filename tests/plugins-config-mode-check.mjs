@@ -10,7 +10,7 @@ const file = join(dir, 'config', 'plugins.yml');
 mkdirSync(join(dir, 'config'), { recursive: true });
 writeFileSync(file, 'plugins: {}\n');
 chmodSync(file, 0o640);
-const { setPluginEnabled } = await import(new URL('../plugins.mjs', import.meta.url));
+const { setPluginEnabled } = await import(new URL('../packages/core/plugins.mjs', import.meta.url));
 setPluginEnabled(dir, 'h1b-sponsor', true, { region: 'us' });
 const mode = statSync(file).mode & 0o777;
 if (mode !== 0o640) throw new Error(`mode ${mode.toString(8)}`);

@@ -27,7 +27,7 @@ function renderAt(tz) {
     `  constructor(...a) { if (a.length === 0) { super(FROZEN.getTime()); } else { super(...a); } }` +
     `  static now() { return FROZEN.getTime(); }` +
     `};` +
-    `const { renderPortalsYaml } = await import(${JSON.stringify(pathToFileURL(join(ROOT, 'harvest-buildlist.mjs')).href)});` +
+    `const { renderPortalsYaml } = await import(${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/harvest-buildlist.mjs')).href)});` +
     `process.stdout.write(renderPortalsYaml({ resolved: [{ name: 'Globex', buildlistSlug: 'globex', vendor: 'ashby', slug: 'globex',` +
     `  board: 'https://jobs.ashbyhq.com/globex', profile: { sector: 'AI' }, alternates: [] }] }));`;
   const r = spawnSync(process.execPath, ['--input-type=module', '-e', script], {

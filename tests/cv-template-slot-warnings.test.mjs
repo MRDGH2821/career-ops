@@ -19,7 +19,7 @@ import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listTree } from '../lib/walk-tree.mjs';
+import { listTree } from '../packages/core/lib/walk-tree.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -44,7 +44,7 @@ const payload = {
   experience: [{ company: 'Acme', role: 'Engineer', dates: '2024', bullets: ['Did a thing'] }],
 };
 
-const templates = listTree(join(ROOT, 'templates'), { match: /cv-template[^/\\]*\.html$/ })
+const templates = listTree(join(ROOT, 'packages/core/templates'), { match: /cv-template[^/\\]*\.html$/ })
   .map((abs) => relative(ROOT, abs));
 
 function build(template, markdown) {
@@ -54,8 +54,8 @@ function build(template, markdown) {
     const out = join(dir, markdown ? 'out.md' : 'out.html');
     writeFileSync(input, JSON.stringify(payload));
     const args = markdown
-      ? [join(ROOT, 'build-cv-html.mjs'), input, '--markdown', out, join(ROOT, template)]
-      : [join(ROOT, 'build-cv-html.mjs'), input, out, join(ROOT, template)];
+      ? [join(ROOT, 'packages/core/build-cv-html.mjs'), input, '--markdown', out, join(ROOT, template)]
+      : [join(ROOT, 'packages/core/build-cv-html.mjs'), input, out, join(ROOT, template)];
     const report = JSON.parse(execFileSync(process.execPath, args, {
       cwd: ROOT,
       encoding: 'utf-8',
@@ -92,7 +92,7 @@ for (const markdown of [false, true]) {
 }
 
 test('the ATS template names both sections it drops', () => {
-  const { warnings } = build('templates/ats/cv-template.ats.html', false);
+  const { warnings } = build('packages/core/templates/ats/cv-template.ats.html', false);
   assert.ok(warnings.some((w) => /^interests: cv-template\.ats\.html has no interests section — 2 entries will not appear/.test(w)), warnings.join('\n'));
   assert.ok(warnings.some((w) => /^consent: cv-template\.ats\.html has no consent section/.test(w)), warnings.join('\n'));
 });

@@ -30,7 +30,7 @@ import { join } from 'node:path';
 const tmp = mkdtempSync(join(tmpdir(), 'career-ops-archive-nc-'));
 process.env.CAREER_OPS_ROOT = tmp;
 
-const { archiveUrl } = await import('../archive-posting.mjs');
+const { archiveUrl } = await import('../packages/core/archive-posting.mjs');
 
 function fixturePdf(text) {
   const escaped = text.replace(/[^\x20-\x7e]/g, ' ').replace(/[\\()]/g, '\\$&');

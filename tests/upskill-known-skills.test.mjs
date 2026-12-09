@@ -25,7 +25,7 @@ import { load as yamlLoad } from 'js-yaml';
 console.log('\nupskill.mjs known-skills helpers (import-safe module)');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'upskill.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/upskill.mjs')).href);
   const {
     yamlValueText,
     stripMarkdownComments,

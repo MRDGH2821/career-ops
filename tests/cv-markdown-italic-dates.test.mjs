@@ -10,8 +10,8 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { toPlainText } from '../lib/cv-markdown.mjs';
-import { parseCvExperience, checkTitles } from '../cv-title-check.mjs';
+import { toPlainText } from '../packages/core/lib/cv-markdown.mjs';
+import { parseCvExperience, checkTitles } from '../packages/core/cv-title-check.mjs';
 
 test('a value italic from end to end loses its wrapper', () => {
   assert.equal(toPlainText('*September 2024 - Present*'), 'September 2024 - Present');

@@ -20,7 +20,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { join, relative, sep } from 'path';
 import { pathToFileURL } from 'url';
 import { tmpdir } from 'os';
-import { trackedFiles } from '../lib/mjs-files.mjs';
+import { trackedFiles } from '../packages/core/lib/mjs-files.mjs';
 
 console.log('\nscan-history skip rows — once per posting per status, not once per run');
 
@@ -42,7 +42,7 @@ function record(urls, status) {
   const jobFile = join(root, `job-${++jobSeq}.json`);
   const offers = urls.map((u) => ({ url: u, source: 'interamt', title: 'Referent', company: 'Stadt', location: 'Berlin' }));
   writeFileSync(jobFile, JSON.stringify({ offers, status }));
-  const out = execFileSync(NODE, ['--input-type=module', '-e', writerSource, pathToFileURL(join(ROOT, 'scan.mjs')).href, jobFile], {
+  const out = execFileSync(NODE, ['--input-type=module', '-e', writerSource, pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href, jobFile], {
     // An exported path override outranks CAREER_OPS_ROOT, and the history one
     // would take these fixture rows into the developer's real file. So it is
     // pinned to the fixture's, and every other override scan.mjs honours is
@@ -123,8 +123,8 @@ try {
 // every run. Writers allowed to do that, with the reason each records a
 // posting once by other means; an entry that stops matching fails below.
 const DIRECT_SKIP_WRITERS = new Map([
-  ['scan.mjs', 'routes its title/location/age/no-apply buckets through unrecordedOffers itself (#2695); its expired, cooldown and guard rows go to URLs the seen set then skips'],
-  ['check-liveness.mjs', 'planExpiredHistoryRows writes each URL once, under the lock'],
+  ['packages/core/scan.mjs', 'routes its title/location/age/no-apply buckets through unrecordedOffers itself (#2695); its expired, cooldown and guard rows go to URLs the seen set then skips'],
+  ['packages/core/check-liveness.mjs', 'planExpiredHistoryRows writes each URL once, under the lock'],
 ]);
 const SKIP_APPEND = /appendToScanHistory\([^\n]*['"`](?:skipped_[a-z_]+|cooldown:)/;
 // Code lines only: a doc comment naming the call (liveness-core.mjs has one)
@@ -137,7 +137,7 @@ for (const abs of trackedFiles(ROOT, (rel) => rel.endsWith('.mjs') && !rel.start
 }
 const unexplained = [...direct].filter((f) => !DIRECT_SKIP_WRITERS.has(f));
 const stale = [...DIRECT_SKIP_WRITERS.keys()].filter((f) => !direct.has(f));
-if (direct.has('check-liveness.mjs') && unexplained.length === 0 && stale.length === 0) {
+if (direct.has('packages/core/check-liveness.mjs') && unexplained.length === 0 && stale.length === 0) {
   pass('only scan.mjs and check-liveness.mjs append a skip status straight; every other scanner goes through appendUnrecordedToScanHistory');
 } else {
   fail(`skip-status writers: unexplained ${JSON.stringify(unexplained)} (use appendUnrecordedToScanHistory), stale allowlist entries ${JSON.stringify(stale)}`);
@@ -145,7 +145,7 @@ if (direct.has('check-liveness.mjs') && unexplained.length === 0 && stale.length
 
 // The two scanners this fixed record every skip bucket through the helper.
 for (const file of ['scan-interamt.mjs', 'scan-dayforce.mjs']) {
-  const src = codeOnly(readFileSync(join(ROOT, file), 'utf8'));
+  const src = codeOnly(readFileSync(join(ROOT, 'packages/core', file), 'utf8'));
   const throughHelper = (src.match(/appendUnrecordedToScanHistory\(/g) || []).length;
   if (throughHelper >= 4 && !SKIP_APPEND.test(src)) {
     pass(`${file} records its ${throughHelper} skip buckets through appendUnrecordedToScanHistory`);

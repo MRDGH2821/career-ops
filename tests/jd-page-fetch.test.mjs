@@ -8,13 +8,13 @@
 // the shell. Every case below is offline: fetch and DNS are stubbed.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import * as awaitedModule from '../lib/jd-page-fetch.mjs';
-import { pageClosureEvidence, jdFromPageHtml, fetchJdFromPage, capJdText, markCappedAtsText, isLinkedInHost, sameDocument, MIN_PAGE_JD_WORDS, TRUNCATION_NOTICE } from '../lib/jd-page-fetch.mjs';
+import * as awaitedModule from '../packages/core/lib/jd-page-fetch.mjs';
+import { pageClosureEvidence, jdFromPageHtml, fetchJdFromPage, capJdText, markCappedAtsText, isLinkedInHost, sameDocument, MIN_PAGE_JD_WORDS, TRUNCATION_NOTICE } from '../packages/core/lib/jd-page-fetch.mjs';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { inProviderFetch } from '../providers/_ip-guard.mjs';
-import { setHostResolver } from '../liveness-browser.mjs';
+import { inProviderFetch } from '../packages/core/providers/_ip-guard.mjs';
+import { setHostResolver } from '../packages/core/liveness-browser.mjs';
 
 const sentence = 'You will design, build and operate production services that process customer data safely. ';
 const BODY = sentence.repeat(12); // ~170 words, well over the 80-word floor
@@ -308,7 +308,7 @@ test('fetchJdFromPage fails closed when the connect-time lookup guard is opted o
   const root = fileURLToPath(new URL('../', import.meta.url));
   const script = `
     globalThis.fetch = async () => { console.log('FETCHED'); return new Response('<html></html>', { headers: { 'content-type': 'text/html' } }); };
-    const { fetchJdFromPage } = await import('./lib/jd-page-fetch.mjs');
+    const { fetchJdFromPage } = await import('./packages/core/lib/jd-page-fetch.mjs');
     console.log(String(await fetchJdFromPage('https://careers.example.com/job/1')));`;
   const run = (env) => spawnSync(process.execPath, ['--input-type=module', '-e', script], { cwd: root, encoding: 'utf8', env: { ...process.env, ...env }, timeout: 20000 });
   const off = run({ CAREER_OPS_NO_DNS_CACHE: '1' });
@@ -371,13 +371,13 @@ test('rebinding over a real socket: public pre-check, loopback at connect time, 
     let hits = 0;
     const server = http.createServer((_req, res) => { hits++; res.end('SECRET'); }).listen(0, '127.0.0.1');
     await new Promise((r) => server.once('listening', r));
-    const { setHostResolver } = await import('./liveness-browser.mjs');
+    const { setHostResolver } = await import('./packages/core/liveness-browser.mjs');
     setHostResolver(async () => ['93.184.216.34']);
-    const { fetchJdFromPage } = await import('./lib/jd-page-fetch.mjs');
+    const { fetchJdFromPage } = await import('./packages/core/lib/jd-page-fetch.mjs');
     const out = await fetchJdFromPage('http://rebind.example.com:' + server.address().port + '/job', 20000, 4000);
     // The guard itself, not just the end result: a lookup for the target made
     // inside the fetch context must be refused as a blocked address.
-    const { providerFetchContext } = await import('./providers/_ip-guard.mjs');
+    const { providerFetchContext } = await import('./packages/core/providers/_ip-guard.mjs');
     const code = await new Promise((resolve) => providerFetchContext.run({ url: 'http://rebind.example.com/job', targetHost: 'rebind.example.com' }, () => {
       dns.lookup('rebind.example.com', (err) => resolve(err ? err.code : null));
     }));
@@ -410,7 +410,7 @@ test('closure wording inside a script or style is not visible page text', async 
 
 test('NODE_USE_ENV_PROXY without CAREER_OPS_TRUST_PROXY_EGRESS fails closed', async () => {
   const { spawnSync } = await import('node:child_process');
-  const code = `import { fetchJdFromPage } from './lib/jd-page-fetch.mjs'; let hit=0; globalThis.fetch=async()=>{hit++;throw new Error('x')}; const out=await fetchJdFromPage('https://careers.example.com/job/1'); console.log(JSON.stringify({out,hit}));`;
+  const code = `import { fetchJdFromPage } from './packages/core/lib/jd-page-fetch.mjs'; let hit=0; globalThis.fetch=async()=>{hit++;throw new Error('x')}; const out=await fetchJdFromPage('https://careers.example.com/job/1'); console.log(JSON.stringify({out,hit}));`;
   const run = (env) => JSON.parse(spawnSync(process.execPath, ['--input-type=module', '-e', code], { cwd: fileURLToPath(new URL('..', import.meta.url)), env: { ...process.env, CAREER_OPS_NO_DNS_CACHE: '', ...env }, encoding: 'utf8' }).stdout.trim());
   assert.deepEqual(run({ NODE_USE_ENV_PROXY: '1', CAREER_OPS_TRUST_PROXY_EGRESS: '' }), { out: null, hit: 0 });
 });
@@ -558,7 +558,7 @@ test('a very large @graph array is walked without spread or shift limits', () =>
 });
 
 test('batch-runner handles fetch-jd exit 3 as a closed posting, not a fetch miss', () => {
-  const runner = readFileSync(fileURLToPath(new URL('../batch/batch-runner.sh', import.meta.url)), 'utf8');
+  const runner = readFileSync(fileURLToPath(new URL('../packages/core/batch/batch-runner.sh', import.meta.url)), 'utf8');
   assert.match(runner, /jd_api_rc=\$\?/);
   assert.match(runner, /"\$jd_api_rc" -eq 3/);
   assert.match(runner, /jd_closed_note/);
@@ -579,7 +579,7 @@ test('named Latin-1 entities decode in visible text, case-sensitively', async ()
     const out = await fetchJdFromPage('https://careers.example.com/job/1');
     assert.ok(out);
   } finally { net.restore(); }
-  const { LATIN1_ENTITIES } = await import('../lib/jd-parse.mjs');
+  const { LATIN1_ENTITIES } = await import('../packages/core/lib/jd-parse.mjs');
   assert.equal(LATIN1_ENTITIES.eacute, 'é');
   assert.equal(LATIN1_ENTITIES.Eacute, 'É');
   assert.equal(LATIN1_ENTITIES.uuml, 'ü');

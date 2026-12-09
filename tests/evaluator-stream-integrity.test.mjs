@@ -32,9 +32,9 @@ async function fixture(engine, scenario, check) {
     ]) {
       const dest = join(code, file);
       mkdirSync(dirname(dest), { recursive: true });
-      copyFileSync(join(ROOT, file), dest);
+      copyFileSync(join(ROOT, 'packages/core', file), dest);
     }
-    cpSync(join(ROOT, 'lib'), join(code, 'lib'), { recursive: true });
+    cpSync(join(ROOT, 'packages/core/lib'), join(code, 'lib'), { recursive: true });
     linkRepoPackage(code, 'js-yaml');
     write(join(code, 'modes/_shared.md'), '## Scoring System\nUse evidence.\n');
     write(join(code, 'modes/oferta.md'), 'Evaluate the job.\n');

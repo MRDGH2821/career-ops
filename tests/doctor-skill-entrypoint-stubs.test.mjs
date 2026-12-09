@@ -14,7 +14,7 @@ import { dirname, join } from 'path';
 
 console.log('\ndoctor.mjs — skill entrypoint stubs');
 
-const DOCTOR = join(ROOT, 'doctor.mjs');
+const DOCTOR = join(ROOT, 'packages/core/doctor.mjs');
 const POINTER = '../../../.agents/skills/career-ops/SKILL.md';
 const CLAUDE = '.claude/skills/career-ops/SKILL.md';
 const OPENCODE = '.opencode/skills/career-ops/SKILL.md';
@@ -97,7 +97,7 @@ function repairCase(label, dirPrefix, pickCommand, run) {
     put(dir, '.agents/skills/career-ops/SKILL.md', CANONICAL);
     const mod = join(dir, 'scaffolder', 'bin', 'skill-entrypoints.mjs');
     mkdirSync(dirname(mod), { recursive: true });
-    copyFileSync(join(ROOT, 'scaffolder', 'bin', 'skill-entrypoints.mjs'), mod);
+    copyFileSync(join(ROOT, 'packages/core/scaffolder', 'bin', 'skill-entrypoints.mjs'), mod);
     const stub = put(dir, CLAUDE, POINTER);
     const state = runDoctor(dir);
     const warning = state._error ? null : skillWarning(state);

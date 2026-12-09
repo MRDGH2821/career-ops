@@ -33,7 +33,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
-import { trackedFiles } from '../lib/mjs-files.mjs';
+import { trackedFiles } from '../packages/core/lib/mjs-files.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -67,7 +67,7 @@ const cleanup = (f) => {
 };
 
 function run(script, args, f) {
-  const r = spawnSync(process.execPath, [join(ROOT, script), ...args], {
+  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core', script), ...args], {
     cwd: f.decoyCwd, encoding: 'utf-8', timeout: 60_000,
     env: { ...process.env, CAREER_OPS_ROOT: f.dataRoot, CAREER_OPS_DATA_DIR: '' },
   });
@@ -140,7 +140,7 @@ test('--story-bank and --cv still override', () => {
     writeFileSync(join(other, 'sb.md'), STORY_BANK);
     writeFileSync(join(other, 'cv.md'), CV);
     const r = spawnSync(process.execPath, [
-      join(ROOT, 'story-provenance-check.mjs'), '--summary',
+      join(ROOT, 'packages/core/story-provenance-check.mjs'), '--summary',
       '--story-bank', join(other, 'sb.md'), '--cv', join(other, 'cv.md'),
     ], {
       cwd: f.decoyCwd, encoding: 'utf-8', timeout: 60_000,
@@ -197,12 +197,12 @@ test('no reader of story-bank.md resolves it from the code root or the cwd', () 
   // Readers are found, not listed: any tracked script with story-bank.md as a
   // string of its own on a code line.
   const READS = /['"`](?:interview-prep\/)?story-bank\.md['"`]/;
-  const readers = trackedFiles(ROOT, (rel) => rel.endsWith('.mjs') && !rel.startsWith('tests/') && !rel.startsWith('web/tests/') && rel !== 'test-all.mjs')
+  const readers = trackedFiles(ROOT, (rel) => rel.endsWith('.mjs') && !rel.startsWith('tests/') && !rel.startsWith('web/tests/') && rel !== 'tests/test-all.mjs')
     .map((abs) => ({ file: abs.slice(ROOT.length + 1).split('\\').join('/'), src: readFileSync(abs, 'utf-8') }))
     .filter(({ src }) => src.split('\n').some((line) => !isComment(line) && READS.test(line)));
   const names = readers.map((r) => r.file);
   // Premise: discovery still sees the three readers this file was written for.
-  for (const known of ['match-star.mjs', 'story-provenance-check.mjs', 'negotiation-roi.mjs']) {
+  for (const known of ['packages/core/match-star.mjs', 'packages/core/story-provenance-check.mjs', 'packages/core/negotiation-roi.mjs']) {
     assert.ok(names.includes(known), `reader discovery lost ${known}: found ${names.join(', ')}`);
   }
   const offenders = [];

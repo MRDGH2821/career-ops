@@ -14,9 +14,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const { runHistorySeedScan, runSeedScan } = await import(pathToFileURL(join(ROOT, 'scan-ats-full.mjs')).href);
-const { SEED_SOURCES } = await import(pathToFileURL(join(ROOT, 'seeds/vc-portfolios.mjs')).href);
-const { default: greenhouse } = await import(pathToFileURL(join(ROOT, 'providers/greenhouse.mjs')).href);
+const { runHistorySeedScan, runSeedScan } = await import(pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href);
+const { SEED_SOURCES } = await import(pathToFileURL(join(ROOT, 'packages/core/seeds/vc-portfolios.mjs')).href);
+const { default: greenhouse } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/greenhouse.mjs')).href);
 
 function ctxAlwaysRefusing(status) {
   const calls = [];
@@ -148,7 +148,7 @@ ${preloadBody}
     delete env.CAREER_OPS_TRUST_PROXY_EGRESS;
     return spawnSync(process.execPath, [
       '--import', pathToFileURL(preload).href,
-      join(ROOT, 'scan-ats-full.mjs'),
+      join(ROOT, 'packages/core/scan-ats-full.mjs'),
       '--json', '--dry-run', ...args,
     ], { cwd: ROOT, env, encoding: 'utf8', timeout: 30_000 });
   } finally {

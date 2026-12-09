@@ -13,6 +13,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { ROOT } from './helpers.mjs';
+import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
 const BIN_PATH = resolve(ROOT, 'apps', 'cli', 'bin', 'career-ops.mjs');
 
@@ -176,7 +177,7 @@ test('career-ops cv & cover end-to-end against a synthetic workspace', () => {
       cwd: unrelatedCwd,
       env,
     });
-    assert.notEqual(factsFail.status, 0);
+    assert.ok(exitedNonZero(factsFail), describeSpawn(factsFail, 'factsFail should exit non-zero'));
 
     // 5. CV JSON payload -> ats transform, titles check, structure check, and latex build
     const cvJson = join(ws, 'output', 'cv.json');

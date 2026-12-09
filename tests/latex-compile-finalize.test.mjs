@@ -44,7 +44,7 @@ function makeWorkspace() {
   const dir = mkdtempSync(join(tmpdir(), 'latex-finalize-'));
   for (const file of SCRIPT_FILES) {
     mkdirSync(dirname(join(dir, file)), { recursive: true });
-    copyFileSync(join(ROOT, file), join(dir, file));
+    copyFileSync(join(ROOT, 'packages/core', file), join(dir, file));
   }
   const fake = join(dir, 'tectonic');
   writeFileSync(fake, FAKE_TECTONIC);

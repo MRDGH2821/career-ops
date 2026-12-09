@@ -24,7 +24,7 @@ function withDir(fn) {
   try {
     const planPath = join(dir, 'plan.json');
     writeFileSync(planPath, JSON.stringify(PLAN));
-    const run = (...args) => spawnSync(NODE, [join(ROOT, 'plan-ics.mjs'), planPath, '--tz', 'UTC', ...args], {
+    const run = (...args) => spawnSync(NODE, [join(ROOT, 'packages/core/plan-ics.mjs'), planPath, '--tz', 'UTC', ...args], {
       cwd: dir, encoding: 'utf-8', timeout: 30000, env: { ...process.env, CAREER_OPS_ROOT: dir },
     });
     return fn(run, dir);

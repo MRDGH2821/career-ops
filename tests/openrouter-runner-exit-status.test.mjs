@@ -32,7 +32,7 @@ env.OPENROUTER_API_KEY = '';
 env.CAREER_OPS_PROFILE = '';
 
 function run(...args) {
-  const r = spawnSync(NODE, ['--import', pathToFileURL(stub).href, join(ROOT, 'openrouter-runner.mjs'), ...args], {
+  const r = spawnSync(NODE, ['--import', pathToFileURL(stub).href, join(ROOT, 'packages/core/openrouter-runner.mjs'), ...args], {
     cwd, env, encoding: 'utf8', input: '', timeout: 60000,
   });
   return { status: r.status, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };

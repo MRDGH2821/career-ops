@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { endpointHeaders, buildTokenLimit } from '../lib/endpoint-headers.mjs';
+import { endpointHeaders, buildTokenLimit } from '../packages/core/lib/endpoint-headers.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const SESSION = '3b241101-e2bb-4255-8caf-4136c566a962';
@@ -53,13 +53,13 @@ for (const host of [
 }
 
 test('openai-eval.mjs merges endpointHeaders into its request headers', () => {
-  const src = readFileSync(join(ROOT, 'openai-eval.mjs'), 'utf-8');
+  const src = readFileSync(join(ROOT, 'packages/core/openai-eval.mjs'), 'utf-8');
   assert.match(src, /from '\.\/lib\/endpoint-headers\.mjs'/);
   assert.match(src, /endpointHeaders\(\s*endpointHost\b/);
 });
 
 test('openai-eval.mjs generates the session id once per run, at module level', () => {
-  const src = readFileSync(join(ROOT, 'openai-eval.mjs'), 'utf-8');
+  const src = readFileSync(join(ROOT, 'packages/core/openai-eval.mjs'), 'utf-8');
   const calls = src.match(/randomUUID\(\)/g) || [];
   assert.equal(calls.length, 1, 'exactly one randomUUID() call');
   assert.match(src, /^const \w+ = randomUUID\(\);/m, 'assigned at module level (column 0)');
@@ -79,7 +79,7 @@ for (const host of ['openrouter.ai', 'localhost', 'api.openai.com.evil.com', 'no
   });
 }
 
-for (const file of ['openai-eval.mjs', 'openai-tailor.mjs']) {
+for (const file of ['packages/core/openai-eval.mjs', 'packages/core/openai-tailor.mjs']) {
   test(`${file} imports buildTokenLimit instead of defining its own`, () => {
     const src = readFileSync(join(ROOT, file), 'utf-8');
     assert.match(src, /import \{[^}]*\bbuildTokenLimit\b[^}]*\} from '\.\/lib\/endpoint-headers\.mjs'/);

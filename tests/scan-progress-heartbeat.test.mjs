@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 console.log('\nscan: stderr progress line');
 
-const SCAN = join(ROOT, 'scan.mjs');
+const SCAN = join(ROOT, 'packages/core/scan.mjs');
 const PARSER = join(ROOT, 'tests', 'fixtures', 'noc-board.mjs');
 
 function scan(companyCount, flags) {

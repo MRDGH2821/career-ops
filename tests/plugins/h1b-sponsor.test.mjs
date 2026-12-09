@@ -27,7 +27,7 @@ import { execFile } from 'node:child_process';
 
 console.log('\nPlugin: h1b-sponsor');
 
-const PLUGIN_DIR = join(ROOT, 'plugins', 'h1b-sponsor');
+const PLUGIN_DIR = join(ROOT, 'packages/plugins', 'h1b-sponsor');
 const MANIFEST_PATH = join(PLUGIN_DIR, 'manifest.json');
 const TIER_PATH = join(PLUGIN_DIR, 'lib', 'tier.mjs');
 const CLEAN_PATH = join(PLUGIN_DIR, 'lib', 'clean.mjs');
@@ -37,7 +37,7 @@ const INDEX_PATH = join(PLUGIN_DIR, 'lib', 'index.mjs');
 const CHECK_PATH = join(PLUGIN_DIR, 'check.mjs');
 const TOKEN_PATH = join(PLUGIN_DIR, 'token.mjs');
 const INSTALL_PATH = join(PLUGIN_DIR, 'install-h1b-index.mjs');
-const ENGINE_PATH = join(ROOT, 'plugins', '_engine.mjs');
+const ENGINE_PATH = join(ROOT, 'packages/plugins', '_engine.mjs');
 
 // ---------- fixture index ----------
 // The shipped index is one gzipped NDJSON record per employer, sorted by name,
@@ -445,7 +445,7 @@ if (!existsSync(CACHE_PATH)) {
   const { mkdtemp: mkdtempTs } = await import('node:fs/promises');
   const { tmpdir: tmpdirTs } = await import('node:os');
   const { join: joinTs } = await import('node:path');
-  const cacheTs = await import(new URL('../../plugins/h1b-sponsor/lib/cache.mjs', import.meta.url).href);
+  const cacheTs = await import(new URL('../../packages/plugins/h1b-sponsor/lib/cache.mjs', import.meta.url).href);
   const dirTs = await mkdtempTs(joinTs(tmpdirTs(), 'h1b-ts-'));
   // A minute in the past: old enough to prove no fresh stamp replaced it,
   // young enough that the 90-day TTL cannot expire it out of the read.

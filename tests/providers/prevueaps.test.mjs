@@ -6,7 +6,7 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — prevueaps');
 
 try {
-  const prevueapsModule = await import(pathToFileURL(join(ROOT, 'providers/prevueaps.mjs')).href);
+  const prevueapsModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/prevueaps.mjs')).href);
   const prevueaps = prevueapsModule.default;
   const { parsePrevueapsResponse, extractDomainId } = prevueapsModule;
 

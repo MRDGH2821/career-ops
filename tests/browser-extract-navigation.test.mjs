@@ -145,7 +145,7 @@ function extract({
   redirectBeforeGotoResolves = false, replaceStateTo = null, noNavigationTiming = false, pushStateTo = null, reloadStatus = 0,
   reloadBeforeBaseline = 0,
 }) {
-  const r = spawnSync(NODE, ['--import', pathToFileURL(register).href, join(ROOT, 'browser-extract.mjs'), url, ...args], {
+  const r = spawnSync(NODE, ['--import', pathToFileURL(register).href, join(ROOT, 'packages/core/browser-extract.mjs'), url, ...args], {
     cwd: dir, encoding: 'utf8', timeout: 60000,
     env: {
       ...process.env,
@@ -375,7 +375,7 @@ try {
   }
 
   // ── the pure helpers ──
-  const mod = await import(pathToFileURL(join(ROOT, 'browser-extract.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/browser-extract.mjs')).href);
   const { leftPosting, sameDocumentUrl } = mod;
   const leftCases = [
     [URL_, CLOSED_URL, true, 'a new path without the id'],

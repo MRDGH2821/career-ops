@@ -25,12 +25,12 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { load as yamlLoad } from 'js-yaml';
-import { parseBoardUrl, importList } from '../seeds/employers-import.mjs';
-import { boardIdentity, readInbox } from '../seeds/employers-validate.mjs';
-import { inboxCoords, inboxCareersUrl } from '../seeds/employers-inbox.mjs';
+import { parseBoardUrl, importList } from '../packages/core/seeds/employers-import.mjs';
+import { boardIdentity, readInbox } from '../packages/core/seeds/employers-validate.mjs';
+import { inboxCoords, inboxCareersUrl } from '../packages/core/seeds/employers-inbox.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const TEMPLATE = 'templates/portals.example.yml';
+const TEMPLATE = 'packages/core/templates/portals.example.yml';
 
 /**
  * Registry boards of tracked_companies, keyed by board identity. A company
@@ -76,7 +76,9 @@ export function missingFromRegistry({ template, base, registry }) {
 /** Board identities in employers/boards/ and employers/inbox/ under `root`. */
 function registryIdentities(root) {
   const ids = new Set();
-  const boards = join(root, 'employers', 'boards');
+  const boards = existsSync(join(root, 'employers', 'boards'))
+    ? join(root, 'employers', 'boards')
+    : join(root, 'packages', 'core', 'employers', 'boards');
   for (const ats of existsSync(boards) ? readdirSync(boards) : []) {
     for (const f of readdirSync(join(boards, ats))) {
       if (!f.endsWith('.ndjson')) continue;

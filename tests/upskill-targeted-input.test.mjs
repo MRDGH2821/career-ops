@@ -31,7 +31,7 @@ const sandbox = mkdtempSync(join(tmpdir(), 'co-upskill-input-'));
 
 /** Run the targeted CLI against one path. @returns {{code:number, stdout:string, stderr:string}} */
 function runTargeted(path) {
-  const res = spawnSync(NODE, [join(ROOT, 'upskill.mjs'), '--url-text', path], {
+  const res = spawnSync(NODE, [join(ROOT, 'packages/core/upskill.mjs'), '--url-text', path], {
     cwd: ROOT, encoding: 'utf-8', timeout: 60000, stdio: ['pipe', 'pipe', 'pipe'],
   });
   return { code: res.status, stdout: res.stdout || '', stderr: res.stderr || '' };

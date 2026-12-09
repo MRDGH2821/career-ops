@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT } from './helpers.mjs';
 
-const { classifySkillGaps } = await import(pathToFileURL(join(ROOT, 'jd-skill-gap.mjs')).href);
+const { classifySkillGaps } = await import(pathToFileURL(join(ROOT, 'packages/core/jd-skill-gap.mjs')).href);
 
 const cv = (experience, skills = 'Go, Docker, Linux') => [
   '# Jane Doe', '', '## Experience', '', '### Acme — Remote', '**Platform Engineer**', '2021 – present',

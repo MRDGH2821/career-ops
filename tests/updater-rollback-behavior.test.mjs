@@ -13,7 +13,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, existsSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pass, fail, hermeticGitRunner } from './helpers.mjs';
-import { removeAdditionsNotInHead, staleSystemFiles } from '../update-system.mjs';
+import { removeAdditionsNotInHead, staleSystemFiles } from '../packages/core/update-system.mjs';
 
 // A throwaway git repo plus a ctx that binds the rollback helper's git runner
 // and filesystem root to it, so nothing touches the real working tree.

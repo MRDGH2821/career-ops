@@ -54,7 +54,7 @@ function trackerFromElsewhere(...args) {
   try {
     return {
       ok: true,
-      out: execFileSync(NODE, [join(ROOT, 'tracker.mjs'), ...args], {
+      out: execFileSync(NODE, [join(ROOT, 'packages/core/tracker.mjs'), ...args], {
         cwd: work,                       // the point of this suite
         encoding: 'utf-8',
         timeout: 30000,

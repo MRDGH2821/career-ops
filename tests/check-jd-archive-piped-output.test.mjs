@@ -33,7 +33,7 @@ function runCheck(t, extraArgs) {
   }
   // spawnSync reads the child's stdout through a pipe, as an agent's shell does.
   return spawnSync(process.execPath, [
-    join(ROOT, 'check-jd-archive.mjs'), '--reports-dir', reports, '--jds-dir', jds, '--no-tracker', ...extraArgs,
+    join(ROOT, 'packages/core/check-jd-archive.mjs'), '--reports-dir', reports, '--jds-dir', jds, '--no-tracker', ...extraArgs,
   ], { cwd: dir, encoding: 'utf8', timeout: 60_000, maxBuffer: 64 * 1024 * 1024 });
 }
 

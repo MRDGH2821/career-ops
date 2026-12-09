@@ -2,15 +2,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { load } from 'js-yaml';
-import { buildHtml } from '../generate-cover-letter.mjs';
-import { validateProfile } from '../validate-profile.mjs';
+import { buildHtml } from '../packages/core/generate-cover-letter.mjs';
+import { validateProfile } from '../packages/core/validate-profile.mjs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const profile = read('config/profile.example.yml');
-const template = read('modes/_custom.template.md');
-const coverTemplate = new URL('../templates/cover-letter-template.html', import.meta.url);
-const writing = read('modes/_writing.md');
-const modes = Object.fromEntries(['cover', 'email', 'apply'].map((mode) => [mode, read(`modes/${mode}.md`)]));
+const template = read('packages/skills/modes/_custom.template.md');
+const coverTemplate = new URL('../packages/core/templates/cover-letter-template.html', import.meta.url);
+const writing = read('packages/skills/modes/_writing.md');
+const modes = Object.fromEntries(['cover', 'email', 'apply'].map((mode) => [mode, read(`packages/skills/modes/${mode}.md`)]));
 
 test('the example profile documents a recognized, disabled disclosure', () => {
   assert.equal(load(profile).ai_disclosure, undefined);

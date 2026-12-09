@@ -9,9 +9,9 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fixtureStateFor } from '../upgrade-tests.mjs';
+import { fixtureStateFor } from './upgrade-tests.mjs';
 
-const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '..', 'test-fixtures', 'upgrade');
+const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), 'test-fixtures', 'upgrade');
 
 test('a tag at or past v1.18.0 seeds state-v1.18, which exists', () => {
   for (const tag of ['career-ops-v1.18.0', 'career-ops-v1.39.0', 'career-ops-v2.0.0']) {

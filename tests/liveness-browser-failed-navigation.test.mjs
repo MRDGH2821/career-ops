@@ -16,7 +16,7 @@
 // the tool-suites CI job runs). Its pages come from routes and its DNS is a stub,
 // so nothing leaves the machine.
 import { pass, fail, toolUnavailable } from './helpers.mjs';
-import { checkUrlLiveness, installLivenessRouteGuard, newLivenessPage, setHostResolver } from '../liveness-browser.mjs';
+import { checkUrlLiveness, installLivenessRouteGuard, newLivenessPage, setHostResolver } from '../packages/core/liveness-browser.mjs';
 
 console.log('\nliveness-browser — after a failed navigation');
 

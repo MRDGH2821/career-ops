@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT } from './helpers.mjs';
 
-const { extractJdSkills } = await import(pathToFileURL(join(ROOT, 'jd-skill-gap.mjs')).href);
+const { extractJdSkills } = await import(pathToFileURL(join(ROOT, 'packages/core/jd-skill-gap.mjs')).href);
 
 function skillsOf(line) {
   return extractJdSkills(`Requirements\n- ${line}\n`);

@@ -32,7 +32,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { buildHtml } from '../generate-cover-letter.mjs';
+import { buildHtml } from '../packages/core/generate-cover-letter.mjs';
 
 /** The 15 cover-letter slots the pack authoring contract declares. */
 const CONTRACT_SLOTS = [
@@ -196,7 +196,7 @@ test('core fills no cover slot the contract list omits', () => {
   // Reading the shipped template would be the wrong comparison here. It omits
   // RECIPIENT_BLOCK on purpose, which is a legitimate choice for one template
   // and not contract drift, so it would fail for a reason that is not a defect.
-  const core = readFileSync(new URL('../generate-cover-letter.mjs', import.meta.url), 'utf-8');
+  const core = readFileSync(new URL('../packages/core/generate-cover-letter.mjs', import.meta.url), 'utf-8');
   const filled = [...new Set([...core.matchAll(/"\{\{([A-Z_]+)\}\}"\s*:/g)].map((m) => m[1]))];
 
   // Guard against a vacuous pass. A renamed replacements table or a changed

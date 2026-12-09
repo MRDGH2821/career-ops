@@ -22,8 +22,8 @@ import { execFileSync } from 'child_process';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pass, fail, ROOT, NODE } from './helpers.mjs';
-import { listTemplates, resolveTemplate, validateTemplate, DEFAULT_TEMPLATES_DIR } from '../cv-templates.mjs';
-import { stripEmptySections } from '../cv-sections-core.mjs';
+import { listTemplates, resolveTemplate, validateTemplate, DEFAULT_TEMPLATES_DIR } from '../packages/core/cv-templates.mjs';
+import { stripEmptySections } from '../packages/core/cv-sections-core.mjs';
 
 console.log('\nNamed CV templates (compact / executive / jake / leadership / modern)');
 
@@ -78,7 +78,7 @@ const input = join(dir, 'payload.json');
 writeFileSync(input, JSON.stringify(PAYLOAD));
 
 for (const { name, displayName } of NAMED) {
-  const file = join(ROOT, 'templates', `cv-template.${name}.html`);
+  const file = join(ROOT, 'packages/core/templates', `cv-template.${name}.html`);
 
   // --- Discovery + placeholder contract ------------------------------------
   const entry = listed.find((item) => item.name === name);
@@ -130,7 +130,7 @@ for (const { name, displayName } of NAMED) {
   // --- Renders a real payload ----------------------------------------------
   const output = join(dir, `${name}.html`);
   try {
-    execFileSync(NODE, ['build-cv-html.mjs', input, output, file], { cwd: ROOT, encoding: 'utf-8' });
+    execFileSync(NODE, ['packages/core/build-cv-html.mjs', input, output, file], { cwd: ROOT, encoding: 'utf-8' });
     const rendered = readFileSync(output, 'utf-8');
     const unfilled = rendered.match(/\{\{[A-Z_]+\}\}/g) || [];
     if (unfilled.length === 0) pass(`${name}: renders a payload with no unfilled placeholders`);

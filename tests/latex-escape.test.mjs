@@ -9,7 +9,7 @@
 //    \href{mailto:mailto:...} link in every generated PDF. The contract is that
 //    sanitizeUrl's output already carries its scheme.
 import { pass, fail, run, ROOT, NODE, formatRunFailure } from './helpers.mjs';
-import { escapeLatex, sanitizeUrl } from '../lib/latex-escape.mjs';
+import { escapeLatex, sanitizeUrl } from '../packages/core/lib/latex-escape.mjs';
 
 console.log('\nlatex-escape — OT1-unsafe glyphs and mailto scheme handling');
 
@@ -36,7 +36,7 @@ import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-const tex = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'templates', 'cv-template.tex'), 'utf-8');
+const tex = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/templates', 'cv-template.tex'), 'utf-8');
 !tex.includes('\\href{mailto:{{EMAIL_URL}}}')
   ? pass('cv-template.tex does not double the mailto: scheme')
   : fail('cv-template.tex still wraps {{EMAIL_URL}} in a second mailto:');
@@ -85,7 +85,7 @@ function renderWithEmail(emailUrl, overrides = {}) {
     const inPath = join(dir, 'cv.json');
     const outPath = join(dir, 'cv.tex');
     writeFileSync(inPath, JSON.stringify({ ...CV_JSON, email: { url: emailUrl, display: 'test@example.com' }, ...overrides }), 'utf-8');
-    if (run(NODE, [join(ROOT, 'build-cv-latex.mjs'), inPath, outPath]) === null) return null;
+    if (run(NODE, [join(ROOT, 'packages/core/build-cv-latex.mjs'), inPath, outPath]) === null) return null;
     return readFileSync(outPath, 'utf-8');
   } finally {
     rmSync(dir, { recursive: true, force: true });

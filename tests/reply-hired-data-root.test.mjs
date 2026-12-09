@@ -32,6 +32,7 @@ import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+const CORE_ROOT = join(ROOT, 'packages', 'core');
 const SCRIPTS = ['hired-share.mjs', 'reply-watch.mjs', 'paste-reply.mjs'];
 // Runtime assets an import scan cannot see.
 const ASSETS = ['tracker-aliases.json', 'templates/states.yml'];
@@ -46,10 +47,10 @@ function importClosure(entries) {
     if (seen.has(rel)) continue;
     seen.add(rel);
     if (!rel.endsWith('.mjs')) continue;
-    const src = readFileSync(join(ROOT, rel), 'utf-8');
+    const src = readFileSync(join(CORE_ROOT, rel), 'utf-8');
     for (const m of src.matchAll(/(?:from\s+|import\s*\(\s*)['"](\.\.?\/[^'"]+)['"]/g)) {
-      const dep = relative(ROOT, join(ROOT, dirname(rel), m[1])).replace(/\\/g, '/');
-      if (existsSync(join(ROOT, dep))) queue.push(dep);
+      const dep = relative(CORE_ROOT, join(CORE_ROOT, dirname(rel), m[1])).replace(/\\/g, '/');
+      if (existsSync(join(CORE_ROOT, dep))) queue.push(dep);
     }
   }
   return [...seen];
@@ -85,7 +86,7 @@ function fixture(t) {
   }
   for (const file of CLOSURE) {
     mkdirSync(dirname(join(f.code, file)), { recursive: true });
-    copyFileSync(join(ROOT, file), join(f.code, file));
+    copyFileSync(join(CORE_ROOT, file), join(f.code, file));
   }
   // Bare-specifier imports (js-yaml, …) resolve through the checkout's modules:
   // the nearest node_modules at or above ROOT, as Node's own lookup would find

@@ -36,11 +36,11 @@ const REQUIRED = [
   'scan.extractor',
 ];
 
-const english = readFileSync(join(ROOT, 'modes', 'auto-pipeline.md'), 'utf8');
+const english = readFileSync(join(ROOT, 'packages/skills/modes', 'auto-pipeline.md'), 'utf8');
 
-const localized = readdirSync(join(ROOT, 'modes'), { withFileTypes: true })
+const localized = readdirSync(join(ROOT, 'packages/skills/modes'), { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
-  .map((entry) => join('modes', entry.name, 'auto-pipeline.md'))
+  .map((entry) => join('packages/skills/modes', entry.name, 'auto-pipeline.md'))
   .filter((path) => existsSync(join(ROOT, path)))
   .sort();
 

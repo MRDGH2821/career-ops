@@ -32,7 +32,7 @@
 // a false red resolved by registering the script in test-all.mjs.
 import { readFileSync } from 'fs';
 import { basename, join, relative, sep } from 'path';
-import { trackedFiles } from '../lib/mjs-files.mjs';
+import { trackedFiles } from '../packages/core/lib/mjs-files.mjs';
 import { pass, fail, ROOT } from './helpers.mjs';
 
 console.log('\ntest-all.mjs — every --self-test is run by something');
@@ -106,13 +106,13 @@ function scriptsBlock(harnessSrc) {
 
 /** Whether test-all.mjs's `scripts` array registers `<name> --self-test`. */
 function registeredInHarness(block, name) {
-  const entry = `'${name} --self-test'`;
-  return codeLines(block).some((line) => line.includes(entry) && /\bexpectExit:\s*0\b/.test(line));
+  const entries = [`'${name} --self-test'`, `'packages/core/${name} --self-test'`];
+  return codeLines(block).some((line) => entries.some((entry) => line.includes(entry)) && /\bexpectExit:\s*0\b/.test(line));
 }
 
 /** Whether a test suite's source launches `<name> --self-test` on one line. */
 function spawnedBySuite(suiteSrc, name) {
-  const quoted = [`'${name}'`, `"${name}"`, `\`${name}\``];
+  const quoted = [name, `packages/core/${name}`].flatMap((n) => [`'${n}'`, `"${n}"`, `\`${n}\``]);
   return codeLines(suiteSrc).some((line) =>
     LAUNCH_CALL.test(line) && SELF_TEST_FLAG.test(line) && quoted.some((q) => line.includes(q)));
 }
@@ -145,12 +145,12 @@ function spawnedBySuite(suiteSrc, name) {
   else fail(`reachability rule fixtures failed:\n${failures.map((f) => `    ${f}`).join('\n')}`);
 }
 
-const harnessSrc = readFileSync(join(ROOT, 'test-all.mjs'), 'utf-8');
+const harnessSrc = readFileSync(join(ROOT, 'tests', 'test-all.mjs'), 'utf-8');
 const block = scriptsBlock(harnessSrc);
 if (block === null) {
   fail('test-all.mjs has no `const scripts = [ ... ];` array — this guard is reading the wrong shape and would pass on any tree');
 } else {
-  const rootScripts = trackedFiles(ROOT, (rel) => rel.endsWith('.mjs') && !rel.includes('/') && rel !== 'test-all.mjs');
+  const rootScripts = trackedFiles(ROOT, (rel) => rel.startsWith('packages/core/') && rel.endsWith('.mjs') && !rel.slice('packages/core/'.length).includes('/'));
   const declaring = rootScripts
     .filter((abs) => declaresSelfTest(readFileSync(abs, 'utf-8')))
     .map((abs) => basename(abs));

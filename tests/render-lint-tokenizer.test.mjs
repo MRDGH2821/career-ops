@@ -26,8 +26,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { scanHtml, tagAttributes } from '../cv-templates.mjs';
-import { decodeEntities } from '../providers/_html-entities.mjs';
+import { scanHtml, tagAttributes } from '../packages/core/cv-templates.mjs';
+import { decodeEntities } from '../packages/core/providers/_html-entities.mjs';
 import { generateTags, EXPLICIT_TAGS } from './render-lint-tag-grammar.mjs';
 import { generateDocs, generateEntityValues, EXPLICIT_DOCS } from './render-lint-doc-grammar.mjs';
 

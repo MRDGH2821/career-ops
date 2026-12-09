@@ -31,7 +31,7 @@ const SAMPLE = `<?xml version="1.0" encoding="utf-8"?>
 </rss>`;
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/germantechjobs.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/germantechjobs.mjs')).href);
   const germantechjobs = mod.default;
   const { parseGermantechjobsFeed } = mod;
 

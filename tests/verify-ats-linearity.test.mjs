@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const SCRIPT = fileURLToPath(new URL('../verify-ats.mjs', import.meta.url));
+const SCRIPT = fileURLToPath(new URL('../packages/core/verify-ats.mjs', import.meta.url));
 const SLOW_CLOCK = 'const now = performance.now.bind(performance); performance.now = () => now() * 1000;';
 
 test('the linearity checks pass when every duration is 1000 times longer', () => {

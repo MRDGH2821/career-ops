@@ -13,9 +13,9 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classifyLiveness, isUnreadableVerdict, planExpiredHistoryRows } from '../liveness-core.mjs';
-import { verifyOffers } from '../scan.mjs';
-import { unreadableJobPage } from '../openrouter-runner.mjs';
+import { classifyLiveness, isUnreadableVerdict, planExpiredHistoryRows } from '../packages/core/liveness-core.mjs';
+import { verifyOffers } from '../packages/core/scan.mjs';
+import { unreadableJobPage } from '../packages/core/openrouter-runner.mjs';
 
 const URL = 'https://jobs.example.com/acme/jobs/48213';
 const SHELL = 'Acme Careers\nHome  Teams  Locations\nLoading…\n© 2026 Acme Corp';

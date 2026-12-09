@@ -13,7 +13,7 @@
  *     updater printed "dashboard binary rebuilt".
  */
 
-import { dashboardBinaryName, dashboardBuildInputsChanged } from '../update-system.mjs';
+import { dashboardBinaryName, dashboardBuildInputsChanged } from '../packages/core/update-system.mjs';
 import { fail, pass } from './helpers.mjs';
 
 function check(condition, passMessage, failMessage) {

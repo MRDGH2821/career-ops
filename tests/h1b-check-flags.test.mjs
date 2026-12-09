@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const CLI = join(ROOT, 'plugins/h1b-sponsor/check.mjs');
+const CLI = join(ROOT, 'packages/plugins/h1b-sponsor/check.mjs');
 
 function run(...args) {
   const env = { ...process.env };

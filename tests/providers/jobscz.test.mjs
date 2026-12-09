@@ -61,7 +61,7 @@ const captureStderr = async (run) => {
 };
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/jobscz.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/jobscz.mjs')).href);
   const jobscz = mod.default;
   const { buildSearchUrl, parsePostedAt, parseJobsCzPage } = mod;
 

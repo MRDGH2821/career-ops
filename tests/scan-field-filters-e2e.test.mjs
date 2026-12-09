@@ -43,7 +43,7 @@ ${entryExtra}    parser:
       command: node
       script: tests/fixtures/${fixture}
 `);
-    const stdout = execFileSync(NODE, [join(ROOT, 'scan.mjs')], {
+    const stdout = execFileSync(NODE, [join(ROOT, 'packages/core/scan.mjs')], {
       cwd: dir,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals },
       encoding: 'utf-8',

@@ -13,7 +13,7 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const empty = mkdtempSync(join(tmpdir(), 'co-digest-empty-'));
 
 function run(args) {
-  const r = spawnSync(process.execPath, [join(ROOT, 'weekly-digest.mjs'), ...args], {
+  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/weekly-digest.mjs'), ...args], {
     cwd: ROOT,
     encoding: 'utf-8',
     timeout: 20_000,

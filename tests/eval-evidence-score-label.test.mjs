@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readGlobalScore } from '../lib/eval-evidence.mjs';
+import { readGlobalScore } from '../packages/core/lib/eval-evidence.mjs';
 
 test('readGlobalScore reads a title-case Score label', () => {
   assert.equal(readGlobalScore('# Evaluation\n\nScore: 4.2/5\n\n**Decision:** Apply'), 4.2);

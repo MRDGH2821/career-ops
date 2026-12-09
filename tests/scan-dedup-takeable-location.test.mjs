@@ -45,7 +45,7 @@ function runScan(dir, portalsPath) {
   for (const key of Object.keys(env)) {
     if (key.startsWith('CAREER_OPS_') && key !== 'CAREER_OPS_ROOT' && key !== 'CAREER_OPS_PORTALS') delete env[key];
   }
-  execFileSync(NODE, [join(ROOT, 'scan.mjs'), '--quiet'], {
+  execFileSync(NODE, [join(ROOT, 'packages/core/scan.mjs'), '--quiet'], {
     cwd: ROOT,
     env,
     encoding: 'utf8',

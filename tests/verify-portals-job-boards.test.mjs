@@ -27,7 +27,7 @@ import { pass, fail, ROOT, rmSync } from './helpers.mjs';
 console.log('\nverify-portals — job_boards are swept alongside tracked_companies');
 
 const { verifyPortalsFile } = await import(
-  pathToFileURL(join(ROOT, 'verify-portals.mjs')).href
+  pathToFileURL(join(ROOT, 'packages/core/verify-portals.mjs')).href
 );
 
 // tracked_companies control: a real ATS slug, probed via tier 1. Greenhouse/Ashby

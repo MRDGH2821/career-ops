@@ -6,9 +6,9 @@
 // as the list of booking providers grows.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { inviteEvidence, parseProposedTime, formatWallTime } from '../lib/invite-evidence.mjs';
-import { analyzeInvite } from '../invite-match.mjs';
-import { classifyReply } from '../reply-matcher.mjs';
+import { inviteEvidence, parseProposedTime, formatWallTime } from '../packages/core/lib/invite-evidence.mjs';
+import { analyzeInvite } from '../packages/core/invite-match.mjs';
+import { classifyReply } from '../packages/core/reply-matcher.mjs';
 
 const REF = new Date('2026-11-01T09:00:00');
 const when = (t, ref = REF) => formatWallTime(parseProposedTime(t, ref));

@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ROOT } from './helpers.mjs';
-import { isHermesCli, resolveForcedCli } from '../rank-pipeline.mjs';
+import { isHermesCli, resolveForcedCli } from '../packages/core/rank-pipeline.mjs';
 
 test('isHermesCli rejects mixed-case, whitespace, path, and extension variants of hermes', () => {
   for (const variant of ['hermes', 'Hermes', '  HERMES ', '/usr/local/bin/hermes', 'C:\\tools\\hermes.exe', 'hermes.cmd']) {
@@ -54,7 +54,7 @@ test('rank-pipeline CLI refuses Hermes via CAREER_OPS_RANK_CLI variants and --cl
     mkdirSync(join(root, 'data'), { recursive: true });
     writeFileSync(join(root, 'data', 'pipeline.md'), '## Pending\n- [ ] https://example.test/1 | Acme | Role\n');
 
-    const envRes = spawnSync(process.execPath, [join(ROOT, 'rank-pipeline.mjs')], {
+    const envRes = spawnSync(process.execPath, [join(ROOT, 'packages/core/rank-pipeline.mjs')], {
       cwd: root,
       encoding: 'utf8',
       env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_RANK_CLI: 'Hermes' },
@@ -65,7 +65,7 @@ test('rank-pipeline CLI refuses Hermes via CAREER_OPS_RANK_CLI variants and --cl
 
     const urlRes = spawnSync(
       process.execPath,
-      [join(ROOT, 'rank-pipeline.mjs'), '--url', 'https://example.test/1', '--cli', '/usr/bin/hermes.exe'],
+      [join(ROOT, 'packages/core/rank-pipeline.mjs'), '--url', 'https://example.test/1', '--cli', '/usr/bin/hermes.exe'],
       {
         cwd: root,
         encoding: 'utf8',

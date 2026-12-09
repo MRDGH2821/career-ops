@@ -8,7 +8,7 @@ import { pathToFileURL } from 'url';
 
 console.log('\nProvider — bizneo');
 
-const mod = await import(pathToFileURL(join(ROOT, 'providers/bizneo.mjs')).href);
+const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/bizneo.mjs')).href);
 const bizneo = mod.default;
 const { parseListingPage } = mod;
 

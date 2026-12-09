@@ -26,7 +26,7 @@ try {
   writeFileSync(fine, 'candidate:\n  full_name: "Alex Doe"\n');
 
   const run = (...args) => {
-    const r = spawnSync(NODE, [join(ROOT, 'validate-profile.mjs'), ...args], {
+    const r = spawnSync(NODE, [join(ROOT, 'packages/core/validate-profile.mjs'), ...args], {
       cwd: dir, encoding: 'utf-8', timeout: 30000,
       env: { ...process.env, CAREER_OPS_ROOT: emptyRoot, CAREER_OPS_PROFILE: '' },
     });

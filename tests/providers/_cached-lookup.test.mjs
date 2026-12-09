@@ -6,7 +6,7 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — _cached-lookup (a looked-up value kept in ctx.idCache)');
 
 try {
-  const { cachedLookup, DEFAULT_RECHECK_MS } = await import(pathToFileURL(join(ROOT, 'providers/_cached-lookup.mjs')).href);
+  const { cachedLookup, DEFAULT_RECHECK_MS } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_cached-lookup.mjs')).href);
 
   const memCache = (initial = {}) => {
     const values = new Map(Object.entries(initial));

@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
-const CLI = join(ROOT, 'plugins.mjs');
+const CLI = join(ROOT, 'packages/core/plugins.mjs');
 const LOCAL_LINKEDIN = join(ROOT, 'plugins.local', 'linkedin-alerts');
 // plugins.mjs reads plugins from the checkout it runs from. The cases below
 // need linkedin-alerts absent there, and the fixture must never overwrite or

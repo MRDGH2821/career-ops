@@ -7,7 +7,7 @@ import { pass, fail, ROOT } from './helpers.mjs';
 
 console.log('\nscan-ats-full — title_filter_full override');
 
-const mod = await import(pathToFileURL(join(ROOT, 'scan-ats-full.mjs')).href);
+const mod = await import(pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href);
 const { resolveTitleFilterConfig } = mod;
 
 const broad = { positive: ['Backend', 'Solana'] };

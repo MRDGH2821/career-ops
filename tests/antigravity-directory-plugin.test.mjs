@@ -26,7 +26,7 @@ import assert from 'node:assert/strict';
 import { existsSync, lstatSync, readFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, posix, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listTree } from '../lib/walk-tree.mjs';
+import { listTree } from '../packages/core/lib/walk-tree.mjs';
 import { CANON_SKILL, DOCS_URL, assertFetchExecPatternsWork, assertInstallBranchPointsToDocs, assertNoFetchExec, splitInstallBranch } from './helpers/directory-install-branch.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));

@@ -12,7 +12,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { approvedAskIds, verifyFacts, withheldEntries, withheldEntryClaims, visibilityId } from '../verify-cv-facts.mjs';
+import { approvedAskIds, verifyFacts, withheldEntries, withheldEntryClaims, visibilityId } from '../packages/core/verify-cv-facts.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -308,7 +308,7 @@ test('the CLI takes --allow-ask', () => {
   withSources((_, dir) => {
     const target = join(dir, 'cv.html');
     writeFileSync(target, ul('Pantry Jar: built an IoT pantry jar on an ESP32 that tracks 3 sensors'));
-    const args = [join(ROOT, 'verify-cv-facts.mjs'), target, '--source', join(dir, 'cv.md'), '--config', join(dir, 'cv-facts.json')];
+    const args = [join(ROOT, 'packages/core/verify-cv-facts.mjs'), target, '--source', join(dir, 'cv.md'), '--config', join(dir, 'cv-facts.json')];
     const blocked = spawnSync(process.execPath, args, { encoding: 'utf-8' });
     assert.equal(blocked.status, 1);
     assert.match(blocked.stderr, /--allow-ask=pantry-jar/);

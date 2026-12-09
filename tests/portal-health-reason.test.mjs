@@ -42,7 +42,7 @@ const providers = new Map([['local-parser', localParser]]);
 const deny = async () => { throw new Error('network is not allowed in this test'); };
 
 test('audit names an unknown provider and does not call a local parser unclaimed', async () => {
-  const { auditCompanies } = await import(pathToFileURL(join(ROOT, 'audit-portals.mjs')).href);
+  const { auditCompanies } = await import(pathToFileURL(join(ROOT, 'packages/core/audit-portals.mjs')).href);
   parserRuns = 0;
   const rows = await auditCompanies([parserEntry, typoEntry, silentEntry], {
     providers, httpCtx: { fetchJson: deny, fetchText: deny }, concurrency: 1,
@@ -57,7 +57,7 @@ test('audit names an unknown provider and does not call a local parser unclaimed
 });
 
 test('verify reports the unknown provider and says it does not run a local parser', async () => {
-  const { verifyCompanies } = await import(pathToFileURL(join(ROOT, 'verify-portals.mjs')).href);
+  const { verifyCompanies } = await import(pathToFileURL(join(ROOT, 'packages/core/verify-portals.mjs')).href);
   parserRuns = 0;
   const rows = await verifyCompanies([parserEntry, typoEntry, silentEntry], {
     providers, fetchJson: deny, fetchText: deny, httpCtx: { fetchJson: deny, fetchText: deny },
@@ -74,7 +74,7 @@ test('verify reports the unknown provider and says it does not run a local parse
 });
 
 test('an unknown provider on a Greenhouse URL is missing and is not probed', async () => {
-  const { verifyCompanies } = await import(pathToFileURL(join(ROOT, 'verify-portals.mjs')).href);
+  const { verifyCompanies } = await import(pathToFileURL(join(ROOT, 'packages/core/verify-portals.mjs')).href);
   let fetches = 0;
   const fetchJson = async () => {
     fetches += 1;
@@ -94,7 +94,7 @@ test('an unknown provider on a Greenhouse URL is missing and is not probed', asy
 });
 
 test('a known provider still probes a recognizable ATS URL', async () => {
-  const { verifyCompanies } = await import(pathToFileURL(join(ROOT, 'verify-portals.mjs')).href);
+  const { verifyCompanies } = await import(pathToFileURL(join(ROOT, 'packages/core/verify-portals.mjs')).href);
   let fetches = 0;
   const fetchJson = async () => {
     fetches += 1;

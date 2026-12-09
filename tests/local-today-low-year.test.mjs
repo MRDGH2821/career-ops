@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { localToday } from '../lib/local-today.mjs';
+import { localToday } from '../packages/core/lib/local-today.mjs';
 
 test('localToday formats years below 1000 with four digits', () => {
   assert.equal(localToday(new Date('0099-01-02T12:00:00')), '0099-01-02');

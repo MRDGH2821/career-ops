@@ -5,7 +5,7 @@ import { join } from 'path';
 import { tmpdir } from 'os';
 import { pathToFileURL } from 'url';
 
-const { captureSlug, findCaptureForReport, reportPrefix } = await import(pathToFileURL(join(ROOT, 'jd-capture.mjs')).href);
+const { captureSlug, findCaptureForReport, reportPrefix } = await import(pathToFileURL(join(ROOT, 'packages/core/jd-capture.mjs')).href);
 
 console.log('\njd-capture.mjs — report-keyed capture lookup');
 

@@ -60,7 +60,7 @@ async function captureStderr(fn) {
 }
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/bulldogjob.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/bulldogjob.mjs')).href);
   const bj = mod.default;
   const { parseBulldogjobPage, buildSearchPath, resolveMaxPages } = mod;
 

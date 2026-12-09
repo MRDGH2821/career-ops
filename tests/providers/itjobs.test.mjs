@@ -54,7 +54,7 @@ const SAMPLE = feed([
 ]);
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/itjobs.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/itjobs.mjs')).href);
   const itjobs = mod.default;
   const { parseItjobsFeed, parseFields } = mod;
 

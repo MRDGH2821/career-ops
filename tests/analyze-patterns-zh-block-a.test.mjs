@@ -57,7 +57,7 @@ try {
     ...rows, '',
   ].join('\n'));
 
-  const result = JSON.parse(execFileSync(NODE, [join(ROOT, 'analyze-patterns.mjs'), '--min-threshold', '1'], {
+  const result = JSON.parse(execFileSync(NODE, [join(ROOT, 'packages/core/analyze-patterns.mjs'), '--min-threshold', '1'], {
     encoding: 'utf-8',
     timeout: 60000,
     env: { ...process.env, CAREER_OPS_TRACKER: '', CAREER_OPS_ROOT: '', CAREER_OPS_DATA_DIR: work },

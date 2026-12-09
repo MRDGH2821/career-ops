@@ -4,7 +4,7 @@
 // shortened); titles and companies are fictional.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import provider, { buildPageUrl, parseCards, resolveListUrl } from '../../providers/magneto.mjs';
+import provider, { buildPageUrl, parseCards, resolveListUrl } from '../../packages/core/providers/magneto.mjs';
 
 const BASE = 'https://www.magneto365.com/co/trabajos/buscar/tecnologia';
 

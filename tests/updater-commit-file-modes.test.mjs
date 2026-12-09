@@ -22,7 +22,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pass, fail, sealProcessGitEnv } from './helpers.mjs';
-import { gitIn, gitRawIn, stagedPathsOutside } from '../update-system.mjs';
+import { gitIn, gitRawIn, stagedPathsOutside } from '../packages/core/update-system.mjs';
 
 // A throwaway repo pinned to core.fileMode=false, which is what makes the bug
 // reachable. On a filesystem that records the executable bit this setting is what

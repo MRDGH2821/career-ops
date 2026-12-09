@@ -19,7 +19,7 @@ function deduplicate(...rows) {
       '|---|---|---|---|---|---|---|---|---|',
       ...rows, '',
     ].join('\n'));
-    execFileSync(process.execPath, [join(ROOT, 'dedup-tracker.mjs')], {
+    execFileSync(process.execPath, [join(ROOT, 'packages/core/dedup-tracker.mjs')], {
       cwd: workspace,
       env: { ...process.env, CAREER_OPS_ROOT: workspace, CAREER_OPS_TRACKER: tracker },
       encoding: 'utf8', timeout: 30_000,

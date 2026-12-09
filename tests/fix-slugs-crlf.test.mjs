@@ -8,7 +8,7 @@
  */
 
 import * as yaml from 'js-yaml';
-import { computeFixes } from '../fix-slugs.mjs';
+import { computeFixes } from '../packages/core/fix-slugs.mjs';
 import { pass, fail } from './helpers.mjs';
 
 console.log('\nfix-slugs.mjs — portals.yml with CRLF line endings');

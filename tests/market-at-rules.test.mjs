@@ -23,7 +23,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const AT = join(ROOT, 'modes', 'at');
+const AT = join(ROOT, 'packages/skills/modes', 'at');
 const read = (name) => readFileSync(join(AT, name), 'utf-8').replace(/\r\n/g, '\n');
 const shared = read('_shared.md');
 

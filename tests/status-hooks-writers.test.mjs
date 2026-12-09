@@ -20,8 +20,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ROOT, rmSync } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
-import { parseStatusLog, foldObservations } from '../funnel-velocity.mjs';
-import { loadCanonicalStates } from '../tracker-utils.mjs';
+import { parseStatusLog, foldObservations } from '../packages/core/funnel-velocity.mjs';
+import { loadCanonicalStates } from '../packages/core/tracker-utils.mjs';
 
 const BLOCKED_URL = 'http://127.0.0.1:9/jobs/1';
 const REPORT = '[5](../reports/005-acme-2026-06-01.md)';
@@ -52,7 +52,7 @@ function workspace(t, rows, { url = false } = {}) {
 }
 
 function runScript(w, script, args = [], input = '') {
-  const r = spawnSync(process.execPath, [join(ROOT, script), ...args], {
+  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core', script), ...args], {
     cwd: w.root, env: w.env, input, encoding: 'utf8', timeout: 60_000,
   });
   assert.equal(r.error, undefined, r.error?.message);
@@ -130,7 +130,7 @@ test('dedup-tracker: a dry run and a run with no promotion leave no ledger row',
 });
 
 test('funnel-velocity counts a dedup-tracker row but keeps it out of day-math', () => {
-  const states = loadCanonicalStates(join(ROOT, 'templates', 'states.yml'));
+  const states = loadCanonicalStates(join(ROOT, 'packages/core/templates', 'states.yml'));
   const { observations, unknownSources } = parseStatusLog('1\t2026-10-20\tEvaluated\tApplied\tdedup-tracker\tfrom #2\n', states);
   assert.deepEqual(unknownSources, []);
   assert.equal(observations.length, 1);

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { guard } from '../posting-guard.mjs';
+import { guard } from '../packages/core/posting-guard.mjs';
 
 // A scale() override whose arguments nest commas (min(1,1)) is valid CSS:
 // rejecting it resurrected an earlier scale(0) and wiped visible posting text.

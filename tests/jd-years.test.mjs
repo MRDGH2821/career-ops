@@ -17,9 +17,9 @@ import {
   resolveExperienceFilter,
   applyExperienceFilter,
   fetchJdText,
-} from '../jd-years.mjs';
-import { formatPipelineOffer, loadCandidateYears } from '../scan.mjs';
-import { extractLabels } from '../sync-batch-input.mjs';
+} from '../packages/core/jd-years.mjs';
+import { formatPipelineOffer, loadCandidateYears } from '../packages/core/scan.mjs';
+import { extractLabels } from '../packages/core/sync-batch-input.mjs';
 
 const ok = async (name, fn) => {
   try { await fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); }
@@ -538,8 +538,8 @@ await ok('pipeline readers treat `yrs:` as a label, not a location', async () =>
   const line = '- [ ] https://x/3 | Acme | Analyst | yrs: 3-5 | note: keep';
   assert.deepStrictEqual(extractLabels(line.slice(6)), { yrs: '3-5', note: 'keep' });
   // web/ is optional in a checkout (#3269), so its reader is loaded only when present.
-  const webReader = join(ROOT, 'web', 'src', 'lib', 'pipeline-table.mjs');
-  if (!existsSync(join(ROOT, 'web', 'src'))) {
+  const webReader = join(ROOT, 'apps/web', 'src', 'lib', 'pipeline-table.mjs');
+  if (!existsSync(join(ROOT, 'apps/web', 'src'))) {
     warn('web/ not present in this checkout — skipping the web pipeline reader check');
     return;
   }
@@ -563,7 +563,7 @@ await ok('validate-portals rejects a malformed experience_filter and accepts the
     const good = join(dir, 'good.yml');
     writeFileSync(bad, 'tracked_companies: []\nexperience_filter:\n  enabled: "yes"\n  stretch_years: -1\n  action: skip\n');
     writeFileSync(good, 'tracked_companies: []\nexperience_filter:\n  enabled: true\n  stretch_years: 1\n  action: drop\n');
-    const run = f => spawnSync(NODE, [join(ROOT, 'validate-portals.mjs'), '--file', f], { encoding: 'utf8' }).stdout;
+    const run = f => spawnSync(NODE, [join(ROOT, 'packages/core/validate-portals.mjs'), '--file', f], { encoding: 'utf8' }).stdout;
     const badOut = run(bad);
     assert.match(badOut, /experience_filter\.enabled/);
     assert.match(badOut, /experience_filter\.stretch_years/);

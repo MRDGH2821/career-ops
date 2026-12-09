@@ -32,7 +32,7 @@ function run(dataRoot, args, extraEnv = {}) {
     ...extraEnv,
   };
   delete env.FORCE_COLOR;
-  const r = spawnSync(process.execPath, [join(ROOT, 'set-status.mjs'), ...args], {
+  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/set-status.mjs'), ...args], {
     cwd: ROOT,
     encoding: 'utf-8',
     timeout: 30_000,

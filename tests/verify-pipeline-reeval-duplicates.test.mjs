@@ -39,7 +39,7 @@ try {
 
   const dupFlagged = (rows) => {
     writeFileSync(vpTracker, HEADER + rows.join(''));
-    const o = run(NODE, ['verify-pipeline.mjs'], { env: vpEnv, stdio: ['pipe', 'pipe', 'pipe'] });
+    const o = run(NODE, ['packages/core/verify-pipeline.mjs'], { env: vpEnv, stdio: ['pipe', 'pipe', 'pipe'] });
     return o === null ? null : /Duplicate reports[^\n]*001-acme[^\n]*003-acme/.test(o);
   };
 
@@ -78,7 +78,7 @@ try {
 
   // Check 10 reads the Report cell the same way, so a bare [3] leaves report #3 an orphan.
   writeFileSync(vpTracker, HEADER + row(1, '[3]', 'ok'));
-  const orphanOut = run(NODE, ['verify-pipeline.mjs'], { env: vpEnv, stdio: ['pipe', 'pipe', 'pipe'] });
+  const orphanOut = run(NODE, ['packages/core/verify-pipeline.mjs'], { env: vpEnv, stdio: ['pipe', 'pipe', 'pipe'] });
   if (orphanOut !== null && /Orphan report[^\n]*references #3: reports\/003-acme-/.test(orphanOut)) {
     pass('a bare [N] in the Report cell is not a reference for Check 10 either: orphan report flagged');
   } else fail('a bare [N] in the Report cell was read as a reference by the orphan-report check');
@@ -87,7 +87,7 @@ try {
   // re-evaluation, even when the one link covers both by number.
   writeFileSync(join(vpReports, '003-acme-2026-01-06.md'), report('Acme', 'Staff AI Engineer'));
   writeFileSync(vpTracker, HEADER + row(1, `${L1} / ${L3}`, 'ok'));
-  const o = run(NODE, ['verify-pipeline.mjs'], { env: vpEnv, stdio: ['pipe', 'pipe', 'pipe'] });
+  const o = run(NODE, ['packages/core/verify-pipeline.mjs'], { env: vpEnv, stdio: ['pipe', 'pipe', 'pipe'] });
   if (o !== null && /Duplicate reports[^\n]*003-acme-2026-01-05[^\n]*003-acme-2026-01-06/.test(o)) {
     pass('two report files sharing one number are still flagged even when that number is linked');
   } else fail('two report files sharing one number were exempted by a link to that number');

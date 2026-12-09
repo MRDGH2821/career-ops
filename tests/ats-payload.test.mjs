@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'ats-payload.mjs');
+const SCRIPT = join(ROOT, 'packages/core/ats-payload.mjs');
 
 function run(args, { input } = {}) {
   const r = spawnSync(process.execPath, [SCRIPT, ...args], {
@@ -143,7 +143,7 @@ test('the folded payload renders comma-delimited under Skills, with no CSS-only 
     writeFileSync(foldedFile, run([file]).stdout);
     const htmlFile = join(dir, 'cv.html');
 
-    const build = spawnSync(process.execPath, [join(ROOT, 'build-cv-html.mjs'), foldedFile, htmlFile], {
+    const build = spawnSync(process.execPath, [join(ROOT, 'packages/core/build-cv-html.mjs'), foldedFile, htmlFile], {
       cwd: ROOT, encoding: 'utf-8', timeout: 30_000,
     });
     assert.equal(build.status, 0, describeSpawn(build, `build-cv-html.mjs failed`));

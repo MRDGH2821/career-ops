@@ -13,7 +13,7 @@ const ORIGIN = 'https://acme-example.applicantpro.com';
 const listJson = () => JSON.parse(fixture('applicantpro-core-jobs.json'));
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/applicantpro.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/applicantpro.mjs')).href);
   const provider = mod.default;
 
   if (provider.id === 'applicantpro') pass('applicantpro.id is "applicantpro"');

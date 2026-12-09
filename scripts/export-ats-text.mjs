@@ -8,11 +8,11 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { loadYaml } from '../lib/yaml-document.mjs';
-import { parseCompanyHeading, unescapeMarkdownPunctuation, unwrapPandocLine } from '../lib/cv-markdown.mjs';
-import { isMainModule } from '../lib/is-main-module.mjs';
-import { getCareerOpsRoot, getProfilePath, hasProfileOverride } from '../path-resolver.mjs';
-import { validateFlags } from '../lib/cli-flags.mjs';
+import { loadYaml } from '../packages/core/lib/yaml-document.mjs';
+import { parseCompanyHeading, unescapeMarkdownPunctuation, unwrapPandocLine } from '../packages/core/lib/cv-markdown.mjs';
+import { isMainModule } from '../packages/core/lib/is-main-module.mjs';
+import { getCareerOpsRoot, getProfilePath, hasProfileOverride } from '../packages/core/path-resolver.mjs';
+import { validateFlags } from '../packages/core/lib/cli-flags.mjs';
 
 /**
  * Sanitizes plain text for ATS forms (converting bullets, dashes, quotes, and stripping emojis/non-breaking spaces).

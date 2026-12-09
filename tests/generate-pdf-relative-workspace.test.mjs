@@ -11,7 +11,7 @@ import { NODE, ROOT, fail, ownRootEnv, pass } from './helpers.mjs';
 const html = '<!doctype html>\n<html><body><main><h1>Avery Quinn</h1><p>Analytics engineer.</p></main></body></html>\n';
 
 function render(args, cwd, dataRoot) {
-  return spawnSync(NODE, [join(ROOT, 'generate-pdf.mjs'), ...args], {
+  return spawnSync(NODE, [join(ROOT, 'packages/core/generate-pdf.mjs'), ...args], {
     cwd,
     encoding: 'utf8',
     timeout: 30_000,

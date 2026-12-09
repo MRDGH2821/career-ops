@@ -29,7 +29,7 @@ writeFileSync(tracker, '| # | Date | Company | Role | Score | Status | PDF | Rep
   + '| 12 | 2026-01-05 | Acme | Engineer | 4/5 | Hired | — | [012](reports/012-acme.md) | notes |\n');
 
 const seed = (byReport) => writeFileSync(statePath, JSON.stringify({ byReport }));
-const run = (args) => spawnSync(process.execPath, [join(ROOT, 'hired-share.mjs'), ...args], { env, encoding: 'utf8' });
+const run = (args) => spawnSync(process.execPath, [join(ROOT, 'packages/core/hired-share.mjs'), ...args], { env, encoding: 'utf8' });
 const readState = () => JSON.parse(readFileSync(statePath, 'utf8')).byReport;
 function check(label, fn) { try { fn(); pass(label); } catch (e) { fail(`${label}: ${e.message}`); process.exitCode = 1; } }
 

@@ -14,7 +14,7 @@ import {
   isNixOS,
   playwrightInstallFix,
   playwrightInstallHint,
-} from '../lib/playwright-install-hint.mjs';
+} from '../packages/core/lib/playwright-install-hint.mjs';
 
 console.log('\nlib/playwright-install-hint.mjs — NixOS-aware Chromium advice');
 
@@ -54,7 +54,7 @@ check(
 // The scripts that launch Chromium on their own must not hardcode the command
 // in their advice: on NixOS it is the wrong fix.
 for (const script of ['check-liveness.mjs', 'scan.mjs', 'scan-ats-full.mjs', 'doctor.mjs']) {
-  const source = readFileSync(join(ROOT, script), 'utf8');
+  const source = readFileSync(join(ROOT, 'packages/core', script), 'utf8');
   const hardcoded = source.split('\n')
     .map((line, i) => [i + 1, line])
     .filter(([, line]) => line.includes(PLAYWRIGHT_INSTALL_COMMAND) && !line.trim().startsWith('//'));

@@ -29,7 +29,7 @@ function sandbox(followupsEnabled, followupsMd = '# Follow-ups\n') {
 }
 
 function summary(script, dir) {
-  const run = spawnSync(NODE, [join(ROOT, script), '--summary'], {
+  const run = spawnSync(NODE, [join(ROOT, 'packages/core', script), '--summary'], {
     encoding: 'utf-8',
     env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_PROFILE: '' },
   });

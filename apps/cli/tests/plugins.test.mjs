@@ -8,6 +8,7 @@ import { runCli } from '../src/cli.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, '..', '..', '..');
+const CORE_ROOT = join(REPO_ROOT, 'packages', 'core');
 
 function makeIo() {
   let out = '';
@@ -100,11 +101,11 @@ describe('career-ops plugins', () => {
       });
       assert.equal(code, 0, io.getErr());
       assert.equal(calls.length, 1);
-      assert.equal(calls[0].scriptPath, join(REPO_ROOT, 'plugins.mjs'));
+      assert.equal(calls[0].scriptPath, join(CORE_ROOT, 'plugins.mjs'));
       assert.deepEqual(calls[0].args, ['list']);
       assert.equal(calls[0].env.CAREER_OPS_ROOT, ws);
       assert.equal(calls[0].env.CAREER_OPS_DATA_DIR, ws);
-      assert.equal(calls[0].env.CAREER_OPS_RUNTIME_DIR, REPO_ROOT);
+      assert.equal(calls[0].env.CAREER_OPS_RUNTIME_DIR, CORE_ROOT);
       const parsed = JSON.parse(io.getOut());
       assert.equal(parsed.ok, true);
       assert.equal(parsed.action, 'list');

@@ -33,7 +33,7 @@ try {
   const output = join(dir, 'num.html');
   writeFileSync(input, JSON.stringify(PAYLOAD));
 
-  if (run(NODE, [join(ROOT, 'build-cv-html.mjs'), input, output]) === null) {
+  if (run(NODE, [join(ROOT, 'packages/core/build-cv-html.mjs'), input, output]) === null) {
     const f = lastRunFailure();
     fail(`build-cv-html.mjs crashed (exit ${f?.status}) - ${(f?.stderr || '').trim().split('\n').pop()}`);
   } else if (!existsSync(output)) {

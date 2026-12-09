@@ -4,7 +4,7 @@
 // company and title values are fictional.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import provider, { parseCards, resolveListUrl } from '../../providers/computrabajo.mjs';
+import provider, { parseCards, resolveListUrl } from '../../packages/core/providers/computrabajo.mjs';
 
 const BASE = 'https://co.computrabajo.com/trabajo-de-sistemas';
 

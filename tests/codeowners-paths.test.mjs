@@ -45,19 +45,19 @@ function matchesSomething(pattern) {
 // check has to tolerate the documented absence, the way the web-dependent
 // suites do (#1675, #3563, #3608, #4165, #4706). When web/ is present the
 // check stays strict, so a pattern that stops matching is still caught.
-const webInstalled = existsSync(join(ROOT, 'web'));
-const absentOptionalPath = (p) => p === '/web/' && !webInstalled;
+const webInstalled = existsSync(join(ROOT, 'apps/web'));
+const absentOptionalPath = (p) => p === '/apps/web/' && !webInstalled;
 
 ok('every CODEOWNERS pattern matches a path that exists', () => {
   assert.ok(patterns.length > 10, 'CODEOWNERS parsed');
-  assert.ok(patterns.includes('/web/'), 'web/ is still owned');
+  assert.ok(patterns.includes('/apps/web/'), 'apps/web/ is still owned');
   assert.deepEqual(patterns.filter(p => !absentOptionalPath(p) && !matchesSomething(p)), []);
 });
 
 ok('the plugin registry directory is owned, not the deleted single file', () => {
-  assert.ok(existsSync(join(ROOT, 'plugins-registry')) && !existsSync(join(ROOT, 'plugins-registry.json')),
+  assert.ok(existsSync(join(ROOT, 'packages/plugins/plugins-registry')) && !existsSync(join(ROOT, 'plugins-registry.json')),
     'the registry is the plugins-registry/ directory');
-  assert.ok(patterns.includes('/plugins-registry/'));
+  assert.ok(patterns.includes('/packages/plugins/plugins-registry/'));
   assert.ok(!patterns.includes('/plugins-registry.json'));
 });
 

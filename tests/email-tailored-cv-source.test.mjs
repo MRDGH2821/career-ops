@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pass, fail, ROOT } from './helpers.mjs';
 
-const emailMode = readFileSync(join(ROOT, 'modes', 'email.md'), 'utf8');
+const emailMode = readFileSync(join(ROOT, 'packages/skills/modes', 'email.md'), 'utf8');
 const normalizedEmailMode = emailMode.replace(/\s+/g, ' ');
 
 const guarantees = [

@@ -16,7 +16,7 @@ function check(label, ok, detail) {
   else fail(`${label}: ${detail}`);
 }
 
-const mode = readFileSync(join(ROOT, 'modes', 'interview', 'plan.md'), 'utf8');
+const mode = readFileSync(join(ROOT, 'packages/skills/modes', 'interview', 'plan.md'), 'utf8');
 const a = mode.indexOf('## Step 6');
 const b = a >= 0 ? mode.indexOf('\n## Rules', a) : -1;
 const step = a >= 0 && b > a ? mode.slice(a, b) : '';

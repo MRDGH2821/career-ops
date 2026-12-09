@@ -18,7 +18,7 @@ import { pathToFileURL } from 'url';
 console.log('\nanalyze-patterns — outcome classification & conversion denominators');
 
 const { classifyOutcome, newOutcomeCounts, withOutcomeRates, OUTCOME_BUCKETS, bestDecidedSegment, worstDecidedSegment, scoreThresholdFrom } =
-  await import(pathToFileURL(join(ROOT, 'analyze-patterns.mjs')).href);
+  await import(pathToFileURL(join(ROOT, 'packages/core/analyze-patterns.mjs')).href);
 
 // --- classifyOutcome ---------------------------------------------------------
 
@@ -198,7 +198,7 @@ let result = null;
 let summary = '';
 let gated = null;
 try {
-  const run = (...flags) => execFileSync(NODE, [join(ROOT, 'analyze-patterns.mjs'), ...flags], {
+  const run = (...flags) => execFileSync(NODE, [join(ROOT, 'packages/core/analyze-patterns.mjs'), ...flags], {
     encoding: 'utf-8',
     timeout: 60000,
     env: { ...process.env, CAREER_OPS_ROOT: work },

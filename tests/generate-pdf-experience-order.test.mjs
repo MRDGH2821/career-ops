@@ -12,8 +12,8 @@
 
 import { existsSync, readFileSync } from 'fs';
 import { dirname, join, relative } from 'path';
-import { validateCvExperienceOrder } from '../cv-experience-order.mjs';
-import { listTemplates, DEFAULT_TEMPLATES_DIR } from '../cv-templates.mjs';
+import { validateCvExperienceOrder } from '../packages/core/cv-experience-order.mjs';
+import { listTemplates, DEFAULT_TEMPLATES_DIR } from '../packages/core/cv-templates.mjs';
 import { pass, fail, ROOT } from './helpers.mjs';
 
 console.log('\n📄 generate-pdf: experience ordering guard');

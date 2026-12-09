@@ -12,7 +12,7 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 function run(root, ...args) {
   const env = { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_CV: '' };
   delete env.FORCE_COLOR;
-  return spawnSync(process.execPath, [join(ROOT, 'verify-cv-facts.mjs'), ...args], {
+  return spawnSync(process.execPath, [join(ROOT, 'packages/core/verify-cv-facts.mjs'), ...args], {
     cwd: root, encoding: 'utf8', timeout: 20000, env,
   });
 }

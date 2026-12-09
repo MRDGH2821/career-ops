@@ -50,7 +50,7 @@ async function refusedBeforeFetch(ef, entry) {
 }
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/eightfold.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/eightfold.mjs')).href);
   const ef = mod.default;
   const { resolveTenant, brandedHost } = mod;
 
@@ -153,8 +153,8 @@ try {
   // the patched dns.lookup validates the address it resolves to (#3096). Only
   // the network layer is stubbed; the real ctx from _http.mjs is used.
   {
-    const { makeHttpCtx } = await import(pathToFileURL(join(ROOT, 'providers/_http.mjs')).href);
-    const { providerFetchContext } = await import(pathToFileURL(join(ROOT, 'providers/_ip-guard.mjs')).href);
+    const { makeHttpCtx } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_http.mjs')).href);
+    const { providerFetchContext } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_ip-guard.mjs')).href);
     const realFetch = globalThis.fetch;
     const seen = [];
     globalThis.fetch = async (url) => {

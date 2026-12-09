@@ -13,7 +13,7 @@ import { pathToFileURL } from 'url';
 
 console.log('\nProviders — employmentType');
 
-const load = (file) => import(pathToFileURL(join(ROOT, 'providers', file)).href);
+const load = (file) => import(pathToFileURL(join(ROOT, 'packages/core/providers', file)).href);
 const types = (jobs) => jobs.map((j) => ('employmentType' in j ? j.employmentType : '<absent>'));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const expect = (label, got, want) => {

@@ -18,9 +18,9 @@ const latex = {
   education: [{ institution: 'Test University', degree: 'BSc', dates: '2024' }],
 };
 const formats = [
-  { name: 'HTML', script: 'build-cv-html.mjs', payload: html, args: (input, output) => [input, output], rendered: /<!DOCTYPE html>/ },
-  { name: 'Markdown', script: 'build-cv-html.mjs', payload: html, args: (input, output) => [input, '--markdown', output], rendered: /^# Test Candidate/m },
-  { name: 'LaTeX', script: 'build-cv-latex.mjs', payload: latex, args: (input, output) => [input, output], rendered: /\\documentclass/ },
+  { name: 'HTML', script: 'packages/core/build-cv-html.mjs', payload: html, args: (input, output) => [input, output], rendered: /<!DOCTYPE html>/ },
+  { name: 'Markdown', script: 'packages/core/build-cv-html.mjs', payload: html, args: (input, output) => [input, '--markdown', output], rendered: /^# Test Candidate/m },
+  { name: 'LaTeX', script: 'packages/core/build-cv-latex.mjs', payload: latex, args: (input, output) => [input, output], rendered: /\\documentclass/ },
 ];
 
 function check(label, fn) {

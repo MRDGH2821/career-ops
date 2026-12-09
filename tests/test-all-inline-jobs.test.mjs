@@ -32,7 +32,7 @@ const END = /^\/\/ ── INLINE SECTIONS: END ─+$/gm;
 
 const check = (name, ok, detail) => (ok ? pass(name) : fail(`${name}${detail ? ` — ${detail}` : ''}`));
 
-const realRunner = readFileSync(join(ROOT, 'test-all.mjs'), 'utf-8').replace(/\r\n/g, '\n');
+const realRunner = readFileSync(join(ROOT, 'tests/test-all.mjs'), 'utf-8').replace(/\r\n/g, '\n');
 const begins = [...realRunner.matchAll(BEGIN)];
 const ends = [...realRunner.matchAll(END)];
 
@@ -54,7 +54,7 @@ if (begins.length !== 1 || ends.length !== 1 || begins[0].index > ends[0].index)
    * @param {Record<string, string[]>} suites - Suite bodies by tests-relative path.
    */
   const scenario = (sections, suites) => {
-    writeFileSync(join(box.sandbox, 'test-all.mjs'), `${head}\n${sections.join('\n')}\n${tail}`, 'utf-8');
+    writeFileSync(join(box.sandbox, 'tests/test-all.mjs'), `${head}\n${sections.join('\n')}\n${tail}`, 'utf-8');
     rmSync(join(box.sandbox, 'tests', 'fx'), { recursive: true, force: true });
     for (const [rel, body] of Object.entries(suites)) box.suite(`fx/${rel}`, body);
   };

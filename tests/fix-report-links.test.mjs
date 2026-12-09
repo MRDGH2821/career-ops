@@ -8,10 +8,10 @@ import { chmodSync, mkdtempSync, mkdirSync, readFileSync, rmSync, statSync, writ
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { fixReportLinks } from '../fix-report-links.mjs';
+import { fixReportLinks } from '../packages/core/fix-report-links.mjs';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
-const CODE_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+const CODE_ROOT = join(dirname(dirname(fileURLToPath(import.meta.url))), 'packages', 'core');
 const HEADER = [
   '# Applications Tracker', '',
   '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |',

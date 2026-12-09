@@ -6,7 +6,7 @@
 // division by the token before it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lexJs, MAX_RUNS } from '../lib/js-lexer.mjs';
+import { lexJs, MAX_RUNS } from '../packages/core/lib/js-lexer.mjs';
 
 const toks = (src) => lexJs(src).tokens;
 const kinds = (src) => toks(src).map((t) => `${t.t}:${t.v}`);

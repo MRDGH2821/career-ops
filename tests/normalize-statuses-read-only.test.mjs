@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const scriptUrl = new URL('../normalize-statuses.mjs', import.meta.url);
+const scriptUrl = new URL('../packages/core/normalize-statuses.mjs', import.meta.url);
 const script = fileURLToPath(scriptUrl);
 
 for (const [invocation, args, expectedStatus] of [

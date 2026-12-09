@@ -16,7 +16,7 @@ import {
   resolvePreferredLanguages,
   preferredLanguageRanker,
   orderByPreferredLanguage,
-} from '../scan.mjs';
+} from '../packages/core/scan.mjs';
 
 console.log('\nScan — preferred posting languages');
 
@@ -76,7 +76,7 @@ function validatorPaths(yamlValue) {
     writeFileSync(portals, `preferred_languages: ${yamlValue}\ntracked_companies: []\n`);
     let out;
     try {
-      out = execFileSync(NODE, ['validate-portals.mjs', '--file', portals], {
+      out = execFileSync(NODE, ['packages/core/validate-portals.mjs', '--file', portals], {
         cwd: ROOT, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 60000,
       });
     } catch (err) {

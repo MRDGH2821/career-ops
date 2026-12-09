@@ -10,10 +10,10 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadCompanyList, workableFeedCache } from '../scan-ats-full.mjs';
+import { loadCompanyList, workableFeedCache } from '../packages/core/scan-ats-full.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const ATTACH_SCRIPT = join(ROOT, 'attach-pdf.mjs');
+const ATTACH_SCRIPT = join(ROOT, 'packages/core/attach-pdf.mjs');
 
 const TRACKER = [
   '# Applications Tracker',

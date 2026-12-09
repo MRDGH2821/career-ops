@@ -13,6 +13,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { ROOT } from './helpers.mjs';
+import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
 const BIN_PATH = resolve(ROOT, 'apps', 'cli', 'bin', 'career-ops.mjs');
 
@@ -224,7 +225,7 @@ test('e2e: exercises apply, outreach, and gambit deterministic scripts against a
 
     // Cannot promote a row that is not Evaluated (e.g. #044 is Applied)
     const badSentRes = runBin(['gambit', 'confirm-sent', '--report', '44', '--json'], { cwd: unrelatedCwd, env });
-    assert.notEqual(badSentRes.status, 0);
+    assert.ok(exitedNonZero(badSentRes), describeSpawn(badSentRes, 'badSentRes should exit non-zero'));
   } finally {
     rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   }
@@ -286,7 +287,7 @@ test('e2e: executes apply, email, proposal, outreach, and gambit with mock agent
       assert.equal(probe.cwd, ws);
       assert.equal(probe.root, ws);
       assert.equal(probe.dataDir, ws);
-      assert.equal(probe.runtimeDir, ROOT);
+      assert.equal(probe.runtimeDir, join(ROOT, 'packages', 'core'));
     }
   } finally {
     rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });

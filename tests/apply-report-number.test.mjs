@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { locateApplyReport } from '../apply-scope.mjs';
+import { locateApplyReport } from '../packages/core/apply-scope.mjs';
 
 test('locateApplyReport matches the report number, not a longer prefix', () => {
   const root = mkdtempSync(join(tmpdir(), 'apply-report-number-'));

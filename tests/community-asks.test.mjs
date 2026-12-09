@@ -11,10 +11,10 @@ import { ROOT, NODE } from './helpers.mjs';
 import {
   askOutput, askText, countReports, decideAsk, unattendedReason,
   STAR_ART, STAR_URL, MANIFESTO_URL, MANIFESTO_MIN_REPORTS, MANIFESTO_MIN_DAYS_AFTER_STAR, VETERAN_MIN_REPORTS,
-} from '../community-asks.mjs';
-import { SYSTEM_PATHS } from '../lib/update-manifest.mjs';
+} from '../packages/core/community-asks.mjs';
+import { SYSTEM_PATHS } from '../packages/core/lib/update-manifest.mjs';
 
-const SCRIPT = join(ROOT, 'community-asks.mjs');
+const SCRIPT = join(ROOT, 'packages/core/community-asks.mjs');
 const execFileAsync = promisify(execFile);
 const DAY = 86_400_000;
 const T0 = new Date('2026-11-01T10:00:00Z');
@@ -267,7 +267,7 @@ test('the star drawing is printed whole, in its own block, and only with the sta
 });
 
 test('the markers are user data that updates never ship or replace', () => {
-  assert.ok(SYSTEM_PATHS.includes('community-asks.mjs'), 'the updater must ship the script');
+  assert.ok(SYSTEM_PATHS.includes('packages/core/community-asks.mjs'), 'the updater must ship the script');
   assert.equal(SYSTEM_PATHS.some((p) => p.replace(/\\/g, '/').startsWith('data/')
     && !p.endsWith('.gitkeep')), false);
   assert.match(readFileSync(join(ROOT, 'DATA_CONTRACT.md'), 'utf8'), /`data\/\.community-asks\/`/);

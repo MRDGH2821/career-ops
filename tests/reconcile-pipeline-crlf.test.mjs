@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
-const SCRIPT = join(dirname(dirname(fileURLToPath(import.meta.url))), 'reconcile-pipeline.mjs');
+const SCRIPT = join(dirname(dirname(fileURLToPath(import.meta.url))), 'packages', 'core', 'reconcile-pipeline.mjs');
 const URL_ = 'https://jobs.example.test/4521';
 
 function reconcile(t, eol) {

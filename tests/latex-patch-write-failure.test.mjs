@@ -5,10 +5,10 @@ import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { pass, fail } from './helpers.mjs';
-import { buildManifest } from '../lib/latex-content.mjs';
+import { buildManifest } from '../packages/core/lib/latex-content.mjs';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
-const cli = fileURLToPath(new URL('../patch-latex-content.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../packages/core/patch-latex-content.mjs', import.meta.url));
 const tex = String.raw`\documentclass{article}
 \begin{document}
 \resumeSubheading{Corp}{2024}{Engineer}{Remote}

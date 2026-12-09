@@ -19,7 +19,7 @@ import { spawnSync } from 'child_process';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pass, fail, toolUnavailable, ROOT, NODE, rmSync } from './helpers.mjs';
-import { resolveLatexEngine } from '../generate-latex.mjs';
+import { resolveLatexEngine } from '../packages/core/generate-latex.mjs';
 
 console.log('\nLaTeX CV templates compile, with the characters that broke them before (#5756)');
 
@@ -101,7 +101,7 @@ if (!engine) {
       const pdf = join(dir, `${variant}.pdf`);
       writeFileSync(input, JSON.stringify(payload(cjk)));
 
-      const build = spawnSync(NODE, [join(ROOT, 'build-cv-latex.mjs'), input, tex, ...(cjk ? ['--template=cjk'] : [])], {
+      const build = spawnSync(NODE, [join(ROOT, 'packages/core/build-cv-latex.mjs'), input, tex, ...(cjk ? ['--template=cjk'] : [])], {
         cwd: ROOT, encoding: 'utf-8', timeout: 60_000,
       });
       if (build.status !== 0 || !existsSync(tex)) {
@@ -109,7 +109,7 @@ if (!engine) {
         continue;
       }
 
-      const compile = spawnSync(NODE, [join(ROOT, 'generate-latex.mjs'), tex, pdf, '--skip-fact-check'], {
+      const compile = spawnSync(NODE, [join(ROOT, 'packages/core/generate-latex.mjs'), tex, pdf, '--skip-fact-check'], {
         cwd: ROOT, encoding: 'utf-8', timeout: COMPILE_TIMEOUT_MS,
       });
       let report = null;

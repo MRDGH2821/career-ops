@@ -62,7 +62,7 @@ for (const [v, min, want] of [
 }
 
 // ── The pins ─────────────────────────────────────────────────────────
-const floor = read('dashboard/go.mod').match(/^go\s+(\d+(?:\.\d+){1,2})\s*$/m)?.[1];
+const floor = read('apps/dashboard/go.mod').match(/^go\s+(\d+(?:\.\d+){1,2})\s*$/m)?.[1];
 if (!floor) {
   fail('dashboard/go.mod missing a "go X.Y[.Z]" directive — cannot check Go version pins against it');
 } else {

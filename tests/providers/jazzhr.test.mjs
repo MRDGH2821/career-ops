@@ -4,7 +4,7 @@ import { pathToFileURL } from 'url';
 
 console.log('\nProvider — jazzhr');
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/jazzhr.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/jazzhr.mjs')).href);
   const provider = mod.default;
   const board = 'https://exampleco.applytojob.com/apply';
 

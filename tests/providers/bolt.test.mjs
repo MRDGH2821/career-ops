@@ -6,7 +6,7 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — bolt');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/bolt.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/bolt.mjs')).href);
   const provider = mod.default;
   const { parsePositions } = mod;
 
@@ -41,8 +41,8 @@ try {
   if (provider.detect === undefined) pass('bolt omits detect(): reachable only by an explicit provider: bolt');
   else fail('bolt must not define detect() (a branded domain is never matched by URL)');
   {
-    const { loadProviders, resolveProvider } = await import(pathToFileURL(join(ROOT, 'providers', '_registry.mjs')).href);
-    const providers = await loadProviders(join(ROOT, 'providers'));
+    const { loadProviders, resolveProvider } = await import(pathToFileURL(join(ROOT, 'packages/core/providers', '_registry.mjs')).href);
+    const providers = await loadProviders(join(ROOT, 'packages/core/providers'));
     const url = 'https://bolt.eu/en/careers/positions/';
     const viaUrl = resolveProvider({ name: 'Bolt', careers_url: url, scan_method: 'websearch' }, providers);
     const viaId = resolveProvider({ name: 'Bolt', careers_url: url, provider: 'bolt' }, providers);
@@ -176,7 +176,7 @@ try {
 
   // The same position reached at a second URL is one listing (listingIdentity dedup).
   {
-    const { isOfferSeen, markOfferSeen } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+    const { isOfferSeen, markOfferSeen } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
     const [row] = parsePositions(page([position(ID_A, 'Operations Lead', [])]));
     const moved = { ...row, url: `https://bolt.eu/et/careers/positions/${ID_A}/` };
     const seen = new Set();

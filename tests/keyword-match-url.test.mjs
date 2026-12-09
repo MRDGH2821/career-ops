@@ -16,14 +16,14 @@ const {
   gateUrlJdResult,
   keywordsFromJdText,
   parseMatchArgs,
-} = await import(pathToFileURL(join(ROOT, 'keyword-match.mjs')).href);
+} = await import(pathToFileURL(join(ROOT, 'packages/core/keyword-match.mjs')).href);
 
 const dir = mkdtempSync(join(tmpdir(), 'kw-url-'));
 const cvPath = join(dir, 'cv.md');
 writeFileSync(cvPath, '# Candidate\n\nBuilt Python services and Docker images.\n');
 
 function runCli(extraArgs) {
-  return spawnSync(NODE, [join(ROOT, 'keyword-match.mjs'), ...extraArgs], {
+  return spawnSync(NODE, [join(ROOT, 'packages/core/keyword-match.mjs'), ...extraArgs], {
     encoding: 'utf-8',
     env: { ...process.env, CAREER_OPS_ROOT: dir },
   });

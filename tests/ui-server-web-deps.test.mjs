@@ -18,9 +18,9 @@ import { describeSpawn } from './helpers/describe-spawn.mjs';
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const COPIED = [
   'scripts/ui-server.mjs',
-  'path-resolver.mjs',
-  'web/src/lib/bind-host.mjs',
-  'web/src/lib/origin-guard.mjs',
+  'packages/core/path-resolver.mjs',
+  'apps/web/src/lib/bind-host.mjs',
+  'apps/web/src/lib/origin-guard.mjs',
 ];
 
 function installPackage(root, name) {
@@ -37,11 +37,11 @@ function launcherTree({ rootPackages = ['js-yaml', 'undici'], webPackages = ['ne
     cpSync(join(ROOT, rel), join(dir, rel));
   }
   writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'career-ops', dependencies: { 'js-yaml': '^5.0.0', undici: '^8.0.0' } }));
-  writeFileSync(join(dir, 'web', 'package.json'), JSON.stringify({ name: 'web', dependencies: { next: '^15.0.0' } }));
+  writeFileSync(join(dir, 'apps', 'web', 'package.json'), JSON.stringify({ name: 'web', dependencies: { next: '^15.0.0' } }));
   for (const name of rootPackages) installPackage(dir, name);
-  for (const name of webPackages) installPackage(join(dir, 'web'), name);
+  for (const name of webPackages) installPackage(join(dir, 'apps', 'web'), name);
   // Stands in for the real server: exit code 3 means the launcher got this far.
-  writeFileSync(join(dir, 'web', 'server.mjs'), 'process.exitCode = 3;\n');
+  writeFileSync(join(dir, 'apps', 'web', 'server.mjs'), 'process.exitCode = 3;\n');
   return dir;
 }
 
@@ -70,7 +70,7 @@ test('missing web dependencies are named, with the install command, before any U
     const run = await launch(dir);
     assert.equal(run.status, 1, describeSpawn(run));
     assert.match(run.stderr, /Web UI dependencies are not installed/);
-    assert.match(run.stderr, /npm --prefix web ci/);
+    assert.match(run.stderr, /npm --prefix apps\/web ci/);
     assert.doesNotMatch(run.stderr, /npm install/);
     assert.doesNotMatch(run.stdout, /Web UI:/);
     assert.doesNotMatch(run.stderr, /Port may be occupied/);
@@ -86,7 +86,7 @@ test('missing root packages are named, with the install command, before any URL'
     assert.equal(run.status, 1, describeSpawn(run));
     assert.match(run.stderr, /career-ops dependencies are not installed \(missing: js-yaml\)/);
     assert.match(run.stderr, /^ {2}npm install$/m);
-    assert.doesNotMatch(run.stderr, /npm --prefix web ci/);
+    assert.doesNotMatch(run.stderr, /npm --prefix apps\/web ci/);
     assert.doesNotMatch(run.stdout, /Web UI:/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -99,7 +99,7 @@ test('a checkout with nothing installed gets both install commands in one run', 
     const run = await launch(dir);
     assert.equal(run.status, 1, describeSpawn(run));
     assert.match(run.stderr, /missing: js-yaml, undici/);
-    assert.match(run.stderr, /^ {2}npm install\n {2}npm --prefix web ci$/m);
+    assert.match(run.stderr, /^ {2}npm install\n {2}npm --prefix apps\/web ci$/m);
     assert.doesNotMatch(run.stdout, /Web UI:/);
   } finally {
     rmSync(dir, { recursive: true, force: true });

@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'reconcile-pipeline.mjs');
+const SCRIPT = join(ROOT, 'packages/core/reconcile-pipeline.mjs');
 
 function runReconcile(...args) {
   const result = spawnSync(process.execPath, [SCRIPT, ...args], {

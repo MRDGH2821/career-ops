@@ -8,7 +8,7 @@ import { mkdirSync, mkdtempSync, writeFileSync, readFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { analyzeRoleClarity, MISSING_THRESHOLD, POINTS, SOFT_VERB_PATTERNS } from '../role-clarity.mjs';
+import { analyzeRoleClarity, MISSING_THRESHOLD, POINTS, SOFT_VERB_PATTERNS } from '../packages/core/role-clarity.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const status = (r, id) => r.points.find((p) => p.id === id).status;
@@ -157,7 +157,7 @@ test('CLI: JSON, --summary, --help, unknown flag, missing file, --self-test', ()
   try {
     const file = join(dir, 'jd.md');
     writeFileSync(file, VAGUE);
-    const run = (...a) => spawnSync(process.execPath, [join(ROOT, 'role-clarity.mjs'), ...a], { encoding: 'utf-8', cwd: dir });
+    const run = (...a) => spawnSync(process.execPath, [join(ROOT, 'packages/core/role-clarity.mjs'), ...a], { encoding: 'utf-8', cwd: dir });
 
     const json = run(file);
     assert.equal(json.status, 0);
@@ -279,7 +279,7 @@ test('CLI: a relative posting path resolves under CAREER_OPS_ROOT, not the worki
     mkdirSync(join(elsewhere, 'jds'));
     writeFileSync(join(elsewhere, 'jds', 'x.md'), CLEAR);
     const env = { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: '' };
-    const run = (...a) => spawnSync(process.execPath, [join(ROOT, 'role-clarity.mjs'), ...a], { encoding: 'utf-8', cwd: elsewhere, env });
+    const run = (...a) => spawnSync(process.execPath, [join(ROOT, 'packages/core/role-clarity.mjs'), ...a], { encoding: 'utf-8', cwd: elsewhere, env });
 
     const ok = run('jds/x.md');
     assert.equal(ok.status, 0, ok.stderr);

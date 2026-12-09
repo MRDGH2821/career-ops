@@ -5,7 +5,7 @@ import { pass, fail, ROOT } from './helpers.mjs';
 import {
   PLACEHOLDERS, isRedactionEnabled, redactCandidatePII, restoreCandidatePII,
   redactIfEnabled, restoreIfEnabled, anonymizeContext,
-} from '../utils/privacy-filter.mjs';
+} from '../packages/core/utils/privacy-filter.mjs';
 
 console.log('\nprivacy-filter.mjs unit tests');
 
@@ -196,9 +196,9 @@ privacy:
 
 // ── Wiring: each script reads the toggle through the filter, none hard-codes it ──
 const read = (f) => readFileSync(join(ROOT, f), 'utf-8');
-check(/redactIfEnabled/.test(read('gemini-eval.mjs')), 'gemini-eval.mjs applies the opt-in filter');
-check(/anonymizeContext\(/.test(read('openrouter-runner.mjs')), 'openrouter-runner.mjs applies the opt-in filter');
-const tailor = read('openai-tailor.mjs');
+check(/redactIfEnabled/.test(read('packages/core/gemini-eval.mjs')), 'gemini-eval.mjs applies the opt-in filter');
+check(/anonymizeContext\(/.test(read('packages/core/openrouter-runner.mjs')), 'openrouter-runner.mjs applies the opt-in filter');
+const tailor = read('packages/core/openai-tailor.mjs');
 check(/redactIfEnabled/.test(tailor) && /restoreIfEnabled/.test(tailor), 'openai-tailor.mjs redacts and restores');
 const restoreAt = tailor.indexOf('restoreIfEnabled(tailoredHtml');
 const validateAt = tailor.indexOf('validateLockedSections(tailoredHtml');

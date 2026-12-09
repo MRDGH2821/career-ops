@@ -25,7 +25,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildBudgetedPrompt } from '../lib/context-budget.mjs';
+import { buildBudgetedPrompt } from '../packages/core/lib/context-budget.mjs';
 
 const ROOT = join(fileURLToPath(import.meta.url), '..', '..');
 const CUSTOM_HEADER = 'USER HOUSE RULES & SCORING RULES (_custom.md)';
@@ -95,7 +95,7 @@ function geminiContextOnly(customMd) {
     writeFileSync(join(tmp, 'modes', '_profile.md'), 'My Profile', 'utf-8');
     if (customMd !== null) writeFileSync(join(tmp, 'modes', '_custom.md'), customMd, 'utf-8');
     writeFileSync(join(tmp, 'jd.txt'), 'Job description text', 'utf-8');
-    const r = spawnSync(process.execPath, [join(ROOT, 'gemini-eval.mjs'), '--file', join(tmp, 'jd.txt'), '--no-save', '--context-only'], {
+    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/gemini-eval.mjs'), '--file', join(tmp, 'jd.txt'), '--no-save', '--context-only'], {
       cwd: tmp,
       env: { ...process.env, GEMINI_API_KEY: 'mock-api-key-12345', CAREER_OPS_ROOT: tmp },
       encoding: 'utf-8',
@@ -125,10 +125,10 @@ test('gemini-eval: a present _custom.md grows the prompt; an absent one is silen
 // same way they load _profile.md, and the siblings stay in step.
 // ---------------------------------------------------------------------------
 const EVALUATORS = [
-  { file: 'openai-eval.mjs', budgeted: true },
-  { file: 'gemini-eval.mjs', budgeted: true },
-  { file: 'ollama-eval.mjs', budgeted: true },
-  { file: 'batch-evaluate-gemini.mjs', budgeted: false },
+  { file: 'packages/core/openai-eval.mjs', budgeted: true },
+  { file: 'packages/core/gemini-eval.mjs', budgeted: true },
+  { file: 'packages/core/ollama-eval.mjs', budgeted: true },
+  { file: 'packages/core/batch-evaluate-gemini.mjs', budgeted: false },
 ];
 
 for (const { file, budgeted } of EVALUATORS) {

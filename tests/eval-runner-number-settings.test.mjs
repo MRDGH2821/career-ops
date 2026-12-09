@@ -37,9 +37,9 @@ base.CAREER_OPS_ROOT = work;
 
 const RUNNERS = {
   // ollama-eval probes the server first; the stub makes that probe fail.
-  ollama: { script: 'ollama-eval.mjs', args: ['--no-save', 'Senior Platform Engineer at Acme.'], env: { OLLAMA_BASE_URL: 'http://127.0.0.1:9' }, reached: 'Ollama not reachable' },
-  'openai-eval': { script: 'openai-eval.mjs', args: ['--no-save', 'Senior Platform Engineer at Acme.'], env: { OPENAI_BASE_URL: 'http://127.0.0.1:9/v1', OPENAI_MODEL: 'test-model' }, reached: 'fetch stubbed' },
-  'openai-tailor': { script: 'openai-tailor.mjs', args: ['--jd', join(work, 'jd.txt'), '--report', join(work, 'report.md')], env: { OPENAI_BASE_URL: 'http://127.0.0.1:9/v1', OPENAI_MODEL: 'test-model' }, reached: 'fetch stubbed' },
+  ollama: { script: 'packages/core/ollama-eval.mjs', args: ['--no-save', 'Senior Platform Engineer at Acme.'], env: { OLLAMA_BASE_URL: 'http://127.0.0.1:9' }, reached: 'Ollama not reachable' },
+  'openai-eval': { script: 'packages/core/openai-eval.mjs', args: ['--no-save', 'Senior Platform Engineer at Acme.'], env: { OPENAI_BASE_URL: 'http://127.0.0.1:9/v1', OPENAI_MODEL: 'test-model' }, reached: 'fetch stubbed' },
+  'openai-tailor': { script: 'packages/core/openai-tailor.mjs', args: ['--jd', join(work, 'jd.txt'), '--report', join(work, 'report.md')], env: { OPENAI_BASE_URL: 'http://127.0.0.1:9/v1', OPENAI_MODEL: 'test-model' }, reached: 'fetch stubbed' },
 };
 
 function run(name, env) {

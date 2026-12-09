@@ -38,15 +38,15 @@ console.log('\ntest-all.mjs — no suite outside discovery');
 //    cannot satisfy the premise either.
 let rootOk = false;
 try {
-  rootOk = statSync(join(ROOT, 'test-all.mjs')).isFile();
+  rootOk = statSync(join(ROOT, 'tests', 'test-all.mjs')).isFile();
 } catch {
   rootOk = false;
 }
 
 if (rootOk) {
-  pass('ROOT is the repo root — test-all.mjs is a file there, so an empty result means empty');
+  pass('ROOT is the repo root — tests/test-all.mjs is a file there, so an empty result means empty');
 } else {
-  fail(`ROOT does not hold test-all.mjs as a file (${ROOT}) — this guard is looking in the wrong place and would otherwise pass on any tree`);
+  fail(`ROOT does not hold tests/test-all.mjs as a file (${ROOT}) — this guard is looking in the wrong place and would otherwise pass on any tree`);
 }
 
 // 2. The invariant itself, and only when the premise holds. Reporting "no stray
@@ -68,7 +68,7 @@ if (rootOk) {
     // this guard on every platform that checks symlinks out as symlinks, which
     // is every platform except a Windows clone with core.symlinks=false (#3364).
     const strays = entries
-      .filter((e) => (e.isFile() || e.isSymbolicLink()) && e.name.endsWith('.test.mjs'))
+      .filter((e) => (e.isFile() || e.isSymbolicLink()) && (e.name.endsWith('.test.mjs') || e.name.endsWith('-tests.mjs')))
       .map((e) => e.name)
       .sort();
 

@@ -12,8 +12,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   confirmAtEmployer, makeBoardLister, titleSimilarity, titleContains, boardOfPosting, knownBoards, companySlugs, VERDICTS,
-} from '../confirm-at-employer.mjs';
-import { markTruncated } from '../lib/board-truncation.mjs';
+} from '../packages/core/confirm-at-employer.mjs';
+import { markTruncated } from '../packages/core/lib/board-truncation.mjs';
 
 const AGG = 'https://www.linkedin.com/jobs/view/4000000001/';
 const HEADER = 'url\tfirst_seen\tportal\ttitle\tcompany\tstatus\tlocation\tfingerprint\tposted_at\ttrust_score\ttrust_flags\tnormalized_company\n';
@@ -270,7 +270,7 @@ test('companySlugs drops legal suffixes and gives hyphenated and joined forms', 
 });
 
 test('CLI: bad input exits 2 without touching the network', () => {
-  const script = fileURLToPath(new URL('../confirm-at-employer.mjs', import.meta.url));
+  const script = fileURLToPath(new URL('../packages/core/confirm-at-employer.mjs', import.meta.url));
   const dir = mkdtempSync(join(tmpdir(), 'confirm-employer-'));
   const bad = join(dir, 'p.json');
   for (const url of ['not a url', 'https://', 'ftp://example.com/job']) {

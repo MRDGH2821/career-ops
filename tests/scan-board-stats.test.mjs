@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { printBoardStats } from '../scan.mjs';
+import { printBoardStats } from '../packages/core/scan.mjs';
 
 function stat(over = {}) {
   return { fetched: 0, source: 0, sourceDetail: {}, title: 0, location: 0, age: 0, other: 0, seen: 0, passed: 0, new: 0, error: false, ...over };

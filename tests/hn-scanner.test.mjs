@@ -5,9 +5,9 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, readFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { extractWithAI } from '../scan-hn.mjs';
+import { extractWithAI } from '../packages/core/scan-hn.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
-import { PORTAL_TOP_LEVEL_KEYS, portalTopLevelTypos } from '../validate-portals.mjs';
+import { PORTAL_TOP_LEVEL_KEYS, portalTopLevelTypos } from '../packages/core/validate-portals.mjs';
 
 test('Hacker News AI Extraction Logic', async (t) => {
   const mockModel = {
@@ -133,7 +133,7 @@ function runScanHn(dir, preload, args, envOverrides = {}) {
   delete env.GEMINI_MODEL;
   return spawnSync(process.execPath, [
     '--require', preload,
-    fileURLToPath(new URL('../scan-hn.mjs', import.meta.url)),
+    fileURLToPath(new URL('../packages/core/scan-hn.mjs', import.meta.url)),
     ...args,
   ], { cwd: dir, encoding: 'utf8', timeout: 30000, env });
 }

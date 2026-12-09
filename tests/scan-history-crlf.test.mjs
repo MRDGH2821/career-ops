@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseScanHistoryLine, parsedScanHistory, scanHistoryDataLines, SCAN_HISTORY_COLUMNS } from '../lib/scan-history-columns.mjs';
+import { parseScanHistoryLine, parsedScanHistory, scanHistoryDataLines, SCAN_HISTORY_COLUMNS } from '../packages/core/lib/scan-history-columns.mjs';
 
 const shortRow = 'https://jobs.example.com/acme/1\t2026-11-01\tgreenhouse\tPlatform Engineer\tAcme\tadded';
 

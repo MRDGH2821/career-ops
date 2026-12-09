@@ -11,7 +11,7 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — rippling');
 
 try {
-  const ripplingModule = await import(pathToFileURL(join(ROOT, 'providers/rippling.mjs')).href);
+  const ripplingModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/rippling.mjs')).href);
   const rippling = ripplingModule.default;
   const { parseRipplingPage } = ripplingModule;
 
@@ -391,7 +391,7 @@ try {
   // becomes the strong ATS-native identity, next to the board slug.
   {
     const { ripplingListingIdentity } = ripplingModule;
-    const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+    const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
     const postingId = '4f9a2c1e-7b3d-4e8a-9c6f-1a2b3c4d5e6f';
     const fetchItems = (slug, items) => rippling.fetch(
       { name: 'Acme', careers_url: `https://ats.rippling.com/${slug}/jobs` },

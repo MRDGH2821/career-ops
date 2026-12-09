@@ -2,7 +2,7 @@
 // report must keep every line CRLF, not turn the report into LF.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { upsertApplicationAnswersSection } from '../application-answers.mjs';
+import { upsertApplicationAnswersSection } from '../packages/core/application-answers.mjs';
 
 const snapshot = { date: '2026-01-01', state: 'filled', freeText: [{ question: 'Why?', answer: 'Because' }] };
 const noBareLf = (text) => !/[^\r]\n/.test(text) && !text.startsWith('\n');

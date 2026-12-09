@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const prompt = readFileSync(fileURLToPath(new URL('../batch/batch-prompt.md', import.meta.url)), 'utf8');
+const prompt = readFileSync(fileURLToPath(new URL('../packages/core/batch/batch-prompt.md', import.meta.url)), 'utf8');
 
 test('every batch CV path carries the report number, so same-day postings at one company cannot collide', () => {
   const paths = prompt.match(/cv-candidate-(?:\{\{REPORT_NUM\}\}-)?\{company-slug\}[^\s`]*/g) || [];

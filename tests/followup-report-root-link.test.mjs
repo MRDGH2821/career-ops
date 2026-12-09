@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { resolveReportPath } from '../followup-cadence.mjs';
+import { resolveReportPath } from '../packages/core/followup-cadence.mjs';
 
 // Writers emit `(reports/file.md)` from the repo root. merge-tracker later
 // rewrites that to `../reports/file.md` beside data/applications.md. Cadence

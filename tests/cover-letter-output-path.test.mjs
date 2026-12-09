@@ -11,8 +11,8 @@
 //   2. A path that would escape output/ is rejected — not silently rewritten.
 import { resolve, join, relative, isAbsolute } from 'path';
 import { pass, fail, ROOT } from './helpers.mjs';
-import { safeOutputPath } from '../generate-cover-letter.mjs';
-import { getCareerOpsRoot } from '../path-resolver.mjs';
+import { safeOutputPath } from '../packages/core/generate-cover-letter.mjs';
+import { getCareerOpsRoot } from '../packages/core/path-resolver.mjs';
 
 console.log('\nCover letter --out preserves output/ subdirectories (#2940)');
 

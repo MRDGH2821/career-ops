@@ -15,7 +15,7 @@ export async function resolve(specifier, context, next) {
 }\`));
 `);
 
-const run = (args) => spawnSync(NODE, ['--import', SIMULATE_PLAYWRIGHT_NOT_INSTALLED, join(ROOT, 'check-liveness.mjs'), ...args], {
+const run = (args) => spawnSync(NODE, ['--import', SIMULATE_PLAYWRIGHT_NOT_INSTALLED, join(ROOT, 'packages/core/check-liveness.mjs'), ...args], {
   encoding: 'utf-8',
   timeout: 30000,
 });

@@ -86,7 +86,7 @@ const CARD_MINIMAL = `
 const PAGE = `<html><body><div class='card-jobs-list'>${CARD_FULL}${CARD_MINIMAL}</div></body></html>`;
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/itviec.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/itviec.mjs')).href);
   const itviec = mod.default;
   const { parseListingPage, buildListUrl, visibleText, parsePostedAt, assertParsedSomething } = mod;
 

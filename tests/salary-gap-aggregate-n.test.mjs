@@ -11,7 +11,7 @@
  *
  * Run: node test-all.mjs --only salary-gap-aggregate-n
  */
-import { parseObservations, fold } from '../salary-gap.mjs';
+import { parseObservations, fold } from '../packages/core/salary-gap.mjs';
 import { spawnSync } from 'child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
@@ -72,7 +72,7 @@ assert(none.advertisedCompared === 0 && none.meanAdvToActPct === null && none.de
       '| 4 | 2026-07-01 | Delta | Eng | 4.0/5 | Offer | n | - | n |',
     ].join(NL) + NL);
     writeFileSync(join(root, 'data', 'salary-observations.tsv'), observations + NL);
-    const script = join(dirname(fileURLToPath(import.meta.url)), '..', 'salary-gap.mjs');
+    const script = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/salary-gap.mjs');
     const out = spawnSync(process.execPath, [script, '--summary'], {
       encoding: 'utf-8',
       env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: '', CAREER_OPS_PROFILE: '' },

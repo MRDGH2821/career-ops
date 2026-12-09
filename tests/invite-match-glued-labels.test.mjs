@@ -1,7 +1,7 @@
 import { pass, fail } from './helpers.mjs';
 import assert from 'node:assert/strict';
-import { extractReqId, matchInvite, selectApplyTarget } from '../invite-match.mjs';
-import { extractReqNumber } from '../tracker-parse.mjs';
+import { extractReqId, matchInvite, selectApplyTarget } from '../packages/core/invite-match.mjs';
+import { extractReqNumber } from '../packages/core/tracker-parse.mjs';
 
 const row = (num, status, notes) => ({ num, company: 'Acme', role: `Engineer ${num}`, status, notes });
 const reqId = extractReqId('Req ID: JR1234');

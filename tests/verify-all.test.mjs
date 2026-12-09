@@ -5,10 +5,10 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { extractUrls, isPrivateHost, unpinnedNamed } from '../verify-all.mjs';
+import { extractUrls, isPrivateHost, unpinnedNamed } from '../packages/core/verify-all.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'verify-all.mjs');
+const SCRIPT = join(ROOT, 'packages/core/verify-all.mjs');
 
 const CV = `# Jane Doe
 

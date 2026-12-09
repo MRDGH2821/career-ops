@@ -16,7 +16,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { fail, pass, ROOT } from './helpers.mjs';
-import { knownKeysFromExample, EXAMPLE_PATH } from '../validate-profile.mjs';
+import { knownKeysFromExample, EXAMPLE_PATH } from '../packages/core/validate-profile.mjs';
 
 console.log('\nRouter session-title rule (#5303)');
 
@@ -116,12 +116,12 @@ check('delegated `scan` and `pipeline` workers return their counts to the parent
 
 // A worker gets the mode file, not the router, so the count hand-back has to
 // be in the mode files too.
-const scanCounts = read('modes/scan.md').match(/^\*\*Session title counts:\*\*.*$/m)?.[0] ?? '';
+const scanCounts = read('packages/skills/modes/scan.md').match(/^\*\*Session title counts:\*\*.*$/m)?.[0] ?? '';
 check('modes/scan.md ends its summary with the title counts and the counted URLs',
   scanCounts.includes('end the summary with `Title counts: {remaining}/{found}` and the URLs of the postings still counted'));
 check('modes/scan.md defines `found` and `remaining` for a worker that never reads the router',
   /`found` is every posting that passed the scanner's filters/.test(scanCounts) && /`remaining` is `found` less each one removed/.test(scanCounts));
-const pipelineMode = read('modes/pipeline.md').split('## Session title')[1]?.split('\n## ')[0] ?? '';
+const pipelineMode = read('packages/skills/modes/pipeline.md').split('## Session title')[1]?.split('\n## ')[0] ?? '';
 check('modes/pipeline.md keeps the scan counter and returns the title counts',
   pipelineMode.includes('**Session Title** rule') && pipelineMode.includes('`Title counts: {remaining}/{found}`')
     && /removal of a posting the scan counted/.test(pipelineMode)
@@ -131,7 +131,7 @@ check('modes/pipeline.md keeps the scan counter and returns the title counts',
 // The point in the flow where the role and employer first become known.
 // Each pointer must also keep the agency deferral, or it reads as "title at
 // Step 0" for a `?` employer whose agency is not confirmed yet.
-for (const mode of ['modes/auto-pipeline.md', 'modes/oferta.md']) {
+for (const mode of ['packages/skills/modes/auto-pipeline.md', 'packages/skills/modes/oferta.md']) {
   const pointer = read(mode).match(/^\*\*Session title:\*\*.*$/m)?.[0] ?? '';
   check(`${mode} points at the router rule`, pointer.includes('**Session Title** rule'));
   check(`${mode} names the progress titles`,

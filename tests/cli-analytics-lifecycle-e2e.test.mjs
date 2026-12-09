@@ -13,6 +13,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { ROOT } from './helpers.mjs';
+import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
 const BIN_PATH = resolve(ROOT, 'apps', 'cli', 'bin', 'career-ops.mjs');
 
@@ -253,7 +254,7 @@ test('career-ops analytics, calibration, reply-watch, lifecycle, privacy, and ba
 
     const syncedDest = join(base, 'iCloud Drive', 'career-ops-bak');
     const backupBlocked = spawnBin(['backup', '--dest', syncedDest, '--include-contacts', '--dry-run', '--json'], { cwd: unrelatedCwd, env });
-    assert.notEqual(backupBlocked.status, 0, 'backup should refuse --include-contacts on synced destination');
+    assert.ok(exitedNonZero(backupBlocked), describeSpawn(backupBlocked, 'backup should refuse --include-contacts on synced destination'));
   } finally {
     rmSync(base, { recursive: true, force: true });
   }

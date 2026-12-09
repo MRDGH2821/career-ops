@@ -11,8 +11,8 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchJobPage } from '../openrouter-runner.mjs';
-import { normalizeSmartRecruitersJob, normalizeWorkdayJob } from '../browser-extract.mjs';
+import { fetchJobPage } from '../packages/core/openrouter-runner.mjs';
+import { normalizeSmartRecruitersJob, normalizeWorkdayJob } from '../packages/core/browser-extract.mjs';
 
 const URL_ = 'https://boards.greenhouse.io/acme/jobs/48213';
 

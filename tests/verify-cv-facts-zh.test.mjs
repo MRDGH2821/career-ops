@@ -13,7 +13,7 @@ import assert from 'node:assert';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { verifyFacts, metricClaims, factClaims, diagnoseCoverage } from '../verify-cv-facts.mjs';
+import { verifyFacts, metricClaims, factClaims, diagnoseCoverage } from '../packages/core/verify-cv-facts.mjs';
 
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 

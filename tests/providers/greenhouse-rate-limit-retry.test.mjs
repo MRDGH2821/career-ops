@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
-const { default: greenhouse } = await import(pathToFileURL(join(ROOT, 'providers/greenhouse.mjs')).href);
+const { default: greenhouse } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/greenhouse.mjs')).href);
 
 const ENTRY = { name: 'Acme', careers_url: 'https://job-boards.greenhouse.io/acme' };
 const BOARD = {

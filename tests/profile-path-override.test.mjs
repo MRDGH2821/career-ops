@@ -19,7 +19,7 @@
 //      class, so a new one fails here instead of surviving until someone notices
 //      two files disagree.
 import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
-import { trackedFiles } from '../lib/mjs-files.mjs';
+import { trackedFiles } from '../packages/core/lib/mjs-files.mjs';
 import { spawnSync } from 'child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'fs';
 import { join, relative, sep } from 'path';
@@ -48,7 +48,7 @@ function restoreEnv() {
 
 try {
   // ── 1. getProfilePath() ────────────────────────────────────────────────────
-  const resolverUrl = pathToFileURL(join(ROOT, 'path-resolver.mjs')).href;
+  const resolverUrl = pathToFileURL(join(ROOT, 'packages/core/path-resolver.mjs')).href;
   const { getProfilePath, hasProfileOverride, getCareerOpsRoot } = await import(resolverUrl);
 
   if (typeof getProfilePath !== 'function') {
@@ -130,7 +130,7 @@ try {
     const env = { ...process.env, CAREER_OPS_ROOT: dataRoot, CAREER_OPS_DATA_DIR: '' };
     if (profileEnv === undefined) delete env.CAREER_OPS_PROFILE;
     else env.CAREER_OPS_PROFILE = profileEnv;
-    const r = spawnSync(NODE, [join(ROOT, 'doctor.mjs'), ...args], { cwd: scratch, encoding: 'utf-8', timeout: 60000, env });
+    const r = spawnSync(NODE, [join(ROOT, 'packages/core/doctor.mjs'), ...args], { cwd: scratch, encoding: 'utf-8', timeout: 60000, env });
     if (r.error) throw r.error;
     return args.includes('--json') ? r.stdout : `${r.stdout}${r.stderr}`;
   }
@@ -169,7 +169,7 @@ try {
     const env = { ...process.env, CAREER_OPS_ROOT: envRoot, CAREER_OPS_DATA_DIR: '' };
     delete env.CAREER_OPS_PROFILE;
     if (cli) env.CAREER_OPS_CLI = cli; else delete env.CAREER_OPS_CLI;
-    const r = spawnSync(NODE, [join(ROOT, 'doctor.mjs'), ...args], { cwd: scratch, encoding: 'utf-8', timeout: 60000, env });
+    const r = spawnSync(NODE, [join(ROOT, 'packages/core/doctor.mjs'), ...args], { cwd: scratch, encoding: 'utf-8', timeout: 60000, env });
     if (r.error) throw r.error;
     return args.includes('--json') ? r.stdout : `${r.stdout}${r.stderr}`;
   };
@@ -205,7 +205,7 @@ try {
   const runDoctorBoth = (args) => {
     const env = { ...process.env, CAREER_OPS_ROOT: bothRoot, CAREER_OPS_DATA_DIR: '' };
     delete env.CAREER_OPS_PROFILE;
-    const r = spawnSync(NODE, [join(ROOT, 'doctor.mjs'), ...args], { cwd: scratch, encoding: 'utf-8', timeout: 60000, env });
+    const r = spawnSync(NODE, [join(ROOT, 'packages/core/doctor.mjs'), ...args], { cwd: scratch, encoding: 'utf-8', timeout: 60000, env });
     if (r.error) throw r.error;
     return args.includes('--json') ? r.stdout : `${r.stdout}${r.stderr}`;
   };
@@ -230,7 +230,7 @@ try {
     delete env.CAREER_OPS_ROOT;
     delete env.CAREER_OPS_PROFILE;
     delete env.CAREER_OPS_CLI;
-    const r = spawnSync(NODE, [join(ROOT, 'doctor.mjs'), ...args], { cwd: scratch, encoding: 'utf-8', timeout: 60000, env });
+    const r = spawnSync(NODE, [join(ROOT, 'packages/core/doctor.mjs'), ...args], { cwd: scratch, encoding: 'utf-8', timeout: 60000, env });
     if (r.error) throw r.error;
     return args.includes('--json') ? r.stdout : `${r.stdout}${r.stderr}`;
   };
@@ -256,7 +256,7 @@ try {
   delete scanEnv.CAREER_OPS_ROOT;
   delete scanEnv.CAREER_OPS_PROFILE;
   const scanRun = spawnSync(NODE, ['--input-type=module', '-e',
-    `const m = await import(${JSON.stringify(pathToFileURL(join(ROOT, 'scan.mjs')).href)}); console.log(m.loadCandidateCountry());`],
+    `const m = await import(${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href)}); console.log(m.loadCandidateCountry());`],
   { cwd: scratch, encoding: 'utf-8', timeout: 60000, env: scanEnv });
   scanRun.stdout.trim() === 'Rootland'
     ? pass('scan.mjs reads the profile from the root it fixed at startup, not the one a CAREER_OPS_ROOT in that root\'s .env names')
@@ -267,7 +267,7 @@ try {
   // warning in either output even with a data-root profile beside it.
   const shadowOut = (args) => {
     const env = { ...process.env, CAREER_OPS_ROOT: bothRoot, CAREER_OPS_DATA_DIR: '', CAREER_OPS_PROFILE: namedProfile };
-    const r = spawnSync(NODE, [join(ROOT, 'doctor.mjs'), ...args], { cwd: scratch, encoding: 'utf-8', timeout: 60000, env });
+    const r = spawnSync(NODE, [join(ROOT, 'packages/core/doctor.mjs'), ...args], { cwd: scratch, encoding: 'utf-8', timeout: 60000, env });
     if (r.error) throw r.error;
     return args.includes('--json') ? r.stdout : `${r.stdout}${r.stderr}`;
   };
@@ -290,7 +290,7 @@ try {
 
   // The onboarding steps act only on `missing`, so the warning changes nothing
   // unless the onboarding steps (modes/_onboarding.md, #6693) tell the agent to read it before copying the example profile.
-  const agentsOnboarding = readFileSync(join(ROOT, 'modes/_onboarding.md'), 'utf-8').split('#### Step 2: Profile')[1]?.split('#### Step 3')[0] ?? '';
+  const agentsOnboarding = readFileSync(join(ROOT, 'packages/skills/modes/_onboarding.md'), 'utf-8').split('#### Step 2: Profile')[1]?.split('#### Step 3')[0] ?? '';
   /warnings/.test(agentsOnboarding) && /CAREER_OPS_PROFILE/.test(agentsOnboarding) && /export/.test(agentsOnboarding) && /restart/.test(agentsOnboarding) && /that starts the agent/.test(agentsOnboarding)
     ? pass('modes/_onboarding.md Step 2 sends an agent to the doctor warning, and says an export needs a restarted session, before copying the example profile')
     : fail('modes/_onboarding.md Step 2 does not mention the doctor --json warning for a .env-set CAREER_OPS_PROFILE, or that a shell export needs a restarted agent session started from that shell');
@@ -313,7 +313,7 @@ try {
   // ── 3. no hand-built profile path outside the resolver ─────────────────────
   // web/ resolves its own root and carries its own helper; this scan is the
   // core's. career-profile.mjs reads data/career-profile.yml, a different file.
-  const EXEMPT = new Set(['path-resolver.mjs', 'career-profile.mjs']);
+  const EXEMPT = new Set(['packages/core/path-resolver.mjs', 'packages/core/career-profile.mjs']);
   const HAND_BUILT = [
     /(?<!delete\s)process\.env\.CAREER_OPS_PROFILE(?!\s*=[^=])/,   // a read; deleting it (doctor.mjs, undoing a .env load) is not a path
     /\b(?:join|resolve)\([^\n]*['"](?:config\/)?profile\.yml['"]/,
@@ -324,7 +324,7 @@ try {
 
   const sources = trackedFiles(ROOT, (f) => f.endsWith('.mjs'))
     .map((abs) => relative(ROOT, abs).split(sep).join('/'))
-    .filter((rel) => !/^(tests|templates|web)\//.test(rel) && rel !== 'test-all.mjs' && !/\.test\.mjs$/.test(rel));
+    .filter((rel) => !/^(tests|templates|web|apps\/web|apps\/cli)\//.test(rel) && rel !== 'test-all.mjs' && !/\.test\.mjs$/.test(rel));
 
   const flagged = new Map();
   for (const rel of sources) {

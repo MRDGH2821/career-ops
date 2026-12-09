@@ -11,8 +11,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const scan = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
-const stats = await import(pathToFileURL(join(ROOT, 'stats.mjs')).href);
+const scan = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+const stats = await import(pathToFileURL(join(ROOT, 'packages/core/stats.mjs')).href);
 
 const COUNTERS = {
   timestamp: '2026-08-09T10:00:00Z',

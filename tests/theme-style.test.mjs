@@ -12,7 +12,7 @@ console.log('\ntheme-style.mjs (dynamic PDF theming, #1837)');
 try {
   const {
     styleTokensFrom, readStyleTokens, readLockedSections, buildThemeStyleBlock, injectThemeStyle,
-  } = await import(pathToFileURL(join(ROOT, 'theme-style.mjs')).href);
+  } = await import(pathToFileURL(join(ROOT, 'packages/core/theme-style.mjs')).href);
 
   // styleTokensFrom: recognized keys → css vars; ignore unknown/non-string/missing
   const t = styleTokensFrom({ accent_color: '#2563eb', secondary_color: '#111827', tag_color: '#0e7490', tag_bg: '#ecfeff', tag_border: '#a5f3fc', font_family: 'Outfit, sans-serif', font_size: '10pt', margin: '0.5in', job_break_inside: 'avoid', project_break_inside: 'avoid', nope: 'x', font_weight: 700 });
@@ -149,7 +149,7 @@ try {
 
   // Template guard: shipped templates read the vars with :root defaults, no circular refs
   for (const tpl of ['templates/cv-template.html', 'templates/cover-letter-template.html']) {
-    const src = readFileSync(join(ROOT, tpl), 'utf-8');
+    const src = readFileSync(join(ROOT, 'packages/core', tpl), 'utf-8');
     const hasRoot = /:root\s*\{[^}]*--accent-color:[^}]*--font-family:[^}]*--font-size:[^}]*--page-margin:/s.test(src);
     const usesVars = src.includes('var(--accent-color)') && src.includes('var(--font-family)') && src.includes('var(--font-size)') && src.includes('var(--page-margin)');
     const circular = /--(accent-color|font-family|font-size|page-margin):\s*var\(/.test(src);
@@ -164,7 +164,7 @@ try {
   // Chinese Minimal has its own palette and per-surface fallbacks, covered by
   // zh-minimal-theme.test.mjs instead of this standard-template default guard.
   for (const tpl of ['templates/cv-template.html', 'templates/resume-template.html']) {
-    const src = readFileSync(join(ROOT, tpl), 'utf-8');
+    const src = readFileSync(join(ROOT, 'packages/core', tpl), 'utf-8');
     const hasRoot = /:root\s*\{[^}]*--secondary-color:\s*hsl\(270, 70%, 45%\);/s.test(src);
     const usesVar = src.includes('var(--secondary-color)');
     const leftoverHardcoded = (src.match(/hsl\(270, 70%, 45%\)/g) || []).length > 1; // exactly one: the :root default
@@ -200,7 +200,7 @@ try {
   // declaration) must not drift between two tokens making the same promise about
   // different entries.
   {
-    const { listTemplates, DEFAULT_TEMPLATES_DIR } = await import(pathToFileURL(join(ROOT, 'cv-templates.mjs')).href);
+    const { listTemplates, DEFAULT_TEMPLATES_DIR } = await import(pathToFileURL(join(ROOT, 'packages/core/cv-templates.mjs')).href);
 
     // Innermost `selector { body }` rules of every <style> block, with
     // comments stripped (they hold braces and token names) and {{PLACEHOLDER}}s
@@ -260,7 +260,7 @@ try {
     const resolveTemplateContract = (tpl, targetTok) => {
       if (tpl in targetTok.expected) return targetTok.expected[tpl];
       try {
-        const filePath = isAbsolute(tpl) ? tpl : join(ROOT, tpl);
+        const filePath = isAbsolute(tpl) ? tpl : join(ROOT, 'packages/core', tpl);
         const rules = cssRules(readFileSync(filePath, 'utf-8'));
         const tokenDecls = rules.flatMap((r) => declValues(r.body, targetTok.cssVar).map((v) => `${r.selector} => ${v}`));
         const rootMatch = tokenDecls.find((d) => d.startsWith(':root => '));
@@ -291,7 +291,7 @@ try {
 
     const checkTemplateContract = (tpl, contract, targetTok) => {
       const [value, declaresRoot] = contract;
-      const filePath = isAbsolute(tpl) ? tpl : join(ROOT, tpl);
+      const filePath = isAbsolute(tpl) ? tpl : join(ROOT, 'packages/core', tpl);
       const rules = cssRules(readFileSync(filePath, 'utf-8'));
       const owned = rules.filter((r) => targets(r.selector, targetTok.cls));
       const want = `var(${targetTok.cssVar}, ${value})`;
@@ -326,7 +326,7 @@ try {
       // User-authored template variants (DATA_CONTRACT.md) are supported when they
       // declare their token default on :root or in .job / .project rules (#6514).
       const discovered = listTemplates('cv', { dir: DEFAULT_TEMPLATES_DIR }).filter((t) => t.format === 'html')
-        .map((t) => relative(ROOT, t.path).replace(/\\/g, '/'));
+        .map((t) => relative(join(ROOT, 'packages/core'), t.path).replace(/\\/g, '/'));
       const contracts = new Map(Object.entries(tok.expected));
       for (const t of discovered) contracts.set(t, resolveTemplateContract(t, tok));
       const unlisted = discovered.filter((t) => !contracts.get(t));
@@ -346,7 +346,7 @@ try {
       const fixtureDir = mkdtempSync(join(tmpdir(), 'career-ops-variant-'));
       const sampleVariantPath = join(fixtureDir, 'cv-template.test-user-variant.html');
       try {
-        const baseContent = readFileSync(join(ROOT, 'templates/cv-template.html'), 'utf-8');
+        const baseContent = readFileSync(join(ROOT, 'packages/core/templates/cv-template.html'), 'utf-8');
         writeFileSync(sampleVariantPath, baseContent, 'utf-8');
         const discovered = listTemplates('cv', { dir: fixtureDir }).filter((t) => t.format === 'html');
         if (discovered.some((t) => t.path === sampleVariantPath)) {
@@ -371,7 +371,7 @@ try {
   // Regression: localized CJK font stacks must honor the profile
   // --font-family override while keeping their curated fallbacks active after it.
   {
-    const tplSrc = readFileSync(join(ROOT, 'templates/cv-template.html'), 'utf-8');
+    const tplSrc = readFileSync(join(ROOT, 'packages/core/templates/cv-template.html'), 'utf-8');
 
     const jaBody = tplSrc.match(/html\[lang="ja"\]\s+body\s*\{[^}]*\}/s)?.[0] || '';
     const jaHeadings = tplSrc.match(/html\[lang="ja"\]\s+\.header h1,[\s\S]*?\{[^}]*\}/)?.[0] || '';
@@ -397,7 +397,7 @@ try {
   // body and the prominent heading/contact surfaces. A duplicate selector or a
   // fixed-only stack silently defeats the dynamic theme block.
   {
-    const koSrc = readFileSync(join(ROOT, 'templates/cv-template.html'), 'utf-8');
+    const koSrc = readFileSync(join(ROOT, 'packages/core/templates/cv-template.html'), 'utf-8');
     const koBody = koSrc.match(/html\[lang="ko"\]\s+body\s*\{[^}]*\}/s)?.[0] || '';
     const koHeadings = koSrc.match(/html\[lang="ko"\]\s+\.header h1,[\s\S]*?\{[^}]*\}/)?.[0] || '';
     const hasActiveFallback = (src) => src.includes("font-family: var(--font-family), 'Apple SD Gothic Neo'")
@@ -418,7 +418,7 @@ try {
   // NOT sit in `var(--font-family, …)`'s fallback slot: :root always defines
   // --font-family, so that slot never resolves and the TC stack would be dead.
   {
-    const src = readFileSync(join(ROOT, 'templates/cv-template.html'), 'utf-8');
+    const src = readFileSync(join(ROOT, 'packages/core/templates/cv-template.html'), 'utf-8');
     const body = src.match(/html\[lang="zh-TW"\]\s+body[^{]*\{[^}]*\}/s)?.[0] || '';
     const headings = src.match(/html\[lang="zh-TW"\]\s+\.header h1,[\s\S]*?\{[^}]*\}/)?.[0] || '';
     // token first, then the TC faces, terminal sans-serif — not the dead-slot form
@@ -452,7 +452,7 @@ try {
       fail(`--font-family-override: withFont=${withFont} noFont=${noFont} droppedFont=${droppedFont}`);
     }
 
-    const src = readFileSync(join(ROOT, 'templates/cv-template.html'), 'utf-8');
+    const src = readFileSync(join(ROOT, 'packages/core/templates/cv-template.html'), 'utf-8');
     const body = src.match(/html\[lang="ar"\]\s+body\s*\{[^}]*\}/s)?.[0] || '';
     const headings = src.match(/html\[lang="ar"\]\s+\.header h1,[\s\S]*?\{[^}]*\}/)?.[0] || '';
     const wants = (s) => s.includes(`font-family: var(--font-family-override, 'Segoe UI'), ${arStack};`);
@@ -476,8 +476,8 @@ try {
   // rule now reads the SAME variable (with 0.6in only as the final fallback), so
   // a --page-margin override earlier in <head> is what actually wins.
   {
-    const { injectPrintPageCss } = await import(pathToFileURL(join(ROOT, 'generate-pdf.mjs')).href);
-    const tplSrc = readFileSync(join(ROOT, 'templates/cv-template.html'), 'utf-8');
+    const { injectPrintPageCss } = await import(pathToFileURL(join(ROOT, 'packages/core/generate-pdf.mjs')).href);
+    const tplSrc = readFileSync(join(ROOT, 'packages/core/templates/cv-template.html'), 'utf-8');
     const withOverride = injectPrintPageCss(injectThemeStyle(tplSrc, { '--page-margin': '0.5in' }), 'a4');
     const rootDefaultIdx = withOverride.indexOf('--page-margin: 0.6in');   // template's own :root default
     const overrideIdx = withOverride.indexOf('career-ops-dynamic-theme'); // the profile's style.margin override
@@ -505,7 +505,7 @@ try {
     // the resume/zh templates don't read is a style: key that silently does nothing there
     const TEMPLATES = ['templates/cv-template.html', 'templates/cv-template.zh-minimal.html', 'templates/resume-template.html'];
     for (const tpl of TEMPLATES) {
-    const tplSrc = readFileSync(join(ROOT, tpl), 'utf-8');
+    const tplSrc = readFileSync(join(ROOT, 'packages/core', tpl), 'utf-8');
     const wrongDefault = Object.entries(DEFAULTS).filter(([v, d]) => !tplSrc.includes(`${v}: ${d};`));
     const unreferenced = Object.keys(DEFAULTS).filter(v => !tplSrc.includes(`var(${v})`));
     const selfReferential = Object.keys(DEFAULTS).filter(v => tplSrc.includes(`${v}: var(${v})`));

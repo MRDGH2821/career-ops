@@ -1,6 +1,6 @@
 import { pass, fail } from './helpers.mjs';
 import assert from 'node:assert/strict';
-import { extractConstraints, analyzeInvite } from '../invite-match.mjs';
+import { extractConstraints, analyzeInvite } from '../packages/core/invite-match.mjs';
 
 function check(name, run) {
   try { run(); pass(name); } catch (error) { fail(`${name}: ${error.message}`); }

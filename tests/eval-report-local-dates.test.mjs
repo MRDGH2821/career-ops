@@ -69,7 +69,7 @@ globalThis.Date = class extends RealDate {
 `);
     const driver = join(work, 'driver.mjs');
     writeFileSync(driver, `
-const { processOffer, PATHS } = await import(${JSON.stringify(pathToFileURL(join(ROOT, 'batch-evaluate-gemini.mjs')).href)});
+const { processOffer, PATHS } = await import(${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/batch-evaluate-gemini.mjs')).href)});
 PATHS.reports = ${JSON.stringify(reportsDir)};
 PATHS.trackerAdditions = ${JSON.stringify(additionsDir)};
 const mockBrowser = { newPage: async () => ({
@@ -129,7 +129,7 @@ test('no evaluator derives its report date from the UTC day', () => {
   // inline in a CLI body that needs an API key, so there is no seam to drive.
   // It still catches the exact regression — a `today` built from toISOString.
   const offenders = [];
-  for (const file of ['gemini-eval.mjs', 'ollama-eval.mjs', 'openai-eval.mjs', 'batch-evaluate-gemini.mjs']) {
+  for (const file of ['packages/core/gemini-eval.mjs', 'packages/core/ollama-eval.mjs', 'packages/core/openai-eval.mjs', 'packages/core/batch-evaluate-gemini.mjs']) {
     const src = readFileSync(join(ROOT, file), 'utf-8');
     for (const line of src.split('\n')) {
       if (/^\s*(\/\/|\*)/.test(line)) continue;                       // comment
@@ -142,7 +142,7 @@ test('no evaluator derives its report date from the UTC day', () => {
 test('and each evaluator actually imports localToday', () => {
   // The other half of the structural pair. Absence of toISOString would also be
   // satisfied by deleting the date entirely; this pins what replaced it.
-  for (const file of ['gemini-eval.mjs', 'ollama-eval.mjs', 'openai-eval.mjs', 'batch-evaluate-gemini.mjs']) {
+  for (const file of ['packages/core/gemini-eval.mjs', 'packages/core/ollama-eval.mjs', 'packages/core/openai-eval.mjs', 'packages/core/batch-evaluate-gemini.mjs']) {
     const src = readFileSync(join(ROOT, file), 'utf-8');
     assert.match(src, /from '\.\/lib\/local-today\.mjs'/, `${file} does not import localToday`);
     assert.match(src, /const\s+today\s*=\s*localToday\(\)/, `${file} does not derive today from localToday()`);

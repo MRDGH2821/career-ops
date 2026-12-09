@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { archivedJdText, keywordsFromJdText } from '../keyword-match.mjs';
-import { jdFromReport } from '../interview-jd-terms.mjs';
+import { archivedJdText, keywordsFromJdText } from '../packages/core/keyword-match.mjs';
+import { jdFromReport } from '../packages/core/interview-jd-terms.mjs';
 
 const report = (jd, after = '## Machine Summary\n\n```yaml\nscore: 4.1\n```\n') => [
   '# Evaluation: Acme — Platform Engineer',

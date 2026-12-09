@@ -11,7 +11,7 @@ import { join } from 'path';
 
 console.log('\ndoctor.mjs — CLI-aware Playwright MCP detection');
 
-const DOCTOR = join(ROOT, 'doctor.mjs');
+const DOCTOR = join(ROOT, 'packages/core/doctor.mjs');
 
 // Claude Code can supply an MCP server from an installed plugin, which lives
 // under the user's config dir rather than the project root (#2752). Every

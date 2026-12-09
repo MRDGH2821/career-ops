@@ -7,7 +7,7 @@ import { spawnSync } from 'child_process';
 import { tmpdir } from 'os';
 import { join, delimiter } from 'path';
 import { pass, fail, sealProcessGitEnv } from './helpers.mjs';
-import { gitIn, formatLocalVersion } from '../update-system.mjs';
+import { gitIn, formatLocalVersion } from '../packages/core/update-system.mjs';
 
 const NODE = process.execPath;
 const ROOT = join(process.cwd());
@@ -32,7 +32,7 @@ console.log('\n🧪 Testing updater version short SHA formatting (#3883)...');
     const expectedSha = gitIn(dir, 'rev-parse', '--short', 'HEAD');
     
     const scriptPath = join(dir, 'update-system.mjs');
-    copyFileSync(join(ROOT, 'update-system.mjs'), scriptPath);
+    copyFileSync(join(ROOT, 'packages/core/update-system.mjs'), scriptPath);
 
     const formatted = formatLocalVersion(dir);
     if (formatted === `1.32.0 (${expectedSha})`) {
@@ -73,7 +73,7 @@ console.log('\n🧪 Testing updater version short SHA formatting (#3883)...');
     writeFileSync(join(dir, 'VERSION'), '1.32.0\n');
     
     const scriptPath = join(dir, 'update-system.mjs');
-    copyFileSync(join(ROOT, 'update-system.mjs'), scriptPath);
+    copyFileSync(join(ROOT, 'packages/core/update-system.mjs'), scriptPath);
 
     const formatted = formatLocalVersion(dir);
     if (formatted === '1.32.0') {

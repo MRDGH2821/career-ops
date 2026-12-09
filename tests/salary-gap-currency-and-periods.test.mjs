@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { compensationCurrency, compensationPeriod, parseAmount } from '../providers/_salary-text.mjs';
-import { fold, parseObservations, reportToObservation } from '../salary-gap.mjs';
+import { compensationCurrency, compensationPeriod, parseAmount } from '../packages/core/providers/_salary-text.mjs';
+import { fold, parseObservations, reportToObservation } from '../packages/core/salary-gap.mjs';
 
 test('non-English monthly labels classify as monthly and return null from parseAmount', () => {
   for (const label of [
@@ -72,7 +72,7 @@ test('fold preserves insertion order on same-date ties and infers inline profile
 test('CLI --relocation infers currency from --gross and rejects sub-annual bare numbers', () => {
   const okOut = JSON.parse(execFileSync(
     process.execPath,
-    ['salary-gap.mjs', '--relocation', '--gross', '150k CAD', '--posting-location', 'Halifax, NS', '--home-location', 'Midland, ON'],
+    ['packages/core/salary-gap.mjs', '--relocation', '--gross', '150k CAD', '--posting-location', 'Halifax, NS', '--home-location', 'Midland, ON'],
     { encoding: 'utf8' },
   ));
   assert.equal(okOut.ok, true);
@@ -80,7 +80,7 @@ test('CLI --relocation infers currency from --gross and rejects sub-annual bare 
 
   const lowOut = JSON.parse(execFileSync(
     process.execPath,
-    ['salary-gap.mjs', '--relocation', '--gross', '20 CAD', '--posting-location', 'Halifax, NS', '--home-location', 'Midland, ON'],
+    ['packages/core/salary-gap.mjs', '--relocation', '--gross', '20 CAD', '--posting-location', 'Halifax, NS', '--home-location', 'Midland, ON'],
     { encoding: 'utf8' },
   ));
   assert.equal(lowOut.ok, false);

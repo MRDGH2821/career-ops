@@ -32,7 +32,7 @@ fs.readFileSync = (file, ...args) => {
   return read(file, ...args);
 };
 syncBuiltinESMExports();\n`);
-  const run = spawnSync(process.execPath, ['--import', pathToFileURL(hook).href, join(ROOT, 'sync-batch-input.mjs'), '--prune', '--pipeline', pipeline, '--input', input, '--state', state], {
+  const run = spawnSync(process.execPath, ['--import', pathToFileURL(hook).href, join(ROOT, 'packages/core/sync-batch-input.mjs'), '--prune', '--pipeline', pipeline, '--input', input, '--state', state], {
     env: { ...process.env, CAREER_OPS_ROOT: root, BATCH_INPUT: input, PIPELINE: pipeline }, encoding: 'utf-8',
   });
   try {

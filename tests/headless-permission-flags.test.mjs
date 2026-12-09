@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { closeSync, existsSync, openSync, readFileSync, readSync } from 'node:fs';
 import { extname, join, relative, sep } from 'node:path';
 import { ROOT } from './helpers.mjs';
-import { walkTree } from '../lib/walk-tree.mjs';
+import { walkTree } from '../packages/core/lib/walk-tree.mjs';
 
 /** Flags that hand a CLI blanket approval for write-capable tools. The web
  *  guard's list plus the Codex forms cli-fencing.mjs refuses. */
@@ -40,11 +40,11 @@ const AUTO_APPROVE = [
  *  permission change: it needs the same review as the spawner itself. */
 const KNOWN = new Map([
   // pdf worker under claude -p — the gap #2876 tracks; the fix is the harness rendering the PDF, not a flag.
-  ['batch-tailor.mjs', { '--dangerously-skip-permissions': 1 }],
+  ['packages/core/batch-tailor.mjs', { '--dangerously-skip-permissions': 1 }],
   // evaluate worker under claude -p and grok -p — tracked in #2876.
-  ['batch/batch-runner.sh', { '--dangerously-skip-permissions': 1, '--always-approve': 1 }],
+  ['packages/core/batch/batch-runner.sh', { '--dangerously-skip-permissions': 1, '--always-approve': 1 }],
   // Not a spawner: names the Codex flags in order to refuse them.
-  ['web/src/lib/cli-fencing.mjs', { '--dangerously-bypass-approvals-and-sandbox': 1, '--yolo': 1, '--full-auto': 1 }],
+  ['apps/web/src/lib/cli-fencing.mjs', { '--dangerously-bypass-approvals-and-sandbox': 1, '--yolo': 1, '--full-auto': 1 }],
 ]);
 
 const CODE_EXT = new Set(['.mjs', '.js', '.cjs', '.ts', '.tsx', '.sh', '.bash', '.py', '.go']);
@@ -115,8 +115,8 @@ const hits = discover();
 test('the scan sees the spawners it is meant to see', () => {
   // Without this, a walk that silently skipped batch/ (or a regex that stopped
   // matching) would pass by finding nothing at all.
-  assert.ok(hits.has('batch-tailor.mjs'),
-    `batch-tailor.mjs not discovered — found: ${[...hits.keys()].join(', ') || '(none)'}`);
+  assert.ok(hits.has('packages/core/batch-tailor.mjs'),
+    `packages/core/batch-tailor.mjs not discovered — found: ${[...hits.keys()].join(', ') || '(none)'}`);
 });
 
 test('no file outside KNOWN passes a blanket auto-approve flag', () => {
@@ -138,7 +138,7 @@ test('every KNOWN entry still passes a flag (the list cannot outlive the debt)',
   // web/ is its own release-please component and can be absent on an
   // upgraded install (#3269); its entry is then not stale, just not here.
   const stale = [...KNOWN.keys()].filter((file) => !hits.has(file)
-    && !(file.startsWith('web/') && !existsSync(join(ROOT, 'web'))));
+    && !(file.startsWith('web/') && !existsSync(join(ROOT, 'apps/web'))));
   assert.deepEqual(stale, [],
     `KNOWN lists ${stale.join(', ')} but no flag was found there — remove the entry so the allowance does not outlive the fix`);
 });

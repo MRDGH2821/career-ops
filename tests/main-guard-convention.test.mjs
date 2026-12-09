@@ -28,8 +28,8 @@ import { mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { isMainModule } from '../lib/is-main-module.mjs';
-import { trackedFiles } from '../lib/mjs-files.mjs';
+import { isMainModule } from '../packages/core/lib/is-main-module.mjs';
+import { trackedFiles } from '../packages/core/lib/mjs-files.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -76,10 +76,10 @@ test('a CLI reached through a symlinked directory still runs', (t) => {
   if (!linked) return t.skip('directory symlinks unavailable on this machine');
   const { link, cleanup } = linked;
   try {
-    const direct = spawnSync(process.execPath, [join(ROOT, 'generate-pdf.mjs'), '--help'], {
+    const direct = spawnSync(process.execPath, [join(ROOT, 'packages/core/generate-pdf.mjs'), '--help'], {
       encoding: 'utf-8', timeout: 30_000,
     });
-    const viaLink = spawnSync(process.execPath, [join(link, 'generate-pdf.mjs'), '--help'], {
+    const viaLink = spawnSync(process.execPath, [join(link, 'packages/core/generate-pdf.mjs'), '--help'], {
       encoding: 'utf-8', timeout: 30_000,
     });
     // BOTH streams: generate-pdf.mjs writes its usage to stderr, and a probe that
@@ -103,7 +103,7 @@ test('isMainModule is false for a module that is not the entry', () => {
   // The whole point of the guard: importing a module must not fire its CLI.
   // Under `node --test` THIS file is the entry, so the negative case has to be
   // asked about a different file — any real entrypoint will do.
-  const other = pathToFileURL(join(ROOT, 'check-table-freshness.mjs')).href;
+  const other = pathToFileURL(join(ROOT, 'packages/core/check-table-freshness.mjs')).href;
   assert.equal(isMainModule(other), false);
   // A non-file scheme is a legitimate "not the entry", not a bad call.
   assert.equal(isMainModule('data:text/javascript,export default 1'), false);
@@ -113,7 +113,7 @@ test('isMainModule refuses a filesystem path instead of quietly returning false'
   // The footgun that would reintroduce #3170 one call site at a time:
   // isMainModule(import.meta.filename) resolves, compares false, and suppresses
   // the CLI in silence. It must crash and name the mistake instead.
-  assert.throws(() => isMainModule(join(ROOT, 'check-table-freshness.mjs')), /filesystem path/,
+  assert.throws(() => isMainModule(join(ROOT, 'packages/core/check-table-freshness.mjs')), /filesystem path/,
     'a path must throw, not return false');
   assert.throws(() => isMainModule('C:\\repo\\pdf.mjs'), /filesystem path/, 'a Windows path must throw too');
   // Drive-RELATIVE, no separator: still a path, and it parses as a one-letter
@@ -129,7 +129,7 @@ test('isMainModule is true for the file node was pointed at, symlinked or not', 
   if (!linked) return t.skip('directory symlinks unavailable on this machine');
   const { link, cleanup } = linked;
   try {
-    const probe = "import { isMainModule } from './lib/is-main-module.mjs';" +
+    const probe = "import { isMainModule } from './packages/core/lib/is-main-module.mjs';" +
       'process.stdout.write(String(isMainModule(import.meta.url)));';
     for (const base of [ROOT, link]) {
       const r = spawnSync(process.execPath, ['--input-type=module', '-e', probe], {
@@ -253,12 +253,12 @@ const repoSources = () =>
 // Every exemption carries its reason; an unexplained entry is a review smell.
 const EXEMPT = new Map([
   // The helper is the one place allowed to read the entry path.
-  ['lib/is-main-module.mjs', 'is the comparison'],
+  ['packages/core/lib/is-main-module.mjs', 'is the comparison'],
   // #1706 requires update-system.mjs to be self-loading (a pre-#1245 client
   // checks out this single file and re-execs it), so it inlines the guard
   // instead of importing it. The exemption covers the source scan ONLY; the
   // behaviour test at the bottom of this file pins its semantics.
-  ['update-system.mjs', 'self-loading per #1706; behaviour-pinned below'],
+  ['packages/core/update-system.mjs', 'self-loading per #1706; behaviour-pinned below'],
   // Cookbook parsers are copied outside the repository into gitignored local/.
   // They must remain standalone, so they cannot import the core helper.
   ['docs/recipes/gojobs/parse-gojobs-html.mjs', 'standalone cookbook file copied into local/'],
@@ -379,7 +379,7 @@ test("update-system.mjs's inlined guard realpaths both sides", (t) => {
   // The #1706 self-loading rule buys it an exemption from the import, not from
   // being correct. Asserted on BEHAVIOUR, not on source text: a source-shape
   // check passes on a rewrite that keeps the words and loses the realpath.
-  const src = readFileSync(join(ROOT, 'update-system.mjs'), 'utf-8');
+  const src = readFileSync(join(ROOT, 'packages/core/update-system.mjs'), 'utf-8');
   assert.ok(
     !STATIC_RELATIVE_IMPORT.test(src),
     'update-system.mjs grew a static relative import — that breaks the old→new re-exec (#1706)',
@@ -392,7 +392,7 @@ test("update-system.mjs's inlined guard realpaths both sides", (t) => {
     // An unrecognized subcommand is the only branch that proves the tail ran
     // and writes NOTHING: `check` hits the network, and every other command
     // (`dismiss` included) touches the real repo through the symlink.
-    const viaLink = spawnSync(process.execPath, [join(link, 'update-system.mjs'), '--probe-not-a-command'], {
+    const viaLink = spawnSync(process.execPath, [join(link, 'packages/core/update-system.mjs'), '--probe-not-a-command'], {
       cwd: ROOT, encoding: 'utf-8', timeout: 60_000,
     });
     assert.match(

@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
-const DOCTOR = join(ROOT, 'doctor.mjs');
+const DOCTOR = join(ROOT, 'packages/core/doctor.mjs');
 
 function dataRootWith(yaml) {
   const dir = mkdtempSync(join(tmpdir(), 'co-doctor-plugins-'));

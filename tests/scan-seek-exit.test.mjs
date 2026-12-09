@@ -15,7 +15,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadSearches, seekSearchConfigError } from '../scan-seek.mjs';
+import { loadSearches, seekSearchConfigError } from '../packages/core/scan-seek.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 test('a valid entry passes the pre-flight check', () => {
@@ -58,7 +58,7 @@ test('an all-invalid portals.yml exits 1 with the entry named, never 2', () => {
 
     const result = spawnSync(
       process.execPath,
-      [fileURLToPath(new URL('../scan-seek.mjs', import.meta.url)), '--dry-run'],
+      [fileURLToPath(new URL('../packages/core/scan-seek.mjs', import.meta.url)), '--dry-run'],
       { cwd: dir, env, encoding: 'utf8', timeout: 30_000 },
     );
 

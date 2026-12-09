@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classifyLiveness } from '../liveness-core.mjs';
+import { classifyLiveness } from '../packages/core/liveness-core.mjs';
 
 const REQUESTED = 'https://recruiting.paylocity.com/Recruiting/Jobs/Details/1234567';
 const NOT_FOUND = 'https://recruiting.paylocity.com/Recruiting/jobs/JobNotFound';

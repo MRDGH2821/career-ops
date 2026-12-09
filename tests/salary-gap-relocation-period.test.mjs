@@ -10,7 +10,7 @@
  *
  * Run: node tests/salary-gap-relocation-period.test.mjs
  */
-import { reportToObservation, fold, relocationForApplication, loadRelocationTable } from '../salary-gap.mjs';
+import { reportToObservation, fold, relocationForApplication, loadRelocationTable } from '../packages/core/salary-gap.mjs';
 import { spawnSync } from 'child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
@@ -65,7 +65,7 @@ assert(relocationForApplication(explicitMonthly, ctx) === null,
       '',
     ].join(NL));
     writeFileSync(join(root, 'reports', '001-fictional-corp-2026-09-01.md'), report);
-    const script = join(dirname(fileURLToPath(import.meta.url)), '..', 'salary-gap.mjs');
+    const script = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/salary-gap.mjs');
     const run = spawnSync(process.execPath, [script], {
       encoding: 'utf8',
       env: {

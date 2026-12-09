@@ -23,7 +23,7 @@ import { join } from 'path';
 import { spawnSync } from 'child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
-import { resolveTargetRef, dismiss } from '../update-system.mjs';
+import { resolveTargetRef, dismiss } from '../packages/core/update-system.mjs';
 
 console.log('\n🧪 Testing --flag=value parity (doctor, upskill, update-system)...');
 
@@ -51,8 +51,8 @@ try {
     mkdirSync(target);
     writeFileSync(join(target, 'cv.md'), '# Synthetic CV\n');
 
-    const spaced = parseJson(run('doctor.mjs', ['--json', '--target', target], startRoot).stdout);
-    const equals = parseJson(run('doctor.mjs', ['--json', `--target=${target}`], startRoot).stdout);
+    const spaced = parseJson(run('packages/core/doctor.mjs', ['--json', '--target', target], startRoot).stdout);
+    const equals = parseJson(run('packages/core/doctor.mjs', ['--json', `--target=${target}`], startRoot).stdout);
     if (spaced && !spaced.missing.includes('cv.md')) pass('doctor --target <dir> diagnoses <dir>');
     else fail(`doctor --target <dir> output: ${JSON.stringify(spaced)}`);
     if (equals && !equals.missing.includes('cv.md')) pass('doctor --target=<dir> diagnoses <dir>, not the starting root');
@@ -65,8 +65,8 @@ try {
     const root = join(sandbox, 'doctor-cli');
     mkdirSync(root);
     const bogus = 'not-a-real-cli';
-    const spaced = run('doctor.mjs', ['--json', '--cli', bogus], root);
-    const equals = run('doctor.mjs', ['--json', `--cli=${bogus}`], root);
+    const spaced = run('packages/core/doctor.mjs', ['--json', '--cli', bogus], root);
+    const equals = run('packages/core/doctor.mjs', ['--json', `--cli=${bogus}`], root);
     if (spaced.stdout.includes(`Unknown --cli \\"${bogus}\\"`)) pass('doctor --cli <name> reads the name');
     else fail(`doctor --cli <name> did not report the name: ${spaced.stdout.slice(0, 200)}`);
     if (equals.stdout.includes(`Unknown --cli \\"${bogus}\\"`)) pass('doctor --cli=<name> reads the name');
@@ -82,8 +82,8 @@ try {
     writeFileSync(join(root, 'data', 'applications.md'),
       '# Applications Tracker\n\n| # | Date | Company | Role | Score | Status | PDF | Report | Notes |\n|---|------|---------|------|-------|--------|-----|--------|-------|\n');
 
-    const spaced = parseJson(run('upskill.mjs', ['--min-reports', '3'], root).stdout);
-    const equals = parseJson(run('upskill.mjs', ['--min-reports=3'], root).stdout);
+    const spaced = parseJson(run('packages/core/upskill.mjs', ['--min-reports', '3'], root).stdout);
+    const equals = parseJson(run('packages/core/upskill.mjs', ['--min-reports=3'], root).stdout);
     if (spaced?.threshold === 3) pass('upskill --min-reports 3 uses threshold 3');
     else fail(`upskill --min-reports 3 output: ${JSON.stringify(spaced)}`);
     if (equals?.threshold === 3) pass('upskill --min-reports=3 uses threshold 3, not the default');
@@ -94,7 +94,7 @@ try {
     // branch would instead print JSON at exit 0.
     const missing = join(sandbox, 'no-such-jd.txt');
     for (const [label, args] of [['--url-text <path>', ['--url-text', missing]], ['--url-text=<path>', [`--url-text=${missing}`]]]) {
-      const res = run('upskill.mjs', args, root);
+      const res = run('packages/core/upskill.mjs', args, root);
       if (res.code === 1 && res.stderr.includes('Fatal:') && res.stderr.includes(missing) && res.stdout.trim() === '') {
         pass(`upskill ${label} runs the targeted branch`);
       } else {

@@ -56,10 +56,10 @@ import {
   readCacheMeta,
   refreshCache,
   resolveRegisterColumns,
-} from '../sponsor-check.mjs';
+} from '../packages/core/sponsor-check.mjs';
 
 const CODE_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(CODE_ROOT, 'sponsor-check.mjs');
+const SCRIPT = join(CODE_ROOT, 'packages/core', 'sponsor-check.mjs');
 
 const index = buildRegisterIndex(parseRegister(REGISTER_FIXTURE).organisations);
 

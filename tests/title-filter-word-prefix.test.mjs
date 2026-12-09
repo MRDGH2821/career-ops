@@ -19,9 +19,9 @@ import { pass, fail, ROOT } from './helpers.mjs';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import * as yaml from 'js-yaml';
-import { buildTitleFilter, compileKeyword } from '../scan.mjs';
-import { AND_SEPARATOR } from '../title-keywords.mjs';
-import { parsePortals } from '../openrouter-runner.mjs';
+import { buildTitleFilter, compileKeyword } from '../packages/core/scan.mjs';
+import { AND_SEPARATOR } from '../packages/core/title-keywords.mjs';
+import { parsePortals } from '../packages/core/openrouter-runner.mjs';
 
 console.log('\ntitle filter — `word:` prefix and dead-positive guard');
 
@@ -102,7 +102,7 @@ if (group('Operations Intern') === true && group('Internal Operations') === fals
 // the user's own copy: gitignored, absent from a clean checkout, and different
 // on every install — a test asserting against it fails for everyone but the
 // author, and passes in CI only by never running there.
-const shippedCfg = yaml.load(readFileSync(join(ROOT, 'templates/portals.example.yml'), 'utf-8'));
+const shippedCfg = yaml.load(readFileSync(join(ROOT, 'packages/core/templates/portals.example.yml'), 'utf-8'));
 const shipped = buildTitleFilter(shippedCfg.title_filter);
 const mustReject = [
   'Operations Intern',
@@ -193,7 +193,7 @@ if (drifted.length === 0) {
 }
 
 // The shipped config too, since that is what actually runs for a new install.
-const runnerYaml = readFileSync(join(ROOT, 'templates/portals.example.yml'), 'utf-8');
+const runnerYaml = readFileSync(join(ROOT, 'packages/core/templates/portals.example.yml'), 'utf-8');
 const { titleMatches } = parsePortals(runnerYaml);
 const bothPaths = [
   'Operations Intern',

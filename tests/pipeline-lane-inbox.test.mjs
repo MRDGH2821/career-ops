@@ -12,10 +12,10 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pipelineRunHint } from '../scan.mjs';
+import { pipelineRunHint } from '../packages/core/scan.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const mode = readFileSync(join(ROOT, 'modes', 'pipeline.md'), 'utf-8');
+const mode = readFileSync(join(ROOT, 'packages/skills/modes', 'pipeline.md'), 'utf-8');
 
 function section(text, start, end) {
   const from = text.indexOf(start);
@@ -64,7 +64,7 @@ test('the command the mode runs resolves a lane set only in the data root .env',
     const env = { ...process.env, CAREER_OPS_DATA_DIR: dataRoot };
     delete env.CAREER_OPS_PIPELINE;
     delete env.CAREER_OPS_ROOT;
-    const out = execFileSync(process.execPath, ['--input-type=module', '-e', script], { cwd: ROOT, env, encoding: 'utf-8' });
+    const out = execFileSync(process.execPath, ['--input-type=module', '-e', script], { cwd: join(ROOT, 'packages/core'), env, encoding: 'utf-8' });
     assert.equal(out.trim(), 'data/pipeline.bridge.md');
   } finally {
     rmSync(dataRoot, { recursive: true, force: true });

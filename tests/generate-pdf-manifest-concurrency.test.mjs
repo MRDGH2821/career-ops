@@ -26,7 +26,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const GENERATE_PDF_URL = pathToFileURL(join(ROOT, 'generate-pdf.mjs')).href;
+const GENERATE_PDF_URL = pathToFileURL(join(ROOT, 'packages/core/generate-pdf.mjs')).href;
 
 const WORKERS = 8;
 const SEED_ROWS = 20_000;

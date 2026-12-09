@@ -4,7 +4,7 @@ import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { runBackup } from '../backup.mjs';
+import { runBackup } from '../packages/core/backup.mjs';
 
 test('overlapping backups can both publish an intact CV', (t) => {
   const fixture = fs.mkdtempSync(join(tmpdir(), 'co-backup-overlap-'));

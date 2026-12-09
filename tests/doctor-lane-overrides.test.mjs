@@ -10,7 +10,7 @@ import { rmSync } from './helpers.mjs';
 const root = fileURLToPath(new URL('..', import.meta.url));
 
 function runDoctor(env, args = []) {
-  const result = spawnSync(process.execPath, [join(root, 'doctor.mjs'), ...args], {
+  const result = spawnSync(process.execPath, [join(root, 'packages', 'core', 'doctor.mjs'), ...args], {
     cwd: root,
     encoding: 'utf8',
     env: { ...process.env, ...env },
@@ -28,7 +28,7 @@ function fixture(t) {
   mkdirSync(lanes);
   const portals = join(lanes, 'portals.yml');
   const pipeline = join(lanes, 'pipeline.md');
-  copyFileSync(join(root, 'templates', 'portals.example.yml'), portals);
+  copyFileSync(join(root, 'packages', 'core', 'templates', 'portals.example.yml'), portals);
   writeFileSync(pipeline, '# Pipeline\n\n## Pending\n');
   return {
     dataRoot,
@@ -61,7 +61,7 @@ test('doctor creates the CAREER_OPS_PIPELINE parent when the override file is mi
   mkdirSync(join(dataRoot, 'data'), { recursive: true });
   const portals = join(dir, 'lanes', 'portals.yml');
   mkdirSync(join(dir, 'lanes'));
-  copyFileSync(join(root, 'templates', 'portals.example.yml'), portals);
+  copyFileSync(join(root, 'packages', 'core', 'templates', 'portals.example.yml'), portals);
   const pipeline = join(dir, 'deep', 'nested', 'pipeline.md');
   const env = { CAREER_OPS_ROOT: dataRoot, CAREER_OPS_DATA_DIR: '', CAREER_OPS_PORTALS: portals, CAREER_OPS_PIPELINE: pipeline };
   const human = runDoctor(env);

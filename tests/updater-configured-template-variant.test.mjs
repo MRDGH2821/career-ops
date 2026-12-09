@@ -43,7 +43,7 @@ import {
   snapshotConfiguredTemplateVariants,
   snapshotConfiguredTemplateVariantsAcrossProfiles,
   REEXEC_FALLBACK_FILES,
-} from '../update-system.mjs';
+} from '../packages/core/update-system.mjs';
 
 console.log('\n🧪 Testing user-configured template-variant carve-out...');
 
@@ -86,9 +86,9 @@ for (const section of ['cv', 'cover_letter']) {
   }
 }
 
-if (REEXEC_FALLBACK_FILES.includes('cv-templates.mjs')
-    && REEXEC_FALLBACK_FILES.includes('lib/is-main-module.mjs')
-    && REEXEC_FALLBACK_FILES.includes('path-resolver.mjs')) {
+if (REEXEC_FALLBACK_FILES.includes('packages/core/cv-templates.mjs')
+    && REEXEC_FALLBACK_FILES.includes('packages/core/lib/is-main-module.mjs')
+    && REEXEC_FALLBACK_FILES.includes('packages/core/path-resolver.mjs')) {
   pass('self-reexec checks out configured-template loading and data-root dependencies before apply');
 } else {
   fail('self-reexec fallback omits a configured-template dependency needed before normal checkout');

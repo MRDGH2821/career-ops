@@ -38,7 +38,7 @@ function runner(script, { rootEnv, cwdEnv, args = () => [] } = {}) {
     if (cwdEnv !== undefined) writeFileSync(join(cwd, '.env'), cwdEnv);
     const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !OWNED.test(k)));
     env.CAREER_OPS_ROOT = root;
-    const r = spawnSync(NODE, [join(ROOT, script), ...args(root)], {
+    const r = spawnSync(NODE, [join(ROOT, 'packages/core', script), ...args(root)], {
       cwd, env, encoding: 'utf8', input: '', timeout: 60000,
     });
     return { status: r.status, out: `${r.stdout ?? ''}${r.stderr ?? ''}` };

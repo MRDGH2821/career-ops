@@ -33,7 +33,7 @@ function backfill(rows, reports) {
     for (const [name, body] of Object.entries(reports)) writeFileSync(join(dir, 'reports', name), body);
     const tracker = join(dir, 'applications.md');
     writeFileSync(tracker, ['# Applications Tracker', '', HEADER, SEP, ...rows, ''].join('\n'));
-    const output = execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs'), '--backfill-urls'], {
+    const output = execFileSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs'), '--backfill-urls'], {
       cwd: dir, encoding: 'utf-8',
       env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: join(dir, 'none'), CAREER_OPS_BATCH_STATE: isolatedBatchStatePath(join(dir, 'none')) },
     });

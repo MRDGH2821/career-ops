@@ -22,7 +22,7 @@ import { tmpdir } from 'node:os';
 import { ROOT, getBash, rmSync } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
-const SRC = readFileSync(join(ROOT, 'batch/batch-runner.sh'), 'utf-8').replace(/\r\n/g, '\n');
+const SRC = readFileSync(join(ROOT, 'packages/core/batch/batch-runner.sh'), 'utf-8').replace(/\r\n/g, '\n');
 const FN = SRC.match(/^has_report_file\(\) \{\n[\s\S]*?\n\}\n/m);
 
 // Run has_report_file for `num` against a reports/ dir holding `files`, in a

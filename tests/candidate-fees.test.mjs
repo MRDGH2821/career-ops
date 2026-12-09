@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import * as yaml from 'js-yaml';
 import { pass, fail, ROOT } from './helpers.mjs';
-import { extractRows, checkFreshness } from '../check-table-freshness.mjs';
+import { extractRows, checkFreshness } from '../packages/core/check-table-freshness.mjs';
 
 console.log('\nCandidate-paid fees signal (#5448, jurisdiction lens #2026)');
 
@@ -12,12 +12,12 @@ function check(label, ok, detail) {
 }
 
 const read = (...p) => readFileSync(join(ROOT, ...p), 'utf8');
-const tablePath = join(ROOT, 'templates', 'jurisdiction-candidate-fees.yml');
-const signalPath = join(ROOT, 'modes', 'oferta-signals', '21-candidate-paid-fees.md');
+const tablePath = join(ROOT, 'packages/core/templates', 'jurisdiction-candidate-fees.yml');
+const signalPath = join(ROOT, 'packages/skills/modes', 'oferta-signals', '21-candidate-paid-fees.md');
 
 check('table and signal files exist', existsSync(tablePath) && existsSync(signalPath), 'missing table or signal file');
 
-const raw = read('templates', 'jurisdiction-candidate-fees.yml');
+const raw = read('packages/core/templates', 'jurisdiction-candidate-fees.yml');
 const doc = yaml.load(raw);
 const rows = doc?.jurisdictions || {};
 const on = rows['CA-ON'];
@@ -118,7 +118,7 @@ check('fixture 4: fee demanded in a jurisdiction with no row still matches, and 
   feeRe.test(fixtures.noRowJurisdiction) && !('AU-WA' in rows) && !('AU' in rows), 'wrong classification');
 
 // --- signal behaviour contract ---
-const signal = read('modes', 'oferta-signals', '21-candidate-paid-fees.md');
+const signal = read('packages/skills/modes', 'oferta-signals', '21-candidate-paid-fees.md');
 check('signal handles fee-demanded, silent, third-party and no-row outcomes',
   /Posting or message asks the candidate to pay/.test(signal) && /Anything else: say nothing/.test(signal)
     && /licence or credential bought from a third party/.test(signal) && /has no table row, append only the scam-pattern part/.test(signal)
@@ -153,17 +153,17 @@ check('signal references the table and config/profile.yml',
   'references missing');
 
 // --- wiring ---
-const oferta = read('modes', 'oferta.md');
+const oferta = read('packages/skills/modes', 'oferta.md');
 check('oferta indexes Signal 21 and its file',
   oferta.includes('**21. Candidate-Paid Fees**. Read `modes/oferta-signals/21-candidate-paid-fees.md`'),
   'missing index line');
 check('oferta Risk Summary carries the candidate-paid fee row (rule and block example)',
   oferta.includes('| Candidate-paid fee | Candidate-paid fees signal') && oferta.includes('| Candidate-paid fee | ℹ️ asks candidate to pay'),
   'row missing');
-const batch = read('batch', 'batch-prompt.md');
+const batch = read('packages/core/batch', 'batch-prompt.md');
 check('batch-prompt Machine Summary schema carries candidate_fees in both templates',
   batch.split('candidate_fees: "{states_fee | not_evaluated}"').length - 1 === 2, 'key missing or not in both templates');
 check('batch-prompt carries the Signal 21 rule and rendering row',
   batch.includes('21. **Candidate-Paid Fees**') && batch.includes('| Candidate-paid fee |'), 'batch rule or row missing');
 check('templates/README documents the table',
-  read('templates', 'README.md').includes('jurisdiction-candidate-fees.yml'), 'README entry missing');
+  read('packages/core/templates', 'README.md').includes('jurisdiction-candidate-fees.yml'), 'README entry missing');

@@ -53,7 +53,7 @@ ${filterBlock}tracked_companies:
 `);
     const childEnv = { ...process.env };
     for (const name of SCANNER_PATH_VARS) delete childEnv[name];
-    const r = spawnSync(process.execPath, [join(ROOT, 'scan.mjs')], {
+    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/scan.mjs')], {
       cwd: dir,
       env: { ...childEnv, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals },
       encoding: 'utf-8',

@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, wr
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { walkTree } from '../lib/walk-tree.mjs';
+import { walkTree } from '../packages/core/lib/walk-tree.mjs';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -18,7 +18,7 @@ function fixture(t) {
 }
 
 function doctor(dir, args = ['--json']) {
-  const result = spawnSync(process.execPath, [join(ROOT, 'doctor.mjs'), '--target', dir, ...args], {
+  const result = spawnSync(process.execPath, [join(ROOT, 'packages/core/doctor.mjs'), '--target', dir, ...args], {
     cwd: dir, encoding: 'utf8', timeout: 30_000,
     // CAREER_OPS_PIPELINE names a specific pipeline file, so an inherited value
     // would have the run read or write outside this fixture.
@@ -154,7 +154,7 @@ test('explicit initialization supports a separate empty data root and retains pe
   assert.deepEqual(result.autoCopied, TARGETS);
   assert.deepEqual(result.missing, ['cv.md', 'config/profile.yml', 'portals.yml']);
   for (const target of TARGETS) {
-    assert.deepEqual(readFileSync(join(dir, target)), readFileSync(join(ROOT, target.replace('.md', '.template.md'))));
+    assert.deepEqual(readFileSync(join(dir, target)), readFileSync(join(ROOT, target.startsWith('modes/') ? join('packages', 'skills', target) : join('packages', 'core', target)).replace('.md', '.template.md')));
   }
   assert.ok(result.unpersonalized.some((entry) => entry.path === 'modes/_profile.md'));
   assert.ok(result.unpersonalized.some((entry) => entry.path === 'modes/_brief.md'));

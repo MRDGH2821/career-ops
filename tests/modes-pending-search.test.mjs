@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const MODES = join(ROOT, 'modes');
+const MODES = join(ROOT, 'packages/skills/modes');
 const PENDING_SEARCH = "grep -n -m 20 '^- \\[ \\] ' data/pipeline.md";
 
 const pipelineModes = [

@@ -10,6 +10,7 @@ import {
   emitScriptError,
   emitScriptJsonFailure,
   resolveRuntimeRoot,
+  resolveSkillEntrypoint,
   runRuntimeScript,
 } from './runtime-script.mjs';
 import {
@@ -556,7 +557,7 @@ export async function handleApply(positionals, flags, ctx) {
     return emitScriptError(stderr, permCheck.message, flags.json);
   }
 
-  const skillEntrypoint = join(runtimeRoot, '.agents', 'skills', 'career-ops', 'SKILL.md');
+  const skillEntrypoint = resolveSkillEntrypoint(runtimeRoot);
   const modeFile = resolveModeFile(runtimeRoot, 'apply');
   const { outputLanguage, marketOverlays } = await readProfileLanguage(runtimeRoot, active.resolved.profile);
 

@@ -15,7 +15,7 @@
 // rather than inline in test-all.mjs so `--only` can reach it.
 import { existsSync, readdirSync, readFileSync } from 'fs';
 import { pass, fail, ROOT } from './helpers.mjs';
-import { collectMjsFiles } from '../lib/mjs-files.mjs';
+import { collectMjsFiles } from '../packages/core/lib/mjs-files.mjs';
 import { join, relative, sep } from 'path';
 
 console.log('\ncore test layout — every suite lives where a runner can find it');

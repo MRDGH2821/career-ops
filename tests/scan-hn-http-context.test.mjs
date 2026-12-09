@@ -36,7 +36,7 @@ function runWithAlgolia(dir, behaviour) {
   for (const key of Object.keys(env)) {
     if (key.toUpperCase() === 'CAREER_OPS_TRUST_PROXY_EGRESS') delete env[key];
   }
-  const r = spawnSync(process.execPath, ['--require', preload, fileURLToPath(new URL('../scan-hn.mjs', import.meta.url))],
+  const r = spawnSync(process.execPath, ['--require', preload, fileURLToPath(new URL('../packages/core/scan-hn.mjs', import.meta.url))],
     { cwd: dir, encoding: 'utf8', timeout: 60000, env });
   const requests = existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
   return { r, requests };

@@ -6,10 +6,10 @@ import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { appendToPipeline, collectSeenUrls, seenJobKey } from '../scan.mjs';
-import { localToday } from '../lib/local-today.mjs';
+import { appendToPipeline, collectSeenUrls, seenJobKey } from '../packages/core/scan.mjs';
+import { localToday } from '../packages/core/lib/local-today.mjs';
 
-const SCAN_URL = new URL('../scan.mjs', import.meta.url).href;
+const SCAN_URL = new URL('../packages/core/scan.mjs', import.meta.url).href;
 
 function checkboxLines(text) {
   return text.split('\n').filter((line) => /^\s*- \[[ x]\]/.test(line));

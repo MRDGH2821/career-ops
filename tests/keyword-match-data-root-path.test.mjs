@@ -67,7 +67,7 @@ writeFileSync(join(staleDir, 'reports', '002-only-in-cwd-2026-01-01.md'), [
   '',
 ].join('\n'));
 
-const run = (args, cwd = workDir) => spawnSync(NODE, [join(ROOT, 'keyword-match.mjs'), ...args], {
+const run = (args, cwd = workDir) => spawnSync(NODE, [join(ROOT, 'packages/core/keyword-match.mjs'), ...args], {
   encoding: 'utf-8',
   cwd,
   env: { ...process.env, CAREER_OPS_ROOT: dataRoot },

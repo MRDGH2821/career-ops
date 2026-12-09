@@ -18,11 +18,11 @@ import {
   pastedCaptureName,
   pastedIdentity,
   validatePastedText,
-} from '../capture-jd.mjs';
+} from '../packages/core/capture-jd.mjs';
 // The web Inbox reader, so the row is checked against the parser that will
 // actually show it. Loaded with import() behind a guard: a core-only checkout
 // has no web/ (#3269), and there that one check is skipped, not crashed.
-const WEB_INBOX = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'web', 'src', 'lib', 'pipeline-table.mjs');
+const WEB_INBOX = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'apps/web', 'src', 'lib', 'pipeline-table.mjs');
 const parseInbox = existsSync(WEB_INBOX) ? (await import(pathToFileURL(WEB_INBOX).href)).parseInbox : null;
 
 const sandbox = mkdtempSync(path.join(tmpdir(), 'capture-jd-pasted-'));
@@ -343,7 +343,7 @@ test('Evaluate and Add to pipeline sent together, from separate processes, still
   // The web runs each capture in its own child process, so the race to guard
   // against is between processes; only the pipeline lock orders them.
   const root = scratch();
-  const writer = pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'capture-jd.mjs')).href;
+  const writer = pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/capture-jd.mjs')).href;
   const run = (extra) => new Promise((resolve, reject) => {
     const code = `import { captureJd } from ${JSON.stringify(writer)};
       const r = await captureJd(${JSON.stringify({ source: 'pasted', text: JD, company: 'Fixture Labs', dataRoot: root, date: '2026-11-20', ...extra })});

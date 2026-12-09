@@ -13,7 +13,7 @@ console.log('\ncomp-fields — structured pay range');
 const {
   COMP_FIELDS, readMachineSummary, normalizeCompFields, parseCompText,
   compFromReport, writeCompFields, normalizeSalary,
-} = await import(new URL('../lib/comp-fields.mjs', import.meta.url).href);
+} = await import(new URL('../packages/core/lib/comp-fields.mjs', import.meta.url).href);
 
 function check(cond, msg) { if (cond) pass(msg); else fail(msg); }
 
@@ -220,7 +220,7 @@ check(eo.status === 'structured' && eo.relabel && eo.clearedEstimate && eo.field
 
 const {
   profileTarget, compFromAts, atsOutranks, baseShare, HOURS_PER_YEAR,
-} = await import(new URL('../lib/comp-fields.mjs', import.meta.url).href);
+} = await import(new URL('../packages/core/lib/comp-fields.mjs', import.meta.url).href);
 const F = (over = {}) => ({ comp_min: 150000, comp_max: 200000, comp_currency: 'USD', comp_period: 'year', comp_type: 'base', comp_source: 'jd_stated', ...over });
 
 const n1 = normalizeSalary(F());
@@ -287,7 +287,7 @@ try {
     INSERT INTO meta (key, value) VALUES ('md_sha256', 'abc');`);
   old.close();
 
-  const { openDb, migrateCompColumns, payForReport, SALARY_COLUMNS } = await import(new URL('../tracker.mjs', import.meta.url).href);
+  const { openDb, migrateCompColumns, payForReport, SALARY_COLUMNS } = await import(new URL('../packages/core/tracker.mjs', import.meta.url).href);
   const db1 = openDb(DatabaseSync);
   const cols1 = db1.prepare('PRAGMA table_info(applications)').all().map((c) => c.name);
   check(COMP_FIELDS.every((k) => cols1.includes(k)), 'openDb adds all six comp_* columns to a pre-existing index');

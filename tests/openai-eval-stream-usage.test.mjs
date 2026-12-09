@@ -44,7 +44,7 @@ globalThis.fetch = async (url, init) => {
 function evaluate(usageChunks, extraEnv = {}, expectStatus = 0) {
   const capture = join(work, 'request.json');
   const r = spawnSync(process.execPath, [
-    '--import', pathToFileURL(hook).href, join(ROOT, 'openai-eval.mjs'),
+    '--import', pathToFileURL(hook).href, join(ROOT, 'packages/core/openai-eval.mjs'),
     '--no-save', '--model', 'gpt-4o-mini', 'Fictional job description for Larchfield Co.',
   ], {
     cwd: work, encoding: 'utf-8', timeout: 30_000,

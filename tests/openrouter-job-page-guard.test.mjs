@@ -9,8 +9,8 @@
 // redirect by hand after checking it.
 import { pass, fail } from './helpers.mjs';
 import { readFileSync } from 'node:fs';
-import { setHostResolver } from '../liveness-browser.mjs';
-import { assertSafeRemoteUrl } from '../openrouter-runner.mjs';
+import { setHostResolver } from '../packages/core/liveness-browser.mjs';
+import { assertSafeRemoteUrl } from '../packages/core/openrouter-runner.mjs';
 
 console.log('\nopenrouter-runner.mjs — job-page fetch guard');
 
@@ -46,7 +46,7 @@ try {
 // guard checks the address it dials) and checks every redirect hop before it
 // is requested. The Playwright path launches the hardened chromium, whose
 // egress filter sees the browser's redirect hops.
-const src = readFileSync(new URL('../openrouter-runner.mjs', import.meta.url), 'utf8');
+const src = readFileSync(new URL('../packages/core/openrouter-runner.mjs', import.meta.url), 'utf8');
 const body = src.slice(src.indexOf('async function fetchJobPage('), src.indexOf('// portals.yml parser'));
 if (/await assertSafeRemoteUrl\(url\)/.test(body)
   && /fetchResponse\(finalUrl, \{[\s\S]*?redirect: 'manual'/.test(body)

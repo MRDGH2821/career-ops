@@ -54,14 +54,14 @@ function importClosure(entry) {
 
 // Root data files some closure modules read at load time (tracker-parse.mjs
 // throws without its alias table). Not importable, so the walker can't see them.
-const DATA_FILES = ['tracker-aliases.json'];
+const DATA_FILES = ['package.json', 'packages/core/tracker-aliases.json'];
 
 let checkout = null;
 let dataRoot = null;
 
 before(() => {
   checkout = mkdtempSync(join(tmpdir(), 'plugins-remove-checkout-'));
-  for (const file of importClosure(join(ROOT, 'plugins.mjs'))) {
+  for (const file of importClosure(join(ROOT, 'packages/core/plugins.mjs'))) {
     const rel = relative(ROOT, file);
     if (rel.startsWith('..')) continue; // never escape the fixture by copy
     const dest = join(checkout, rel);
@@ -84,7 +84,7 @@ after(() => {
 });
 
 function run(...args) {
-  const r = spawnSync(process.execPath, [join(checkout, 'plugins.mjs'), ...args], {
+  const r = spawnSync(process.execPath, [join(checkout, 'packages/core/plugins.mjs'), ...args], {
     cwd: checkout,
     encoding: 'utf-8',
     timeout: 30_000,

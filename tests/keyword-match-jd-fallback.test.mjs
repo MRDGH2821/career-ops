@@ -25,7 +25,7 @@ writeFileSync(cvPath, '# Candidate\n\nBuilt Python services and Docker images.\n
 function run(reportText, extraArgs = []) {
   const reportPath = join(dir, 'report.md');
   writeFileSync(reportPath, reportText);
-  return spawnSync(NODE, [join(ROOT, 'keyword-match.mjs'), reportPath, '--cv', cvPath, ...extraArgs], {
+  return spawnSync(NODE, [join(ROOT, 'packages/core/keyword-match.mjs'), reportPath, '--cv', cvPath, ...extraArgs], {
     encoding: 'utf-8',
     env: { ...process.env, CAREER_OPS_ROOT: dir },
   });

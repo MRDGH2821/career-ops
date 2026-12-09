@@ -9,9 +9,9 @@ import { execFileSync } from 'child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
-import { computeUrgency } from '../followup-cadence.mjs';
+import { computeUrgency } from '../packages/core/followup-cadence.mjs';
 import { pass, fail, ROOT } from './helpers.mjs';
-import { localToday } from '../lib/local-today.mjs';
+import { localToday } from '../packages/core/lib/local-today.mjs';
 
 console.log('\nfollowup urgency: repliable contact drives severity');
 
@@ -71,7 +71,7 @@ function urgencyFor(notes) {
       CAREER_OPS_FOLLOWUPS_LOCK: join(dir, 'followups.lock'),
       CAREER_OPS_PROFILE: join(ROOT, 'tests', 'fixtures', 'profile-default-cadence.yml'),
     };
-    const out = execFileSync(process.execPath, [join(ROOT, 'followup-cadence.mjs')], { cwd: ROOT, env, encoding: 'utf-8', timeout: 30000 });
+    const out = execFileSync(process.execPath, [join(ROOT, 'packages/core/followup-cadence.mjs')], { cwd: ROOT, env, encoding: 'utf-8', timeout: 30000 });
     return JSON.parse(out).entries.find((e) => e.num === 1)?.urgency;
   } finally {
     rmSync(dir, { recursive: true, force: true });

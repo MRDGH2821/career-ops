@@ -15,7 +15,7 @@ import { pass, fail, ROOT } from './helpers.mjs';
 
 console.log('\ntriage dimension weights (#3738)');
 
-const TRIAGE_PATH = 'modes/triage.md';
+const TRIAGE_PATH = 'packages/skills/modes/triage.md';
 const source = readFileSync(join(ROOT, TRIAGE_PATH), 'utf8');
 
 // Prose: `**Archetype fit (weight 35%):** Does this map to ...`

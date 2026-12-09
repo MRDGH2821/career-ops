@@ -16,7 +16,7 @@ import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { ROOT } from './helpers.mjs';
 
-const SCRIPT = join(ROOT, 'test-all.mjs');
+const SCRIPT = join(ROOT, 'tests', 'test-all.mjs');
 
 function run(args) {
   return spawnSync(process.execPath, [SCRIPT, ...args], {

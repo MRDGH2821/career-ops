@@ -5,7 +5,7 @@ import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 // The interval is read at import time, so pin it before loading the provider.
 process.env.CAREER_OPS_PAYLOCITY_MIN_INTERVAL_MS = '400';
-const { default: provider, pacing, waitForSlot, noteRateLimit } = await import('../providers/paylocity.mjs');
+const { default: provider, pacing, waitForSlot, noteRateLimit } = await import('../packages/core/providers/paylocity.mjs');
 
 const GUID = '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
 const PAGE = 'x<script>window.pageData = {"Jobs":[{"JobId":1,"JobTitle":"Director"}]};</script>';
@@ -114,7 +114,7 @@ test('a zero interval turns pacing off on the real HTTP transport', async () => 
   // A query string loads a separate module instance that reads the interval afresh.
   let off;
   try {
-    ({ default: off } = await import('../providers/paylocity.mjs?interval=0'));
+    ({ default: off } = await import('../packages/core/providers/paylocity.mjs?interval=0'));
   } finally {
     if (prev === undefined) delete process.env.CAREER_OPS_PAYLOCITY_MIN_INTERVAL_MS;
     else process.env.CAREER_OPS_PAYLOCITY_MIN_INTERVAL_MS = prev;
@@ -136,7 +136,7 @@ for (const [label, value] of [['blank', ''], ['whitespace-only', '   '], ['negat
     let mod;
     try {
       // A distinct query string loads a separate module instance that reads the interval afresh.
-      mod = await import(`../providers/paylocity.mjs?interval=${encodeURIComponent(label)}`);
+      mod = await import(`../packages/core/providers/paylocity.mjs?interval=${encodeURIComponent(label)}`);
     } finally {
       if (prev === undefined) delete process.env.CAREER_OPS_PAYLOCITY_MIN_INTERVAL_MS;
       else process.env.CAREER_OPS_PAYLOCITY_MIN_INTERVAL_MS = prev;

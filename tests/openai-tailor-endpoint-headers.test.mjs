@@ -57,7 +57,7 @@ function run({ url, preload = null }) {
   const before = requests.length;
   const argv = [
     ...(preload ? ['--import', pathToFileURL(preload).href] : []),
-    join(ROOT, 'openai-tailor.mjs'),
+    join(ROOT, 'packages/core/openai-tailor.mjs'),
     '--url', url, '--model', 'test/model',
     '--jd', join(scratch, 'jd.txt'), '--report', join(scratch, 'report.md'),
   ];

@@ -10,14 +10,14 @@ import { pass, fail, ROOT, SANDBOX_DATA_ROOT } from './helpers.mjs';
 import { join, sep } from 'path';
 import { pathToFileURL } from 'url';
 import { execFileSync, spawn } from 'child_process';
-import { acquirePipelineLock } from '../pipeline-lock.mjs';
-import { releaseOrWarn } from '../lib/dir-lock.mjs';
+import { acquirePipelineLock } from '../packages/core/pipeline-lock.mjs';
+import { releaseOrWarn } from '../packages/core/lib/dir-lock.mjs';
 import { mkdtempSync, rmSync, realpathSync, existsSync, writeFileSync, readFileSync } from 'fs';
 
 console.log('\nsync-batch-input — pipeline "Pending" -> batch-input.tsv');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'sync-batch-input.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/sync-batch-input.mjs')).href);
   const { parsePending, urlsFromTsv, maxTsvId, planBatchRows, buildNotes, lineUrl, lineCompany, extractLabels, isSafePublicHttpUrl, dropAggregatorDuplicates, pruneBatchInput, hasPendingSection } = mod;
   const check = (label, cond) => (cond ? pass(label) : fail(label));
 
@@ -222,7 +222,7 @@ try {
   // re-parses the temp paths below, and no other `node` on PATH runs the CLI.
   function runCli(args, extraEnv = {}) {
     try {
-      const stdout = execFileSync(process.execPath, [join(ROOT, 'sync-batch-input.mjs'), ...args], {
+      const stdout = execFileSync(process.execPath, [join(ROOT, 'packages/core/sync-batch-input.mjs'), ...args], {
         cwd: ROOT,
         encoding: 'utf-8',
         timeout: 15000,
@@ -558,7 +558,7 @@ try {
     writeFileSync(racePipeline, '## Pending\n- [ ] https://p.example/a | Acme | A\n', 'utf-8');
     writeFileSync(raceInput, pruneHeader + '1\thttps://p.example/a\tpipeline\t\n', 'utf-8');
     const raceLock = await acquirePipelineLock(mod.batchInputLockTarget(raceInput));
-    const child = spawn(process.execPath, [join(ROOT, 'sync-batch-input.mjs'), '--prune', '--pipeline', racePipeline, '--input', raceInput, '--state', pruneState], { cwd: ROOT, stdio: 'ignore' });
+    const child = spawn(process.execPath, [join(ROOT, 'packages/core/sync-batch-input.mjs'), '--prune', '--pipeline', racePipeline, '--input', raceInput, '--state', pruneState], { cwd: ROOT, stdio: 'ignore' });
     const childDone = new Promise((resolveDone) => child.on('exit', resolveDone));
     await new Promise((r) => setTimeout(r, 1500));
     writeFileSync(racePipeline, '## Pending\n- [ ] https://p.example/a | Acme | A\n- [ ] https://p.example/late | Acme | Late\n', 'utf-8');

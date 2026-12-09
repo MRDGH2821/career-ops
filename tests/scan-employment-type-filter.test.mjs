@@ -19,9 +19,9 @@ import { spawnSync } from 'child_process';
 import { fileURLToPath, pathToFileURL } from 'url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const { buildEmploymentTypeFilter } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
-const { validatePortalsConfig } = await import(pathToFileURL(join(ROOT, 'validate-portals.mjs')).href);
-const { parseScanHistoryLine } = await import(pathToFileURL(join(ROOT, 'lib/scan-history-columns.mjs')).href);
+const { buildEmploymentTypeFilter } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+const { validatePortalsConfig } = await import(pathToFileURL(join(ROOT, 'packages/core/validate-portals.mjs')).href);
+const { parseScanHistoryLine } = await import(pathToFileURL(join(ROOT, 'packages/core/lib/scan-history-columns.mjs')).href);
 
 // ── buildEmploymentTypeFilter ───────────────────────────────────────
 test('no employment_type_filter block passes every job, typed or not', () => {
@@ -104,7 +104,7 @@ ${filterBlock}tracked_companies:
 `);
     const childEnv = { ...process.env };
     for (const name of SCANNER_PATH_VARS) delete childEnv[name];
-    const r = spawnSync(process.execPath, [join(ROOT, 'scan.mjs')], {
+    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/scan.mjs')], {
       cwd: dir,
       env: { ...childEnv, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals },
       encoding: 'utf-8',

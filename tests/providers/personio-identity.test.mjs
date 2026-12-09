@@ -5,7 +5,7 @@ import { pathToFileURL } from 'url';
 
 console.log('\nProvider — personio listingIdentity');
 
-const mod = await import(pathToFileURL(join(ROOT, 'providers/personio.mjs')).href);
+const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/personio.mjs')).href);
 const personio = mod.default;
 const { parsePersonioXml, parsePersonioHtml, personioListingIdentity } = mod;
 const check = (label, got, want) => (JSON.stringify(got) === JSON.stringify(want) ? pass(label) : fail(`${label}: ${JSON.stringify(got)}`));

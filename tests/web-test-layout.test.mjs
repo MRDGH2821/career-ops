@@ -30,7 +30,7 @@ import { readFileSync, existsSync } from 'fs';
 
 console.log('\nweb/ test discovery contract (#2360)');
 
-const WEB = join(ROOT, 'web');
+const WEB = join(ROOT, 'apps/web');
 const WEB_PKG = join(WEB, 'package.json');
 
 // `node --test` only expands CLI globs from Node 22 on: 18.19.1 and 20.11.1

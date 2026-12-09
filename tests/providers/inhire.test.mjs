@@ -6,10 +6,10 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — inhire');
 
 try {
-  const inhireModule = await import(pathToFileURL(join(ROOT, 'providers/inhire.mjs')).href);
+  const inhireModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/inhire.mjs')).href);
   const inhire = inhireModule.default;
   const { parseInhireResponse, resolveInhireTenant } = inhireModule;
-  const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+  const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
 
   const entry = { name: 'Acme', careers_url: 'https://acme.inhire.app' };
   // The list shape InHire returns (fictional tenant and ids).

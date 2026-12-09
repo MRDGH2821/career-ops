@@ -27,7 +27,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateRegistry } from '../validate-plugin-registry.mjs';
+import { validateRegistry } from '../packages/core/validate-plugin-registry.mjs';
 
 const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
 

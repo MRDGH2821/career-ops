@@ -39,7 +39,7 @@ function runStatus(dataRoot, cwd) {
     if (/^PRIVACY_/.test(key) || key === 'CAREER_OPS_PRIVACY') delete env[key];
   }
   try {
-    const stdout = execFileSync(process.execPath, [join(ROOT, 'privacy-status.mjs'), '--json'], {
+    const stdout = execFileSync(process.execPath, [join(ROOT, 'packages/core/privacy-status.mjs'), '--json'], {
       cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
     });
     return { code: 0, json: JSON.parse(stdout) };

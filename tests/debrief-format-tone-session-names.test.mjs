@@ -26,7 +26,7 @@ function check(label, ok, detail) {
   else fail(`${label}: ${detail}`);
 }
 
-const MODES = join(ROOT, 'modes');
+const MODES = join(ROOT, 'packages/skills/modes');
 const dirs = [['en', join(MODES, 'interview')]];
 for (const entry of readdirSync(MODES, { withFileTypes: true })) {
   const dir = join(MODES, entry.name, 'interview');

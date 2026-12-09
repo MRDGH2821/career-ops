@@ -73,7 +73,7 @@ const captureStderr = async (run) => {
 };
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/pracecz.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/pracecz.mjs')).href);
   const pracecz = mod.default;
   const { buildSearchUrl, extractResults, normalizeItem } = mod;
 

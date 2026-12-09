@@ -8,7 +8,7 @@ import { pathToFileURL } from 'url';
 
 console.log('\nProvider — _country ISO lookup');
 
-const { countryName, countryNameFromIso } = await import(pathToFileURL(join(ROOT, 'providers/_country.mjs')).href);
+const { countryName, countryNameFromIso } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_country.mjs')).href);
 
 if (countryName('GB') && countryName('gb') === countryName('GB')) pass('countryName() resolves alpha-2 case-insensitively');
 else fail(`countryName('GB') = ${JSON.stringify(countryName('GB'))}`);

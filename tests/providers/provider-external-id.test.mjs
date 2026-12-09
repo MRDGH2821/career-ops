@@ -24,11 +24,11 @@ import { pass, fail } from '../helpers.mjs';
 // helpers' fail() takes one message, so a second argument is silently dropped.
 // Every check here names the case AND what it got; keep both in the output.
 const failWith = (what, detail) => fail(`${what}: ${detail}`);
-import { parseWorkdayResponse, workdayDedupKey } from '../../providers/workday.mjs';
-import greenhouse from '../../providers/greenhouse.mjs';
-import ashby from '../../providers/ashby.mjs';
-import lever from '../../providers/lever.mjs';
-import eightfold from '../../providers/eightfold.mjs';
+import { parseWorkdayResponse, workdayDedupKey } from '../../packages/core/providers/workday.mjs';
+import greenhouse from '../../packages/core/providers/greenhouse.mjs';
+import ashby from '../../packages/core/providers/ashby.mjs';
+import lever from '../../packages/core/providers/lever.mjs';
+import eightfold from '../../packages/core/providers/eightfold.mjs';
 
 console.log('\nproviders — ATS-native identifier capture');
 

@@ -32,12 +32,12 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { format } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { resolveTsvColumns, resolveColumns, parseTrackerRow, HEADER_ALIASES, extractCellUrl } from '../tracker-parse.mjs';
-import { normalizeUrl } from '../url-key.mjs';
-import { canonicalizeTrackerPath } from '../path-resolver.mjs';
-import { mergeTracker } from '../merge-tracker.mjs';
-import { runTracker, removeRowByNum } from '../tracker.mjs';
-import { loadSeenCompanyRoles } from '../scan.mjs';
+import { resolveTsvColumns, resolveColumns, parseTrackerRow, HEADER_ALIASES, extractCellUrl } from '../packages/core/tracker-parse.mjs';
+import { normalizeUrl } from '../packages/core/url-key.mjs';
+import { canonicalizeTrackerPath } from '../packages/core/path-resolver.mjs';
+import { mergeTracker } from '../packages/core/merge-tracker.mjs';
+import { runTracker, removeRowByNum } from '../packages/core/tracker.mjs';
+import { loadSeenCompanyRoles } from '../packages/core/scan.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const NODE = process.execPath;
@@ -48,11 +48,11 @@ const NODE = process.execPath;
 // the core WITHOUT the web/ tree. The web-reader tests below exercise the
 // real alias chain on fresh clones and CI, and skip cleanly on core-only
 // installs instead of crashing the whole suite with ERR_MODULE_NOT_FOUND.
-const HAS_WEB = existsSync(join(ROOT, 'web', 'src', 'lib', 'tracker-table.mjs'));
+const HAS_WEB = existsSync(join(ROOT, 'apps/web', 'src', 'lib', 'tracker-table.mjs'));
 const WEB = HAS_WEB ? {} : { skip: 'web/ not present (core-only install; web/ is excluded from the auto-updater by design)' };
 // Relative specifiers: an absolute path is not a valid ESM specifier on
 // Windows (`D:\...` reads as a URL scheme).
-const webTable = () => import('../web/src/lib/tracker-table.mjs');
+const webTable = () => import('../apps/web/src/lib/tracker-table.mjs');
 
 // tracker.mjs's index is node:sqlite. package.json now requires a Node that
 // ships it unflagged (22.13+, #4801), so this normally never skips; it stays
@@ -97,7 +97,7 @@ function runScript(script, args, sandbox) {
     CAREER_OPS_REPORTS: sandbox.reports,
   };
   return new Promise((resolvePromise) => {
-    const child = spawn(NODE, [join(ROOT, script), ...args], { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(NODE, [join(ROOT, 'packages/core', script), ...args], { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
     children.add(child);
     let stdout = '';
     let stderr = '';
@@ -1187,7 +1187,7 @@ describe('headed additions: what optional-cell leniency must not accept', () => 
 describe('web persist emitter: TSV header matches the ingest contract', WEB, () => {
   let header, dataLine;
   before(async () => {
-    const { trackerTsvLine } = await import('../web/src/lib/report-persist.mjs');
+    const { trackerTsvLine } = await import('../apps/web/src/lib/report-persist.mjs');
     const tsv = trackerTsvLine({
       num: '2', today: '2026-02-02', company: 'Globex', role: 'Manager',
       score: '4.5/5', reportFile: '2-globex-2026-02-02.md',
@@ -1390,7 +1390,7 @@ describe('tracker.mjs export: pre-#3703 index', SQLITE, () => {
 // Windows (the file cannot be deleted); this pins the close itself.
 describe('tracker.mjs openDb: failed schema setup', () => {
   test('openDb closes the database when schema setup throws, then rethrows', async () => {
-    const { openDb } = await import('../tracker.mjs');
+    const { openDb } = await import('../packages/core/tracker.mjs');
     const dir = mkdtempSync(join(tmpdir(), 'co-opendb-'));
     try {
       let closed = 0;

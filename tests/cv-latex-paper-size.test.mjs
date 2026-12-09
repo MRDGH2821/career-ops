@@ -48,7 +48,7 @@ function build(payload, { profileYaml } = {}) {
     env.CAREER_OPS_PROFILE = join(dir, 'absent.yml');
   }
 
-  execFileSync(process.execPath, [join(ROOT, 'build-cv-latex.mjs'), input, out], {
+  execFileSync(process.execPath, [join(ROOT, 'packages/core/build-cv-latex.mjs'), input, out], {
     cwd: ROOT,
     encoding: 'utf-8',
     env,
@@ -96,7 +96,7 @@ test('page_format on a tex payload is recognized, not reported as an unread key'
   const input = join(dir, 'p.json');
   const out = join(dir, 'out.tex');
   writeFileSync(input, JSON.stringify({ ...BASE, page_format: 'a4' }));
-  const run = spawnSync(process.execPath, [join(ROOT, 'build-cv-latex.mjs'), input, out], {
+  const run = spawnSync(process.execPath, [join(ROOT, 'packages/core/build-cv-latex.mjs'), input, out], {
     cwd: ROOT, encoding: 'utf-8',
     env: { ...process.env, CAREER_OPS_PROFILE: join(dir, 'absent.yml') },
     maxBuffer: 10 * 1024 * 1024,
@@ -112,7 +112,7 @@ test('the CJK template honors page_format too', () => {
   const input = join(dir, 'p.json');
   const out = join(dir, 'out.tex');
   writeFileSync(input, JSON.stringify({ ...BASE, page_format: 'a4' }));
-  execFileSync(process.execPath, [join(ROOT, 'build-cv-latex.mjs'), input, out, '--template=cjk'], {
+  execFileSync(process.execPath, [join(ROOT, 'packages/core/build-cv-latex.mjs'), input, out, '--template=cjk'], {
     cwd: ROOT, encoding: 'utf-8',
     // An empty root too: with the user's real cv.md the fact gate would run
     // against unrelated data and could fail this synthetic payload.
@@ -127,7 +127,7 @@ test('the CJK template honors page_format too', () => {
 // Follow-up to #6345: --test substituted every placeholder but PAPER, so the
 // self-test stopped on "unresolved placeholders: {{PAPER}}".
 test('build-cv-latex --test resolves the PAPER placeholder', () => {
-  const run = spawnSync(process.execPath, [join(ROOT, 'build-cv-latex.mjs'), '--test'], {
+  const run = spawnSync(process.execPath, [join(ROOT, 'packages/core/build-cv-latex.mjs'), '--test'], {
     cwd: ROOT, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024,
   });
   assert.doesNotMatch(run.stderr, /PAPER/, run.stderr);

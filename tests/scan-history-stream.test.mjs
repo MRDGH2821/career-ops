@@ -13,7 +13,7 @@ import {
   parseScanHistoryLine,
   scanHistoryCell,
   scanHistoryDataLines,
-} from '../lib/scan-history-columns.mjs';
+} from '../packages/core/lib/scan-history-columns.mjs';
 import {
   collectFingerprintHistory,
   collectSeenCompanyRoles,
@@ -24,9 +24,9 @@ import {
   loadSeenUrls,
   unrecordedOffers,
   unrecordedOffersInHistory,
-} from '../scan.mjs';
-import { loadHistoryAtsSeeds, parseScanHistoryAtsSeeds } from '../history-ats-seeds.mjs';
-import { knownBoards } from '../confirm-at-employer.mjs';
+} from '../packages/core/scan.mjs';
+import { loadHistoryAtsSeeds, parseScanHistoryAtsSeeds } from '../packages/core/history-ats-seeds.mjs';
+import { knownBoards } from '../packages/core/confirm-at-employer.mjs';
 
 const HEADER = SCAN_HISTORY_COLUMNS.join('\t');
 const fold = (name) => String(name ?? '').trim().toLowerCase();

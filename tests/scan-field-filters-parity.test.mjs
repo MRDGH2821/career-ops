@@ -38,11 +38,11 @@ function judge(portalsBody) {
     writeFileSync(join(dir, 'data', 'pipeline.md'), '# Pipeline\n\n');
     const portals = join(dir, 'portals.yml');
     writeFileSync(portals, portalsBody);
-    const scan = exec([join(ROOT, 'scan.mjs'), '--dry-run'], {
+    const scan = exec([join(ROOT, 'packages/core/scan.mjs'), '--dry-run'], {
       cwd: dir,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals },
     });
-    const validator = exec(['validate-portals.mjs', '--file', portals], { cwd: ROOT });
+    const validator = exec(['packages/core/validate-portals.mjs', '--file', portals], { cwd: ROOT });
     return { scan, validator };
   } finally {
     rmSync(dir, { recursive: true, force: true });

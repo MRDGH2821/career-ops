@@ -23,7 +23,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { pass, fail, ROOT } from './helpers.mjs';
-import { buildTitleFilter } from '../title-keywords.mjs';
+import { buildTitleFilter } from '../packages/core/title-keywords.mjs';
 
 console.log('\ntitle recall corpus — real titles, checked against the current matcher');
 

@@ -22,7 +22,7 @@ function withAlert(fn) {
   // Only the temp queue: an inherited CAREER_OPS_* setting could point the CLI
   // at the developer's own inbox.
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('CAREER_OPS_')));
-  const run = (...args) => spawnSync(NODE, [join(ROOT, 'agent-inbox.mjs'), ...args], {
+  const run = (...args) => spawnSync(NODE, [join(ROOT, 'packages/core/agent-inbox.mjs'), ...args], {
     cwd: dir, encoding: 'utf-8', timeout: 30000,
     env: { ...env, CAREER_OPS_ROOT: dir, CAREER_OPS_INBOX: inbox },
   });

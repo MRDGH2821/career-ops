@@ -15,7 +15,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const { verifyCompanies } = await import(pathToFileURL(join(ROOT, 'verify-portals.mjs')).href);
+const { verifyCompanies } = await import(pathToFileURL(join(ROOT, 'packages/core/verify-portals.mjs')).href);
 
 const entries = (n) => Array.from({ length: n }, (_, i) => ({
   name: `Company ${i}`,

@@ -10,13 +10,13 @@ import { pass, fail, ROOT } from './helpers.mjs';
 import assert from 'node:assert';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { MARKET_MODE_SETS, isLanguageModeSet, isLanguageMirrorPath, isMarketModeSet } from '../lib/mode-sets.mjs';
-import { discoverLangs } from '../i18n-drift.mjs';
-import { deriveIngestingModes } from '../validate-untrusted-content-coverage.mjs';
+import { MARKET_MODE_SETS, isLanguageModeSet, isLanguageMirrorPath, isMarketModeSet } from '../packages/core/lib/mode-sets.mjs';
+import { discoverLangs } from '../packages/core/i18n-drift.mjs';
+import { deriveIngestingModes } from '../packages/core/validate-untrusted-content-coverage.mjs';
 
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 
-const modesDir = join(ROOT, 'modes');
+const modesDir = join(ROOT, 'packages/skills/modes');
 const setDirs = readdirSync(modesDir, { withFileTypes: true })
   .filter((e) => e.isDirectory() && existsSync(join(modesDir, e.name, 'README.md')))
   .map((e) => e.name);
@@ -44,13 +44,13 @@ ok('isLanguageMirrorPath covers translation files only', () => {
 });
 
 ok('i18n-drift discovers no market set as a language', () => {
-  const langs = discoverLangs(ROOT);
+  const langs = discoverLangs(join(ROOT, 'packages/skills'));
   for (const m of MARKET_MODE_SETS) assert.ok(!langs.includes(m), `${m} reported as a language`);
   assert.ok(langs.includes('de') && langs.includes('zh-TW'), `expected translations missing: ${langs.join(', ')}`);
 });
 
 ok('the untrusted-content validator requires the market sets\' ingesting modes', () => {
   const rels = MARKET_MODE_SETS.flatMap((m) => ['_shared.md', 'pipeline.md'].map((f) => `modes/${m}/${f}`));
-  const required = deriveIngestingModes(rels, (rel) => readFileSync(join(ROOT, rel), 'utf-8'));
+  const required = deriveIngestingModes(rels, (rel) => readFileSync(join(ROOT, 'packages/skills', rel), 'utf-8'));
   assert.deepStrictEqual(required, [...rels].sort());
 });

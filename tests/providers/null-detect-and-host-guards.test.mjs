@@ -1,14 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import alibaba, { parseAlibabaResponse } from '../../providers/alibaba.mjs';
-import atlassian from '../../providers/atlassian.mjs';
-import avature, { parseArticles as parseAvatureArticles } from '../../providers/avature.mjs';
-import beesite, { parseSearchResult as parseBeesiteResult, resolveConfig as resolveBeesiteConfig } from '../../providers/beesite.mjs';
-import breezy, { parseBreezyResponse } from '../../providers/breezy.mjs';
-import dassault, { parseHits as parseDassaultHits } from '../../providers/dassault.mjs';
-import garena from '../../providers/garena.mjs';
-import mokahr from '../../providers/mokahr.mjs';
-import tkms, { resolveConfig as resolveTkmsConfig } from '../../providers/tkms.mjs';
+import alibaba, { parseAlibabaResponse } from '../../packages/core/providers/alibaba.mjs';
+import atlassian from '../../packages/core/providers/atlassian.mjs';
+import avature, { parseArticles as parseAvatureArticles } from '../../packages/core/providers/avature.mjs';
+import beesite, { parseSearchResult as parseBeesiteResult, resolveConfig as resolveBeesiteConfig } from '../../packages/core/providers/beesite.mjs';
+import breezy, { parseBreezyResponse } from '../../packages/core/providers/breezy.mjs';
+import dassault, { parseHits as parseDassaultHits } from '../../packages/core/providers/dassault.mjs';
+import garena from '../../packages/core/providers/garena.mjs';
+import mokahr from '../../packages/core/providers/mokahr.mjs';
+import tkms, { resolveConfig as resolveTkmsConfig } from '../../packages/core/providers/tkms.mjs';
 
 const PROVIDERS = [alibaba, atlassian, avature, beesite, breezy, dassault, garena, mokahr, tkms];
 

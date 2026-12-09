@@ -5,8 +5,8 @@ import {
   renderPortalEntry,
   parseWorkdayHint,
   parseCompanyInput,
-} from '../discover-ats.mjs';
-import { loadYaml } from '../lib/yaml-document.mjs';
+} from '../packages/core/discover-ats.mjs';
+import { loadYaml } from '../packages/core/lib/yaml-document.mjs';
 
 test('yamlScalar quotes control characters, leading block markers, and YAML boolean/numeric literals', () => {
   const multiline = yamlScalar('Acme\n  - name: Injected\r\n    enabled: false');

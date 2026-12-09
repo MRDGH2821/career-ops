@@ -26,7 +26,7 @@ function run(root, script, args) {
   // rewrite that index with the synthetic Lapsed row.
   delete env.CAREER_OPS_TRACKER;
   delete env.CAREER_OPS_TRACKER_DB;
-  return spawnSync(process.execPath, [join(ROOT, script), ...args], {
+  return spawnSync(process.execPath, [join(ROOT, 'packages/core', script), ...args], {
     env,
     encoding: 'utf8',
     timeout: 20_000,

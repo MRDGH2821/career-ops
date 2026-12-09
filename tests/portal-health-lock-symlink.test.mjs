@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, symlinkSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { acquirePortalHealthLock, LockTimeoutError } from '../portal-health-lock.mjs';
+import { acquirePortalHealthLock, LockTimeoutError } from '../packages/core/portal-health-lock.mjs';
 
 // A file symlink needs SeCreateSymbolicLinkPrivilege on Windows, which a
 // non-elevated account without Developer Mode lacks, and a junction cannot point

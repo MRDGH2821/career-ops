@@ -49,7 +49,7 @@ function boardStream(postings, texts = { 1: 'a' }) {
 }
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/deel.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/deel.mjs')).href);
   const deel = mod.default;
   const { parseDeelBoard, readFlightStream, readTextRows } = mod;
 

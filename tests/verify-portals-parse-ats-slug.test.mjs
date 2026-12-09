@@ -4,7 +4,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const { parseAtsSlug, verifyCompanies } = await import(pathToFileURL(join(ROOT, 'verify-portals.mjs')).href);
+const { parseAtsSlug, verifyCompanies } = await import(pathToFileURL(join(ROOT, 'packages/core/verify-portals.mjs')).href);
 
 test('parseAtsSlug extracts the real board slug from Greenhouse embed URLs', () => {
   for (const url of [

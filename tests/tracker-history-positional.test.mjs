@@ -40,7 +40,7 @@ function sandbox() {
 }
 
 function spawn(sb, args) {
-  return spawnSync(process.execPath, [join(ROOT, 'tracker.mjs'), ...args], {
+  return spawnSync(process.execPath, [join(ROOT, 'packages/core/tracker.mjs'), ...args], {
     cwd: sb.dir,
     encoding: 'utf-8',
     timeout: 60_000,

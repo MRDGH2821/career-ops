@@ -50,7 +50,7 @@ ${preloadBody}`);
       !/^(CAREER_OPS_|OPENAI_|DOTENV_|NODE_OPTIONS$|NODE_PATH$|HTTPS?_PROXY$|ALL_PROXY$)/i.test(key)));
     // DOTENV_CONFIG_QUIET keeps dotenv's own banner out of the stderr checks.
     Object.assign(env, { CAREER_OPS_ROOT: dir, OPENAI_TIMEOUT_MS: '10000', DOTENV_CONFIG_QUIET: 'true' });
-    const result = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, join(ROOT, 'openai-eval.mjs'),
+    const result = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, join(ROOT, 'packages/core/openai-eval.mjs'),
       '--url', URL_BASE, '--model', 'synthetic-test', '--no-save',
       ...(apiKey ? ['--key', apiKey] : []),
       'Synthetic JD: build reliable software.'],

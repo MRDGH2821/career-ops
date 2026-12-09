@@ -47,7 +47,7 @@ ${preloadBody}`);
     delete env.CAREER_OPS_PORTALS;
     // With trusted proxy egress, the request would go through undici, past the stub.
     delete env.CAREER_OPS_TRUST_PROXY_EGRESS;
-    return spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, join(ROOT, 'audit-portals.mjs'),
+    return spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, join(ROOT, 'packages/core/audit-portals.mjs'),
       '--file', portals, ...argsFor(dir)], { cwd: ROOT, encoding: 'utf8', timeout: 20000, env });
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }

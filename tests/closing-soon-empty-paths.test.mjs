@@ -32,7 +32,7 @@ function withRoot(fn) {
     // CAREER_OPS_* setting) would point the no-flag control at the developer's
     // own tracker.
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('CAREER_OPS_')));
-    const run = (...args) => spawnSync(NODE, [join(ROOT, 'closing-soon.mjs'), '--today', '2026-12-01', ...args], {
+    const run = (...args) => spawnSync(NODE, [join(ROOT, 'packages/core/closing-soon.mjs'), '--today', '2026-12-01', ...args], {
       encoding: 'utf-8', timeout: 30000, env: { ...env, CAREER_OPS_ROOT: root },
     });
     return fn(run, root);

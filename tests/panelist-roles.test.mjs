@@ -11,11 +11,11 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
-import { analyzePanel, classifyTitle, loadTable, trimTitle, validateTable } from '../panelist-roles.mjs';
+import { analyzePanel, classifyTitle, loadTable, trimTitle, validateTable } from '../packages/core/panelist-roles.mjs';
 import { pass, fail } from './helpers.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const SCRIPT = join(__dirname, '..', 'panelist-roles.mjs');
+const SCRIPT = join(__dirname, '..', 'packages/core/panelist-roles.mjs');
 
 console.log('\npanelist-roles.mjs - invite panelists to roles');
 

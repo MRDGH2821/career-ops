@@ -27,7 +27,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { failureExcerpt, childFailureExcerpt } from '../lib/failure-excerpt.mjs';
+import { failureExcerpt, childFailureExcerpt } from '../packages/core/lib/failure-excerpt.mjs';
 
 // `node --test` output for a single failing assert.ok, captured verbatim on
 // node 24.20.0. Only the absolute path of the temporary suite is shortened, so

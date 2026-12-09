@@ -178,7 +178,7 @@ It reformulates your CV; it must never fabricate it. A check in code stops a PDF
 | **Human-in-the-Loop**    | AI evaluates and recommends, you decide and act. The system never submits an application -- you always have the final call <!-- hitl: absolute guarantee. Do not add "automatically", "by itself", "without your permission" or any other hedge when translating this row. -->               |
 | **ATS PDF Generation**   | ATS-readable CVs tailored to each JD from your own experience, in Space Grotesk + DM Sans design                                                                                 |
 | **Cover Letter Generator** | Research-backed cover letters with keyword mirroring, four interactive angle prompts (why/problems/approach/tone), draft-in-chat approval gate, and A4 PDF via the same HTML + Playwright pipeline as CVs. Auto-drafts on every evaluation; complete and generate on demand via `/career-ops cover` |
-| **Beyond the CV**        | Company research ([`deep`](modes/deep.md)) surfaces AI strategy, recent moves, engineering culture, and the angle your profile should take. Contact discovery ([`contacto`](modes/contacto.md)) identifies the hiring manager, recruiter, or team peer worth reaching out to and drafts a ≤300-character LinkedIn message tuned to each contact type. Formal application email drafts ([`email`](modes/email.md)) turn an evaluated report or pasted JD into a subject line, body, and attachment checklist without sending, submitting, or clicking anything. Applications get you in the queue; research gets you a conversation. |
+| **Beyond the CV**        | Company research ([`deep`](packages/skills/modes/deep.md)) surfaces AI strategy, recent moves, engineering culture, and the angle your profile should take. Contact discovery ([`contacto`](packages/skills/modes/contacto.md)) identifies the hiring manager, recruiter, or team peer worth reaching out to and drafts a ≤300-character LinkedIn message tuned to each contact type. Formal application email drafts ([`email`](packages/skills/modes/email.md)) turn an evaluated report or pasted JD into a subject line, body, and attachment checklist without sending, submitting, or clicking anything. Applications get you in the queue; research gets you a conversation. |
 | **Pattern Analysis**     | Rejection patterns and per-ATS-channel advance rates (`analyze-patterns.mjs`), lifetime funnel stats (`stats.mjs`), repost detection, a possible sign of a ghost job (`detect-reposts.mjs`) |
 
 <details>
@@ -195,9 +195,9 @@ It reformulates your CV; it must never fabricate it. A check in code stops a PDF
 | **Batch Processing**     | Parallel evaluation with headless CLI workers (`claude -p` / `opencode run`)                                                             |
 | **Dashboard TUI**        | Terminal UI to browse, filter, and sort your pipeline                                                                                    |
 | **Pipeline Integrity**   | Automated merge, dedup, status normalization, health checks                                                                              |
-| **Interview Suite**      | Time-blocked prep plans, practice sessions with feedback, post-interview debriefs ([`interview/`](modes/interview/README.md)), and a company red-flag detector ([`interview-redflag`](modes/interview-redflag.md)) |
-| **Offer Stage**          | Contract reading companion -- clause walk plus a lawyer question list ([`offer-prep`](modes/offer-prep.md)) -- and a desired/advertised/actual salary-gap analyzer (`salary-gap.mjs`) |
-| **Follow-ups & Replies** | Follow-up cadence calculator and seeded reminders (`followup-cadence.mjs`, `followup-seed.mjs`); turn them off with `follow_ups.enabled: false` in `config/profile.yml`; employer reply classification into tracker updates ([`reply-watch`](modes/reply-watch.md)) |
+| **Interview Suite**      | Time-blocked prep plans, practice sessions with feedback, post-interview debriefs ([`interview/`](packages/skills/modes/interview/README.md)), and a company red-flag detector ([`interview-redflag`](packages/skills/modes/interview-redflag.md)) |
+| **Offer Stage**          | Contract reading companion -- clause walk plus a lawyer question list ([`offer-prep`](packages/skills/modes/offer-prep.md)) -- and a desired/advertised/actual salary-gap analyzer (`salary-gap.mjs`) |
+| **Follow-ups & Replies** | Follow-up cadence calculator and seeded reminders (`followup-cadence.mjs`, `followup-seed.mjs`); turn them off with `follow_ups.enabled: false` in `config/profile.yml`; employer reply classification into tracker updates ([`reply-watch`](packages/skills/modes/reply-watch.md)) |
 | **Plugin System**        | Opt-in integrations (Gmail, Notion, Apify + a community registry), disabled by default -- see [docs/PLUGINS.md](docs/PLUGINS.md)        |
 | **LinkedIn job alerts**  | Paste a LinkedIn alert email on the dashboard or with `node linkedin-import.mjs`. No Google account. See [docs/LINKEDIN_JOBS.md](docs/LINKEDIN_JOBS.md) |
 
@@ -316,88 +316,88 @@ All of them share one router, `.agents/skills/career-ops/SKILL.md`, and the same
 
 | Command | What it does |
 | --- | --- |
-| [`scan`](modes/scan.md) | Scan portals and discover new offers |
-| [`discover`](modes/discover.md) | Resolve a list of company names to scannable ATS boards. Previews by default; adds them to `portals.yml` only with `--write` (zero-token) |
-| [`pipeline`](modes/pipeline.md) | Process pending URLs from the inbox (`data/pipeline.md`) |
-| [`capture`](modes/capture.md) | Record a posting in the inbox (plus its JD text when you have it) without evaluating it. For "save this for later" |
-| [`triage`](modes/triage.md) | Fast first-pass go/no-go score from `modes/_brief.md`, before a full evaluation (writes no files) |
-| [`batch`](modes/batch.md) | Evaluate many postings with headless workers (parallel with Claude, one at a time with other CLIs) |
-| [`titles`](modes/titles.md) | Suggest adjacent job titles from your CV to broaden the search |
+| [`scan`](packages/skills/modes/scan.md) | Scan portals and discover new offers |
+| [`discover`](packages/skills/modes/discover.md) | Resolve a list of company names to scannable ATS boards. Previews by default; adds them to `portals.yml` only with `--write` (zero-token) |
+| [`pipeline`](packages/skills/modes/pipeline.md) | Process pending URLs from the inbox (`data/pipeline.md`) |
+| [`capture`](packages/skills/modes/capture.md) | Record a posting in the inbox (plus its JD text when you have it) without evaluating it. For "save this for later" |
+| [`triage`](packages/skills/modes/triage.md) | Fast first-pass go/no-go score from `modes/_brief.md`, before a full evaluation (writes no files) |
+| [`batch`](packages/skills/modes/batch.md) | Evaluate many postings with headless workers (parallel with Claude, one at a time with other CLIs) |
+| [`titles`](packages/skills/modes/titles.md) | Suggest adjacent job titles from your CV to broaden the search |
 
 **Evaluate a role**
 
 | Command | What it does |
 | --- | --- |
-| *paste a URL or JD* | [Auto-pipeline](modes/auto-pipeline.md): evaluation + report + tailored CV (PDF by default) + tracker entry |
-| [`oferta`](modes/oferta.md) | Evaluation only, Blocks A to G plus H at high scores (no PDF) |
-| [`ofertas`](modes/ofertas.md) | Compare and rank several offers |
-| [`deep`](modes/deep.md) | Deep research prompt about the company |
-| [`eu-swe`](modes/regional/eu-swe.md) | Calibrate a European software-engineering application before CV, apply or interview |
+| *paste a URL or JD* | [Auto-pipeline](packages/skills/modes/auto-pipeline.md): evaluation + report + tailored CV (PDF by default) + tracker entry |
+| [`oferta`](packages/skills/modes/oferta.md) | Evaluation only, Blocks A to G plus H at high scores (no PDF) |
+| [`ofertas`](packages/skills/modes/ofertas.md) | Compare and rank several offers |
+| [`deep`](packages/skills/modes/deep.md) | Deep research prompt about the company |
+| [`eu-swe`](packages/skills/modes/regional/eu-swe.md) | Calibrate a European software-engineering application before CV, apply or interview |
 
 **Apply**
 
 | Command | What it does |
 | --- | --- |
-| [`pdf`](modes/pdf.md) | ATS-optimized CV as a PDF |
-| [`ats`](modes/ats.md) | ATS-friendliness check of a generated CV: score and fixable issues |
-| [`text`](modes/text.md) | Tailored CV as markdown (mirrors `cv.md`, no PDF) |
-| [`latex`](modes/latex.md) | Export the CV as LaTeX/Overleaf `.tex` |
-| [`latex-tex`](modes/latex-tex.md) | Tailor your own `resume.tex` in place (opt-in; `cv.md` stays the default) |
-| [`cover`](modes/cover.md) | Cover letter, from a pasted JD or an evaluated report (`cover {slug}`) |
-| [`email`](modes/email.md) | Formal application email draft. Draft-only: never sends, submits or clicks |
-| [`proposal`](modes/proposal.md) | Job/Upwork proposal as markdown. Draft-only: never submits |
-| [`contacto`](modes/contacto.md) | Find the hiring manager, recruiter or a peer, and draft a LinkedIn message |
-| [`gambit`](modes/gambit.md) | Pitch a role a company has not posted: research an evidenced need, then draft the role, CV, cover letter and pitch. Draft-only: never sends |
-| [`apply`](modes/apply.md) | Live application assistant (Playwright from this checkout). Does not submit |
+| [`pdf`](packages/skills/modes/pdf.md) | ATS-optimized CV as a PDF |
+| [`ats`](packages/skills/modes/ats.md) | ATS-friendliness check of a generated CV: score and fixable issues |
+| [`text`](packages/skills/modes/text.md) | Tailored CV as markdown (mirrors `cv.md`, no PDF) |
+| [`latex`](packages/skills/modes/latex.md) | Export the CV as LaTeX/Overleaf `.tex` |
+| [`latex-tex`](packages/skills/modes/latex-tex.md) | Tailor your own `resume.tex` in place (opt-in; `cv.md` stays the default) |
+| [`cover`](packages/skills/modes/cover.md) | Cover letter, from a pasted JD or an evaluated report (`cover {slug}`) |
+| [`email`](packages/skills/modes/email.md) | Formal application email draft. Draft-only: never sends, submits or clicks |
+| [`proposal`](packages/skills/modes/proposal.md) | Job/Upwork proposal as markdown. Draft-only: never submits |
+| [`contacto`](packages/skills/modes/contacto.md) | Find the hiring manager, recruiter or a peer, and draft a LinkedIn message |
+| [`gambit`](packages/skills/modes/gambit.md) | Pitch a role a company has not posted: research an evidenced need, then draft the role, CV, cover letter and pitch. Draft-only: never sends |
+| [`apply`](packages/skills/modes/apply.md) | Live application assistant (Playwright from this checkout). Does not submit |
 
 **Interview**
 
 | Command | What it does |
 | --- | --- |
-| [`interview-prep`](modes/interview-prep.md) | Company-specific interview prep document |
-| [`interview/plan`](modes/interview/plan.md) | Time-blocked prep plan for an upcoming interview |
-| [`interview/practice`](modes/interview/practice.md) | Practice interview, one question at a time, with feedback |
-| [`interview/debrief`](modes/interview/debrief.md) | Post-interview debrief: close gaps, predict the next round |
-| [`interview-redflag`](modes/interview-redflag.md) | Analyze an employer's warning signs before you join |
+| [`interview-prep`](packages/skills/modes/interview-prep.md) | Company-specific interview prep document |
+| [`interview/plan`](packages/skills/modes/interview/plan.md) | Time-blocked prep plan for an upcoming interview |
+| [`interview/practice`](packages/skills/modes/interview/practice.md) | Practice interview, one question at a time, with feedback |
+| [`interview/debrief`](packages/skills/modes/interview/debrief.md) | Post-interview debrief: close gaps, predict the next round |
+| [`interview-redflag`](packages/skills/modes/interview-redflag.md) | Analyze an employer's warning signs before you join |
 
 **After you apply**
 
 | Command | What it does |
 | --- | --- |
-| [`tracker`](modes/tracker.md) | Application status overview |
-| [`followup`](modes/followup.md) | Follow-up cadence: flag overdue applications, generate drafts |
-| [`reply-watch`](modes/reply-watch.md) | Classify employer replies and suggest tracker updates |
-| [`outcome`](modes/outcome.md) | Record an application's outcome and archive its artifacts |
-| [`offer-prep`](modes/offer-prep.md) | Read a received offer or contract with you: clause walk and questions for a lawyer (not legal advice) |
+| [`tracker`](packages/skills/modes/tracker.md) | Application status overview |
+| [`followup`](packages/skills/modes/followup.md) | Follow-up cadence: flag overdue applications, generate drafts |
+| [`reply-watch`](packages/skills/modes/reply-watch.md) | Classify employer replies and suggest tracker updates |
+| [`outcome`](packages/skills/modes/outcome.md) | Record an application's outcome and archive its artifacts |
+| [`offer-prep`](packages/skills/modes/offer-prep.md) | Read a received offer or contract with you: clause walk and questions for a lawyer (not legal advice) |
 
 **Your profile and CV**
 
 | Command | What it does |
 | --- | --- |
-| [`interview`](modes/interview.md) | Profile setup: an interactive interview about your experience that builds your CV and profile (not interview practice) |
-| [`intake`](modes/intake.md) | Build or enrich your profile from files in `documents/` (master CV, LinkedIn export). Nothing is written without your confirmation |
-| [`master-profile`](modes/master-profile.md) | Import, review and validate your Master Career Profile, and prepare selected facts as CV bullets |
-| [`add`](modes/add.md) | Add a project, paper or role to your CV (fetch, preview, confirm) |
-| [`expand`](modes/expand.md) | Discover competencies missing from your CV, from your profile links |
-| [`retro`](modes/retro.md) | Review this session and keep what you taught it as rules (writes only the ones you accept) |
+| [`interview`](packages/skills/modes/interview.md) | Profile setup: an interactive interview about your experience that builds your CV and profile (not interview practice) |
+| [`intake`](packages/skills/modes/intake.md) | Build or enrich your profile from files in `documents/` (master CV, LinkedIn export). Nothing is written without your confirmation |
+| [`master-profile`](packages/skills/modes/master-profile.md) | Import, review and validate your Master Career Profile, and prepare selected facts as CV bullets |
+| [`add`](packages/skills/modes/add.md) | Add a project, paper or role to your CV (fetch, preview, confirm) |
+| [`expand`](packages/skills/modes/expand.md) | Discover competencies missing from your CV, from your profile links |
+| [`retro`](packages/skills/modes/retro.md) | Review this session and keep what you taught it as rules (writes only the ones you accept) |
 
 **Improve your targeting**
 
 | Command | What it does |
 | --- | --- |
-| [`patterns`](modes/patterns.md) | Analyze rejection patterns and improve targeting |
-| [`calibrate`](modes/calibrate.md) | Check whether your evaluation scores predict your real outcomes. Advisory: never changes scoring |
-| [`upskill`](modes/upskill.md) | Skill-gap analysis across your evaluated reports |
-| [`training`](modes/training.md) | Evaluate a course or certification against your North Star |
-| [`project`](modes/project.md) | Evaluate a portfolio project idea |
-| [`ideas`](modes/ideas.md) | Project and certification ideas (free & paid) to close a JD's skill gaps |
+| [`patterns`](packages/skills/modes/patterns.md) | Analyze rejection patterns and improve targeting |
+| [`calibrate`](packages/skills/modes/calibrate.md) | Check whether your evaluation scores predict your real outcomes. Advisory: never changes scoring |
+| [`upskill`](packages/skills/modes/upskill.md) | Skill-gap analysis across your evaluated reports |
+| [`training`](packages/skills/modes/training.md) | Evaluate a course or certification against your North Star |
+| [`project`](packages/skills/modes/project.md) | Evaluate a portfolio project idea |
+| [`ideas`](packages/skills/modes/ideas.md) | Project and certification ideas (free & paid) to close a JD's skill gaps |
 
 **System**
 
 | Command | What it does |
 | --- | --- |
-| [`agent-inbox`](modes/agent-inbox.md) | Queue requests for the next session, and work through them then (`data/agent-inbox.md`). `inbox` works too |
-| [`update`](modes/update.md) | Update career-ops system files, with a diff preview and compatibility check |
+| [`agent-inbox`](packages/skills/modes/agent-inbox.md) | Queue requests for the next session, and work through them then (`data/agent-inbox.md`). `inbox` works too |
+| [`update`](packages/skills/modes/update.md) | Update career-ops system files, with a diff preview and compatibility check |
 
 </details>
 

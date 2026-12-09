@@ -15,7 +15,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ROOT, NODE } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
-import { findUnarchivedApplications } from '../check-jd-archive.mjs';
+import { findUnarchivedApplications } from '../packages/core/check-jd-archive.mjs';
 
 const dirs = [];
 after(() => { for (const dir of dirs) rmSync(dir, { recursive: true, force: true, maxRetries: 10 }); });
@@ -61,7 +61,7 @@ test('the CLI summary names the Assessment row', () => {
   // environment names are case-insensitive on Windows.
   for (const key of Object.keys(env)) if (key.toUpperCase().startsWith('CAREER_OPS_')) delete env[key];
   env.CAREER_OPS_ROOT = root;
-  const r = spawnSync(NODE, [join(ROOT, 'check-jd-archive.mjs'), '--summary'], { cwd: root, env, encoding: 'utf-8', timeout: 30000 });
+  const r = spawnSync(NODE, [join(ROOT, 'packages/core/check-jd-archive.mjs'), '--summary'], { cwd: root, env, encoding: 'utf-8', timeout: 30000 });
   assert.equal(r.error, undefined, describeSpawn(r));
   assert.match(r.stdout, /^\s*2\s+Assessment\s+Globex\s+Data Engineer\s*$/m, describeSpawn(r));
 });

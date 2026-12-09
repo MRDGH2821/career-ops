@@ -19,7 +19,7 @@
 import { readFileSync } from 'fs';
 import { dirname, join, posix } from 'path';
 import { pass, fail, ROOT } from './helpers.mjs';
-import { trackedFiles } from '../lib/mjs-files.mjs';
+import { trackedFiles } from '../packages/core/lib/mjs-files.mjs';
 
 console.log('\n📝 rename contention: no shipped core module calls bare renameSync (#3006, #3046)');
 
@@ -28,7 +28,7 @@ const ok = (cond, msg) => (cond ? pass(msg) : fail(msg));
 // lib/rename-retry.mjs defines renameSyncWithRetry and imports only node:fs,
 // so plugins/_lock.mjs can use it while doctor.mjs runs without node_modules.
 // tracker-utils.mjs re-exports it and defines writeFileAtomic on top of it.
-const DEFINITIONS = ['lib/rename-retry.mjs', 'tracker-utils.mjs'];
+const DEFINITIONS = ['packages/core/lib/rename-retry.mjs', 'packages/core/tracker-utils.mjs'];
 
 // Files allowed a direct renameSync call, and why. Keep this list short: each
 // entry is a place the Windows retry does not run.
@@ -39,21 +39,21 @@ const EXEMPT = {
   // (web/tests/lib/inbox-skip-core.test.mjs), where `../tracker-utils.mjs`
   // does not resolve, and the helper's blocking Atomics.wait backoff would
   // stall a Next request handler (see web/src/lib/core/safe-write.ts).
-  'lib/inbox-skip.mjs': 'shared verbatim with the web bundle',
+  'packages/core/lib/inbox-skip.mjs': 'shared verbatim with the web bundle',
   // Moves an inbox file into imported/ under a name the loop just proved free.
-  'lib/linkedin-mail-drop.mjs': 'moves to a fresh destination',
+  'packages/core/lib/linkedin-mail-drop.mjs': 'moves to a fresh destination',
   // Moves a processed TSV into merged/, one fresh file per run.
-  'merge-tracker.mjs': 'moves to a fresh destination',
+  'packages/core/merge-tracker.mjs': 'moves to a fresh destination',
   // Renames inside a freshly created temp/scaffold directory, and the first
   // call already has a tolerant catch with an in-place fallback.
-  'plugin-install.mjs': 'renames inside a directory it just created',
+  'packages/core/plugin-install.mjs': 'renames inside a directory it just created',
 };
 
 // Every core module git ships. The suites are out (fixtures rename by hand on
-// purpose) and so is web/: the Next bundle cannot import the core
-// (web/next.config.mjs pins its root to web/) and wants an async retry.
+// purpose) and so are web/ and apps/cli/: those packages cannot import the core
+// (web/next.config.mjs pins its root to apps/web/, apps/cli is published standalone).
 const shipped = trackedFiles(ROOT, (rel) => rel.endsWith('.mjs')
-  && !rel.startsWith('tests/') && !rel.startsWith('web/') && rel !== 'test-all.mjs')
+  && !rel.startsWith('tests/') && !rel.startsWith('web/') && !rel.startsWith('apps/web/') && !rel.startsWith('apps/cli/') && rel !== 'test-all.mjs')
   .map((abs) => abs.slice(ROOT.length + 1).replace(/\\/g, '/'));
 
 // Comments are stripped first: explaining the bare call is not making it.

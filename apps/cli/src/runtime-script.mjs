@@ -1,29 +1,117 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { resolveActiveWorkspace } from './workspace.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const DEFAULT_RUNTIME_ROOT = resolve(__dirname, '..', '..', '..');
+const DEFAULT_MONOREPO_ROOT = resolve(__dirname, '..', '..', '..');
+const DEFAULT_CORE_ROOT = join(DEFAULT_MONOREPO_ROOT, 'packages', 'core');
 
 /**
- * Resolve the career-ops runtime checkout directory containing root scripts.
+ * Resolve the career-ops core runtime directory containing runtime scripts.
  *
  * @param {NodeJS.ProcessEnv} [env]
  * @param {string} [markerScript]
  * @returns {string}
  */
 export function resolveRuntimeRoot(env = process.env, markerScript = 'scan.mjs') {
-  const candidate = env.CAREER_OPS_RUNTIME_DIR?.trim()
-    ? resolve(env.CAREER_OPS_RUNTIME_DIR.trim())
-    : DEFAULT_RUNTIME_ROOT;
-  if (!existsSync(join(candidate, markerScript))) {
+  const explicit = env.CAREER_OPS_RUNTIME_DIR?.trim();
+  if (explicit) {
+    const candidate = resolve(explicit);
+    if (existsSync(join(candidate, markerScript))) {
+      return candidate;
+    }
+    const monorepoCore = join(candidate, 'packages', 'core');
+    if (existsSync(join(monorepoCore, markerScript))) {
+      return monorepoCore;
+    }
     throw new Error(
       `career-ops runtime scripts not found at ${candidate}. Run from a career-ops checkout or set CAREER_OPS_RUNTIME_DIR.`,
     );
   }
-  return candidate;
+  if (existsSync(join(DEFAULT_CORE_ROOT, markerScript))) {
+    return DEFAULT_CORE_ROOT;
+  }
+  if (existsSync(join(DEFAULT_MONOREPO_ROOT, markerScript))) {
+    return DEFAULT_MONOREPO_ROOT;
+  }
+  throw new Error(
+    `career-ops runtime scripts not found at ${DEFAULT_CORE_ROOT}. Run from a career-ops checkout or set CAREER_OPS_RUNTIME_DIR.`,
+  );
+}
+
+/**
+ * Resolve the monorepo root from a resolved core runtime root.
+ * Falls back to `runtimeRoot` when running against a flat mock runtime directory.
+ *
+ * @param {string} runtimeRoot
+ * @param {NodeJS.ProcessEnv} [env]
+ * @returns {string}
+ */
+export function resolveMonorepoRoot(runtimeRoot, env = process.env) {
+  const explicit = env.CAREER_OPS_MONOREPO_DIR?.trim();
+  if (explicit) return resolve(explicit);
+  if (basename(runtimeRoot) === 'core' && basename(dirname(runtimeRoot)) === 'packages') {
+    return dirname(dirname(runtimeRoot));
+  }
+  return runtimeRoot;
+}
+
+/**
+ * Resolve the directory containing the web UI app (`apps/web` or legacy `web`).
+ *
+ * @param {string} runtimeRoot
+ * @param {NodeJS.ProcessEnv} [env]
+ * @returns {string}
+ */
+export function resolveWebDir(runtimeRoot, env = process.env) {
+  const mono = resolveMonorepoRoot(runtimeRoot, env);
+  const monorepoWeb = join(mono, 'apps', 'web');
+  if (existsSync(join(monorepoWeb, 'package.json'))) return monorepoWeb;
+  return join(runtimeRoot, 'web');
+}
+
+/**
+ * Resolve the directory containing the Go dashboard app (`apps/dashboard` or legacy `dashboard`).
+ *
+ * @param {string} runtimeRoot
+ * @param {NodeJS.ProcessEnv} [env]
+ * @returns {string}
+ */
+export function resolveDashboardDir(runtimeRoot, env = process.env) {
+  const mono = resolveMonorepoRoot(runtimeRoot, env);
+  const monorepoDashboard = join(mono, 'apps', 'dashboard');
+  if (existsSync(join(monorepoDashboard, 'go.mod'))) return monorepoDashboard;
+  return join(runtimeRoot, 'dashboard');
+}
+
+/**
+ * Resolve the directory containing skill modes (`packages/skills/modes` or legacy `modes`).
+ *
+ * @param {string} runtimeRoot
+ * @param {NodeJS.ProcessEnv} [env]
+ * @returns {string}
+ */
+export function resolveModesDir(runtimeRoot, env = process.env) {
+  const mono = resolveMonorepoRoot(runtimeRoot, env);
+  const monorepoModes = join(mono, 'packages', 'skills', 'modes');
+  if (existsSync(monorepoModes)) return monorepoModes;
+  return join(runtimeRoot, 'modes');
+}
+
+/**
+ * Resolve the career-ops SKILL.md entrypoint.
+ *
+ * @param {string} runtimeRoot
+ * @param {NodeJS.ProcessEnv} [env]
+ * @returns {string}
+ */
+export function resolveSkillEntrypoint(runtimeRoot, env = process.env) {
+  const mono = resolveMonorepoRoot(runtimeRoot, env);
+  const monoSkill = join(mono, '.agents', 'skills', 'career-ops', 'SKILL.md');
+  if (existsSync(monoSkill)) return monoSkill;
+  return join(runtimeRoot, '.agents', 'skills', 'career-ops', 'SKILL.md');
 }
 
 /**

@@ -9,7 +9,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classifyLiveness } from '../liveness-core.mjs';
+import { classifyLiveness } from '../packages/core/liveness-core.mjs';
 
 const URL = 'https://careers.example.com/job/123';
 const jd = 'You will build data pipelines and own their on-call rotation. '.repeat(6);

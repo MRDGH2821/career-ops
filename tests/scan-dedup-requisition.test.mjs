@@ -36,7 +36,7 @@ import {
   matchesSeenCompanyRole,
   requisitionIdForDedup,
   requisitionIdsForDedup,
-} from '../scan.mjs';
+} from '../packages/core/scan.mjs';
 
 console.log('\nscan.mjs — requisition-aware company+role dedupe');
 
@@ -262,7 +262,7 @@ tracked_companies:
     // the child away from this temp folder, so none of them pass through.
     const inherited = Object.fromEntries(Object.entries(process.env)
       .filter(([k]) => !k.toUpperCase().startsWith('CAREER_OPS_')));
-    const scan = () => execFileSync(NODE, [join(ROOT, 'scan.mjs')], {
+    const scan = () => execFileSync(NODE, [join(ROOT, 'packages/core/scan.mjs')], {
       cwd: dir,
       env: { ...inherited, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals },
       encoding: 'utf-8',

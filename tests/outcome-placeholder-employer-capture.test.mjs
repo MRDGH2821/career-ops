@@ -72,7 +72,7 @@ export async function resolve(specifier, context, nextResolve) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CAREER_OPS_|NODE_OPTIONS$)/.test(k)));
   Object.assign(env, { CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: tracker, NODE_OPTIONS: `--import=${pathToFileURL(register).href}` });
   const record = () => {
-    const r = spawnSync(NODE, [join(ROOT, 'outcome.mjs'), '8', 'rejected', '--json'], { cwd: root, encoding: 'utf-8', timeout: 120000, env });
+    const r = spawnSync(NODE, [join(ROOT, 'packages/core/outcome.mjs'), '8', 'rejected', '--json'], { cwd: root, encoding: 'utf-8', timeout: 120000, env });
     let json = null;
     try { json = JSON.parse(r.stdout); } catch { /* reported below */ }
     return { status: r.status, json, out: `${r.stdout}${r.stderr}` };

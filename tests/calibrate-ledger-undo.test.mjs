@@ -24,7 +24,7 @@ test('calibration drops undone interviews and offers but keeps surviving intervi
   for (const key of Object.keys(env)) if (key.toUpperCase().startsWith('CAREER_OPS_')) delete env[key];
   env.CAREER_OPS_ROOT = root;
   const run = (script, ...args) => {
-    const path = fileURLToPath(new URL(`../${script}`, import.meta.url));
+    const path = fileURLToPath(new URL(`../packages/core/${script}`, import.meta.url));
     const result = spawnSync(process.execPath, [path, ...args], { cwd: root, env, encoding: 'utf8', timeout: 30_000 });
     assert.equal(result.status, 0, describeSpawn(result, `${script} ${args.join(' ')}`));
     return result.stdout;

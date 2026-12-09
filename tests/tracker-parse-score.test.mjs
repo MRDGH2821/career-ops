@@ -8,7 +8,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseScore } from '../tracker-parse.mjs';
+import { parseScore } from '../packages/core/tracker-parse.mjs';
 
 test('parseScore parses integers and decimal scores', () => {
   assert.equal(parseScore('5'), 5);

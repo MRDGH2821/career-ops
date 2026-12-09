@@ -19,7 +19,7 @@ test('an empty or blank --out exits 1 and prints no manifest', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'extract-latex-empty-out-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   for (const args of [[source, '--out', ''], [source, '--out', '  '], ['--out', '', source], [source, '--out', '', '--help']]) {
-    const r = spawnSync(NODE, [join(ROOT, 'extract-latex-content.mjs'), ...args], { cwd: dir, encoding: 'utf8', timeout: 30000 });
+    const r = spawnSync(NODE, [join(ROOT, 'packages/core/extract-latex-content.mjs'), ...args], { cwd: dir, encoding: 'utf8', timeout: 30000 });
     assert.equal(r.status, 1, `${JSON.stringify(args)}: exit ${r.status}\n${r.stderr}`);
     assert.match(r.stderr, /--out requires a value/, r.stderr);
     assert.equal(r.stdout, '', `${JSON.stringify(args)} printed the manifest`);

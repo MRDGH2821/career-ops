@@ -17,7 +17,7 @@ import { pathToFileURL } from 'url';
 console.log('\nscan.mjs — country eligibility reads eligibilityText (#6747)');
 
 const { buildCountryEligibilityFilter, countryEligibilityText } =
-  await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+  await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
 
 // ── countryEligibilityText ──────────────────────────────────────────
 {
@@ -96,7 +96,7 @@ ${countryFilter ? COUNTRY_FILTER : ''}tracked_companies:
 `);
     const childEnv = { ...process.env };
     for (const name of SCANNER_PATH_VARS) delete childEnv[name];
-    const stdout = execFileSync(NODE, [join(ROOT, 'scan.mjs')], {
+    const stdout = execFileSync(NODE, [join(ROOT, 'packages/core/scan.mjs')], {
       cwd: dir,
       env: { ...childEnv, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals },
       encoding: 'utf-8',

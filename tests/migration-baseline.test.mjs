@@ -74,7 +74,7 @@ for (const layout of ['checkout-local', 'external-relative', 'marker-relative', 
         ? codeRoot
         : layout === 'plugin' ? join(home, 'career-ops-data') : join(base, 'workspace');
       mkdirSync(codeRoot, { recursive: true });
-      copyFileSync(join(checkout, 'path-resolver.mjs'), join(codeRoot, 'path-resolver.mjs'));
+      copyFileSync(join(checkout, 'packages/core/path-resolver.mjs'), join(codeRoot, 'path-resolver.mjs'));
       writeFixture(dataRoot, fixtureFiles);
       writeFixture(codeRoot, { [pluginFile]: pluginContent, 'plugins.lock': lockContent });
 

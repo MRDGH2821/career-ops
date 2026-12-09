@@ -42,7 +42,7 @@ function env(root) {
 
 function runScript(script, args, root) {
   try {
-    const stdout = execFileSync(NODE, [join(ROOT, script), ...args], {
+    const stdout = execFileSync(NODE, [join(ROOT, 'packages/core', script), ...args], {
       env: env(root), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 30_000,
     });
     return { code: 0, stdout, stderr: '' };

@@ -26,7 +26,7 @@ function run(script, args) {
     mkdirSync(join(dataRoot, 'data'), { recursive: true });
     const apps = join(dataRoot, 'data', 'applications.md');
     writeFileSync(apps, TRACKER);
-    const r = spawnSync(process.execPath, [join(ROOT, script), ...args], {
+    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core', script), ...args], {
       cwd: ROOT,
       encoding: 'utf-8',
       timeout: 60_000,

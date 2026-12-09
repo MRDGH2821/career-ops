@@ -28,7 +28,7 @@ check('tailoring two same-company reports retains both application-specific CVs'
       const report = join(root, 'reports', number + '-acme-2026-01-01.md');
       writeFileSync(report, '# Evaluation: Acme — Engineer\n\nTwo different requisitions.');
       const html = `<html><body>Verified CV for application ${number}</body></html>`;
-      const result = spawnSync(process.execPath, ['--require', stub, 'openai-tailor.mjs', '--jd', jd, '--report', report, '--url', 'http://127.0.0.1:7777/v1', '--model', 'local-fixture'], {
+      const result = spawnSync(process.execPath, ['--require', stub, 'packages/core/openai-tailor.mjs', '--jd', jd, '--report', report, '--url', 'http://127.0.0.1:7777/v1', '--model', 'local-fixture'], {
         cwd: new URL('..', import.meta.url), encoding: 'utf8',
         env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: '', OPENAI_API_KEY: '', TEST_TAILORED_HTML: html },
       });
@@ -63,7 +63,7 @@ for (const reportFilename of [
       writeFileSync(report, '# Evaluation: Acme — Engineer\n');
       const stub = join(root, 'endpoint.cjs');
       writeFileSync(stub, `globalThis.fetch = async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: '<html><body>Verified CV</body></html>' } }] }) });`);
-      const result = spawnSync(process.execPath, ['--require', stub, 'openai-tailor.mjs', '--jd', jd, '--report', report, '--url', 'http://127.0.0.1:7777/v1', '--model', 'local-fixture'], {
+      const result = spawnSync(process.execPath, ['--require', stub, 'packages/core/openai-tailor.mjs', '--jd', jd, '--report', report, '--url', 'http://127.0.0.1:7777/v1', '--model', 'local-fixture'], {
         cwd: new URL('..', import.meta.url), encoding: 'utf8',
         env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: '', OPENAI_API_KEY: '' },
       });

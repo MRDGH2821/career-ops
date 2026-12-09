@@ -13,7 +13,7 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — ashby');
 
 try {
-  const ashbyModule = await import(pathToFileURL(join(ROOT, 'providers/ashby.mjs')).href);
+  const ashbyModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/ashby.mjs')).href);
   const ashby = ashbyModule.default;
   const { parseCompensation } = ashbyModule;
 
@@ -754,7 +754,7 @@ try {
   // are live on the embed page, so the 404 says "API off for this org", never
   // "posting gone". Reading it as authoritative marked live roles expired.
   {
-    const { checkLivenessViaApi, resolveAtsApi } = await import(pathToFileURL(join(ROOT, 'liveness-api.mjs')).href);
+    const { checkLivenessViaApi, resolveAtsApi } = await import(pathToFileURL(join(ROOT, 'packages/core/liveness-api.mjs')).href);
     const url = 'https://jobs.ashbyhq.com/whatnot/cf5ce9e0-d595-46f8-981e-c7f95778e6fa';
     const realFetch = globalThis.fetch;
     globalThis.fetch = async () => new Response('Not Found', { status: 404 });
@@ -770,7 +770,7 @@ try {
   // --strict). An entry that opts into the embed source must be verified
   // through the provider, which reads the embed page.
   {
-    const { verifyCompanies } = await import(pathToFileURL(join(ROOT, 'verify-portals.mjs')).href);
+    const { verifyCompanies } = await import(pathToFileURL(join(ROOT, 'packages/core/verify-portals.mjs')).href);
     const apiCalls = [];
     const fetchJson = async (url) => { apiCalls.push(url); throw Object.assign(new Error('HTTP 404'), { status: 404 }); };
     const fetchText = async () => '';

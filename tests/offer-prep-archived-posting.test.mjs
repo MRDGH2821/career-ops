@@ -9,7 +9,7 @@ import { pass, fail } from './helpers.mjs';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const read = (...p) => readFileSync(join(ROOT, ...p), 'utf8').replace(/\r\n/g, '\n');
-const offerPrep = read('modes', 'offer-prep.md');
+const offerPrep = read('packages/skills/modes', 'offer-prep.md');
 const FIXTURES = join(ROOT, 'tests', 'fixtures', 'offer-prep-archived-posting');
 
 console.log('\nOffer-prep archived job posting comparison (#7801)');

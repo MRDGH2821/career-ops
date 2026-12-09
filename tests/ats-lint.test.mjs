@@ -22,7 +22,7 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { atsLint, loadAtsRules, ATS_DETECTORS } from '../cv-templates.mjs';
+import { atsLint, loadAtsRules, ATS_DETECTORS } from '../packages/core/cv-templates.mjs';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -58,7 +58,7 @@ test('ats-rules.yml: every rule carries the fields the contract promises', () =>
 
 test('ats-rules.yml: every source quote still appears verbatim in modes/pdf.md', () => {
   assert.equal(sourceDoc, 'modes/pdf.md');
-  const doc = readFileSync(join(ROOT, sourceDoc), 'utf-8');
+  const doc = readFileSync(join(ROOT, 'packages', 'skills', sourceDoc), 'utf-8');
   for (const rule of rules) {
     for (const quote of rule.source) {
       assert.ok(
@@ -475,14 +475,14 @@ test('standard-section-headers: does not run for cover letters', () => {
 // ── contract ────────────────────────────────────────────────────────
 
 test('atsLint never throws, and an unreadable template is not a silent pass', () => {
-  const result = atsLint(join(ROOT, 'templates', 'does-not-exist.html'), 'cv');
+  const result = atsLint(join(ROOT, 'packages/core/templates', 'does-not-exist.html'), 'cv');
   assert.equal(result.ok, false);
   assert.match(result.error, /ENOENT|no such file/i);
   assert.deepEqual(result.findings, []);
 });
 
 test('atsLint never throws on an unreadable rules file either', () => {
-  const result = atsLint(join(ROOT, 'templates', 'cv-template.html'), 'cv', { rulesPath: '/nonexistent/ats-rules.yml' });
+  const result = atsLint(join(ROOT, 'packages/core/templates', 'cv-template.html'), 'cv', { rulesPath: '/nonexistent/ats-rules.yml' });
   assert.equal(result.ok, false);
   assert.ok(result.error);
 });
@@ -499,7 +499,7 @@ test('a rules file that defines no rules is an error, not a clean pass', () => {
 
     assert.throws(() => loadAtsRules(rulesPath), /no rules/i, `expected a throw for: ${body}`);
 
-    const result = atsLint(join(ROOT, 'templates', 'cv-template.html'), 'cv', { rulesPath });
+    const result = atsLint(join(ROOT, 'packages/core/templates', 'cv-template.html'), 'cv', { rulesPath });
     assert.equal(result.ok, false, `expected ok:false for: ${body}`);
     assert.match(result.error, /no rules/i);
     assert.deepEqual(result.findings, []);
@@ -513,7 +513,7 @@ test('a rules file that defines no rules is an error, not a clean pass', () => {
  */
 const cli = (args) => {
   const { CAREER_OPS_PROFILE, ...env } = process.env;
-  return spawnSync(process.execPath, ['cv-templates.mjs', ...args], { cwd: ROOT, encoding: 'utf-8', env });
+  return spawnSync(process.execPath, ['packages/core/cv-templates.mjs', ...args], { cwd: ROOT, encoding: 'utf-8', env });
 };
 
 test('the CLI refuses a non-HTML template rather than reporting it clean', () => {
@@ -586,7 +586,7 @@ test('a rules file whose entries are malformed is an error, not a clean pass', (
     writeFileSync(rulesPath, body);
     assert.throws(() => loadAtsRules(rulesPath), pattern, `expected a throw for ${label}`);
 
-    const result = atsLint(join(ROOT, 'templates', 'cv-template.html'), 'cv', { rulesPath });
+    const result = atsLint(join(ROOT, 'packages/core/templates', 'cv-template.html'), 'cv', { rulesPath });
     assert.equal(result.ok, false, `expected ok:false for ${label}`);
     assert.deepEqual(result.findings, [], `${label}: a rejected config reports no findings`);
   }
@@ -601,7 +601,7 @@ test('a valid rule with a null detector still loads and still skips', () => {
   const loaded = loadAtsRules(rulesPath);
   assert.equal(loaded.rules.length, 1);
 
-  const result = atsLint(join(ROOT, 'templates', 'cv-template.html'), 'cv', { rulesPath });
+  const result = atsLint(join(ROOT, 'packages/core/templates', 'cv-template.html'), 'cv', { rulesPath });
   assert.equal(result.error, null);
   assert.deepEqual(result.skipped.map((s) => s.id), ['x'], 'the skip has to carry the rule id');
 });

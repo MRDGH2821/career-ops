@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { validatePack } from '../validate-template-pack.mjs';
+import { validatePack } from '../packages/core/validate-template-pack.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -191,17 +191,17 @@ test('atsLint is not applied to a pack that does not claim ats', () => {
 });
 
 test('the CLI exits 0 on a valid pack and 1 with problems on a bad one', () => {
-  const ok = spawnSync('node', ['validate-template-pack.mjs', pack()], { cwd: ROOT, encoding: 'utf-8' });
+  const ok = spawnSync('node', ['packages/core/validate-template-pack.mjs', pack()], { cwd: ROOT, encoding: 'utf-8' });
   assert.equal(ok.status, 0, ok.stderr);
   assert.match(ok.stdout, /template pack is valid/);
-  const bad = spawnSync('node', ['validate-template-pack.mjs', pack(basePack({ packVersion: 9 }))], { cwd: ROOT, encoding: 'utf-8' });
+  const bad = spawnSync('node', ['packages/core/validate-template-pack.mjs', pack(basePack({ packVersion: 9 }))], { cwd: ROOT, encoding: 'utf-8' });
   assert.equal(bad.status, 1);
   assert.match(bad.stderr, /packVersion/);
 });
 
 test('the CLI escapes control characters in a printed problem', () => {
   const m = basePack({ templates: [baseEntry({ files: { cv: 'templates/a\nb\u001b[31m.html', cover: 'templates/cover-letter-template.plain.html' } })] });
-  const r = spawnSync('node', ['validate-template-pack.mjs', pack(m)], { cwd: ROOT, encoding: 'utf-8' });
+  const r = spawnSync('node', ['packages/core/validate-template-pack.mjs', pack(m)], { cwd: ROOT, encoding: 'utf-8' });
   assert.equal(r.status, 1);
   assert.doesNotMatch(r.stderr, /[\u001b\u007f]/);
   for (const line of r.stderr.trimEnd().split('\n')) assert.match(line, /^✗ /, `unprefixed line: ${line}`);
@@ -209,13 +209,13 @@ test('the CLI escapes control characters in a printed problem', () => {
 });
 
 test('the CLI exits 2 with usage when given no directory', () => {
-  const r = spawnSync('node', ['validate-template-pack.mjs'], { cwd: ROOT, encoding: 'utf-8' });
+  const r = spawnSync('node', ['packages/core/validate-template-pack.mjs'], { cwd: ROOT, encoding: 'utf-8' });
   assert.equal(r.status, 2);
   assert.match(r.stderr, /Usage: node validate-template-pack\.mjs/);
 });
 
 test('--help prints usage and does not validate', () => {
-  const r = spawnSync('node', ['validate-template-pack.mjs', '--help'], { cwd: ROOT, encoding: 'utf-8' });
+  const r = spawnSync('node', ['packages/core/validate-template-pack.mjs', '--help'], { cwd: ROOT, encoding: 'utf-8' });
   assert.equal(r.status, 0);
   assert.match(r.stdout, /Usage: node validate-template-pack\.mjs/);
   assert.doesNotMatch(r.stdout, /✓/);

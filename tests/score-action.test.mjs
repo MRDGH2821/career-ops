@@ -19,7 +19,7 @@ import {
   pdfGateAllows,
   recommendationFor,
   triageVerdict,
-} from '../lib/score-action.mjs';
+} from '../packages/core/lib/score-action.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
@@ -90,11 +90,11 @@ test('a null or blank profile override falls back to the default floor', () => {
 });
 
 test('the written modes name this table and its numbers', () => {
-  const shared = read('modes/_shared.md');
-  const triage = read('modes/triage.md');
-  const pipeline = read('modes/pipeline.md');
-  const batch = read('batch/batch-prompt.md');
-  const oferta = read('modes/oferta.md');
+  const shared = read('packages/skills/modes/_shared.md');
+  const triage = read('packages/skills/modes/triage.md');
+  const pipeline = read('packages/skills/modes/pipeline.md');
+  const batch = read('packages/core/batch/batch-prompt.md');
+  const oferta = read('packages/skills/modes/oferta.md');
   for (const band of SCORE_BANDS) {
     assert.match(shared, new RegExp(band.label));
   }
@@ -117,8 +117,8 @@ test('the written modes name this table and its numbers', () => {
 });
 
 test('rank, the apply warning, and the web copy import this table', () => {
-  const rank = read('rank-pipeline.mjs');
-  const runner = read('openrouter-runner.mjs');
+  const rank = read('packages/core/rank-pipeline.mjs');
+  const runner = read('packages/core/openrouter-runner.mjs');
   assert.match(rank, /from '\.\/lib\/score-action\.mjs'/);
   assert.match(rank, /SCORE_MIN/);
   assert.match(rank, /SCORE_MAX/);
@@ -127,5 +127,5 @@ test('rank, the apply warning, and the web copy import this table', () => {
   assert.doesNotMatch(rank, /Math\.min\(5,\s*Math\.max\(0/);
   assert.match(runner, /from '\.\/lib\/score-action\.mjs'/);
   assert.match(runner, /APPLY_MIN/);
-  assert.match(read('web/src/lib/core/score-action.mjs'), /export function bandForScore/);
+  assert.match(read('apps/web/src/lib/core/score-action.mjs'), /export function bandForScore/);
 });

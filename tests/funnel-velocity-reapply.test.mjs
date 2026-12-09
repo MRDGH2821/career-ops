@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { computeVelocity, foldObservations, parseStatusLog } from '../funnel-velocity.mjs';
-import { loadCanonicalStates } from '../tracker-utils.mjs';
+import { computeVelocity, foldObservations, parseStatusLog } from '../packages/core/funnel-velocity.mjs';
+import { loadCanonicalStates } from '../packages/core/tracker-utils.mjs';
 import { pass, fail, ROOT } from './helpers.mjs';
 
 console.log('\nfunnel-velocity hop math for re-applied rows');
 
-const STATES = loadCanonicalStates(join(ROOT, 'templates/states.yml'));
+const STATES = loadCanonicalStates(join(ROOT, 'packages/core/templates/states.yml'));
 const velocityOf = (lines) => computeVelocity(
   foldObservations(parseStatusLog(lines.join('\n'), STATES).observations),
   '2026-10-22',

@@ -49,7 +49,7 @@ process.env.CAREER_OPS_PROFILE = DEFAULT_CADENCE_PROFILE;
 
 let cadence;
 try {
-  cadence = await import('../followup-cadence.mjs');
+  cadence = await import('../packages/core/followup-cadence.mjs');
 } finally {
   if (PRIOR_PROFILE === undefined) delete process.env.CAREER_OPS_PROFILE;
   else process.env.CAREER_OPS_PROFILE = PRIOR_PROFILE;
@@ -57,7 +57,7 @@ try {
 
 const { parseNextOverrides, resolveNextOverride, normalizeStatus, addDays, parseDate } = cadence;
 const NODE = process.execPath;
-const SCRIPT = join(ROOT, 'followup-seed.mjs');
+const SCRIPT = join(ROOT, 'packages/core/followup-seed.mjs');
 
 
 // Mirror of followup-seed.mjs's todayStr(): the LOCAL date, not the UTC one.

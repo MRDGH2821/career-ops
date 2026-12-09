@@ -15,7 +15,7 @@
 import { writeFileSync, mkdirSync, rmSync } from 'fs';
 import { join } from 'path';
 import { pass, fail, makeUpdaterRepo } from './helpers.mjs';
-import { addPaths, expandToShippedFiles, stagingFileList } from '../update-system.mjs';
+import { addPaths, expandToShippedFiles, stagingFileList } from '../packages/core/update-system.mjs';
 
 // Shared with updater-add-paths.test.mjs: addPaths resolves paths against
 // `root` to decide what is a directory, and without it the guard would lstat

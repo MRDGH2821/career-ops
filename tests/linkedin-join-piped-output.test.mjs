@@ -41,7 +41,7 @@ function runJoin(t, extraArgs) {
   delete env.CAREER_OPS_DATA_DIR;
   delete env.CAREER_OPS_TRACKER;
   // spawnSync reads the child's stdout through a pipe, as `| jq` does.
-  return spawnSync(process.execPath, [join(ROOT, 'linkedin-join.mjs'), '--csv', csv, ...extraArgs], {
+  return spawnSync(process.execPath, [join(ROOT, 'packages/core/linkedin-join.mjs'), '--csv', csv, ...extraArgs], {
     cwd: root, env, encoding: 'utf8', timeout: 60_000, maxBuffer: 64 * 1024 * 1024,
   });
 }

@@ -547,7 +547,7 @@ try {
     // only where dependencies are absent, so no ordinary run would notice it
     // going missing.
     {
-      const callSite = stripJsComments(readFileSync(join(ROOT, 'test-all.mjs'), 'utf-8'));
+      const callSite = stripJsComments(readFileSync(join(ROOT, 'tests', 'test-all.mjs'), 'utf-8'));
       const bound = callSite.match(/(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*linkNodeModules\s*\(/);
       // The name comes out of a file this check reads, so every regex
       // metacharacter gets escaped. A partial escape is the incomplete-escaping
@@ -731,7 +731,7 @@ try {
       .filter(([, got, want]) => got !== want)
       .map(([what, got, want]) => `${what}: ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`);
 
-    const tracked = run('git', ['ls-files', 'tests/*.mjs', 'test-all.mjs']).split('\n').filter(Boolean);
+    const tracked = run('git', ['ls-files', 'tests/*.mjs']).split('\n').filter(Boolean);
     if (tracked.length < 50) {
       fail(`the raw-link scan enumerated only ${tracked.length} tracked files, so a clean result would mean nothing`);
     } else if (misread.length) {

@@ -21,7 +21,7 @@
  *      exits — so a direct run returns 0 even when assertions fail.
  */
 
-import { parseContacts, escapeVcard, foldLine, slug, uidPart, normalizeForHash, contactUid, contactToVcard, buildVcf } from '../contacts.mjs';
+import { parseContacts, escapeVcard, foldLine, slug, uidPart, normalizeForHash, contactUid, contactToVcard, buildVcf } from '../packages/core/contacts.mjs';
 import { execFileSync, spawnSync } from 'child_process';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -305,7 +305,7 @@ ok('the LATER occurrence wins', dupVcf.includes('fresh line') && !dupVcf.include
 // ============================================================================
 console.log('\n--- 9. CLI behavior ---');
 
-const scriptPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'contacts.mjs');
+const scriptPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/contacts.mjs');
 
 try {
   execFileSync('node', [scriptPath, '--self-test'], { encoding: 'utf-8', timeout: 10000 });
@@ -358,11 +358,11 @@ try {
   copyFileSync(scriptPath, tmpScript);
   // contacts.mjs resolves user-layer paths via path-resolver.mjs
   // (CAREER_OPS_ROOT), so the fixture carries that too.
-  copyFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'path-resolver.mjs'), join(tmpRoot, 'path-resolver.mjs'));
+  copyFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/path-resolver.mjs'), join(tmpRoot, 'path-resolver.mjs'));
   mkdirSync(join(tmpRoot, 'lib'), { recursive: true });
-  copyFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'lib/cli-flags.mjs'), join(tmpRoot, 'lib/cli-flags.mjs'));
-  copyFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'lib/is-main-module.mjs'), join(tmpRoot, 'lib/is-main-module.mjs'));
-  copyFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'lib/tsv-formula-escape.mjs'), join(tmpRoot, 'lib/tsv-formula-escape.mjs'));
+  copyFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/lib/cli-flags.mjs'), join(tmpRoot, 'lib/cli-flags.mjs'));
+  copyFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/lib/is-main-module.mjs'), join(tmpRoot, 'lib/is-main-module.mjs'));
+  copyFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/lib/tsv-formula-escape.mjs'), join(tmpRoot, 'lib/tsv-formula-escape.mjs'));
   mkdirSync(join(tmpRoot, 'data'), { recursive: true });
   writeFileSync(join(tmpRoot, 'data/contacts.tsv'), [
     '# name\tcompany\ttype\ttitle\tphone\temail\tlinkedin\ttracker\tnotes',
@@ -478,11 +478,11 @@ try {
   copyFileSync(scriptPath, join(emptyRoot, 'contacts.mjs'));
   // contacts.mjs resolves user-layer paths via path-resolver.mjs
   // (CAREER_OPS_ROOT), so the fixture carries that too.
-  copyFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'path-resolver.mjs'), join(emptyRoot, 'path-resolver.mjs'));
+  copyFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/path-resolver.mjs'), join(emptyRoot, 'path-resolver.mjs'));
   mkdirSync(join(emptyRoot, 'lib'), { recursive: true });
-  copyFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'lib/cli-flags.mjs'), join(emptyRoot, 'lib/cli-flags.mjs'));
-  copyFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'lib/is-main-module.mjs'), join(emptyRoot, 'lib/is-main-module.mjs'));
-  copyFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'lib/tsv-formula-escape.mjs'), join(emptyRoot, 'lib/tsv-formula-escape.mjs'));
+  copyFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/lib/cli-flags.mjs'), join(emptyRoot, 'lib/cli-flags.mjs'));
+  copyFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/lib/is-main-module.mjs'), join(emptyRoot, 'lib/is-main-module.mjs'));
+  copyFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/lib/tsv-formula-escape.mjs'), join(emptyRoot, 'lib/tsv-formula-escape.mjs'));
   const emptyJson = JSON.parse(execFileSync('node', [join(emptyRoot, 'contacts.mjs')], { env: ownRootEnv(), encoding: 'utf-8', timeout: 10000 }));
   eq('missing store: JSON total = 0', emptyJson.total, 0);
   eq('missing store: contacts = []', emptyJson.contacts, []);

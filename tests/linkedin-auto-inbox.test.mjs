@@ -5,7 +5,7 @@ import { chmodSync, closeSync, existsSync, ftruncateSync, mkdtempSync, mkdirSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { importMailDrop } from '../lib/linkedin-mail-drop.mjs';
+import { importMailDrop } from '../packages/core/lib/linkedin-mail-drop.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const JOB_ID = '5151515151';
@@ -237,7 +237,7 @@ test('an unreadable alert file is reported and the files after it still import',
       assert.doesNotMatch(result.message, /too large/);
       assert.ok(existsSync(join(dir, 'a.eml')), 'the unreadable file stays for the next run');
       assert.match(readFileSync(join(root, 'data', 'pipeline.md'), 'utf8'), new RegExp(JOB_ID));
-      const { pollLinkedInInbox } = await import('../lib/linkedin-auto.mjs');
+      const { pollLinkedInInbox } = await import('../packages/core/lib/linkedin-auto.mjs');
       const lines = [];
       await pollLinkedInInbox(root, { log: (line) => lines.push(line) });
       assert.match(lines.join('\n'), /^linkedin drop: .*Could not read a\.eml/, 'the scheduled poll logs it too');
@@ -315,7 +315,7 @@ test('the scan schedule drains the alert folder', () => {
   writeFileSync(join(root, 'data', 'pipeline.md'), '# Pipeline\n\n## Pending\n\n## Processed\n');
   writeFileSync(join(dir, 'alert.eml'), `https://www.linkedin.com/jobs/view/${JOB_ID}\n`);
   try {
-    const result = spawnSync(process.execPath, ['web/scripts/scheduled-jobs-runner.mjs'], {
+    const result = spawnSync(process.execPath, ['apps/web/scripts/scheduled-jobs-runner.mjs'], {
       cwd: ROOT,
       encoding: 'utf8',
       timeout: 60_000,
@@ -335,7 +335,7 @@ test('running one scheduled job by hand leaves the alert folder alone', () => {
   writeFileSync(join(root, 'data', 'pipeline.md'), '# Pipeline\n\n## Pending\n\n## Processed\n');
   writeFileSync(join(dir, 'alert.eml'), `https://www.linkedin.com/jobs/view/${JOB_ID}\n`);
   try {
-    spawnSync(process.execPath, ['web/scripts/scheduled-jobs-runner.mjs', '--job', 'no-such-job'], {
+    spawnSync(process.execPath, ['apps/web/scripts/scheduled-jobs-runner.mjs', '--job', 'no-such-job'], {
       cwd: ROOT,
       encoding: 'utf8',
       timeout: 60_000,
@@ -349,7 +349,7 @@ test('running one scheduled job by hand leaves the alert folder alone', () => {
 });
 
 test('the scheduled inbox poll holds the same lock as the job run', () => {
-  const src = readFileSync(join(ROOT, 'web', 'scripts', 'scheduled-jobs-runner.mjs'), 'utf8');
+  const src = readFileSync(join(ROOT, 'apps/web', 'scripts', 'scheduled-jobs-runner.mjs'), 'utf8');
   const lockAt = src.indexOf('return withResourceLock(');
   const pollAt = src.indexOf('await pollLinkedInInbox(');
   assert.ok(lockAt > 0 && pollAt > lockAt, 'poll runs inside the runner lock');
@@ -381,7 +381,7 @@ test('a base64 line with a space and a tab in the middle still yields the job', 
 });
 
 test('CJK text larger than twice the character limit still imports', async () => {
-  const { LINKEDIN_IMPORT_MAX_CHARS } = await import('../lib/linkedin-import.mjs');
+  const { LINKEDIN_IMPORT_MAX_CHARS } = await import('../packages/core/lib/linkedin-import.mjs');
   const { root, dir } = dropRoot('linkedin-drop-cjk-');
   const url = `https://www.linkedin.com/jobs/view/${JOB_ID}\n`;
   const text = url + '\u4e00'.repeat(1_400_000);
@@ -400,8 +400,8 @@ test('CJK text larger than twice the character limit still imports', async () =>
 });
 
 test('base64 CJK text larger than three times the character limit still imports', async () => {
-  const { LINKEDIN_IMPORT_MAX_CHARS } = await import('../lib/linkedin-import.mjs');
-  const { MAIL_BYTES_OVER_LIMIT } = await import('../lib/linkedin-mail-drop.mjs');
+  const { LINKEDIN_IMPORT_MAX_CHARS } = await import('../packages/core/lib/linkedin-import.mjs');
+  const { MAIL_BYTES_OVER_LIMIT } = await import('../packages/core/lib/linkedin-mail-drop.mjs');
   const { root, dir } = dropRoot('linkedin-drop-base64-cjk-');
   const payload = `https://www.linkedin.com/jobs/view/${JOB_ID}\n` + '\u4e00'.repeat(1_600_000);
   assert.ok(payload.length <= LINKEDIN_IMPORT_MAX_CHARS);
@@ -422,7 +422,7 @@ test('base64 CJK text larger than three times the character limit still imports'
 });
 
 test('a file that cannot fit the character limit is skipped before it is read', async () => {
-  const { MAIL_BYTES_OVER_LIMIT } = await import('../lib/linkedin-mail-drop.mjs');
+  const { MAIL_BYTES_OVER_LIMIT } = await import('../packages/core/lib/linkedin-mail-drop.mjs');
   const { root, dir } = dropRoot('linkedin-drop-huge-');
   const file = join(dir, 'huge.mbox');
   const fd = openSync(file, 'w');
@@ -466,14 +466,14 @@ test('runnerEnv drops every inherited CAREER_OPS path', () => {
 });
 
 test('a size error from the read is skipped, and a permission error stays unreadable', async () => {
-  const { mailReadFailure } = await import('../lib/linkedin-mail-drop.mjs');
+  const { mailReadFailure } = await import('../packages/core/lib/linkedin-mail-drop.mjs');
   assert.equal(mailReadFailure({ code: 'ERR_FS_FILE_TOO_LARGE' }), 'skipped');
   assert.equal(mailReadFailure({ code: 'ERR_STRING_TOO_LONG' }), 'skipped');
   assert.equal(mailReadFailure({ code: 'EACCES' }), 'unreadable');
 });
 
 test('the scheduled poll logs alert files it had to skip', async () => {
-  const { pollLinkedInInbox } = await import('../lib/linkedin-auto.mjs');
+  const { pollLinkedInInbox } = await import('../packages/core/lib/linkedin-auto.mjs');
   const root = mkdtempSync(join(tmpdir(), 'linkedin-auto-skip-'));
   const dir = join(root, 'data', 'linkedin-alerts');
   mkdirSync(dir, { recursive: true });

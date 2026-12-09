@@ -21,7 +21,7 @@ const flightPage = (jobs, cut = 90) => {
 const ID = '2a141dbd-5b9a-4aec-8a9f-e34d5089b24d';
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/joinup.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/joinup.mjs')).href);
   const joinup = mod.default;
 
   if (joinup.id === 'joinup') pass('joinup.id is "joinup"');

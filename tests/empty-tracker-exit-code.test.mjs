@@ -58,7 +58,7 @@ function emptyButValid() {
 function exitCodes(dir) {
   const out = {};
   for (const script of ANALYSIS_SCRIPTS) {
-    const r = spawnSync(process.execPath, [join(ROOT, script), '--summary'], {
+    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core', script), '--summary'], {
       cwd: dir, encoding: 'utf-8', timeout: 60_000,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '' },
     });
@@ -109,7 +109,7 @@ test('a real failure still exits non-zero', () => {
     mkdirSync(join(dir, 'data'), { recursive: true });
     // A directory where the tracker file belongs: unreadable, not empty.
     mkdirSync(join(dir, 'data', 'applications.md'), { recursive: true });
-    const r = spawnSync(process.execPath, [join(ROOT, 'analyze-patterns.mjs'), '--summary'], {
+    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/analyze-patterns.mjs'), '--summary'], {
       cwd: dir, encoding: 'utf-8', timeout: 60_000,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '' },
     });

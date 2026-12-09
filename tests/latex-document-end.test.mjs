@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildManifest } from '../lib/latex-content.mjs';
+import { buildManifest } from '../packages/core/lib/latex-content.mjs';
 
 test('LaTeX manifests exclude content after the active document end', () => {
   const tex = String.raw`\begin{document}

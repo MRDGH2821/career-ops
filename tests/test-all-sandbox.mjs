@@ -61,7 +61,7 @@ export function createRunnerSandbox(prefix) {
   };
 
   try {
-    copyWithImports('test-all.mjs');
+    copyWithImports('tests/test-all.mjs');
     copyWithImports('tests/run-discovered-child.mjs');
     linkRepoPackage(sandbox, 'js-yaml');
   } catch (err) {
@@ -87,7 +87,7 @@ export function createRunnerSandbox(prefix) {
       // append its recap to the real job summary and print annotations. A case
       // that wants the Actions output passes them in `env`, which is spread last.
       const { GITHUB_ACTIONS: _ga, GITHUB_STEP_SUMMARY: _gss, ...plainEnv } = process.env;
-      const r = spawnSync(NODE, [join(sandbox, 'test-all.mjs'), ...args], {
+      const r = spawnSync(NODE, [join(sandbox, 'tests/test-all.mjs'), ...args], {
         cwd: sandbox,
         encoding: 'utf-8',
         timeout: 120_000,

@@ -79,7 +79,7 @@ globalThis.fetch = async (url) => {
   });
 };
 `);
-  const r = spawnSync(process.execPath, ['--import', pathToFileURL(hook).href, join(ROOT, 'gemini-eval.mjs'), '--file', join(dir, 'jd.txt')], {
+  const r = spawnSync(process.execPath, ['--import', pathToFileURL(hook).href, join(ROOT, 'packages/core/gemini-eval.mjs'), '--file', join(dir, 'jd.txt')], {
     cwd: dir, encoding: 'utf-8', timeout: 60_000, env: env(dir, { GEMINI_API_KEY: 'test-key-not-real' }),
   });
   assert.equal(r.status, 0, `${r.stdout}${r.stderr}`.slice(-1200));
@@ -106,7 +106,7 @@ const result = await processOffer({ newPage: async () => page }, '- [ ] ' + url 
   async () => process.env.MODEL_REPLY, async () => ({ result: 'active' }));
 process.stdout.write('RESULT ' + JSON.stringify(result) + '\\n');
 `);
-  const r = spawnSync(process.execPath, [runner, pathToFileURL(join(ROOT, 'batch-evaluate-gemini.mjs')).href], {
+  const r = spawnSync(process.execPath, [runner, pathToFileURL(join(ROOT, 'packages/core/batch-evaluate-gemini.mjs')).href], {
     cwd: dir, encoding: 'utf-8', timeout: 60_000, env: env(dir),
   });
   assert.equal(r.status, 0, `${r.stdout}${r.stderr}`.slice(-1200));

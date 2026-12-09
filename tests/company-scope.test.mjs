@@ -5,8 +5,8 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, chmodSync, cpSync 
 import { execFileSync, spawnSync } from 'node:child_process';
 import { join, delimiter } from 'node:path';
 import { tmpdir } from 'node:os';
-import { requestedLabels, companyOfNotes, companyOfUrl, matchesCompany, idsForCompanies } from '../batch/company-scope.mjs';
-import { normalizeCompany } from '../tracker-utils.mjs';
+import { requestedLabels, companyOfNotes, companyOfUrl, matchesCompany, idsForCompanies } from '../packages/core/batch/company-scope.mjs';
+import { normalizeCompany } from '../packages/core/tracker-utils.mjs';
 
 console.log('\nbatch/company-scope.mjs — --company scope');
 const eq = (label, got, want) => (JSON.stringify(got) === JSON.stringify(want) ? pass(label) : fail(`${label}: expected ${JSON.stringify(want)}, got ${JSON.stringify(got)}`));
@@ -56,7 +56,7 @@ eq('shared ATS hosts: the path still names the company', idsForCompanies(SHARED,
 eq('shared ATS hosts: the tenant subdomain still names the company', idsForCompanies(SHARED, 'globex, umbrella'), ['2', '4']);
 eq('a two-part suffix drops the vendor label too', companyOfUrl('https://umbrella.zohorecruit.com.au/jobs/Careers/1'), 'umbrella /jobs/Careers/1 ');
 
-const bad = spawnSync(NODE, ['batch/company-scope.mjs', '--input', 'x.tsv', '--company', ' , '], { cwd: ROOT, encoding: 'utf-8' });
+const bad = spawnSync(NODE, ['packages/core/batch/company-scope.mjs', '--input', 'x.tsv', '--company', ' , '], { cwd: ROOT, encoding: 'utf-8' });
 if (bad.status === 1 && /no usable name/.test(bad.stderr)) pass('CLI rejects a company list with no usable name');
 else fail(`CLI accepted an empty company list: status=${bad.status}`);
 
@@ -69,12 +69,13 @@ if (!bash) {
   try {
     const batch = join(work, 'batch');
     mkdirSync(batch, { recursive: true });
-    for (const f of ['batch-runner.sh', 'company-scope.mjs', 'batch-prompt.md']) cpSync(join(ROOT, 'batch', f), join(batch, f));
+    for (const f of ['batch-runner.sh', 'company-scope.mjs', 'batch-prompt.md']) cpSync(join(ROOT, 'packages/core/batch', f), join(batch, f));
     chmodSync(join(batch, 'batch-runner.sh'), 0o755);
-    for (const d of ['lib']) cpSync(join(ROOT, d), join(work, d), { recursive: true });
+    for (const d of ['lib']) cpSync(join(ROOT, 'packages/core', d), join(work, d), { recursive: true });
     // company-scope.mjs imports normalizeCompany from tracker-utils.mjs (and its siblings)
     // and the shared ATS host table from ats-vendor.mjs.
-    for (const f of ['tracker-utils.mjs', 'tracker-parse.mjs', 'tracker-aliases.json', 'path-resolver.mjs', 'ats-vendor.mjs', 'package.json']) cpSync(join(ROOT, f), join(work, f));
+    for (const f of ['tracker-utils.mjs', 'tracker-parse.mjs', 'tracker-aliases.json', 'path-resolver.mjs', 'ats-vendor.mjs']) cpSync(join(ROOT, 'packages/core', f), join(work, f));
+    cpSync(join(ROOT, 'package.json'), join(work, 'package.json'));
     const linkProblem = linkNodeModules(work);
     if (linkProblem) throw new Error(linkProblem);
     writeFileSync(join(batch, 'batch-input.tsv'), TSV);

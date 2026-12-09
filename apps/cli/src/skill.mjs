@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
   checkAgentPermissions,
@@ -10,7 +10,9 @@ import {
 import {
   buildWorkspaceChildEnv,
   emitScriptError,
+  resolveModesDir,
   resolveRuntimeRoot,
+  resolveSkillEntrypoint,
 } from './runtime-script.mjs';
 import { MARKET_MODE_SETS, MODE_INVENTORY } from './workflow-inventory.mjs';
 import { resolveActiveWorkspace } from './workspace.mjs';
@@ -27,12 +29,13 @@ for (const entry of MODE_INVENTORY) {
 
 export function resolveModeFile(runtimeRoot, mode) {
   if (mode === 'discovery') {
-    return join(runtimeRoot, '.agents', 'skills', 'career-ops', 'SKILL.md');
+    return resolveSkillEntrypoint(runtimeRoot);
   }
+  const modesDir = resolveModesDir(runtimeRoot);
   if (mode === 'auto-pipeline') {
-    return join(runtimeRoot, 'modes', 'oferta.md');
+    return join(modesDir, 'oferta.md');
   }
-  const direct = join(runtimeRoot, 'modes', `${mode}.md`);
+  const direct = join(modesDir, `${mode}.md`);
   if (existsSync(direct)) return direct;
   return null;
 }
@@ -71,7 +74,7 @@ function buildSkillArgs(agentId, prompt, outputFile, runtimeRoot) {
     case 'hermes':
       return ['chat', '-q', prompt, '--oneshot', '-Q', '--no-restore-cwd'];
     case 'pi':
-      return ['-p', '--no-approve', '--no-skills', '--skill', join(runtimeRoot, '.agents', 'skills', 'career-ops'), `/skill:career-ops ${prompt}`];
+      return ['-p', '--no-approve', '--no-skills', '--skill', dirname(resolveSkillEntrypoint(runtimeRoot)), `/skill:career-ops ${prompt}`];
     default:
       return ['-p', prompt];
   }
@@ -210,12 +213,12 @@ export async function handleSkill(positionals, flags, ctx) {
 
   let runtimeRoot;
   try {
-    runtimeRoot = resolveRuntimeRoot(env, 'AGENTS.md');
+    runtimeRoot = resolveRuntimeRoot(env, 'path-resolver.mjs');
   } catch (err) {
     return emitScriptError(stderr, err.message, flags.json);
   }
 
-  const skillEntrypoint = join(runtimeRoot, '.agents', 'skills', 'career-ops', 'SKILL.md');
+  const skillEntrypoint = resolveSkillEntrypoint(runtimeRoot);
   if (!existsSync(skillEntrypoint)) {
     return emitScriptError(
       stderr,
@@ -319,12 +322,12 @@ export async function executeSkillMode(modeOrOpts, inputText = '', flags, ctx) {
 
   let runtimeRoot;
   try {
-    runtimeRoot = resolveRuntimeRoot(env, 'AGENTS.md');
+    runtimeRoot = resolveRuntimeRoot(env, 'path-resolver.mjs');
   } catch (err) {
     return emitScriptError(stderr, err.message, flags.json);
   }
 
-  const skillEntrypoint = join(runtimeRoot, '.agents', 'skills', 'career-ops', 'SKILL.md');
+  const skillEntrypoint = resolveSkillEntrypoint(runtimeRoot);
   if (!existsSync(skillEntrypoint)) {
     return emitScriptError(
       stderr,
@@ -384,13 +387,13 @@ async function executeSkillModeOpts({
   let runtimeRoot = providedRuntimeRoot;
   if (!runtimeRoot) {
     try {
-      runtimeRoot = resolveRuntimeRoot(env, 'AGENTS.md');
+      runtimeRoot = resolveRuntimeRoot(env, 'path-resolver.mjs');
     } catch (err) {
       return emitScriptError(stderr, err.message, flags.json);
     }
   }
 
-  const skillEntrypoint = providedSkillEntrypoint || join(runtimeRoot, '.agents', 'skills', 'career-ops', 'SKILL.md');
+  const skillEntrypoint = providedSkillEntrypoint || resolveSkillEntrypoint(runtimeRoot);
   if (!existsSync(skillEntrypoint)) {
     return emitScriptError(
       stderr,

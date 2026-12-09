@@ -19,7 +19,7 @@ import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'fs';
 import { join, dirname } from 'path';
 import { tmpdir } from 'os';
 import { execFileSync } from 'child_process';
-import { listTree } from '../lib/walk-tree.mjs';
+import { listTree } from '../packages/core/lib/walk-tree.mjs';
 import { pass, fail, warn, QUICK, NODE, ROOT, toolUnavailable } from './helpers.mjs';
 import { REQUIRED_TOOL_ENV, toolRequired } from './required-tools.mjs';
 
@@ -88,7 +88,7 @@ function findPdftotext() {
 // lose its slot and leave the suite green. So the two halves are collected
 // separately: the stroke against dropped/again-unstyled headlines, and an
 // explicit finding for the slotless rule.
-const allTemplates = listTree(join(ROOT, 'templates'), { match: /\.html$/ });
+const allTemplates = listTree(join(ROOT, 'packages/core/templates'), { match: /\.html$/ });
 const styled = allTemplates
   .map((file) => ({ file, src: readFileSync(file, 'utf8') }))
   .filter(({ src }) => /\.header-title\s*\{/.test(src));
@@ -138,7 +138,7 @@ if (QUICK) {
         try {
           // The builder under test, not a re-implementation of its template
           // filling: the headline it writes is the one an ATS reads.
-          execFileSync(NODE, [join(ROOT, 'build-cv-html.mjs'), payloadPath, htmlPath, file], { cwd: ROOT, stdio: 'pipe' });
+          execFileSync(NODE, [join(ROOT, 'packages/core/build-cv-html.mjs'), payloadPath, htmlPath, file], { cwd: ROOT, stdio: 'pipe' });
         } catch (e) {
           fail(`${rel}: could not be rendered with a headline (${String(e.stderr || e.message).split('\n')[0]})`);
           continue;

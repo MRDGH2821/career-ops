@@ -15,11 +15,11 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileS
 import { isDeepStrictEqual } from 'util';
 import { tmpdir } from 'os';
 import { dirname, join } from 'path';
-import { classifyChromiumLaunchError } from '../lib/chromium-launch-error.mjs';
+import { classifyChromiumLaunchError } from '../packages/core/lib/chromium-launch-error.mjs';
 
 console.log('\ndoctor.mjs — Chromium launch errors');
 
-const DOCTOR = join(ROOT, 'doctor.mjs');
+const DOCTOR = join(ROOT, 'packages/core/doctor.mjs');
 const NIXOS = existsSync('/etc/NIXOS');
 // install-deps is apt-only on Linux, so doctor prescribes it only where apt is
 // the package manager; elsewhere on Linux it names the distro's own.

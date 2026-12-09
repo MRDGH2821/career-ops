@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = readFileSync(join(ROOT, 'batch/batch-runner.sh'), 'utf-8').replace(/\r\n/g, '\n');
+const SRC = readFileSync(join(ROOT, 'packages/core/batch/batch-runner.sh'), 'utf-8').replace(/\r\n/g, '\n');
 
 console.log('\nbatch-runner.sh — --liveness-gate');
 
@@ -107,7 +107,7 @@ if (!bash || !gateFn) {
     }
 
     // The real script's per-URL line is what the gate reads: pin its shape.
-    const live = readFileSync(join(ROOT, 'check-liveness.mjs'), 'utf-8');
+    const live = readFileSync(join(ROOT, 'packages/core/check-liveness.mjs'), 'utf-8');
     if (/\{ active: '✅', expired: '❌', uncertain: '⚠️' \}\[result\]/.test(live) && /\$\{icon\} \$\{result\.padEnd\(10\)\}/.test(live)) {
       pass('check-liveness.mjs still prints "❌ expired" followed by an indented reason line');
     } else {

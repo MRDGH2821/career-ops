@@ -6,7 +6,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { delegatedAuthorshipClaims, verifyFacts } from '../verify-cv-facts.mjs';
+import { delegatedAuthorshipClaims, verifyFacts } from '../packages/core/verify-cv-facts.mjs';
 
 // The fictional CV from #8457, verbatim.
 const CONTRACTOR_BULLET = "- Member of the Management Board of the project companies; directly managed the Group's two housing projects (PLN 100m sales value): land purchase, permits, general contractor selection, marketing and sales.";

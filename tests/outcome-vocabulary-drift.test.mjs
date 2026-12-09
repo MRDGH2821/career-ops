@@ -25,8 +25,8 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { OUTCOME_MAP, CANONICAL_OUTCOMES, canonicalOutcome } from '../lib/outcome-types.mjs';
-import { parseOutcomeJournal, computeCalibration, JOURNAL_OUTCOMES } from '../calibrate.mjs';
+import { OUTCOME_MAP, CANONICAL_OUTCOMES, canonicalOutcome } from '../packages/core/lib/outcome-types.mjs';
+import { parseOutcomeJournal, computeCalibration, JOURNAL_OUTCOMES } from '../packages/core/calibrate.mjs';
 
 const journal = (...types) => types.map((t) => `## Entry: 2026-01-01\n- **Outcome Type**: ${t}\n`).join('');
 

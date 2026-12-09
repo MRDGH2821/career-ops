@@ -13,7 +13,7 @@ import { pathToFileURL } from 'node:url';
 import { ROOT } from './helpers.mjs';
 
 const { parseCvExperience, parseTailoredExperience, checkTitles } = await import(
-  pathToFileURL(join(ROOT, 'cv-title-check.mjs')).href
+  pathToFileURL(join(ROOT, 'packages/core/cv-title-check.mjs')).href
 );
 
 const CV = [

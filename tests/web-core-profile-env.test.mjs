@@ -15,10 +15,10 @@ if (!fs.existsSync(path.join(checkout, 'web', 'src'))) {
 } else if (!canImportTs) {
   test('web core profile boundary', { skip: 'this Node cannot import route.ts (no type stripping)' }, () => {});
 } else {
-  await import('../web/tests/helpers/web-ts-alias-loader.mjs');
-  const { GET } = await import('../web/src/app/api/followups/route.ts');
-  const { runCoreCli } = await import('../web/src/lib/core-cli.ts');
-  const profilePaths = await import('../web/src/lib/core/profile-path.mjs');
+  await import('../apps/web/tests/helpers/web-ts-alias-loader.mjs');
+  const { GET } = await import('../apps/web/src/app/api/followups/route.ts');
+  const { runCoreCli } = await import('../apps/web/src/lib/core-cli.ts');
+  const profilePaths = await import('../apps/web/src/lib/core/profile-path.mjs');
 
   async function fixture(override, fn) {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'web-core-profile-'));

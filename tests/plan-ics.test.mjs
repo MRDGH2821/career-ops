@@ -10,11 +10,11 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { buildCalendar, escapeText, parseWall, planEvents } from '../plan-ics.mjs';
-import { parseIcs } from '../ics-interview.mjs';
+import { buildCalendar, escapeText, parseWall, planEvents } from '../packages/core/plan-ics.mjs';
+import { parseIcs } from '../packages/core/ics-interview.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'plan-ics.mjs');
+const SCRIPT = join(ROOT, 'packages/core/plan-ics.mjs');
 
 const PLAN = {
   company: 'Northwind Grocers',

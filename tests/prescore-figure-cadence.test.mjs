@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { prescore, extractJdComp } from '../prescore.mjs';
+import { prescore, extractJdComp } from '../packages/core/prescore.mjs';
 
 const profile = { target_roles: { primary: ['AI Developer'] }, pipeline: { prescore: { enabled: true, gate_threshold: 3.5 } }, compensation: { currency: 'USD', minimum: '$120k' } };
 const jd = (salary) => 'Title: AI Engineer\n## Requirements\n- Python\n- Docker\n- Kubernetes\n\n## Compensation\n' + salary;
@@ -198,7 +198,7 @@ test('CLI preserves the real proceed decision and leaves discard bytes unchanged
   writeFileSync(join(root, 'cv.md'), 'Python\n');
   const original = Buffer.from('2026-01-01\thttps://example.invalid/prior\tprior reason\n');
   writeFileSync(log, original);
-  const cli = (salary, threshold = 3.5) => spawnSync(process.execPath, [fileURLToPath(new URL('../prescore.mjs', import.meta.url)), '-', '--log', '--url', 'https://example.invalid/figure-cadence', '--threshold', String(threshold)], {
+  const cli = (salary, threshold = 3.5) => spawnSync(process.execPath, [fileURLToPath(new URL('../packages/core/prescore.mjs', import.meta.url)), '-', '--log', '--url', 'https://example.invalid/figure-cadence', '--threshold', String(threshold)], {
     input: jd(salary), encoding: 'utf8', timeout: 10000, windowsHide: true,
     env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: '', CAREER_OPS_PROFILE: selected },
   });

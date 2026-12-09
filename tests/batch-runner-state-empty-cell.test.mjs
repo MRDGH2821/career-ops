@@ -20,7 +20,7 @@ function fixture() {
   const bin = join(root, 'bin');
   mkdirSync(batch);
   mkdirSync(bin);
-  copyFileSync(join(ROOT, 'batch/batch-runner.sh'), join(batch, 'batch-runner.sh'));
+  copyFileSync(join(ROOT, 'packages/core/batch/batch-runner.sh'), join(batch, 'batch-runner.sh'));
   writeFileSync(join(batch, 'batch-prompt.md'), 'Test prompt');
   // localhost is refused by the JD prefetch guard before curl connects.
   writeFileSync(join(batch, 'batch-input.tsv'),

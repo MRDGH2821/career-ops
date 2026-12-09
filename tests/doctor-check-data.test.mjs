@@ -12,10 +12,10 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listTree } from '../lib/walk-tree.mjs';
+import { listTree } from '../packages/core/lib/walk-tree.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'doctor.mjs');
+const SCRIPT = join(ROOT, 'packages/core/doctor.mjs');
 
 // Every path and byte under the temp root, so a test can prove a run wrote
 // nothing (or nothing changed). The walk is the repo's shared one: a local

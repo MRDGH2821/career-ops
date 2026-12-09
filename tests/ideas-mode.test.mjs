@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const MODE = readFileSync(join(ROOT, 'modes', 'ideas.md'), 'utf-8').replace(/\r\n/g, '\n');
+const MODE = readFileSync(join(ROOT, 'packages/skills/modes', 'ideas.md'), 'utf-8').replace(/\r\n/g, '\n');
 
 test('ideas mode delegates gap extraction to upskill.mjs --url-text', () => {
   assert.match(MODE, /node upskill\.mjs --url-text/);

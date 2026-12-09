@@ -21,7 +21,7 @@ console.log('\n🧪 Testing the target updater against an old client\'s short re
 
 const root = mkdtempSync(join(tmpdir(), 'reexec-target-'));
 try {
-  copyFileSync(join(ROOT, 'update-system.mjs'), join(root, 'update-system.mjs'));
+  copyFileSync(join(ROOT, 'packages/core/update-system.mjs'), join(root, 'update-system.mjs'));
   writeFileSync(join(root, 'cv-templates.mjs'),
     "import { parseMeta } from './lib/not-checked-out-yet.mjs';\nexport { parseMeta };\n");
   const profilePath = join(root, 'profile.yml');

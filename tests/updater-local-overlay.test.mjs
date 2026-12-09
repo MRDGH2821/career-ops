@@ -38,7 +38,7 @@ import {
   writeOverlayFile,
   recordOverlayBase,
   settleOverlayBase,
-} from '../update-system.mjs';
+} from '../packages/core/update-system.mjs';
 
 // mergeSystemOverlays runs git with the process environment.
 sealProcessGitEnv();
@@ -578,7 +578,7 @@ console.log('\n🧪 Testing local system-file overlays (#4326)...');
 
 // ── 15. apply() calls the helpers in the order the guarantees need ──
 {
-  const source = readFileSync(join(ROOT, 'update-system.mjs'), 'utf-8');
+  const source = readFileSync(join(ROOT, 'packages/core/update-system.mjs'), 'utf-8');
   const body = source.slice(source.indexOf('async function apply() {'), source.indexOf('function rollback() {'));
   const at = (needle, from = 0) => body.indexOf(needle, from);
 
@@ -899,7 +899,7 @@ console.log('\n🧪 Testing local system-file overlays (#4326)...');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-  const source = readFileSync(join(ROOT, 'update-system.mjs'), 'utf-8');
+  const source = readFileSync(join(ROOT, 'packages/core/update-system.mjs'), 'utf-8');
   if (/overlayPending\[r\.file\] = \{ local: r\.worktree, upstream: r\.upstream, merge \}/.test(source)) {
     pass('apply() records the file\'s own blob for a pending conflict, not the merge input');
   } else {

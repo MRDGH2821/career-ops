@@ -23,7 +23,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { codeMask } from './helpers.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const PROVIDERS_DIR = join(ROOT, 'providers');
+const PROVIDERS_DIR = join(ROOT, 'packages/core/providers');
 
 // user-agent.mjs is the one file that may hold the literals; _http.mjs re-exports
 // them. Nothing under providers/ needs its own.
@@ -82,7 +82,7 @@ test('no provider hardcodes a User-Agent literal', () => {
 });
 
 test('the shared User-Agent identifies career-ops and carries a contact URL', async () => {
-  const { DEFAULT_USER_AGENT } = await import(pathToFileURL(join(ROOT, 'user-agent.mjs')).href);
+  const { DEFAULT_USER_AGENT } = await import(pathToFileURL(join(ROOT, 'packages/core/user-agent.mjs')).href);
   assert.match(DEFAULT_USER_AGENT, /career-ops/, 'the default UA names the product');
   assert.match(DEFAULT_USER_AGENT, /\+https?:\/\//, 'the default UA carries a URL a site owner can follow');
 });

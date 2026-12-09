@@ -37,13 +37,13 @@ The review process you'll experience here is documented end-to-end in [Agentic m
 
 - Repo docs and governance: `README*.md`, `CONTRIBUTING.md`, `GOVERNANCE.md`, `MAINTAINERS.md`, `ARCHITECTURE.md`, `.github/CODEOWNERS`
 - Coding-agent configuration: `.github/copilot-instructions.md`, `.github/agents/`
-- Agent instructions and the skill router: `CLAUDE.md`, `AGENTS.md`, `CODEX.md`, `OPENCODE.md`, `GEMINI.md`, `KIMI.md`, `.agents/skills/career-ops/SKILL.md`, `modes/_community-asks.md`, `modes/_files.md`, `modes/_headless.md`, `modes/_markets.md`, `modes/_onboarding.md`, `modes/_tracker-tsv.md`
-- Scoring and the data contract: `modes/_shared.md`, `DATA_CONTRACT.md`
-- The self-updater: `update-system.mjs`, `lib/update-manifest.mjs`, `updater-migration-tests.mjs`
-- Plugin governance: `plugins-registry/`, `validate-plugin-registry.mjs`, `plugin-install.mjs`, `plugin-audit.mjs`, `plugins/_engine.mjs`, `plugins/_lock.mjs`, `plugins/_net.mjs`, `plugins/_registry.mjs`, `.github/workflows/`, `docs/PLUGIN_REVIEW.md`
-- Template governance: `templates-registry/`, `validate-template-registry.mjs`, `lib/templates-registry.mjs`
-- The employer registry: `employers/`, `seeds/employers-validate.mjs`, `lib/ats-board-url.mjs`
-- The web UI: `web/`
+- Agent instructions and the skill router: `CLAUDE.md`, `AGENTS.md`, `CODEX.md`, `OPENCODE.md`, `GEMINI.md`, `KIMI.md`, `.agents/skills/career-ops/SKILL.md`, `packages/skills/modes/_community-asks.md`, `packages/skills/modes/_files.md`, `packages/skills/modes/_headless.md`, `packages/skills/modes/_markets.md`, `packages/skills/modes/_onboarding.md`, `packages/skills/modes/_tracker-tsv.md`
+- Scoring and the data contract: `packages/skills/modes/_shared.md`, `DATA_CONTRACT.md`
+- The self-updater: `packages/core/update-system.mjs`, `packages/core/lib/update-manifest.mjs`, `tests/updater-migration-tests.mjs`
+- Plugin governance: `packages/plugins/plugins-registry/`, `packages/core/validate-plugin-registry.mjs`, `packages/core/plugin-install.mjs`, `packages/core/plugin-audit.mjs`, `packages/plugins/_engine.mjs`, `packages/plugins/_lock.mjs`, `packages/plugins/_net.mjs`, `packages/plugins/_registry.mjs`, `.github/workflows/`, `docs/PLUGIN_REVIEW.md`
+- Template governance: `packages/core/templates-registry/`, `packages/core/validate-template-registry.mjs`, `packages/core/lib/templates-registry.mjs`
+- The employer registry: `packages/core/employers/`, `packages/core/seeds/employers-validate.mjs`, `packages/core/lib/ats-board-url.mjs`
+- The web UI: `apps/web/`
 
 What that means depends on who makes the change:
 

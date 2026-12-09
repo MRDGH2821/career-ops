@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { verifyFacts } from '../verify-cv-facts.mjs';
+import { verifyFacts } from '../packages/core/verify-cv-facts.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'cv-award-facts-'));
 process.on('exit', () => rmSync(tmp, { recursive: true, force: true }));
@@ -26,7 +26,7 @@ function build(title) {
     candidate: { name: 'Jane Doe' }, summary: 'Engineer.',
     experience: [], skills: [], education: [], awards: [{ title }],
   }));
-  const run = spawnSync(process.execPath, [fileURLToPath(new URL('../build-cv-html.mjs', import.meta.url)), input, output], { encoding: 'utf8' });
+  const run = spawnSync(process.execPath, [fileURLToPath(new URL('../packages/core/build-cv-html.mjs', import.meta.url)), input, output], { encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr + run.stdout);
   return readFileSync(output, 'utf8');
 }

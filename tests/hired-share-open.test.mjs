@@ -8,7 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { buildIssueUrl, escapeForCmd, openInBrowser } from '../hired-share.mjs';
+import { buildIssueUrl, escapeForCmd, openInBrowser } from '../packages/core/hired-share.mjs';
 
 const answers = { role: 'Staff Engineer', companyType: 'Startup', story: 'Two weeks & one offer', anonymity: 'count' };
 

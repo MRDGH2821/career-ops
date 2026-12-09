@@ -41,7 +41,7 @@ function mockCtx(pages) {
 }
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/builtin.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/builtin.mjs')).href);
   const bi = mod.default;
   const { parseListPage, readConfig } = mod;
 

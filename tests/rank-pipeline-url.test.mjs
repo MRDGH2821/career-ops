@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT } from './helpers.mjs';
 import { envWithPathFirst, writeFakeCli } from './helpers/fake-cli.mjs';
-import { RANK_EXIT, pendingSection, selectByUrl } from '../rank-pipeline.mjs';
+import { RANK_EXIT, pendingSection, selectByUrl } from '../packages/core/rank-pipeline.mjs';
 
 const ROWS = [
   '# Pipeline',
@@ -47,7 +47,7 @@ function setup(t, pipeline = ROWS) {
     RANK_PROMPTS: join(root, 'prompts.txt'),
     RANK_CALLS: join(root, 'calls.txt'),
   });
-  const run = (...args) => spawnSync(process.execPath, [join(ROOT, 'rank-pipeline.mjs'), ...args], {
+  const run = (...args) => spawnSync(process.execPath, [join(ROOT, 'packages/core/rank-pipeline.mjs'), ...args], {
     env, cwd: root, encoding: 'utf8', timeout: 30_000,
   });
   return { root, env, run, pipeline: join(root, 'data', 'pipeline.md') };
@@ -121,7 +121,7 @@ test('--url on a missing row exits 4 even when no CLI is installed', t => {
   const { root, pipeline } = setup(t);
   const emptyPath = join(root, 'empty-bin');
   mkdirSync(emptyPath);
-  const result = spawnSync(process.execPath, [join(ROOT, 'rank-pipeline.mjs'), '--url=https://example.test/3'], {
+  const result = spawnSync(process.execPath, [join(ROOT, 'packages/core/rank-pipeline.mjs'), '--url=https://example.test/3'], {
     env: { CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: root, PATH: emptyPath, CAREER_OPS_RANK_CLI: '' },
     cwd: root, encoding: 'utf8', timeout: 30_000,
   });

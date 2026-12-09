@@ -7,7 +7,7 @@ import { pathToFileURL } from 'url';
 
 console.log('\nProviders — non-string field & numeric/surrogate ID guards');
 
-const load = (f) => import(pathToFileURL(join(ROOT, 'providers', f)).href);
+const load = (f) => import(pathToFileURL(join(ROOT, 'packages/core/providers', f)).href);
 const poisonObj = { toString: null, nested: 'x' };
 
 try {

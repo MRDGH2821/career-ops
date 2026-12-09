@@ -9,7 +9,7 @@ import { pathToFileURL } from 'url';
 console.log('\nShared — _json-ld');
 
 try {
-  const { isJobPosting, flattenJsonLd } = await import(pathToFileURL(join(ROOT, 'providers/_json-ld.mjs')).href);
+  const { isJobPosting, flattenJsonLd } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_json-ld.mjs')).href);
 
   if (isJobPosting({ '@type': 'JobPosting' })) pass('isJobPosting() accepts @type as a string');
   else fail('isJobPosting() should accept @type "JobPosting"');

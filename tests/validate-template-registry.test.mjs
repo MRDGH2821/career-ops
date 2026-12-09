@@ -8,8 +8,8 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { validateRegistry } from '../validate-template-registry.mjs';
-import { expandKinds, loadRegistry, loadRegistryFiles, validateRegistryEntry } from '../lib/templates-registry.mjs';
+import { validateRegistry } from '../packages/core/validate-template-registry.mjs';
+import { expandKinds, loadRegistry, loadRegistryFiles, validateRegistryEntry } from '../packages/core/lib/templates-registry.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
@@ -151,23 +151,23 @@ test('the shipped registry is valid', () => {
 });
 
 test('the CLI exits 0 on a valid registry and 1 with problems on a bad one', () => {
-  const ok = spawnSync('node', ['validate-template-registry.mjs'], { cwd: ROOT, encoding: 'utf-8' });
+  const ok = spawnSync('node', ['packages/core/validate-template-registry.mjs'], { cwd: ROOT, encoding: 'utf-8' });
   assert.equal(ok.status, 0, ok.stderr);
   assert.match(ok.stdout, /template registry is valid/);
-  const bad = spawnSync('node', [join(ROOT, 'validate-template-registry.mjs'), '--root', root({ 'x.json': good({ sha: 'no' }) })], { encoding: 'utf-8' });
+  const bad = spawnSync('node', [join(ROOT, 'packages/core/validate-template-registry.mjs'), '--root', root({ 'x.json': good({ sha: 'no' }) })], { encoding: 'utf-8' });
   assert.equal(bad.status, 1);
   assert.match(bad.stderr, /sha must be a 40-hex/);
 });
 
 test('--root=<dir> reads the same directory as --root <dir>', () => {
-  const bad = spawnSync('node', [join(ROOT, 'validate-template-registry.mjs'), `--root=${root({ 'x.json': good({ sha: 'no' }) })}`], { encoding: 'utf-8' });
+  const bad = spawnSync('node', [join(ROOT, 'packages/core/validate-template-registry.mjs'), `--root=${root({ 'x.json': good({ sha: 'no' }) })}`], { encoding: 'utf-8' });
   assert.equal(bad.status, 1, bad.stdout);
   assert.match(bad.stderr, /sha must be a 40-hex/);
 });
 
 test('--root without a directory is a usage error, never the default root', () => {
   for (const args of [['--root'], ['--root', '--help-not'], ['--root='], ['--root', '--help'], ['--root', '-h']]) {
-    const r = spawnSync('node', ['validate-template-registry.mjs', ...args], { cwd: ROOT, encoding: 'utf-8' });
+    const r = spawnSync('node', ['packages/core/validate-template-registry.mjs', ...args], { cwd: ROOT, encoding: 'utf-8' });
     assert.equal(r.status, 2, `args ${args}: ${r.stdout}${r.stderr}`);
     assert.doesNotMatch(r.stdout, /✓/);
   }
@@ -176,14 +176,14 @@ test('--root without a directory is a usage error, never the default root', () =
 test('an unknown flag, a positional, a repeated --root or a missing directory is a usage error', () => {
   const bad = root({ 'x.json': good({ sha: 'no' }) });
   for (const args of [['--rot', bad], ['--roots', bad], [bad], [`--root=${bad}`, '--root'], ['--root', bad, '--root', bad], ['--root', join(bad, 'no-such-dir')], ['--root= ']]) {
-    const r = spawnSync('node', ['validate-template-registry.mjs', ...args], { cwd: ROOT, encoding: 'utf-8' });
+    const r = spawnSync('node', ['packages/core/validate-template-registry.mjs', ...args], { cwd: ROOT, encoding: 'utf-8' });
     assert.equal(r.status, 2, `args ${args}: ${r.stdout}${r.stderr}`);
     assert.doesNotMatch(r.stdout, /✓/);
   }
 });
 
 test('--help prints usage and does not validate', () => {
-  const r = spawnSync('node', ['validate-template-registry.mjs', '--help'], { cwd: ROOT, encoding: 'utf-8' });
+  const r = spawnSync('node', ['packages/core/validate-template-registry.mjs', '--help'], { cwd: ROOT, encoding: 'utf-8' });
   assert.equal(r.status, 0);
   assert.match(r.stdout, /Usage: node validate-template-registry\.mjs/);
   assert.doesNotMatch(r.stdout, /✓/);

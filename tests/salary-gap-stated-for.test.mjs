@@ -14,7 +14,7 @@ test('salary-gap accepts both stated-for spellings and rejects missing tracker n
     '42\t2026-07-01\tstated\t80k\tUSD\tuser',
     '43\t2026-07-01\tstated\t90k\tUSD\tuser',
   ].join('\n'));
-  const script = fileURLToPath(new URL('../salary-gap.mjs', import.meta.url));
+  const script = fileURLToPath(new URL('../packages/core/salary-gap.mjs', import.meta.url));
   const run = (...args) => spawnSync(process.execPath, [script, ...args], {
     encoding: 'utf8',
     env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: '' },

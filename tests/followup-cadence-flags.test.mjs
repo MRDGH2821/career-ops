@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'followup-cadence.mjs');
+const SCRIPT = join(ROOT, 'packages/core/followup-cadence.mjs');
 
 function runCadence(...args) {
   const result = spawnSync(process.execPath, [SCRIPT, ...args], {

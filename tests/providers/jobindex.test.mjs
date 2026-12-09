@@ -44,7 +44,7 @@ function page(n, offset = 0) {
 }
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/jobindex.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/jobindex.mjs')).href);
   const jobindex = mod.default;
   const { parseJobindexFeed, buildFeedUrl } = mod;
 

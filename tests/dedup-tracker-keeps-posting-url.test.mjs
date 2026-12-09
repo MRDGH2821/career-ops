@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const DEDUP = join(dirname(fileURLToPath(import.meta.url)), '..', 'dedup-tracker.mjs');
+const DEDUP = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/dedup-tracker.mjs');
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 
 const HEADER = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes | URL |';

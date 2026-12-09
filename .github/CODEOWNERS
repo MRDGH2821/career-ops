@@ -36,12 +36,12 @@
 /GEMINI.md             @santifer
 /KIMI.md               @santifer
 # Reference AGENTS.md hands off to (#6693): the same contract, read on demand.
-/modes/_community-asks.md   @santifer
-/modes/_files.md            @santifer
-/modes/_headless.md         @santifer
-/modes/_markets.md          @santifer
-/modes/_onboarding.md       @santifer
-/modes/_tracker-tsv.md      @santifer
+/packages/skills/modes/_community-asks.md   @santifer
+/packages/skills/modes/_files.md            @santifer
+/packages/skills/modes/_headless.md         @santifer
+/packages/skills/modes/_markets.md          @santifer
+/packages/skills/modes/_onboarding.md       @santifer
+/packages/skills/modes/_tracker-tsv.md      @santifer
 # The skill router. Every CLI's skill entrypoint (.claude/, .cursor/,
 # .opencode/, .qwen/, .kimi/, .grok/, .antigravitycli/) is a symlink to this
 # one file, so an edit here changes only this path — the symlinks never show
@@ -49,30 +49,30 @@
 /.agents/skills/career-ops/SKILL.md  @santifer
 
 # Scoring & the system/user data contract (CI-blind; silent-danger)
-/modes/_shared.md      @santifer
+/packages/skills/modes/_shared.md      @santifer
 /DATA_CONTRACT.md      @santifer
 
 # The self-updater (catastrophic if wrong — touches user installs)
-/update-system.mjs     @santifer
+/packages/core/update-system.mjs     @santifer
 # Its system-layer list (#5554). Kept here: the run-time checks refuse an entry
 # that names the user layer, not one that ships a file installs should not get.
-/lib/update-manifest.mjs  @santifer
-/updater-migration-tests.mjs  @santifer
+/packages/core/lib/update-manifest.mjs  @santifer
+/tests/updater-migration-tests.mjs  @santifer
 
 # Plugin governance chokepoint (a bad change here ships unreviewed code to
 # every user — the registry pin, the gates, and the CI must stay single-owner).
-# The registry is one file per plugin under plugins-registry/ (#1401).
-/plugins-registry/             @santifer
-/validate-plugin-registry.mjs  @santifer
-/templates-registry/           @santifer
-/validate-template-registry.mjs @santifer
-/lib/templates-registry.mjs   @santifer
-/plugin-install.mjs            @santifer
-/plugin-audit.mjs              @santifer
-/plugins/_engine.mjs           @santifer
-/plugins/_lock.mjs             @santifer
-/plugins/_net.mjs              @santifer
-/plugins/_registry.mjs         @santifer
+# The registry is one file per plugin under packages/plugins/plugins-registry/ (#1401).
+/packages/plugins/plugins-registry/             @santifer
+/packages/core/validate-plugin-registry.mjs  @santifer
+/packages/core/templates-registry/           @santifer
+/packages/core/validate-template-registry.mjs @santifer
+/packages/core/lib/templates-registry.mjs   @santifer
+/packages/core/plugin-install.mjs            @santifer
+/packages/core/plugin-audit.mjs              @santifer
+/packages/plugins/_engine.mjs           @santifer
+/packages/plugins/_lock.mjs             @santifer
+/packages/plugins/_net.mjs              @santifer
+/packages/plugins/_registry.mjs         @santifer
 /.github/workflows/            @santifer
 /docs/PLUGIN_REVIEW.md         @santifer
 
@@ -80,26 +80,26 @@
 # not ship it to installs), plus the gate that judges it. CI runs the base
 # branch's copy of the validator (and of the URL builder it imports), so a
 # change to either needs an owner's review.
-/employers/                    @santifer
-/seeds/employers-validate.mjs  @santifer
-/lib/ats-board-url.mjs         @santifer
+/packages/core/employers/                    @santifer
+/packages/core/seeds/employers-validate.mjs  @santifer
+/packages/core/lib/ats-board-url.mjs         @santifer
 
 # The experimental web UI — owned by the web track (dual-track review with the
 # core maintainer on any PR that also touches root files).
-/web/ @santifer
+/apps/web/ @santifer
 
 # ── Area owners ────────────────────────────────────────────────────────────
 # Not red lines: these are the day-to-day areas, routed to whoever has been
 # carrying them. Test-suite infrastructure and the Go dashboard both fall to
 # @Scott-Emberson, who built most of what is in them (the test-all split into
 # six suites, the provider-contract suites, and the dashboard's tracker work).
-# `test-all.mjs` itself stays out on purpose: it is the harness every other
+# `tests/test-all.mjs` itself stays out on purpose: it is the harness every other
 # check runs through, so it keeps the wider review.
 /tests/     @Scott-Emberson
-/dashboard/ @Scott-Emberson
+/apps/dashboard/ @Scott-Emberson
 # Scanner providers and their contract suites are one reviewable unit: the
 # module and its test land together, and the review that matters on a fetch
 # surface (host allowlisting, redirects, SSRF, parsing pinned with concrete
 # assertions) is the one he has been doing on every provider PR (2-sep).
-/providers/       @Scott-Emberson
+/packages/core/providers/       @Scott-Emberson
 /tests/providers/ @Scott-Emberson

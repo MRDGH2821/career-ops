@@ -21,10 +21,10 @@ import { ROOT, copyEmployerRegistry, employerRegistryToday, unlistedEmployerBoar
 import {
   DEFAULT_REGION, DEFAULT_WORKDAY_HOST, INBOX_DIR, INBOX_LINE_KEYS, INBOX_MAX_LINES,
   inboxCareersUrl, inboxLineToRow, parseInboxName,
-} from '../seeds/employers-inbox.mjs';
-import { ROW_KEYS, inboxLineProblems, renderStepSummary, validateRegistry } from '../seeds/employers-validate.mjs';
+} from '../packages/core/seeds/employers-inbox.mjs';
+import { ROW_KEYS, inboxLineProblems, renderStepSummary, validateRegistry } from '../packages/core/seeds/employers-validate.mjs';
 
-const VALIDATOR = join(ROOT, 'seeds', 'employers-validate.mjs');
+const VALIDATOR = join(ROOT, 'packages/core/seeds', 'employers-validate.mjs');
 const { GITHUB_ACTIONS: _ga, GITHUB_STEP_SUMMARY: _gss, ...PLAIN_ENV } = process.env;
 const run = (cwd, args = [], env = {}) => spawnSync(process.execPath, [VALIDATOR, ...args], { cwd, encoding: 'utf8', env: { ...PLAIN_ENV, ...env } });
 
@@ -189,9 +189,13 @@ test('inboxLineProblems: the short format and nothing else', () => {
 
 // ── The inbox in the registry ─────────────────────────────────────────────
 
+const assertNoErrors = (errors) => {
+  assert.equal(errors.length, 0, `expected 0 errors, got ${errors.length}: ${JSON.stringify(errors.slice(0, 5))}`);
+};
+
 test('a valid inbox passes, with no warning, and the CLI reports it', () => withInbox({ [`${DATE}-octocat.ndjson`]: UNLISTED }, (dir) => {
   const { errors, warnings, stats } = validate(dir);
-  assert.deepEqual(at(errors), []);
+  assertNoErrors(at(errors));
   assert.deepEqual(at(warnings), []);
   assert.equal(stats.inboxFiles, 1);
   assert.equal(stats.inboxLines, UNLISTED.length);
@@ -212,7 +216,7 @@ test('the registry without inbox/ is valid: the directory is optional', () => {
   // contributions/ only) knows nothing of.
   const dir = registryWithoutInbox();
   assert.equal(existsSync(join(dir, INBOX_DIR)), false);
-  assert.deepEqual(validate(dir).errors, []);
+  assertNoErrors(validate(dir).errors);
 });
 
 test('bad lines are errors on their own line, and the rest of the file is still read', () => withInbox({
@@ -261,7 +265,7 @@ test(`a file over ${INBOX_MAX_LINES} lines is an error that says how to split it
     [`${DATE}-bigorg-002.ndjson`]: many.slice(INBOX_MAX_LINES),
   }, (dir) => {
     const { errors, stats } = validate(dir);
-    assert.deepEqual(at(errors), []);
+    assertNoErrors(at(errors));
     assert.equal(stats.inboxLines, INBOX_MAX_LINES + 1);
   });
 });
@@ -289,7 +293,7 @@ test('a board already in boards/ is one warning per file, never an error', () =>
   ];
   withInbox({ [`${DATE}-octocat.ndjson`]: [UNLISTED[0], ...known] }, (dir) => {
     const { errors, warnings, stats } = validate(dir);
-    assert.deepEqual(errors, []);
+    assertNoErrors(errors);
     assert.deepEqual(at(warnings), [
       `${DATE}-octocat.ndjson:2: 3 boards are already in the registry and will be skipped when the inbox is folded in (lines 2, 3, 4)`,
     ]);
@@ -316,7 +320,7 @@ test('a manifest next to its parts passes when rows counts every line of every p
   [`${DATE}-acme-hr.json`]: sheet(),
 }, (dir) => {
   const { errors, stats } = validate(dir);
-  assert.deepEqual(at(errors), []);
+  assertNoErrors(at(errors));
   assert.equal(stats.inboxFiles, 3);
 }));
 
@@ -347,7 +351,7 @@ test('two contributions of one login on one day, each with its own source and ma
   [`${DATE}-acme-hr.2.json`]: sheet({ id: `${DATE}-acme-hr.2`, rows: 3, source: 'web-index:wayback@2026-11-09', origin: 'Board addresses found in a public web archive.' }),
 }, (dir) => {
   const { errors, warnings, stats } = validate(dir);
-  assert.deepEqual(at(errors), []);
+  assertNoErrors(at(errors));
   assert.deepEqual(at(warnings), []);
   assert.equal(stats.inboxFiles, 5);
   assert.equal(run(dir, ['--base', ROOT]).status, 0);

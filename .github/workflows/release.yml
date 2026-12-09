@@ -70,9 +70,9 @@ jobs:
         env:
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          ver=$(jq -r .version scaffolder/package.json)
+          ver=$(jq -r .version packages/core/scaffolder/package.json)
           if [ "$TAG" != "career-ops-v${ver}" ]; then
-            echo "::error::release $TAG, but scaffolder/package.json is ${ver}: not publishing"
+            echo "::error::release $TAG, but packages/core/scaffolder/package.json is ${ver}: not publishing"
             exit 1
           fi
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -90,7 +90,7 @@ jobs:
         run: npm install -g npm@12.2.2
       - name: Publish scaffolder to npm
         run: npm publish --provenance --access public
-        working-directory: scaffolder
+        working-directory: packages/core/scaffolder
 
   keep-latest:
     # GitHub marks a newly published release as Latest unless it is told

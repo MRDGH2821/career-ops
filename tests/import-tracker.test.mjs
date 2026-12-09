@@ -14,7 +14,7 @@ import { describeSpawn } from './helpers/describe-spawn.mjs';
 import { getBash } from './helpers.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'import-tracker.mjs');
+const SCRIPT = join(ROOT, 'packages/core/import-tracker.mjs');
 
 const HEADER = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes | URL |';
 const SEP = '|---|------|---------|------|-------|--------|-----|--------|-------|-----|';

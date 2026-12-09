@@ -20,14 +20,14 @@
  *      exits — so a direct run returns 0 even when assertions fail.
  */
 
-import { detectReposts, parseScanHistory, companyKey, titleIdentityKey } from '../detect-reposts.mjs';
+import { detectReposts, parseScanHistory, companyKey, titleIdentityKey } from '../packages/core/detect-reposts.mjs';
 import { readFileSync, writeFileSync, unlinkSync, existsSync, mkdtempSync, rmSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { tmpdir } from 'os';
 import { execFileSync } from 'child_process';
 import { pass, fail } from './helpers.mjs';
-import { parseDate } from '../lib/parse-date.mjs';
+import { parseDate } from '../packages/core/lib/parse-date.mjs';
 
 console.log('\ndetect-reposts.mjs — repost detection');
 
@@ -1161,7 +1161,7 @@ ok('500 rows across 50 companies completes without throwing', true);
 // ============================================================================
 console.log('\n--- 12. CLI behavior ---');
 
-const scriptPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'detect-reposts.mjs');
+const scriptPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/detect-reposts.mjs');
 
 // Test --self-test exit code
 try {

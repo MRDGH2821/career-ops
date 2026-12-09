@@ -15,8 +15,8 @@
 // Run:  node --test tests/script-subprocess-timeouts.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { defaultGhRunner, checkGh, GH_TIMEOUT_MS } from '../github-evidence.mjs';
-import { openInBrowser, OPENER_TIMEOUT_MS } from '../hired-share.mjs';
+import { defaultGhRunner, checkGh, GH_TIMEOUT_MS } from '../packages/core/github-evidence.mjs';
+import { openInBrowser, OPENER_TIMEOUT_MS } from '../packages/core/hired-share.mjs';
 
 /** A recorded spawnSync stand-in. */
 function fakeSpawn(result) {

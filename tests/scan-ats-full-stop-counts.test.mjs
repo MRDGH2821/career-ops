@@ -2,7 +2,7 @@
 // the checkpoint. Retired boards and retry errors are counted once.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { foldSourceScan, stoppedScanCounts } from '../scan-ats-full.mjs';
+import { foldSourceScan, stoppedScanCounts } from '../packages/core/scan-ats-full.mjs';
 
 test('a sweep stop removes the unfinished tail and the retired boards', () => {
   assert.deepEqual(stoppedScanCounts({

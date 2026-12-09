@@ -57,7 +57,7 @@ try {
   const release = (n) => {
     const v = `${maj}.${Number(min) + n}.0`;
     writeFileSync(join(work, 'VERSION'), `${v}\n`);
-    writeFileSync(join(work, 'modes', 'update.md'), readFileSync(join(work, 'modes', 'update.md'), 'utf-8') + `\n<!-- fixture release ${v} -->\n`);
+    writeFileSync(join(work, 'packages', 'skills', 'modes', 'update.md'), readFileSync(join(work, 'packages', 'skills', 'modes', 'update.md'), 'utf-8') + `\n<!-- fixture release ${v} -->\n`);
     git(work, 'add', '-A');
     git(work, 'commit', '-q', '-m', `release ${v}`);
     git(work, 'tag', '-a', `career-ops-v${v}`, '-m', v);
@@ -123,8 +123,9 @@ cp.execSync = function (command) {
     GIT_CONFIG_KEY_1: `url.${bare}.insteadOf`,
     GIT_CONFIG_VALUE_1: CANON,
   };
+  delete env.CAREER_OPS_UPDATE_IN_WORKTREE;
 
-  const apply = (cwd, ...flags) => spawnSync(process.execPath, ['update-system.mjs', 'apply', '--confirm', ...flags], { cwd, env, encoding: 'utf-8', timeout: 90000 });
+  const apply = (cwd, ...flags) => spawnSync(process.execPath, ['packages/core/update-system.mjs', 'apply', '--confirm', ...flags], { cwd, env, encoding: 'utf-8', timeout: 90000 });
   const state = (dir) => `${git(dir, 'rev-parse', 'HEAD')}|${readFileSync(join(dir, 'VERSION'), 'utf-8').trim()}|${git(dir, 'status', '--porcelain')}`;
   const before = state(inst);
   const refused = (r) => r.status !== 0 && /target moved since the preview|--expect-sha needs a full commit SHA/.test(r.stderr + r.stdout);
@@ -222,7 +223,7 @@ cp.execSync = function (command) {
     } else fail(`backup cleanup kept the wrong branches (status ${cleaned.status}): ${left.join(', ')} ${cleaned.stderr.slice(-300)}`);
 
     const newest = kept.find((b) => b !== moved && !old.includes(b));
-    const back = spawnSync(process.execPath, ['update-system.mjs', 'rollback'], { cwd: inst, env, encoding: 'utf-8', timeout: 90000 });
+    const back = spawnSync(process.execPath, ['packages/core/update-system.mjs', 'rollback'], { cwd: inst, env, encoding: 'utf-8', timeout: 90000 });
     if (back.status === 0 && back.stdout.includes(`Rolling back to: ${newest}`) && instVersion().split(/\s+/)[0] === installedVersion) {
       pass('rollback after the cleanup still restores the newest backup');
     } else fail(`rollback after the cleanup failed (status ${back.status}) ${(back.stderr + back.stdout).slice(-400)}`);

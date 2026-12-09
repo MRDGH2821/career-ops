@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { isPluginInstallCopy } from '../path-resolver.mjs';
+import { isPluginInstallCopy } from '../packages/core/path-resolver.mjs';
 import { linkNodeModules } from './helpers.mjs';
 import { ensureDataRoot, ensureDependencies, runNpmInstall, sessionStart } from '../scripts/claude-plugin-session-start.mjs';
 
@@ -46,7 +46,8 @@ function childEnv(base, extra = {}) {
 }
 
 function dataRootFrom(dir, env) {
-  const result = spawnSync(process.execPath, ['-e', "import('./path-resolver.mjs').then((m) => console.log(m.getCareerOpsRoot()))"], { cwd: dir, env, encoding: 'utf-8' });
+  const mod = existsSync(join(dir, 'packages/core/path-resolver.mjs')) ? './packages/core/path-resolver.mjs' : './path-resolver.mjs';
+  const result = spawnSync(process.execPath, ['-e', `import('${mod}').then((m) => console.log(m.getCareerOpsRoot()))`], { cwd: dir, env, encoding: 'utf-8' });
   assert.equal(result.status, 0, result.stderr);
   return result.stdout.trim();
 }
@@ -74,13 +75,13 @@ test('isPluginInstallCopy matches only the copies Claude Code owns', (t) => {
 
 test('a plugin copy defaults its data root to ~/career-ops-data', (t) => {
   const base = sandbox(t);
-  const copy = pluginCopy(base, ['path-resolver.mjs']);
+  const copy = pluginCopy(base, ['packages/core/path-resolver.mjs']);
   assert.equal(dataRootFrom(copy, childEnv(base)), join(base, 'home', 'career-ops-data'));
 });
 
 test('CAREER_OPS_ROOT still wins over the plugin default', (t) => {
   const base = sandbox(t);
-  const copy = pluginCopy(base, ['path-resolver.mjs']);
+  const copy = pluginCopy(base, ['packages/core/path-resolver.mjs']);
   const chosen = join(base, 'job-search');
   assert.equal(dataRootFrom(copy, childEnv(base, { CAREER_OPS_ROOT: chosen })), chosen);
 });
@@ -89,19 +90,20 @@ test('a checkout outside the plugins root keeps its own data root', (t) => {
   const base = sandbox(t);
   const checkout = join(base, 'career-ops');
   mkdirSync(checkout, { recursive: true });
-  copyFileSync(join(ROOT, 'path-resolver.mjs'), join(checkout, 'path-resolver.mjs'));
+  copyFileSync(join(ROOT, 'packages/core/path-resolver.mjs'), join(checkout, 'path-resolver.mjs'));
   assert.equal(dataRootFrom(checkout, childEnv(base)), checkout);
 });
 
 function rootErrorFrom(dir, env) {
-  const result = spawnSync(process.execPath, ['-e', "import('./path-resolver.mjs').then((m) => { try { console.log(m.getCareerOpsRoot()); } catch (err) { console.log(JSON.stringify({ name: err.name, code: err.code, source: err.source, root: err.root })); process.exitCode = 3; } })"], { cwd: dir, env, encoding: 'utf-8' });
+  const mod = existsSync(join(dir, 'packages/core/path-resolver.mjs')) ? './packages/core/path-resolver.mjs' : './path-resolver.mjs';
+  const result = spawnSync(process.execPath, ['-e', `import('${mod}').then((m) => { try { console.log(m.getCareerOpsRoot()); } catch (err) { console.log(JSON.stringify({ name: err.name, code: err.code, source: err.source, root: err.root })); process.exitCode = 3; } })`], { cwd: dir, env, encoding: 'utf-8' });
   assert.equal(result.status, 3, `expected a refusal, got: ${result.stdout}${result.stderr}`);
   return JSON.parse(result.stdout.trim());
 }
 
 test('an explicit data root inside a plugin copy is refused, never used', (t) => {
   const base = sandbox(t);
-  const copy = pluginCopy(base, ['path-resolver.mjs']);
+  const copy = pluginCopy(base, ['packages/core/path-resolver.mjs', 'package.json']);
   const inside = join(copy, 'userdata');
 
   for (const name of ['CAREER_OPS_ROOT', 'CAREER_OPS_DATA_DIR']) {
@@ -119,7 +121,7 @@ test('a checkout refuses a data root inside a plugin copy too', (t) => {
   const base = sandbox(t);
   const checkout = join(base, 'career-ops');
   mkdirSync(checkout, { recursive: true });
-  copyFileSync(join(ROOT, 'path-resolver.mjs'), join(checkout, 'path-resolver.mjs'));
+  copyFileSync(join(ROOT, 'packages/core/path-resolver.mjs'), join(checkout, 'path-resolver.mjs'));
   const inside = join(base, 'plugins', 'cache', 'mk', 'career-ops', '1.0.0', 'userdata');
   assert.equal(rootErrorFrom(checkout, childEnv(base, { CAREER_OPS_ROOT: inside })).code, 'CAREER_OPS_UNSAFE_DATA_ROOT');
 });
@@ -131,7 +133,7 @@ test('a data root under a symlink into a plugin copy is refused before it exists
   const base = sandbox(t);
   const checkout = join(base, 'career-ops');
   mkdirSync(checkout, { recursive: true });
-  copyFileSync(join(ROOT, 'path-resolver.mjs'), join(checkout, 'path-resolver.mjs'));
+  copyFileSync(join(ROOT, 'packages/core/path-resolver.mjs'), join(checkout, 'path-resolver.mjs'));
   const copy = join(base, 'plugins', 'cache', 'mk', 'career-ops', '1.0.0');
   mkdirSync(copy, { recursive: true });
   const link = join(base, 'link-to-copy');
@@ -288,15 +290,15 @@ test('hooks/hooks.json runs the session-start script on SessionStart', () => {
 
 test('update-system reports managed-by-plugin inside a plugin copy and refuses apply', (t) => {
   const base = sandbox(t);
-  const copy = pluginCopy(base, ['update-system.mjs', 'path-resolver.mjs', 'VERSION']);
+  const copy = pluginCopy(base, ['packages/core/update-system.mjs', 'packages/core/path-resolver.mjs', 'VERSION']);
   const env = childEnv(base);
 
-  const check = spawnSync(process.execPath, [join(copy, 'update-system.mjs'), 'check'], { cwd: copy, env, encoding: 'utf-8' });
+  const check = spawnSync(process.execPath, [join(copy, 'packages/core/update-system.mjs'), 'check'], { cwd: copy, env, encoding: 'utf-8' });
   assert.equal(check.status, 0, check.stderr);
   const status = JSON.parse(check.stdout.trim());
   assert.equal(status.status, 'managed-by-plugin');
 
-  const apply = spawnSync(process.execPath, [join(copy, 'update-system.mjs'), 'apply', '--confirm'], { cwd: copy, env, encoding: 'utf-8' });
+  const apply = spawnSync(process.execPath, [join(copy, 'packages/core/update-system.mjs'), 'apply', '--confirm'], { cwd: copy, env, encoding: 'utf-8' });
   assert.equal(apply.status, 1);
   assert.match(apply.stderr, /Claude Code plugin/);
 });
@@ -381,7 +383,7 @@ function doctorPluginCopy(t) {
 function runDoctor({ base, copy }, args, extra = {}) {
   const home = mkdtempSync(join(base, 'home-'));
   const env = { ...childEnv(base, extra), HOME: home, USERPROFILE: home };
-  const result = spawnSync(process.execPath, [join(copy, 'doctor.mjs'), ...args], { cwd: copy, env, encoding: 'utf-8' });
+  const result = spawnSync(process.execPath, [join(copy, 'packages/core/doctor.mjs'), ...args], { cwd: copy, env, encoding: 'utf-8' });
   return { ...result, home };
 }
 

@@ -4,9 +4,9 @@ import { fileURLToPath } from 'url';
 import { pass, fail } from './helpers.mjs';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
-const oferta = readFileSync(join(ROOT, 'modes', 'oferta.md'), 'utf8');
-const kyujin = readFileSync(join(ROOT, 'modes', 'ja', 'kyujin.md'), 'utf8');
-const batch = readFileSync(join(ROOT, 'batch', 'batch-prompt.md'), 'utf8');
+const oferta = readFileSync(join(ROOT, 'packages/skills/modes', 'oferta.md'), 'utf8');
+const kyujin = readFileSync(join(ROOT, 'packages/skills/modes', 'ja', 'kyujin.md'), 'utf8');
+const batch = readFileSync(join(ROOT, 'packages/core/batch', 'batch-prompt.md'), 'utf8');
 
 console.log('\nRecruiter identity verification (Block G Signal 18, #5079)');
 
@@ -116,7 +116,7 @@ const locales = [
   },
 ];
 for (const { file, oldRule, freshness, budget, note, checks, hardStop } of locales) {
-  const text = file[0] === 'ja' ? kyujin : readFileSync(join(ROOT, 'modes', ...file), 'utf8');
+  const text = file[0] === 'ja' ? kyujin : readFileSync(join(ROOT, 'packages/skills/modes', ...file), 'utf8');
   check(
     `recruiter edge case is self-contained and no longer positive (${file.join('/')})`,
     !oldRule.test(text)

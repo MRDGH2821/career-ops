@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { analyzeCoverage } from '../keyword-match.mjs';
+import { analyzeCoverage } from '../packages/core/keyword-match.mjs';
 
 test('coverage matches canonically equivalent accents in either input', () => {
   const composed = 'analyse de données';

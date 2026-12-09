@@ -9,9 +9,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
-import { boardTruncation, markTruncated, describeTruncation, partialBoardsNote, partialRepeatHints } from '../lib/board-truncation.mjs';
-import { computeConsecutiveFailures, computePartialStreaks } from '../scan.mjs';
-import { computePortalStats } from '../stats.mjs';
+import { boardTruncation, markTruncated, describeTruncation, partialBoardsNote, partialRepeatHints } from '../packages/core/lib/board-truncation.mjs';
+import { computeConsecutiveFailures, computePartialStreaks } from '../packages/core/scan.mjs';
+import { computePortalStats } from '../packages/core/stats.mjs';
 
 test('a whole board reads as not truncated', () => {
   assert.equal(boardTruncation([{ title: 'a' }]), null);
@@ -116,7 +116,7 @@ test('scan logs a partly-read board `partial` in health and the --json receipt, 
     ].join('\n'));
     const preload = join(dataRoot, 'stub-provider.mjs');
     writeFileSync(preload, [
-      `import provider from ${JSON.stringify(new URL('../providers/builtin.mjs', import.meta.url).href)};`,
+      `import provider from ${JSON.stringify(new URL('../packages/core/providers/builtin.mjs', import.meta.url).href)};`,
       `provider.fetch = async (entry) => {`,
       `  const job = { title: 'Some Role', url: 'https://builtin.com/job/' + encodeURIComponent(entry.name), company: entry.name, location: 'Remote' };`,
       `  if (entry.name === 'Capped Board') return Object.assign([job], { truncated: { reason: 'page-cap', fetched: 1, total: 40 } });`,
@@ -130,7 +130,7 @@ test('scan logs a partly-read board `partial` in health and the --json receipt, 
     // Windows environment names are.
     const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.toUpperCase().startsWith('CAREER_OPS_')));
     const result = spawnSync(process.execPath, [
-      '--import', pathToFileURL(preload).href, fileURLToPath(new URL('../scan.mjs', import.meta.url)), '--json', '--quiet',
+      '--import', pathToFileURL(preload).href, fileURLToPath(new URL('../packages/core/scan.mjs', import.meta.url)), '--json', '--quiet',
     ], {
       cwd: dataRoot,
       env: { ...env, CAREER_OPS_ROOT: dataRoot, CAREER_OPS_PORTALS: join(dataRoot, 'portals.yml') },
@@ -165,14 +165,14 @@ test('a board capped on purpose for 3+ runs gets its own repeat line, not the ðŸ
     writeFileSync(join(dataRoot, 'portals.yml'), portals);
     const preload = join(dataRoot, 'stub-provider.mjs');
     writeFileSync(preload, [
-      `import provider from ${JSON.stringify(new URL('../providers/builtin.mjs', import.meta.url).href)};`,
+      `import provider from ${JSON.stringify(new URL('../packages/core/providers/builtin.mjs', import.meta.url).href)};`,
       `provider.fetch = async (entry) => Object.assign([{ title: 'Some Role', url: 'https://builtin.com/job/1', company: entry.name, location: 'Remote' }], { truncated: { reason: 'page-cap', fetched: 40, total: 2372 } });`,
     ].join('\n'));
     const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.toUpperCase().startsWith('CAREER_OPS_')));
     let result;
     for (let run = 0; run < 3; run++) {
       result = spawnSync(process.execPath, [
-        '--import', pathToFileURL(preload).href, fileURLToPath(new URL('../scan.mjs', import.meta.url)),
+        '--import', pathToFileURL(preload).href, fileURLToPath(new URL('../packages/core/scan.mjs', import.meta.url)),
       ], {
         cwd: dataRoot,
         env: { ...env, CAREER_OPS_ROOT: dataRoot, CAREER_OPS_PORTALS: join(dataRoot, 'portals.yml') },

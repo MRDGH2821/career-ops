@@ -13,8 +13,8 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pass, fail, ROOT, NODE, rmSync } from './helpers.mjs';
-import { TSV_ADDITION_HEADER, unwrapReportUrlToken } from '../tracker-parse.mjs';
-import { normalizeUrl } from '../url-key.mjs';
+import { TSV_ADDITION_HEADER, unwrapReportUrlToken } from '../packages/core/tracker-parse.mjs';
+import { normalizeUrl } from '../packages/core/url-key.mjs';
 
 console.log('\nReport URL token unwrap (angle brackets + trailing punctuation)');
 
@@ -58,7 +58,7 @@ for (const [input, expected] of cases) {
       join(work, 'reports/001-acme-2026-10-01.md'),
       '# Acme — Platform Engineer\n\n**Score:** 4.1/5 | **URL:** <https://boards.greenhouse.io/acme/jobs/123>, | **PDF:** -\n',
     );
-    execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs'), '--backfill-urls'], {
+    execFileSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs'), '--backfill-urls'], {
       cwd: ROOT,
       encoding: 'utf8',
       env: {
@@ -89,7 +89,7 @@ for (const [input, expected] of cases) {
       join(work, 'reports/002-acme-2026-10-02.md'),
       '# Acme — Data Analyst\n\n**Score:** 4.0/5 | **URL:** https://boards.greenhouse.io/acme/jobs/123\n',
     );
-    const mergeOut = execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs')], {
+    const mergeOut = execFileSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs')], {
       cwd: ROOT,
       encoding: 'utf8',
       env: {
@@ -132,7 +132,7 @@ for (const [input, expected] of cases) {
       join(work, 'reports/002-acme-2026-10-02.md'),
       '# Acme — Engineer\n\n**Score:** 4.0/5 | **URL:** <https://jobs.example.test/acme/role> | **PDF:** -\n',
     );
-    const out = execFileSync(NODE, [join(ROOT, 'verify-pipeline.mjs')], {
+    const out = execFileSync(NODE, [join(ROOT, 'packages/core/verify-pipeline.mjs')], {
       cwd: ROOT,
       encoding: 'utf8',
       env: {

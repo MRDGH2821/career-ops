@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import * as skillGap from '../jd-skill-gap.mjs';
+import * as skillGap from '../packages/core/jd-skill-gap.mjs';
 const { extractJdSkills, extractJdSkillsByClass, diagnoseCoverage } = skillGap;
-import { prescore, scoreRequirements } from '../prescore.mjs';
+import { prescore, scoreRequirements } from '../packages/core/prescore.mjs';
 
 for (const separator of ['Bonus points:', '**Bonus points:**', '## Bonus points', 'Plus:', 'Nice to have:', '加分项', '【加分项】', '【加分條件】']) {
   test('preferred separator keeps optional skills out of coverage: ' + separator, () => {
@@ -83,7 +83,7 @@ test('CLI honors CAREER_OPS_PROFILE and fails open on comment-only YAML', () => 
     writeFileSync(join(root, 'cv.md'), 'Python\n');
     writeFileSync(join(root, 'jd.md'), 'Title: Registered Nurse\n## Requirements\n- Nursing\n');
     const profile = join(root, 'selected.yml');
-    const cli = () => spawnSync(process.execPath, [fileURLToPath(new URL('../prescore.mjs', import.meta.url)), join(root, 'jd.md')], {
+    const cli = () => spawnSync(process.execPath, [fileURLToPath(new URL('../packages/core/prescore.mjs', import.meta.url)), join(root, 'jd.md')], {
       windowsHide: true, encoding: 'utf8', timeout: 10000,
       env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: '', CAREER_OPS_PROFILE: profile },
     });

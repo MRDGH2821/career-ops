@@ -9,7 +9,7 @@ import { ROOT, getBash, rmSync } from './helpers.mjs';
 function run(body) {
   const root = mkdtempSync(join(tmpdir(), 'batch-lock-generation-'));
   try {
-    const source = readFileSync(join(ROOT, 'batch/batch-runner.sh'), 'utf8');
+    const source = readFileSync(join(ROOT, 'packages/core/batch/batch-runner.sh'), 'utf8');
     const functions = source.slice(source.indexOf('acquire_state_lock() {'), source.indexOf('run_with_state_lock() {'));
     writeFileSync(join(root, 'functions.sh'), functions);
     writeFileSync(join(root, 'probe.sh'), `set -euo pipefail

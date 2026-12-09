@@ -18,7 +18,7 @@ try {
       `| ${i + 1} | 2026-09-01 | ${r.company} | ${r.via} | ${r.role} | 3.0/5 | SKIP | ❌ | — | ${r.notes} |\n`).join('');
     writeFileSync(tracker, table);
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('CAREER_OPS_')));
-    const child = spawnSync(NODE, [join(ROOT, 'verify-pipeline.mjs'), '--no-hints'], {
+    const child = spawnSync(NODE, [join(ROOT, 'packages/core/verify-pipeline.mjs'), '--no-hints'], {
       cwd: ROOT, env: { ...env, CAREER_OPS_ROOT: tmp },
       encoding: 'utf8', windowsHide: true, timeout: 60_000,
     });

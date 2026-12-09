@@ -35,7 +35,7 @@ function run(root, args) {
   // environment names are case-insensitive on Windows.
   for (const key of Object.keys(env)) if (key.toUpperCase().startsWith('CAREER_OPS_')) delete env[key];
   env.CAREER_OPS_ROOT = root;
-  return spawnSync(NODE, [join(ROOT, 'company-history.mjs'), ...args], { cwd: root, env, encoding: 'utf-8', timeout: 30000 });
+  return spawnSync(NODE, [join(ROOT, 'packages/core/company-history.mjs'), ...args], { cwd: root, env, encoding: 'utf-8', timeout: 30000 });
 }
 
 function inputFile(root, content) {

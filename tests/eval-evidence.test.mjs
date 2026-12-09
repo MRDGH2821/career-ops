@@ -13,7 +13,7 @@ import {
   normalizeEvaluationText,
   postingStatesPay,
   readGlobalScore,
-} from '../lib/eval-evidence.mjs';
+} from '../packages/core/lib/eval-evidence.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
@@ -173,7 +173,7 @@ test('a maybe score is Consider, not Apply', () => {
 });
 
 test('the CLI evaluators use the shared pay rule and run the normalizer', () => {
-  for (const file of ['openai-eval.mjs', 'gemini-eval.mjs', 'ollama-eval.mjs']) {
+  for (const file of ['packages/core/openai-eval.mjs', 'packages/core/gemini-eval.mjs', 'packages/core/ollama-eval.mjs']) {
     const src = read(file);
     assert.match(src, /NO_INVENTED_PAY_RULE/, file);
     assert.match(src, /normalizeEvaluationText/, file);
@@ -182,9 +182,9 @@ test('the CLI evaluators use the shared pay rule and run the normalizer', () => 
     assert.doesNotMatch(src, /salary estimates based on your training data/, file);
   }
   assert.match(NO_INVENTED_PAY_RULE, /unknown/i);
-  assert.match(read('modes/_shared.md'), /does not move the global score/);
-  assert.match(read('modes/oferta.md'), /Do not invent a salary/);
-  assert.match(read('modes/triage.md'), /Unknown comp does\s+not move the score/);
+  assert.match(read('packages/skills/modes/_shared.md'), /does not move the global score/);
+  assert.match(read('packages/skills/modes/oferta.md'), /Do not invent a salary/);
+  assert.match(read('packages/skills/modes/triage.md'), /Unknown comp does\s+not move the score/);
 });
 
 test('a CV budget figure stays when the posting states no pay', () => {

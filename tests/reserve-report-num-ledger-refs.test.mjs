@@ -13,7 +13,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'fs'
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { spawnSync } from 'child_process';
-import { reserveReportNumbers, releaseReportNumbers } from '../reserve-report-num.mjs';
+import { reserveReportNumbers, releaseReportNumbers } from '../packages/core/reserve-report-num.mjs';
 import { pass, fail, NODE, ROOT } from './helpers.mjs';
 
 // The allocator and the spawned writers honor these ahead of the scratch root,
@@ -97,7 +97,7 @@ async function check(name, dir, expect, peekOpts) {
     },
   });
   try {
-    const res = run(dir, ['tracker.mjs', 'delete', '--num', '3']);
+    const res = run(dir, ['packages/core/tracker.mjs', 'delete', '--num', '3']);
     const tracker = readFileSync(join(dir, 'data/applications.md'), 'utf-8');
     if (tracker.includes('| 3 |')) fail(`delete fixture: row #3 still in the tracker (exit ${res.status}: ${res.stderr.trim()})`);
     else await check('a deleted row\'s number stays taken while its ledger lines exist', dir, 4);
@@ -122,7 +122,7 @@ async function check(name, dir, expect, peekOpts) {
     },
   });
   try {
-    const res = run(dir, ['dedup-tracker.mjs']);
+    const res = run(dir, ['packages/core/dedup-tracker.mjs']);
     const tracker = readFileSync(join(dir, 'data/applications.md'), 'utf-8');
     if (tracker.includes('| 3 |')) fail(`merge fixture: dedup-tracker kept row #3 (exit ${res.status}: ${res.stderr.trim()})`);
     else await check('a merged-away row\'s number stays taken while its ledger lines exist', dir, 4);

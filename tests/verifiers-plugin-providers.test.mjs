@@ -33,14 +33,20 @@ console.log('\nverifiers resolve provider plugins like the scanner (#4026)');
 // is symlinked.
 function prepareFixtureCodeRoot(tmp) {
   const codeRoot = join(tmp, 'code-root');
-  mkdirSync(codeRoot, { recursive: true });
-  for (const entry of readdirSync(ROOT, { withFileTypes: true })) {
+  const coreSrc = join(ROOT, 'packages/core');
+  const coreDst = join(codeRoot, 'packages/core');
+  mkdirSync(coreDst, { recursive: true });
+  cpSync(join(ROOT, 'package.json'), join(codeRoot, 'package.json'));
+  for (const entry of readdirSync(coreSrc, { withFileTypes: true })) {
     if (entry.isFile() && /\.(mjs|cjs|json)$/.test(entry.name)) {
-      cpSync(join(ROOT, entry.name), join(codeRoot, entry.name));
+      cpSync(join(coreSrc, entry.name), join(coreDst, entry.name));
     }
   }
-  for (const dir of ['providers', 'plugins', 'templates', 'lib', 'batch', 'scaffolder']) {
-    if (existsSync(join(ROOT, dir))) cpSync(join(ROOT, dir), join(codeRoot, dir), { recursive: true });
+  for (const dir of ['providers', 'templates', 'lib', 'batch', 'scaffolder']) {
+    if (existsSync(join(coreSrc, dir))) cpSync(join(coreSrc, dir), join(coreDst, dir), { recursive: true });
+  }
+  if (existsSync(join(ROOT, 'packages/plugins'))) {
+    cpSync(join(ROOT, 'packages/plugins'), join(codeRoot, 'packages/plugins'), { recursive: true });
   }
   // Through the shared helper, so this site and the one in test-all.mjs cannot
   // drift again: each had half of the pair (a guard here, the Windows junction
@@ -72,7 +78,7 @@ const MINIMAL_TRACKER =
     'audit-portals.mjs', 'coverage-check.mjs', 'doctor.mjs',
   ];
   const missing = callers.filter(
-    (f) => !/\bmergeProviderPlugins\s*\(/.test(stripJsComments(readFileSync(join(ROOT, f), 'utf8'))),
+    (f) => !/\bmergeProviderPlugins\s*\(/.test(stripJsComments(readFileSync(join(ROOT, 'packages/core', f), 'utf8'))),
   );
   if (missing.length === 0) {
     pass(`${callers.join(', ')} all run mergeProviderPlugins()`);
@@ -119,7 +125,7 @@ providerFixture: {
     const runVerifier = (script, extraArgs = []) => {
       try {
         return {
-          out: execFileSync(NODE, [join(codeRoot, script), ...extraArgs], {
+          out: execFileSync(NODE, [join(codeRoot, 'packages/core', script), ...extraArgs], {
             cwd: codeRoot, encoding: 'utf8', timeout: 60000, stdio: ['pipe', 'pipe', 'pipe'],
             env: {
               ...process.env,

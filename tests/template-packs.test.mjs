@@ -24,7 +24,7 @@ import { mkdtempSync, writeFileSync, mkdirSync, symlinkSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pass, fail, warn } from './helpers.mjs';
-import { listTemplates, resolveTemplate, DEFAULT_TEMPLATES_DIR } from '../cv-templates.mjs';
+import { listTemplates, resolveTemplate, DEFAULT_TEMPLATES_DIR } from '../packages/core/cv-templates.mjs';
 
 console.log('\nCV template packs — discovery, resolution, and name collisions');
 

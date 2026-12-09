@@ -16,7 +16,7 @@ import { join, delimiter } from 'node:path';
 import { tmpdir } from 'node:os';
 import { getBash, rmSync } from './helpers.mjs';
 
-const SRC = readFileSync(new URL('../batch/batch-runner.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const SRC = readFileSync(new URL('../packages/core/batch/batch-runner.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const SECTION = '## Runtime: GitHub evidence freshness';
 
 /**
@@ -140,14 +140,14 @@ test('match mode gets the same run-wide result on its own prompt', () => {
 
 test('both worker prompts tell the worker how to report the runtime result', () => {
   for (const file of ['batch-prompt.md', 'batch-prompt-match.md']) {
-    const prompt = readFileSync(new URL(`../batch/${file}`, import.meta.url), 'utf8');
+    const prompt = readFileSync(new URL(`../packages/core/batch/${file}`, import.meta.url), 'utf8');
     assert.ok(prompt.includes('Runtime: GitHub evidence freshness'), `${file} names the runtime section the runner appends`);
     assert.ok(prompt.includes('evidence_freshness'), `${file} has a machine-readable evidence_freshness value`);
     assert.ok(prompt.includes('"{fresh | stale | not_evaluated}"'), `${file} gives the three evidence_freshness values`);
     assert.ok(prompt.includes('**GitHub evidence:**'), `${file} has the stale header line`);
     assert.ok(/never changes? the score/.test(prompt), `${file} keeps the result out of scoring`);
   }
-  const match = readFileSync(new URL('../batch/batch-prompt-match.md', import.meta.url), 'utf8');
+  const match = readFileSync(new URL('../packages/core/batch/batch-prompt-match.md', import.meta.url), 'utf8');
   const finalJson = match.slice(match.indexOf('### Step 5'));
   assert.ok(finalJson.includes('"evidence_freshness": "{fresh | stale | not_evaluated}"'), 'match mode records the value in its final JSON, since its report has no Machine Summary');
 });

@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { latexPayloadFactHtml } from '../lib/cv-payload-facts.mjs';
-import { structuredFieldClaims } from '../verify-cv-facts.mjs';
+import { latexPayloadFactHtml } from '../packages/core/lib/cv-payload-facts.mjs';
+import { structuredFieldClaims } from '../packages/core/verify-cv-facts.mjs';
 
 const CV = `# Jane Doe
 ## Experience
@@ -44,7 +44,7 @@ function build(t, change = {}, { source = CV, config = {}, template = '', custom
   }
   const input = join(root, 'input.json'), output = join(root, 'cv.tex');
   writeFileSync(input, JSON.stringify({ ...TRUE, ...change }));
-  const result = spawnSync(process.execPath, [fileURLToPath(new URL('../build-cv-latex.mjs', import.meta.url)), input, output,
+  const result = spawnSync(process.execPath, [fileURLToPath(new URL('../packages/core/build-cv-latex.mjs', import.meta.url)), input, output,
     ...(template ? [`--template=${template}`] : [])], {
     encoding: 'utf8', env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: '', CAREER_OPS_PROFILE: join(root, 'config', 'profile.yml') },
   });

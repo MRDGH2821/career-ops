@@ -6,7 +6,7 @@ import { pathToFileURL } from 'url';
 
 console.log('\nProvider — workday listingIdentity');
 
-const { parseWorkdayResponse, workdayPostingId } = await import(pathToFileURL(join(ROOT, 'providers/workday.mjs')).href);
+const { parseWorkdayResponse, workdayPostingId } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/workday.mjs')).href);
 const page = (...paths) => ({ total: paths.length, jobPostings: paths.map((externalPath, i) => ({ title: `Role ${i}`, externalPath })) });
 const SITE = 'https://acme.wd1.myworkdayjobs.com/ext';
 const idOf = (careers_url, externalPath) => parseWorkdayResponse(page(externalPath), { name: 'X', careers_url })[0]?.listingIdentity;

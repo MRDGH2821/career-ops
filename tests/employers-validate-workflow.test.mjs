@@ -24,12 +24,12 @@ const wf = load(text);
 const steps = wf.jobs.validate.steps;
 const checkouts = steps.filter((s) => String(s.uses || '').startsWith('actions/checkout@'));
 const runs = steps.filter((s) => typeof s.run === 'string');
-const BASE_HAS_VALIDATOR = "hashFiles('base/seeds/employers-validate.mjs') != ''";
-const BASE_LACKS_VALIDATOR = "hashFiles('base/seeds/employers-validate.mjs') == ''";
+const BASE_HAS_VALIDATOR = "hashFiles('base/packages/core/seeds/employers-validate.mjs') != ''";
+const BASE_LACKS_VALIDATOR = "hashFiles('base/packages/core/seeds/employers-validate.mjs') == ''";
 // The inbox-only check runs after the validation whatever its result, so its
 // guard also says !cancelled().
-const BASE_HAS_INBOX = "${{ !cancelled() && hashFiles('base/seeds/employers-inbox.mjs') != '' }}";
-const BASE_LACKS_INBOX = "${{ !cancelled() && hashFiles('base/seeds/employers-inbox.mjs') == '' }}";
+const BASE_HAS_INBOX = "${{ !cancelled() && hashFiles('base/packages/core/seeds/employers-inbox.mjs') != '' }}";
+const BASE_LACKS_INBOX = "${{ !cancelled() && hashFiles('base/packages/core/seeds/employers-inbox.mjs') == '' }}";
 
 // ── The workflow ─────────────────────────────────────────────────────────
 
@@ -43,7 +43,7 @@ test('keeps its security posture: pull_request, contents: read, no secrets', () 
 
 test('runs when the registry, the validator, its inbox rules or the URL builder changes', () => {
   const paths = (wf.on || wf[true]).pull_request.paths;
-  for (const p of ['employers/**', 'seeds/employers-validate.mjs', 'seeds/employers-inbox.mjs', 'lib/ats-board-url.mjs']) {
+  for (const p of ['packages/core/employers/**', 'packages/core/seeds/employers-validate.mjs', 'packages/core/seeds/employers-inbox.mjs', 'packages/core/lib/ats-board-url.mjs']) {
     assert.ok(paths.includes(p), `paths must include ${p}`);
   }
 });
@@ -62,10 +62,10 @@ test('checks the base branch out beside the PR checkout', () => {
 test('runs the base copy of the validator, and the PR copy only when the base has none', () => {
   const commands = runs.flatMap((s) => s.run.split('\n').map((l) => ({ step: s, line: l.trim() }))).filter((c) => c.line);
   const expected = new Map([
-    ['node base/seeds/employers-validate.mjs --base base', BASE_HAS_VALIDATOR],
-    ['node seeds/employers-validate.mjs --base base', BASE_LACKS_VALIDATOR],
-    ['node base/seeds/employers-validate.mjs --inbox-only --base HEAD^1', BASE_HAS_INBOX],
-    ['node seeds/employers-validate.mjs --inbox-only --base HEAD^1', BASE_LACKS_INBOX],
+    ['node base/packages/core/seeds/employers-validate.mjs --base base', BASE_HAS_VALIDATOR],
+    ['node packages/core/seeds/employers-validate.mjs --base base', BASE_LACKS_VALIDATOR],
+    ['node base/packages/core/seeds/employers-validate.mjs --inbox-only --base HEAD^1', BASE_HAS_INBOX],
+    ['node packages/core/seeds/employers-validate.mjs --inbox-only --base HEAD^1', BASE_LACKS_INBOX],
   ]);
   assert.equal(commands.length, expected.size, 'four commands: validation and inbox-only check, each from the base or as bootstrap');
   for (const { step, line } of commands) {
@@ -96,7 +96,7 @@ test('pins every action to a full commit SHA', () => {
 
 // ── The validator behaves as the workflow assumes ─────────────────────────
 
-const VALIDATOR = join(ROOT, 'seeds', 'employers-validate.mjs');
+const VALIDATOR = join(ROOT, 'packages/core/seeds', 'employers-validate.mjs');
 // Plain output whatever runs the suite: in GitHub Actions the validator prints
 // workflow commands instead (tests/employers-registry.test.mjs covers those).
 const { GITHUB_ACTIONS: _ga, GITHUB_STEP_SUMMARY: _gss, ...PLAIN_ENV } = process.env;
@@ -105,7 +105,7 @@ const run = (cwd, script = VALIDATOR, args = []) => spawnSync(process.execPath, 
 /** A stand-in for the PR checkout: the real registry plus whatever the case adds. */
 function prCheckout(mutate) {
   const dir = mkdtempSync(join(tmpdir(), 'co-employers-pr-'));
-  cpSync(join(ROOT, 'employers'), join(dir, 'employers'), { recursive: true });
+  cpSync(join(ROOT, 'packages/core/employers'), join(dir, 'employers'), { recursive: true });
   if (mutate) mutate(dir);
   return dir;
 }

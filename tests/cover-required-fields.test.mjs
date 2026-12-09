@@ -5,9 +5,9 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ROOT, NODE } from './helpers.mjs';
-import { buildHtml } from '../generate-cover-letter.mjs';
+import { buildHtml } from '../packages/core/generate-cover-letter.mjs';
 
-const baseTemplate = './templates/cover-letter-template.html';
+const baseTemplate = './packages/core/templates/cover-letter-template.html';
 
 const validCandidate = { name: 'Jane Doe' };
 const validLetter = {
@@ -78,7 +78,7 @@ test('CLI without --out rejects truthy non-string role_title and reports missing
       letter: { ...validLetter, role_title: 123 },
     }));
 
-    const res = spawnSync(NODE, [join(ROOT, 'generate-cover-letter.mjs'), '--payload', payloadPath], {
+    const res = spawnSync(NODE, [join(ROOT, 'packages/core/generate-cover-letter.mjs'), '--payload', payloadPath], {
       encoding: 'utf-8',
     });
 

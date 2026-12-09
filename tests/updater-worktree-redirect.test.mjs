@@ -19,7 +19,7 @@ import { spawnSync } from 'child_process';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pass, fail, NODE, ROOT, rmSync, hermeticGitEnv } from './helpers.mjs';
-import { parseWorktreeList, worktreeUpdateTarget, resolveTargetRef } from '../update-system.mjs';
+import { parseWorktreeList, worktreeUpdateTarget, resolveTargetRef } from '../packages/core/update-system.mjs';
 
 console.log('\n🧪 Testing updater worktree redirect...');
 
@@ -35,6 +35,7 @@ function makeFixture() {
   const gitConfig = join(base, 'hermetic-gitconfig');
   writeFileSync(gitConfig, '');
   const env = hermeticGitEnv(gitConfig);
+  delete env.CAREER_OPS_UPDATE_IN_WORKTREE;
   const g = (cwd, ...args) => {
     const res = spawnSync('git', args, { cwd, env, encoding: 'utf-8' });
     if (res.status !== 0) throw new Error(`git ${args.join(' ')}: ${res.stderr}`);
@@ -46,7 +47,7 @@ function makeFixture() {
   g(main, 'config', 'commit.gpgsign', 'false');
   g(main, 'config', 'core.hooksPath', join(base, 'no-such-hooks'));
   g(main, 'config', 'core.autocrlf', 'false');
-  copyFileSync(join(ROOT, 'update-system.mjs'), join(main, 'update-system.mjs'));
+  copyFileSync(join(ROOT, 'packages/core/update-system.mjs'), join(main, 'update-system.mjs'));
   copyFileSync(join(ROOT, 'VERSION'), join(main, 'VERSION'));
   writeFileSync(join(main, '.gitignore'), '.update-dismissed\n');
   g(main, 'add', '-A');
@@ -210,7 +211,7 @@ function runUpdater(cwd, args, env) {
 
 // ── 6. Interactive update mode instructions contract (#7092) ──
 {
-  const updateMd = readFileSync(join(ROOT, 'modes', 'update.md'), 'utf-8');
+  const updateMd = readFileSync(join(ROOT, 'packages/skills/modes', 'update.md'), 'utf-8');
 
   // Step 1 handles worktree-without-main status
   if (updateMd.includes('worktree-without-main')) {
@@ -331,7 +332,7 @@ function runUpdater(cwd, args, env) {
 
 // ── 8. Preview and install must describe the same update ──
 {
-  const updateMd = readFileSync(join(ROOT, 'modes', 'update.md'), 'utf-8');
+  const updateMd = readFileSync(join(ROOT, 'packages/skills/modes', 'update.md'), 'utf-8');
   const checkCommand = updateMd.match(/Run `(node update-system\.mjs check[^`]+)`/)?.[1] || '';
   const applyCommand = updateMd.match(/Run `(node update-system\.mjs apply[^`]+)`/)?.[1] || '';
   if (checkCommand.includes('--channel "$UPDATE_CHANNEL"') &&

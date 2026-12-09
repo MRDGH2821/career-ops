@@ -33,7 +33,7 @@ function run(body, template, partials = {}) {
   try {
     const input = join(dir, 'p.json');
     const out = join(dir, 'out.html');
-    const args = [join(ROOT, 'build-cv-html.mjs'), input, out];
+    const args = [join(ROOT, 'packages/core/build-cv-html.mjs'), input, out];
     writeFileSync(input, JSON.stringify(body));
     if (template != null) {
       const tpl = join(dir, 'template.html');

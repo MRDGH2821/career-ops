@@ -27,7 +27,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, utime
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { outcomeDirsFor, resolveOutcomeDir } from '../lib/outcome-dir.mjs';
+import { outcomeDirsFor, resolveOutcomeDir } from '../packages/core/lib/outcome-dir.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -47,7 +47,7 @@ function sandbox() {
 }
 
 function record(dir, args) {
-  const r = spawnSync(process.execPath, [join(ROOT, 'outcome.mjs'), ...args], {
+  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/outcome.mjs'), ...args], {
     cwd: ROOT,
     encoding: 'utf-8',
     timeout: 30_000,

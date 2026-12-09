@@ -19,24 +19,24 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, copyEmployerRegistry, unlistedEmployerBoard, writeOwnDomainInbox } from './helpers.mjs';
 
-import { BOARD_ATS, OWN_DOMAIN_ATS, buildBoardUrl } from '../lib/ats-board-url.mjs';
+import { BOARD_ATS, OWN_DOMAIN_ATS, buildBoardUrl } from '../packages/core/lib/ats-board-url.mjs';
 import {
   chunkInbox, importList, nameFromBoard, normalizeWebsite, parseBoardUrl, parseCsv, readList,
-} from '../seeds/employers-import.mjs';
-import { INBOX_MAX_LINES, inboxCareersUrl } from '../seeds/employers-inbox.mjs';
-import { inboxLineProblems } from '../seeds/employers-validate.mjs';
-import applicantpro from '../providers/applicantpro.mjs';
-import homerun from '../providers/homerun.mjs';
+} from '../packages/core/seeds/employers-import.mjs';
+import { INBOX_MAX_LINES, inboxCareersUrl } from '../packages/core/seeds/employers-inbox.mjs';
+import { inboxLineProblems } from '../packages/core/seeds/employers-validate.mjs';
+import applicantpro from '../packages/core/providers/applicantpro.mjs';
+import homerun from '../packages/core/providers/homerun.mjs';
 
-const IMPORTER = join(ROOT, 'seeds', 'employers-import.mjs');
-const VALIDATOR = join(ROOT, 'seeds', 'employers-validate.mjs');
+const IMPORTER = join(ROOT, 'packages/core/seeds', 'employers-import.mjs');
+const VALIDATOR = join(ROOT, 'packages/core/seeds', 'employers-validate.mjs');
 const { GITHUB_ACTIONS: _ga, GITHUB_STEP_SUMMARY: _gss, ...PLAIN_ENV } = process.env;
 const node = (script, args, cwd) => spawnSync(process.execPath, [script, ...args], { cwd, encoding: 'utf8', env: PLAIN_ENV });
 
 /** Every committed row. */
 function committedRows() {
   const out = [];
-  const dir = join(ROOT, 'employers', 'boards');
+  const dir = join(ROOT, 'packages/core/employers', 'boards');
   for (const ats of readdirSync(dir)) {
     for (const f of readdirSync(join(dir, ats))) {
       for (const l of readFileSync(join(dir, ats, f), 'utf8').split('\n').filter(Boolean)) out.push(JSON.parse(l));

@@ -21,7 +21,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
-import { structuredFieldClaims, verifyFacts } from '../verify-cv-facts.mjs';
+import { structuredFieldClaims, verifyFacts } from '../packages/core/verify-cv-facts.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -55,7 +55,7 @@ function build(script, payload, ext) {
   const input = join(tmp, `${script}-${Math.random().toString(36).slice(2)}.json`);
   const output = `${input}.${ext}`;
   writeFileSync(input, JSON.stringify(payload));
-  const run = spawnSync(process.execPath, [join(ROOT, script), input, output], { encoding: 'utf-8' });
+  const run = spawnSync(process.execPath, [join(ROOT, 'packages/core', script), input, output], { encoding: 'utf-8' });
   assert.equal(run.status, 0, describeSpawn(run, `${script} failed`));
   return readFileSync(output, 'utf-8');
 }

@@ -37,7 +37,7 @@ const row = (id, title, extra = {}) => ({
 });
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'providers/dover.mjs')).href);
+  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/dover.mjs')).href);
   const dover = mod.default;
   const { parseDoverPage, resolveBoard } = mod;
 

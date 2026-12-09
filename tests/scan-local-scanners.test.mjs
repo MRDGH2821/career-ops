@@ -8,14 +8,14 @@ import { fileURLToPath } from 'node:url';
 import {
   slugify, decodeHtml,
   createLocalGate, writeRunLog,
-} from '../scan-local-lib.mjs';
-import { companyRoleDedupKey } from '../scan.mjs';
-import { normalizeCompanyName } from '../invite-match.mjs';
+} from '../packages/core/scan-local-lib.mjs';
+import { companyRoleDedupKey } from '../packages/core/scan.mjs';
+import { normalizeCompanyName } from '../packages/core/invite-match.mjs';
 import {
   buildSeekUrl, parseSeekPage, extractReduxJson,
   scanSeekSearch, loadSearches as seekSearches,
-} from '../scan-seek.mjs';
-import { PORTAL_TOP_LEVEL_KEYS, portalTopLevelTypos } from '../validate-portals.mjs';
+} from '../packages/core/scan-seek.mjs';
+import { PORTAL_TOP_LEVEL_KEYS, portalTopLevelTypos } from '../packages/core/validate-portals.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -330,7 +330,7 @@ test('seek_searches is a registered portals.yml key, so a typo is reported', () 
 // ── CLI ──────────────────────────────────────────────────────────────
 
 test('scan-seek.mjs: --help exits 0 without scanning; unknown flag, missing operand and invalid --daterange/--pages exit 1', () => {
-  const run = (...args) => spawnSync(process.execPath, [join(ROOT, 'scan-seek.mjs'), ...args], { cwd: ROOT, encoding: 'utf-8', timeout: 30000 });
+  const run = (...args) => spawnSync(process.execPath, [join(ROOT, 'packages/core/scan-seek.mjs'), ...args], { cwd: ROOT, encoding: 'utf-8', timeout: 30000 });
   const help = run('--help');
   assert.strictEqual(help.status, 0, help.stderr);
   assert.match(help.stdout, /Usage:/);

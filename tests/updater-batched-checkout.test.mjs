@@ -13,7 +13,7 @@ import { mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'fs';
 import { join } from 'path';
 import assert from 'node:assert/strict';
 import { pass, makeUpdaterRepo } from './helpers.mjs';
-import { planSystemCheckout, checkoutSystemPathsBatched } from '../update-system.mjs';
+import { planSystemCheckout, checkoutSystemPathsBatched } from '../packages/core/update-system.mjs';
 
 // update-system.mjs's ARGV_BUDGET: what one git call may put on the command line.
 const ARGV_BUDGET = 8000;

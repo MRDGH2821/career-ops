@@ -29,11 +29,11 @@
 import { pass, fail, ROOT } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { collectSeenUrls } from '../scan.mjs';
+import { collectSeenUrls } from '../packages/core/scan.mjs';
 
 console.log('\nscan.mjs — normalizeUrlForDedup() ignores tracking params, preserves identity');
 try {
-  const { normalizeUrlForDedup, seenJobKey } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+  const { normalizeUrlForDedup, seenJobKey } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
 
   // The reported bug: one StepStone posting, two scans, two `rltr` values.
   const SS = 'https://www.stepstone.de/stellenangebote--AI-Engineer-Berlin-Acme--12345-inline.html';
@@ -119,7 +119,7 @@ try {
 
 console.log('\nscan.mjs — collectSeenUrls() finds the URL in every documented pipeline.md shape');
 try {
-  const { normalizeUrlForDedup, seenJobKey } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+  const { normalizeUrlForDedup, seenJobKey } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
 
   // Transcribed from the docs that specify each shape, so these fail if the
   // documented format changes. Only the first leads with the URL.
@@ -202,7 +202,7 @@ try {
 
 console.log('\nscan.mjs — one Microsoft requisition, one dedup key in either URL shape');
 try {
-  const { normalizeUrlForDedup, seenJobKey } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+  const { normalizeUrlForDedup, seenJobKey } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
   const job = 'https://apply.careers.microsoft.com/careers/job/1970000000000001';
   const pid = 'https://apply.careers.microsoft.com/careers?pid=1970000000000001&domain=microsoft.com&hl=en';
   const other = 'https://apply.careers.microsoft.com/careers?pid=1970000000000002&domain=microsoft.com';

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { verifyFacts, metricClaims } from '../verify-cv-facts.mjs';
+import { verifyFacts, metricClaims } from '../packages/core/verify-cv-facts.mjs';
 
 // The fictional 15-row counterexample supplied on #1411, exercised through
 // the real HTML builder. No model, personal data or policy defaults involved.
@@ -81,7 +81,7 @@ function check(change = {}, sourceText = CV, config = {}) {
   writeFileSync(input, JSON.stringify(payload({ ...TRUE, ...change })));
   // Pin the builder to the fixture so a developer's profile, tracker or data
   // root can't reach it.
-  const result = spawnSync(process.execPath, [fileURLToPath(new URL('../build-cv-html.mjs', import.meta.url)), input, output], {
+  const result = spawnSync(process.execPath, [fileURLToPath(new URL('../packages/core/build-cv-html.mjs', import.meta.url)), input, output], {
     encoding: 'utf8',
     env: { ...process.env, CAREER_OPS_ROOT: tmp, CAREER_OPS_PROFILE: '', CAREER_OPS_TRACKER: '' },
   });

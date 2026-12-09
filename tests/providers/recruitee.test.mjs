@@ -8,7 +8,7 @@ console.log('\nProvider — recruitee');
 
 
 try {
-  const recruiteeModule = await import(pathToFileURL(join(ROOT, 'providers/recruitee.mjs')).href);
+  const recruiteeModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/recruitee.mjs')).href);
   const recruitee = recruiteeModule.default;
   const { parseRecruiteeResponse } = recruiteeModule;
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { admitPluginJobs } from '../plugins.mjs';
+import { admitPluginJobs } from '../packages/core/plugins.mjs';
 
 const admit = jobs => admitPluginJobs(jobs, {
   id: 'fixture',

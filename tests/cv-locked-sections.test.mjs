@@ -6,7 +6,7 @@ import { pathToFileURL } from 'url';
 console.log('\ncv-locked-sections (#2053)');
 
 try {
-  const { validateLockedSections, lockedSectionExcerpts } = await import(pathToFileURL(join(ROOT, 'generate-pdf.mjs')).href);
+  const { validateLockedSections, lockedSectionExcerpts } = await import(pathToFileURL(join(ROOT, 'packages/core/generate-pdf.mjs')).href);
 
   // validateLockedSections tests
   const cvMarkdown = '# Education\n* Bachelor of Science\n* Foo University\n\n# Work Experience\n* Software Engineer\n';

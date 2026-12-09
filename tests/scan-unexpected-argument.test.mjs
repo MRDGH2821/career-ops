@@ -16,7 +16,7 @@ function scan(...args) {
   delete env.FORCE_COLOR;
   for (const key of OVERRIDES) env[key] = '';
   try {
-    return spawnSync(process.execPath, [join(ROOT, 'scan.mjs'), ...args], {
+    return spawnSync(process.execPath, [join(ROOT, 'packages/core/scan.mjs'), ...args], {
       cwd: root, encoding: 'utf8', timeout: 30000, env,
     });
   } finally {

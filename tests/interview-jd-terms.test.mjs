@@ -13,9 +13,9 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   MIN_POSITIVE, MIN_BASELINE, classifyRows, jdFromReport, rankTerms, resolveJd, smoothedLog2Lift, stripHtmlComments, termsOf,
-} from '../interview-jd-terms.mjs';
+} from '../packages/core/interview-jd-terms.mjs';
 
-const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), '..', 'interview-jd-terms.mjs');
+const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages/core/interview-jd-terms.mjs');
 
 const TRACKER_HEAD = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |\n|---|---|---|---|---|---|---|---|---|\n';
 const trackerRow = (n, status) =>

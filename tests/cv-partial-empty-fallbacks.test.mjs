@@ -71,7 +71,7 @@ function build(label, templateArg) {
   const output = join(dir, `${label}.html`);
   writeFileSync(input, JSON.stringify(PAYLOAD));
 
-  const args = [join(ROOT, 'build-cv-html.mjs'), input, output];
+  const args = [join(ROOT, 'packages/core/build-cv-html.mjs'), input, output];
   if (templateArg) args.push(templateArg);
 
   if (run(NODE, args) === null) {
@@ -120,7 +120,7 @@ function checkRows(label, html) {
 // rewritten, so the spelling is the single variable.
 function blockSuffixedTemplate() {
   const packDir = join(dir, 'pack');
-  cpSync(join(ROOT, 'templates'), packDir, { recursive: true });
+  cpSync(join(ROOT, 'packages/core/templates'), packDir, { recursive: true });
 
   for (const [section, prefix] of [['certifications', 'cert'], ['awards', 'award']]) {
     const file = join(packDir, 'sections', `${section}.html`);

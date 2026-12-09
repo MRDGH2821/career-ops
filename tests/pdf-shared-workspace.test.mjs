@@ -6,11 +6,11 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { requestPdfRender } from '../lib/pdf-server.mjs';
+import { requestPdfRender } from '../packages/core/lib/pdf-server.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const serverURL = pathToFileURL(join(ROOT, 'lib/pdf-server.mjs')).href;
-const rendererURL = pathToFileURL(join(ROOT, 'generate-pdf.mjs')).href;
+const serverURL = pathToFileURL(join(ROOT, 'packages/core/lib/pdf-server.mjs')).href;
+const rendererURL = pathToFileURL(join(ROOT, 'packages/core/generate-pdf.mjs')).href;
 const painterSource = String.raw`
   import { startPdfServer } from ${JSON.stringify(serverURL)};
   import { renderHtmlToPdf } from ${JSON.stringify(rendererURL)};

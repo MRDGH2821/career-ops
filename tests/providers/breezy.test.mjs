@@ -7,7 +7,7 @@ console.log('\nProvider — breezy');
 
 
 try {
-  const breezyModule = await import(pathToFileURL(join(ROOT, 'providers/breezy.mjs')).href);
+  const breezyModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/breezy.mjs')).href);
   const breezy = breezyModule.default;
   const { parseBreezyResponse } = breezyModule;
 
@@ -181,7 +181,7 @@ try {
     if (placeless?.location === 'Hybrid') pass('parseBreezyResponse gives a hybrid position with no place the location "Hybrid"');
     else fail(`placeless hybrid position was ${JSON.stringify(placeless?.location)}, expected "Hybrid"`);
 
-    const { buildLocationFilter } = await import(pathToFileURL(join(ROOT, 'scan.mjs')).href);
+    const { buildLocationFilter } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
     const keeps = (config, job) => buildLocationFilter(config)(job?.location, job?.url, job?.title, job);
     if (!keeps({ allow: ['Remote'] }, hybrid) && keeps({ allow: ['Remote'] }, remoteInPlace)) {
       pass('location_filter allow: [Remote] drops a hybrid position and keeps a remote one');

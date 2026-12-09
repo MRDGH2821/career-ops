@@ -56,7 +56,7 @@ function scratchRoot(eol) {
 function run(root, args) {
   const env = { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: '' };
   for (const key of ['CAREER_OPS_HEADLESS', 'CAREER_OPS_BATCH_STATE']) delete env[key];
-  return spawnSync(NODE, [join(ROOT, 'learn.mjs'), ...args], { cwd: root, env, encoding: 'utf8', timeout: 60_000 });
+  return spawnSync(NODE, [join(ROOT, 'packages/core/learn.mjs'), ...args], { cwd: root, env, encoding: 'utf8', timeout: 60_000 });
 }
 
 function accept(root, change) {

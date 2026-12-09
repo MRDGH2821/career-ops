@@ -25,7 +25,7 @@ function unattendedParagraph(text) {
 const closingLines = (text) => [...text.matchAll(/`(needs_confirmation: [^`]+)`/g)].map((m) => m[1]);
 
 test('_shared.md defines when a run is unattended and the one closing line', () => {
-  const shared = read('modes/_shared.md');
+  const shared = read('packages/skills/modes/_shared.md');
   const start = shared.indexOf('### Unattended runs');
   assert.ok(start >= 0, 'missing ### Unattended runs');
   const section = shared.slice(start, shared.indexOf('\n### ', start + 1));
@@ -48,7 +48,7 @@ const GATE_DETAILS = {
 
 for (const [mode, patterns] of Object.entries(GATE_DETAILS)) {
   test(`${mode} covers each of its gates in the unattended paragraph`, () => {
-    const paragraph = unattendedParagraph(read(`modes/${mode}.md`));
+    const paragraph = unattendedParagraph(read(`packages/skills/modes/${mode}.md`));
     for (const pattern of patterns) assert.match(paragraph, pattern);
   });
 }
@@ -59,7 +59,7 @@ test('the closing-line format also fits the dealbreaker gate line', () => {
 
 for (const mode of MODES) {
   test(`${mode} names its unattended default and closes on one needs_confirmation line`, () => {
-    const text = read(`modes/${mode}.md`);
+    const text = read(`packages/skills/modes/${mode}.md`);
     const paragraph = unattendedParagraph(text);
     assert.ok(paragraph.includes('`modes/_shared.md` → **Unattended runs**'), 'does not point at the shared rule');
     assert.match(paragraph, /never ask|do not start/i);

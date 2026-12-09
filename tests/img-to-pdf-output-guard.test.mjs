@@ -13,7 +13,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
-import { isWorkspaceOutput } from '../img-to-pdf.mjs';
+import { isWorkspaceOutput } from '../packages/core/img-to-pdf.mjs';
 
 test('isWorkspaceOutput accepts a destination under the workspace', () => {
   const root = mkdtempSync(join(tmpdir(), 'career-ops-img-pdf-'));

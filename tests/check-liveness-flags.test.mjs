@@ -27,7 +27,7 @@ import { pathToFileURL } from 'node:url';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 import { ROOT, DEFAULT_SCRIPT_TIMEOUT_MS, NODE_TEST_BUDGET_FACTOR } from './helpers.mjs';
 
-const SCRIPT = join(ROOT, 'check-liveness.mjs');
+const SCRIPT = join(ROOT, 'packages/core/check-liveness.mjs');
 
 // Per-child limit for the check-liveness processes below. Each one finishes in
 // about a second alone, but under the parallel run on windows-latest process
@@ -63,7 +63,7 @@ test('a bare --file is a check-liveness usage error, not an invite-match exit', 
 test('importing invite-match does not exit when argv has a bare --file', () => {
   const dir = mkdtempSync(join(tmpdir(), 'invite-import-'));
   const importer = join(dir, 'importer.mjs');
-  const href = pathToFileURL(join(ROOT, 'invite-match.mjs')).href;
+  const href = pathToFileURL(join(ROOT, 'packages/core/invite-match.mjs')).href;
   writeFileSync(importer, `import { normalizeCompanyName } from ${JSON.stringify(href)};\nconsole.log('imported ' + normalizeCompanyName('Acme Inc'));\n`);
   try {
     const result = spawnSync(process.execPath, [importer, '--file'], {

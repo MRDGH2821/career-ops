@@ -19,8 +19,8 @@ import { pathToFileURL } from 'node:url';
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 const load = (file) => import(pathToFileURL(join(ROOT, file)).href);
 
-const { loadCanonicalStates, resolveCanonicalStateId } = await load('tracker-utils.mjs');
-const states = loadCanonicalStates(join(ROOT, 'templates', 'states.yml'));
+const { loadCanonicalStates, resolveCanonicalStateId } = await load('packages/core/tracker-utils.mjs');
+const states = loadCanonicalStates(join(ROOT, 'packages/core/templates', 'states.yml'));
 // Every spelling states.yml accepts for a state: its id, label and aliases.
 const spellings = (s) => [s.id, s.label, ...s.aliases];
 
@@ -38,7 +38,7 @@ ok('resolveCanonicalStateId maps every states.yml spelling to its id', () => {
 
 ok('neither script carries its own alias table', () => {
   for (const file of ['analyze-patterns.mjs', 'tracker-sync-check.mjs']) {
-    const src = readFileSync(join(ROOT, file), 'utf-8');
+    const src = readFileSync(join(ROOT, 'packages/core', file), 'utf-8');
     assert.match(src, /resolveCanonicalStateId\(/, `${file} resolves through states.yml`);
     assert.match(src, /loadCanonicalStates\(/, `${file} loads states.yml`);
     // An alias is by definition not an id; a quoted one outside the self-test
@@ -52,7 +52,7 @@ ok('neither script carries its own alias table', () => {
   }
 });
 
-const { classifyOutcome } = await load('analyze-patterns.mjs');
+const { classifyOutcome } = await load('packages/core/analyze-patterns.mjs');
 ok('analyze-patterns buckets every states.yml spelling like its canonical label', () => {
   for (const s of states) {
     for (const text of spellings(s)) {
@@ -65,7 +65,7 @@ ok('analyze-patterns buckets every states.yml spelling like its canonical label'
   assert.equal(classifyOutcome('başvuruldu 2026-06-01'), 'awaiting');
 });
 
-const sync = await load('tracker-sync-check.mjs');
+const sync = await load('packages/core/tracker-sync-check.mjs');
 ok('tracker-sync-check normalizes every states.yml spelling to its id', () => {
   for (const s of states) {
     for (const text of spellings(s)) {

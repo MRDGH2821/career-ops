@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const TEMPLATE = join(ROOT, 'templates', 'cv-template.html');
+const TEMPLATE = join(ROOT, 'packages/core/templates', 'cv-template.html');
 const ONE_PIXEL_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
 
 function payload(photo = '', photo_style = 'rounded') {
@@ -36,7 +36,7 @@ function buildWith(inputPayload, profilePhoto) {
   const input = join(dir, 'input.json');
   const output = join(dir, 'output.html');
   writeFileSync(input, JSON.stringify(inputPayload));
-  const result = spawnSync(process.execPath, ['build-cv-html.mjs', input, output, TEMPLATE], {
+  const result = spawnSync(process.execPath, ['packages/core/build-cv-html.mjs', input, output, TEMPLATE], {
     cwd: ROOT, encoding: 'utf8', env: { ...process.env, CAREER_OPS_ROOT: root },
   });
   return { result, output };
@@ -48,8 +48,8 @@ function render(inputPayload, { preview = false, profilePhoto } = {}) {
   const output = join(dir, 'output.html');
   writeFileSync(input, JSON.stringify(inputPayload));
   const args = preview
-    ? ['build-cv-html.mjs', '--preview', input, TEMPLATE]
-    : ['build-cv-html.mjs', input, output, TEMPLATE];
+    ? ['packages/core/build-cv-html.mjs', '--preview', input, TEMPLATE]
+    : ['packages/core/build-cv-html.mjs', input, output, TEMPLATE];
 
   // --preview ignores the output argument and resolves its destination from the
   // DATA ROOT (build-cv-html.mjs's only use of it), which is the candidate's own
@@ -106,7 +106,7 @@ function dataRootPhotoBuild(relPhoto, bytes) {
   const input = join(dir, 'input.json');
   const output = join(dir, 'output.html');
   writeFileSync(input, JSON.stringify(payload(relPhoto)));
-  const result = spawnSync(process.execPath, ['build-cv-html.mjs', input, output, TEMPLATE], {
+  const result = spawnSync(process.execPath, ['packages/core/build-cv-html.mjs', input, output, TEMPLATE], {
     cwd: ROOT, encoding: 'utf8', env: { ...process.env, CAREER_OPS_ROOT: root },
   });
   return { result, html: existsSync(output) ? readFileSync(output, 'utf8') : '' };
@@ -135,7 +135,7 @@ test('single-letter Windows drive paths reach local file handling', () => {
   writeFileSync(input, JSON.stringify(payload(winPath)));
   const root = mkdtempSync(join(tmpdir(), 'photo-windows-root-'));
   writeProfile(root, winPath);
-  const result = spawnSync(process.execPath, ['build-cv-html.mjs', input, output, TEMPLATE], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, CAREER_OPS_ROOT: root } });
+  const result = spawnSync(process.execPath, ['packages/core/build-cv-html.mjs', input, output, TEMPLATE], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, CAREER_OPS_ROOT: root } });
   assert.ok(exitedNonZero(result), describeSpawn(result, 'expected a non-zero exit'));
   assert.doesNotMatch(result.stderr, /Unsupported profile photo URL scheme/);
   assert.match(result.stderr, /not found or unreadable/);
@@ -172,7 +172,7 @@ test('http(s) photo URLs do not need the profile (#5094)', () => {
 
 test('square photo styles enforce equal dimensions in both templates', () => {
   for (const name of ['cv-template.html', 'resume-template.html']) {
-    const html = readFileSync(join(ROOT, 'templates', name), 'utf8');
+    const html = readFileSync(join(ROOT, 'packages/core/templates', name), 'utf8');
     assert.match(html, /\.cv-photo--square\s*\{[^}]*aspect-ratio:\s*1;[^}]*height:\s*80px;/s);
   }
 });
@@ -197,7 +197,7 @@ test('missing, unsupported, and invalid-style photos fail clearly', () => {
     writeFileSync(input, JSON.stringify(value));
     const root = mkdtempSync(join(tmpdir(), 'photo-fail-root-'));
     writeProfile(root, value.candidate.photo);
-    const result = spawnSync(process.execPath, ['build-cv-html.mjs', input, output, TEMPLATE], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, CAREER_OPS_ROOT: root } });
+    const result = spawnSync(process.execPath, ['packages/core/build-cv-html.mjs', input, output, TEMPLATE], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, CAREER_OPS_ROOT: root } });
     assert.ok(exitedNonZero(result), describeSpawn(result, 'an invalid profile photo must fail the build'));
     assert.match(result.stderr, expected);
     assert.equal(existsSync(output), false);

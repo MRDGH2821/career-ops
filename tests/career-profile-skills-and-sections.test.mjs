@@ -14,7 +14,7 @@ import * as yaml from 'js-yaml';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const CLI = join(ROOT, 'career-profile.mjs');
+const CLI = join(ROOT, 'packages/core/career-profile.mjs');
 
 function importAll(cv) {
   const root = mkdtempSync(join(tmpdir(), 'career-profile-sections-'));

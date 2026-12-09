@@ -1,9 +1,9 @@
 import { pass, fail } from './helpers.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { compressSharedContext, buildBudgetedPrompt } from '../lib/context-budget.mjs';
+import { compressSharedContext, buildBudgetedPrompt } from '../packages/core/lib/context-budget.mjs';
 
-const shared = readFileSync(new URL('../modes/_shared.md', import.meta.url), 'utf8');
+const shared = readFileSync(new URL('../packages/skills/modes/_shared.md', import.meta.url), 'utf8');
 const truth = shared.match(/^## Sources of Truth[^\n]*\n[\s\S]*?(?=^## |$(?![\s\S]))/m)?.[0];
 
 function check(label, run) {

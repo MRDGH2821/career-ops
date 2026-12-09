@@ -21,12 +21,12 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync } from 'nod
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { findContactsByCompany } from '../contact-lookup.mjs';
-import { parseContacts } from '../contacts.mjs';
+import { findContactsByCompany } from '../packages/core/contact-lookup.mjs';
+import { parseContacts } from '../packages/core/contacts.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const CODE_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(CODE_ROOT, 'contact-lookup.mjs');
+const SCRIPT = join(CODE_ROOT, 'packages/core', 'contact-lookup.mjs');
 
 const row = (cells) => cells.join('\t');
 
@@ -254,7 +254,7 @@ test('CLI: a company with no saved contacts.tsv at all answers empty, not a cras
 // checks are skipped by `--only`, while files under tests/ are auto-discovered.
 
 test('contacto checks for a saved contact at the same company before a cold WebSearch', () => {
-  const contactoModeDoc = readFileSync(join(CODE_ROOT, 'modes', 'contacto.md'), 'utf-8');
+  const contactoModeDoc = readFileSync(join(CODE_ROOT, 'packages', 'skills', 'modes', 'contacto.md'), 'utf-8');
   assert.match(contactoModeDoc, /contact-lookup\.mjs/, 'should reference contact-lookup.mjs');
   assert.match(contactoModeDoc, /internal-referral/, 'should reference the internal-referral contact type');
   assert.match(contactoModeDoc, /Internal Referral/, 'should define the Internal Referral persona');
@@ -284,7 +284,7 @@ test('contacto checks for a saved contact at the same company before a cold WebS
 });
 
 test('contacto does not auto-reclassify a saved contact to internal-referral on a company match alone', () => {
-  const contactoModeDoc = readFileSync(join(CODE_ROOT, 'modes', 'contacto.md'), 'utf-8');
+  const contactoModeDoc = readFileSync(join(CODE_ROOT, 'packages', 'skills', 'modes', 'contacto.md'), 'utf-8');
   // CodeRabbit (PR #4692): a step-0 match surfaced purely by normalized
   // company (contact-lookup.mjs's findContactsByCompany) must not silently
   // overwrite a saved `peer` row's type -- `peer` explicitly documents NO

@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import gmail from '../plugins/gmail/index.mjs';
-import { admitPluginJobs } from '../plugins.mjs';
-import { appendToPipeline } from '../scan.mjs';
+import gmail from '../packages/plugins/gmail/index.mjs';
+import { admitPluginJobs } from '../packages/core/plugins.mjs';
+import { appendToPipeline } from '../packages/core/scan.mjs';
 
 let root;
 const originalCwd = process.cwd();

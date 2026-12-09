@@ -36,7 +36,7 @@ function writeFixture(root) {
 }
 
 function reportsRead(root, tracker = '') {
-  const out = execFileSync(NODE, [join(ROOT, 'upskill.mjs'), '--min-reports', '1'], {
+  const out = execFileSync(NODE, [join(ROOT, 'packages/core/upskill.mjs'), '--min-reports', '1'], {
     encoding: 'utf-8',
     timeout: 60000,
     env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: tracker },

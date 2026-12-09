@@ -36,7 +36,7 @@ try {
   // its main-module guard needs no argv[1] rewrite (main-guard-convention).
   const preload = join(dir, 'preload.mjs');
   writeFileSync(preload, `
-import provider from ${JSON.stringify(pathToFileURL(join(ROOT, 'providers', 'greenhouse.mjs')).href)};
+import provider from ${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/providers', 'greenhouse.mjs')).href)};
 provider.fetchListing = undefined;
 provider.fetch = async (entry) => {
   const n = Number(String(entry.name).replace('sandbox-co-', ''));
@@ -54,7 +54,7 @@ provider.fetch = async (entry) => {
 globalThis.fetch = async () => { throw new Error('Unexpected network request'); };
 `, 'utf-8');
 
-  const sweep = (mode, extra = []) => spawnSync(NODE, ['--import', pathToFileURL(preload).href, join(ROOT, 'scan-ats-full.mjs'), '--ats', 'greenhouse', '--json', ...extra], {
+  const sweep = (mode, extra = []) => spawnSync(NODE, ['--import', pathToFileURL(preload).href, join(ROOT, 'packages/core/scan-ats-full.mjs'), '--ats', 'greenhouse', '--json', ...extra], {
     cwd: dir, encoding: 'utf-8', timeout: 120_000,
     env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '', STUB_MODE: mode, CAREER_OPS_DNS_LOOKUPS_PER_MIN: '0' },
   });

@@ -5,8 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { compareDescriptions, identityWarnings, MAX_TEXT, hashText } from '../lib/role-change-compare.mjs';
-import { radar, discoverBaseline, validateCapture, fetchPosting, readRadarRequest } from '../role-change-radar.mjs';
+import { compareDescriptions, identityWarnings, MAX_TEXT, hashText } from '../packages/core/lib/role-change-compare.mjs';
+import { radar, discoverBaseline, validateCapture, fetchPosting, readRadarRequest } from '../packages/core/role-change-radar.mjs';
 
 const original = 'Title: Platform Engineer\nCompany: Fictional Labs\nWork arrangement: Remote\nSalary: USD 100,000–120,000 per year, depending on experience\nResponsibilities\nBuild reliable systems.\nMaintain service documentation.\nQualifications\nKnowledge of SQL.\nLocation: London\nFull-time employment.';
 const app = { id: '7', reportNum: 7, company: 'Fictional Labs', title: 'Platform Engineer', url: 'https://example.com/jobs/123' };
@@ -56,7 +56,7 @@ test('stdin request limit counts original bytes and rejects overflow before pars
 });
 test('CLI help exits before reading input or writing data; unknown flags fail', t => {
   const { root } = fixture(t, false);
-  const script = fileURLToPath(new URL('../role-change-radar.mjs', import.meta.url));
+  const script = fileURLToPath(new URL('../packages/core/role-change-radar.mjs', import.meta.url));
   for (const flag of ['--help', '-h', '--bogus']) {
     const result = spawnSync(process.execPath, [script, flag], { input: '{invalid JSON', encoding: 'utf8', timeout: 5000, env: { ...process.env, CAREER_OPS_ROOT: root } });
     assert.equal(result.error, undefined);

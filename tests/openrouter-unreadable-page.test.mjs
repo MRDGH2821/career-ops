@@ -16,7 +16,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readdirSync, rmSync } from 'node
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { unreadableJobPage } from '../openrouter-runner.mjs';
+import { unreadableJobPage } from '../packages/core/openrouter-runner.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const URL_ = 'https://boards.example.com/acme/jobs/48213';
@@ -114,7 +114,7 @@ globalThis.fetch = async () => new Response(JSON.stringify({
 
 function evaluate(t, reply) {
   const dir = workdir(t);
-  const r = spawnSync(process.execPath, ['--import', pathToFileURL(writeFetchStub(dir, reply)).href, join(ROOT, 'openrouter-runner.mjs'), 'evaluate', JD], {
+  const r = spawnSync(process.execPath, ['--import', pathToFileURL(writeFetchStub(dir, reply)).href, join(ROOT, 'packages/core/openrouter-runner.mjs'), 'evaluate', JD], {
     cwd: dir, encoding: 'utf-8', timeout: 90_000,
     env: {
       ...process.env,

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { rmSync } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
-const doctor = fileURLToPath(new URL('../doctor.mjs', import.meta.url));
+const doctor = fileURLToPath(new URL('../packages/core/doctor.mjs', import.meta.url));
 
 function run(t, scenario) {
   const dir = mkdtempSync(join(tmpdir(), 'doctor-git-locale-'));

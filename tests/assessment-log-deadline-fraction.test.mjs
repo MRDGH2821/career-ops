@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
-import { buildRow, isOffsetDateTime, openTakeHomes, parseAssessments } from '../assessment-log.mjs';
+import { buildRow, isOffsetDateTime, openTakeHomes, parseAssessments } from '../packages/core/assessment-log.mjs';
 
 const check = (name, fn) => {
   try { fn(); pass(name); } catch (error) { fail(`${name}: ${error.message}`); }
@@ -51,7 +51,7 @@ check('CLI rejects fractional-minute deadlines without changing the existing led
     const before = Buffer.from(`${buildRow({ ...base, deadline: '2026-11-27T12:30Z' }, '2026-11-26')}\n`);
     writeFileSync(log, before);
     for (const offset of offsets) {
-      const result = spawnSync(NODE, [join(ROOT, 'assessment-log.mjs'), 'add',
+      const result = spawnSync(NODE, [join(ROOT, 'packages/core/assessment-log.mjs'), 'add',
         '--kind', 'take-home', '--company', 'ExampleCorp', '--platform', 'portal', '--subject', 'Exercise',
         '--deadline', `2026-11-27T12:30.5${offset}`], {
         cwd: root, encoding: 'utf8', windowsHide: true,
@@ -76,7 +76,7 @@ function withStoredTakeHome(deadline, fn) {
     const row = ['2026-11-26', 'ExampleCorp', '42', 'portal', 'Exercise', '-', '-', '',
       'take-home', deadline ?? '-', 'file', 'https://example.com/requirements', '-', '-'];
     writeFileSync(log, row.join('\t') + '\n');
-    const cli = (...args) => spawnSync(NODE, [join(ROOT, 'assessment-log.mjs'), ...args], {
+    const cli = (...args) => spawnSync(NODE, [join(ROOT, 'packages/core/assessment-log.mjs'), ...args], {
       cwd: root, encoding: 'utf8', windowsHide: true,
       env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: '' },
     });

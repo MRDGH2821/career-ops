@@ -7,7 +7,7 @@ console.log('\nProvider — glints');
 
 
 try {
-  const glintsModule = await import(pathToFileURL(join(ROOT, 'providers/glints.mjs')).href);
+  const glintsModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/glints.mjs')).href);
   const glints = glintsModule.default;
   const { parseGlintsItem } = glintsModule;
 

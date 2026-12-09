@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { getBash, rmSync } from './helpers.mjs';
 
-const source = readFileSync(new URL('../batch/batch-runner.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const source = readFileSync(new URL('../packages/core/batch/batch-runner.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const functions = source.slice(source.indexOf('is_rate_limit_log() {'), source.indexOf('reserve_report_num_unlocked() {'));
 const validation = source.slice(source.indexOf('if ! [[ "$RATE_LIMIT_SLEEP"'), source.indexOf('if ! is_decimal_number "$MIN_SCORE"'));
 const loop = source.slice(source.indexOf('  local exit_code=0\n  local terminal_failure_recorded'), source.indexOf('  # Cleanup resolved prompt'));
