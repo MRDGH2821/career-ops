@@ -167,6 +167,30 @@ Every community plugin in the registry is reviewed and pinned to an exact commit
 
 To add your own plugin to the registry, follow the [Publishing + getting approved](#publishing--getting-approved) flow above.
 
+## Standalone CLI and shared runtime compatibility
+
+With the standalone `career-ops` CLI, the shared runtime (`PROJECT_ROOT` / `CAREER_OPS_RUNTIME_DIR`) and your workspace (`DATA_ROOT`) can live in separate directories:
+
+```bash
+career-ops plugins list
+career-ops plugins available
+career-ops plugins enable <id> --confirm
+career-ops plugins run <id> [hook] [--dry-run]
+career-ops plugins skill <id>
+```
+
+- **Shared runtime (`PROJECT_ROOT`):** holds `plugins.mjs`, `plugins/_engine.mjs`, `plugins-registry/`, and bundled reference plugins in `plugins/`.
+- **User workspace (`DATA_ROOT`):** holds `config/plugins.yml`, `.env`, `plugins.lock`, installed/local plugins in `plugins.local/`, and plugin state/cache under `data/`. User-owned configuration and data are never written into the runtime directory.
+
+### Migrating plugins that use old system paths
+
+Plugins written when `plugins.local/` lived inside the checkout root alongside `plugins/` may need updates to work in external workspaces and the upcoming monorepo layout (`#15`):
+
+1. **Use `ctx.dataRoot` instead of `process.cwd()` or `__dirname/../..`:** read and write plugin state (cursors, caches, saved captures) under `ctx.dataRoot` (for example `join(ctx.dataRoot, 'data', 'my-plugin-state.json')`). Standalone helper scripts invoked outside a hook should call `getCareerOpsRoot()` / read `CAREER_OPS_ROOT`.
+2. **Use `ctx` capabilities instead of relative core imports:** in `plugins.local/`, `../../url-key.mjs` or `../../../path-resolver.mjs` will not resolve when the workspace is outside the runtime directory. Use `ctx.normalizePostingUrl(url)`, `ctx.aggregatorPostingId(url)`, `ctx.fetch` / `ctx.fetchText` / `ctx.fetchJson`, `ctx.env`, and `ctx.settings` instead.
+3. **Do not shell out to `node plugins.mjs` assuming `cwd` is the runtime root:** invoke `career-ops plugins ...` (which anchors `CAREER_OPS_RUNTIME_DIR` and `CAREER_OPS_ROOT`), or resolve `plugins.mjs` via `CAREER_OPS_RUNTIME_DIR`.
+4. **Follow-up for bundled plugins (`#15`):** bundled reference plugins (`apify`, `gmail`, `notion`, `h1b-sponsor`) still use checkout-relative imports (`../../lib/...`, `../../../path-resolver.mjs`) within the shared runtime checkout. Those imports continue to work from the runtime root and will be migrated to `@career-ops/core` workspace imports during the monorepo move (`#15`).
+
 ## Not a plugin
 
 - **Centralized infrastructure** the project would run (hosted aggregation,
