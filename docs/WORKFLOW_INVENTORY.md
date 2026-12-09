@@ -18,7 +18,7 @@ The machine-checkable source of truth lives in [apps/cli/src/workflow-inventory.
 | `ui-dashboard` | Web UI (`ui`) and terminal dashboard (`dashboard`) launchers | Implemented | #13 |
 | `skills-plugins` | Coding-agent skills, plugins, market overlays, and provider runtimes | Planned | #14 |
 | `release-updates` | Installation, updates, rollback, and full release verification | Planned | #16 |
-| `cv-docs` | CV generation, ATS/fact verification, LaTeX, and cover letters | Planned | #26 |
+| `cv-docs` | CV generation, ATS/fact verification, LaTeX, and cover letters | Implemented | #26 |
 | `pipeline-discovery` | Inbox/pipeline processing, capture, triage, batch, and portal discovery | Planned | #27 |
 | `outreach-apply` | Application assistant, draft-only emails/proposals, outreach, and gambit | Planned | #28 |
 | `profile-skills` | Profile onboarding/intake, portfolio additions, upskilling, and ideas | Planned | #29 |
@@ -36,13 +36,13 @@ The machine-checkable source of truth lives in [apps/cli/src/workflow-inventory.
 | `scan` | — | `career-ops scan` | `scanning` | Implemented | #10 |
 | `tracker` | — | `career-ops tracker` | `tracker-core` | Implemented | #11 |
 | `update` | — | `career-ops update` | `release-updates` | Planned | #16 |
-| `pdf` | — | `career-ops cv pdf` | `cv-docs` | Planned | #26 |
-| `pdf/hm-audit` | — | `career-ops cv pdf --hm-audit` | `cv-docs` | Planned | #26 |
-| `ats` | — | `career-ops cv ats` | `cv-docs` | Planned | #26 |
-| `text` | — | `career-ops cv text` | `cv-docs` | Planned | #26 |
-| `latex` | — | `career-ops cv latex` | `cv-docs` | Planned | #26 |
-| `latex-tex` | — | `career-ops cv latex-tex` | `cv-docs` | Planned | #26 |
-| `cover` | — | `career-ops cover` | `cv-docs` | Planned | #26 |
+| `pdf` | — | `career-ops cv pdf` | `cv-docs` | Implemented | #26 |
+| `pdf/hm-audit` | — | `career-ops cv pdf --hm-audit` | `cv-docs` | Implemented | #26 |
+| `ats` | — | `career-ops cv ats` | `cv-docs` | Implemented | #26 |
+| `text` | — | `career-ops cv text` | `cv-docs` | Implemented | #26 |
+| `latex` | — | `career-ops cv latex` | `cv-docs` | Implemented | #26 |
+| `latex-tex` | — | `career-ops cv latex-tex` | `cv-docs` | Implemented | #26 |
+| `cover` | — | `career-ops cover` | `cv-docs` | Implemented | #26 |
 | `pipeline` | — | `career-ops pipeline` | `pipeline-discovery` | Planned | #27 |
 | `capture` | — | `career-ops capture` | `pipeline-discovery` | Planned | #27 |
 | `triage` | — | `career-ops triage` | `pipeline-discovery` | Planned | #27 |
