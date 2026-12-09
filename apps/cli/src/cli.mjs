@@ -15,10 +15,21 @@ import { formatCoverHelp, formatCvHelp, handleCover, handleCv } from './cv.mjs';
 import { checkOptionalDependencies } from './deps.mjs';
 import { formatDiscoverHelp, handleDiscover } from './discover.mjs';
 import { handleEvaluate } from './evaluate.mjs';
+import { formatApplyHelp, handleApply } from './apply.mjs';
 import { formatExtractHelp, handleExtract } from './extract.mjs';
 import { formatInboxHelp, handleInbox } from './inbox.mjs';
 import { createWorkspace } from './init.mjs';
 import { formatLivenessHelp, handleLiveness } from './liveness.mjs';
+import {
+  formatEmailHelp,
+  formatGambitHelp,
+  formatOutreachHelp,
+  formatProposalHelp,
+  handleEmail,
+  handleGambit,
+  handleOutreach,
+  handleProposal,
+} from './outreach.mjs';
 import { formatPipelineHelp, handlePipeline } from './pipeline.mjs';
 import { formatPluginsHelp, handlePlugins } from './plugins.mjs';
 import { formatPortalsHelp, handlePortals } from './portals.mjs';
@@ -62,6 +73,11 @@ function formatHelp(meta) {
     '  evaluate [url]        Evaluate one role end to end (report, tailored CV, tracker update)',
     '  cv <subcommand>       Generate, tailor, verify, and manage CVs (pdf, ats, text, latex, verify, ...)',
     '  cover [input]         Draft or render a tailored cover letter',
+    '  apply [target]        Prepare or draft application answers (never submits automatically)',
+    '  email [variant]       Draft formal application or recovery emails (draft-only)',
+    '  proposal [target]     Draft job or Upwork proposals as markdown files (draft-only)',
+    '  outreach [target]     Find warm leads or draft outreach messages (contacto)',
+    '  gambit [company]      Create-a-role pitch workflow with thesis checkpoint',
     '  scan [target]         Run configured portal or ATS scans against the active workspace',
     '  pipeline [action]     Process, reconcile, rank, or check liveness of pipeline URLs',
     '  capture [options]     Capture a posting into pipeline.md & jds/, run server, or archive',
@@ -127,6 +143,17 @@ const CORE_VALUE_OPTIONS = [
   ['--host', 'host'],
   ['--lang', 'lang'],
   ['--sha', 'sha'],
+  ['--pdf', 'pdf'],
+  ['--cover', 'cover'],
+  ['--title', 'title'],
+  ['--req', 'req'],
+  ['--top', 'top'],
+  ['--input', 'input'],
+  ['--root', 'root'],
+  ['--cv-version', 'cvVersion'],
+  ['--out-dir', 'outDir'],
+  ['--thesis', 'thesis'],
+  ['--variant', 'variant'],
 ];
 
 const SCAN_VALUE_OPTIONS = [
@@ -286,12 +313,22 @@ const SCAN_BOOLEAN_FLAGS = new Set([
 const TRACKER_BOOLEAN_FLAGS = new Set([
   '--dry-run',
   '--force',
-  '--csv',
   '--check',
   '--undo',
   '--repair-status-log',
   '--repair-followup',
   '--detach-jd-archive',
+]);
+
+const OUTREACH_BOOLEAN_FLAGS = new Map([
+  ['--list', 'list'],
+  ['--summary', 'summary'],
+  ['--caller-id', 'callerId'],
+  ['--greeting', 'greeting'],
+  ['--include-weak', 'includeWeak'],
+  ['--tracker-only', 'trackerOnly'],
+  ['--portals-only', 'portalsOnly'],
+  ['--tsv', 'tsv'],
 ]);
 
 const SCAN_VALUE_FLAGS = new Set(SCAN_VALUE_OPTIONS.map(([flag]) => flag));
@@ -395,6 +432,27 @@ function parseArgs(argv) {
     lang: null,
     sha: null,
     resume: null,
+    pdf: null,
+    cover: null,
+    title: null,
+    req: null,
+    top: null,
+    input: null,
+    root: null,
+    cvVersion: null,
+    outDir: null,
+    thesis: null,
+    variant: null,
+    list: false,
+    summary: false,
+    callerId: false,
+    greeting: false,
+    includeWeak: false,
+    trackerOnly: false,
+    portalsOnly: false,
+    tsv: false,
+    vcf: null,
+    csvPath: null,
   };
   let error = null;
 
@@ -424,6 +482,23 @@ function parseArgs(argv) {
       flags.noOpen = true;
     } else if (arg === '--install') {
       flags.install = true;
+    } else if (OUTREACH_BOOLEAN_FLAGS.has(arg)) {
+      flags[OUTREACH_BOOLEAN_FLAGS.get(arg)] = true;
+    } else if (arg === '--csv') {
+      trackerArgs.push(arg);
+      const next = argv[i + 1];
+      if (next && !next.startsWith('-') && (positionals[0] === 'outreach' || positionals[0] === 'contacto')) {
+        flags.csvPath = next;
+        i += 1;
+      }
+    } else if (arg === '--vcf') {
+      const next = argv[i + 1];
+      if (next && !next.startsWith('-')) {
+        flags.vcf = next;
+        i += 1;
+      } else {
+        flags.vcf = true;
+      }
     } else if (isCvCommand && CV_BOOLEAN_FLAGS.has(arg)) {
       if (arg === '--dry-run') flags.dryRun = true;
       if (arg === '--hm-audit') flags.hmAudit = true;
@@ -1072,12 +1147,10 @@ export async function runCli(argv, io = {}) {
   if (flags.help || command === 'help') {
     if (command === 'scan') {
       stdout.write(`${formatScanHelp()}\n`);
-<<<<<<< HEAD
     } else if (command === 'cv') {
       stdout.write(`${formatCvHelp()}\n`);
     } else if (command === 'cover') {
       stdout.write(`${formatCoverHelp()}\n`);
-=======
     } else if (command === 'pipeline') {
       stdout.write(`${formatPipelineHelp()}\n`);
     } else if (command === 'capture') {
@@ -1096,7 +1169,6 @@ export async function runCli(argv, io = {}) {
       stdout.write(`${formatLivenessHelp()}\n`);
     } else if (command === 'extract') {
       stdout.write(`${formatExtractHelp()}\n`);
->>>>>>> da071c27 (feat(cli): migrate triage, batch, discover, inbox, and portals commands)
     } else if (command === 'tracker') {
       stdout.write(`${formatTrackerHelp()}\n`);
     } else if (command === 'skill') {
@@ -1107,6 +1179,16 @@ export async function runCli(argv, io = {}) {
       stdout.write(`${formatUiHelp()}\n`);
     } else if (command === 'dashboard' || command === 'tui') {
       stdout.write(`${formatDashboardHelp()}\n`);
+    } else if (command === 'apply') {
+      stdout.write(`${formatApplyHelp()}\n`);
+    } else if (command === 'email') {
+      stdout.write(`${formatEmailHelp()}\n`);
+    } else if (command === 'proposal') {
+      stdout.write(`${formatProposalHelp()}\n`);
+    } else if (command === 'outreach' || command === 'contacto') {
+      stdout.write(`${formatOutreachHelp()}\n`);
+    } else if (command === 'gambit') {
+      stdout.write(`${formatGambitHelp()}\n`);
     } else {
       stdout.write(`${formatHelp(meta)}\n`);
     }
@@ -1138,6 +1220,8 @@ export async function runCli(argv, io = {}) {
     runCvScript: io.runCvScript,
     runPluginScript: io.runPluginScript,
     runSkillAgent: io.runSkillAgent,
+    runApplyScript: io.runApplyScript,
+    runOutreachScript: io.runOutreachScript,
     runAgent: io.runAgent,
     renderPdf: io.renderPdf,
     mergeTracker: io.mergeTracker,
@@ -1179,6 +1263,26 @@ export async function runCli(argv, io = {}) {
 
   if (command === 'cover') {
     return handleCover(positionals, flags, ctx);
+  }
+
+  if (command === 'apply') {
+    return handleApply(positionals, flags, ctx);
+  }
+
+  if (command === 'email') {
+    return handleEmail(positionals, flags, ctx);
+  }
+
+  if (command === 'proposal') {
+    return handleProposal(positionals, flags, ctx);
+  }
+
+  if (command === 'outreach' || command === 'contacto') {
+    return handleOutreach(positionals, flags, ctx);
+  }
+
+  if (command === 'gambit') {
+    return handleGambit(positionals, flags, ctx);
   }
 
   if (command === 'scan') {
