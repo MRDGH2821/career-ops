@@ -17,6 +17,7 @@ import os from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { planNextRun } from "./src/lib/bind-host.mjs";
+import { resolveCodeRoot, resolveRootScript } from "./src/lib/core/code-root.mjs";
 
 const requireHere = createRequire(import.meta.url);
 const [command, ...extra] = process.argv.slice(2);
@@ -97,7 +98,8 @@ try {
 // NEXT_TELEMETRY_DISABLED in the env, not next.config.mjs alone: `next dev`'s
 // parent CLI process records its session event without ever loading the config.
 const webDir = dirname(fileURLToPath(import.meta.url));
-const painterScript = join(webDir, "..", "generate-pdf.mjs");
+const codeRoot = resolveCodeRoot(webDir, process.env);
+const painterScript = resolveRootScript(codeRoot, "generate-pdf");
 if (existsSync(painterScript)) {
   // Same cwd as the export child (the repo root), so a relative
   // CAREER_OPS_TRACKER resolves to the same pdf-index.tsv in both.
