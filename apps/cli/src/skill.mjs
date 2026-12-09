@@ -279,6 +279,55 @@ export async function handleSkill(positionals, flags, ctx) {
     );
   }
 
+  const inputParts = [...positionals.slice(3)];
+  if (flags.url) inputParts.push(`URL: ${flags.url}`);
+  if (flags.jd) inputParts.push(flags.jd);
+  const inputText = inputParts.join('\n').trim();
+
+  return executeSkillMode(rawMode, inputText, flags, ctx);
+}
+
+/**
+ * Execute a named career-ops skill mode against the active workspace and agent.
+ *
+ * @param {string} rawMode
+ * @param {string} inputText
+ * @param {Record<string, any>} flags
+ * @param {{
+ *   cwd: string,
+ *   env: NodeJS.ProcessEnv,
+ *   stdout: { write: (s: string) => void },
+ *   stderr: { write: (s: string) => void },
+ *   runSkillAgent?: (opts: {
+ *     agent: any,
+ *     mode: string,
+ *     prompt: string,
+ *     workspacePath: string,
+ *     runtimeRoot: string,
+ *     env: NodeJS.ProcessEnv,
+ *   }) => Promise<{ output: string }>,
+ * }} ctx
+ * @returns {Promise<number>}
+ */
+export async function executeSkillMode(rawMode, inputText, flags, ctx) {
+  const { cwd, env, stdout, stderr } = ctx;
+
+  let runtimeRoot;
+  try {
+    runtimeRoot = resolveRuntimeRoot(env, 'AGENTS.md');
+  } catch (err) {
+    return emitScriptError(stderr, err.message, flags.json);
+  }
+
+  const skillEntrypoint = join(runtimeRoot, '.agents', 'skills', 'career-ops', 'SKILL.md');
+  if (!existsSync(skillEntrypoint)) {
+    return emitScriptError(
+      stderr,
+      `Skill entrypoint not found at ${skillEntrypoint}.`,
+      flags.json,
+    );
+  }
+
   const modeEntry = MODE_LOOKUP.get(rawMode);
   if (!modeEntry) {
     return emitScriptError(
@@ -323,10 +372,6 @@ export async function handleSkill(positionals, flags, ctx) {
 
   const modeFile = resolveModeFile(runtimeRoot, modeEntry.mode);
   const { outputLanguage, marketOverlays } = await readProfileLanguage(runtimeRoot, active.resolved.profile);
-  const inputParts = [...positionals.slice(3)];
-  if (flags.url) inputParts.push(`URL: ${flags.url}`);
-  if (flags.jd) inputParts.push(flags.jd);
-  const inputText = inputParts.join('\n').trim();
 
   const prompt = buildSkillPrompt({
     runtimeRoot,
