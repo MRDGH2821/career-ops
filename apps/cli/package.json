@@ -27,5 +27,8 @@
     "cli",
     "ai"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "license": "MIT"
 }
