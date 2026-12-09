@@ -19,6 +19,16 @@ import { formatApplyHelp, handleApply } from './apply.mjs';
 import { formatExtractHelp, handleExtract } from './extract.mjs';
 import { formatInboxHelp, handleInbox } from './inbox.mjs';
 import { createWorkspace } from './init.mjs';
+import {
+  formatCompareHelp,
+  formatInterviewHelp,
+  formatOfferPrepHelp,
+  formatResearchHelp,
+  handleCompare,
+  handleInterview,
+  handleOfferPrep,
+  handleResearch,
+} from './interview-offers.mjs';
 import { formatLivenessHelp, handleLiveness } from './liveness.mjs';
 import {
   formatEmailHelp,
@@ -95,6 +105,10 @@ function formatHelp(meta) {
     '  proposal [target]     Draft job or Upwork proposals as markdown files (draft-only)',
     '  outreach [target]     Find warm leads or draft outreach messages (contacto)',
     '  gambit [company]      Create-a-role pitch workflow with thesis checkpoint',
+    '  research [target]     Deep company research or JD role-clarity analysis (alias: deep)',
+    '  interview <subcmd>    Interview prep, plan, practice, debrief, redflag, digest, ics, panelists',
+    '  compare [jobs...]     Compare multiple job offers across 10 weighted dimensions (alias: ofertas)',
+    '  offer-prep [subcmd]   Non-legal-advice contract reading companion, salary-gap, and negotiation ROI',
     '  scan [target]         Run configured portal or ATS scans against the active workspace',
     '  pipeline [action]     Process, reconcile, rank, or check liveness of pipeline URLs',
     '  capture [options]     Capture a posting into pipeline.md & jds/, run server, or archive',
@@ -221,7 +235,6 @@ const TRACKER_VALUE_OPTIONS = [
   ['--num', 'trackerNum'],
 ];
 
-<<<<<<< HEAD
 const CV_VALUE_OPTIONS = [
   ['--format', 'format'],
   ['--country', 'country'],
@@ -294,6 +307,27 @@ const PROFILE_STRATEGY_VALUE_OPTIONS = [
   ['--url-text', 'urlText'],
 ];
 
+const INTERVIEW_OFFERS_VALUE_OPTIONS = [
+  ['--from', 'from'],
+  ['--to', 'to'],
+  ['--dir', 'dir'],
+  ['--tz', 'tz'],
+  ['--match', 'match'],
+  ['--out', 'out'],
+  ['--table', 'table'],
+  ['--file', 'file'],
+  ['--min-threshold', 'minThreshold'],
+  ['--stated-for', 'statedFor'],
+  ['--gross', 'gross'],
+  ['--posting-location', 'postingLocation'],
+  ['--posting-location-file', 'postingLocationFile'],
+  ['--home-location', 'homeLocation'],
+  ['--wage', 'wage'],
+  ['--frequency', 'frequency'],
+  ['--occurrences', 'occurrences'],
+  ['--story-bank', 'storyBank'],
+];
+
 const VALUE_OPTIONS = new Map([
   ...CORE_VALUE_OPTIONS,
   ...SCAN_VALUE_OPTIONS,
@@ -301,6 +335,7 @@ const VALUE_OPTIONS = new Map([
   ...CV_VALUE_OPTIONS,
   ...PASSTHROUGH_VALUE_OPTIONS,
   ...PROFILE_STRATEGY_VALUE_OPTIONS,
+  ...INTERVIEW_OFFERS_VALUE_OPTIONS,
 ]);
 
 const CV_VALUE_FLAGS = new Set([
@@ -476,6 +511,8 @@ function parseArgs(argv) {
     buildlist: false,
     fromHistory: false,
     one: false,
+    ics: false,
+    relocation: false,
     port: null,
     host: null,
     lang: null,
@@ -565,6 +602,12 @@ function parseArgs(argv) {
       } else {
         flags.vcf = true;
       }
+    } else if (arg === '--ics') {
+      flags.ics = true;
+    } else if (arg === '--relocation') {
+      flags.relocation = true;
+    } else if (arg === '--summary') {
+      flags.summary = true;
     } else if (isCvCommand && CV_BOOLEAN_FLAGS.has(arg)) {
       if (arg === '--dry-run') flags.dryRun = true;
       if (arg === '--hm-audit') flags.hmAudit = true;
@@ -1278,6 +1321,14 @@ export async function runCli(argv, io = {}) {
       stdout.write(`${formatOutreachHelp()}\n`);
     } else if (command === 'gambit') {
       stdout.write(`${formatGambitHelp()}\n`);
+    } else if (command === 'research' || command === 'deep') {
+      stdout.write(`${formatResearchHelp()}\n`);
+    } else if (command === 'interview') {
+      stdout.write(`${formatInterviewHelp()}\n`);
+    } else if (command === 'compare' || command === 'ofertas') {
+      stdout.write(`${formatCompareHelp()}\n`);
+    } else if (command === 'offer-prep') {
+      stdout.write(`${formatOfferPrepHelp()}\n`);
     } else {
       stdout.write(`${formatHelp(meta)}\n`);
     }
@@ -1307,6 +1358,7 @@ export async function runCli(argv, io = {}) {
     runPortalsScript: io.runPortalsScript,
     runTrackerScript: io.runTrackerScript,
     runCvScript: io.runCvScript,
+    runInterviewScript: io.runInterviewScript,
     runPluginScript: io.runPluginScript,
     runProfileScript: io.runProfileScript,
     runStrategyScript: io.runStrategyScript,
@@ -1374,6 +1426,22 @@ export async function runCli(argv, io = {}) {
 
   if (command === 'gambit') {
     return handleGambit(positionals, flags, ctx);
+  }
+
+  if (command === 'research' || command === 'deep') {
+    return handleResearch(positionals, flags, ctx);
+  }
+
+  if (command === 'interview') {
+    return handleInterview(positionals, flags, ctx);
+  }
+
+  if (command === 'compare' || command === 'ofertas') {
+    return handleCompare(positionals, flags, ctx);
+  }
+
+  if (command === 'offer-prep') {
+    return handleOfferPrep(positionals, flags, ctx);
   }
 
   if (command === 'scan') {
