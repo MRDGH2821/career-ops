@@ -4,6 +4,10 @@
   "description": "Plugin engine, bundled integrations, and registry for career-ops",
   "type": "module",
   "private": true,
+  "exports": {
+    "./package.json": "./package.json",
+    "./*": "./*"
+  },
   "engines": {
     "node": "^22.13.0 || >=23.4.0"
   },
