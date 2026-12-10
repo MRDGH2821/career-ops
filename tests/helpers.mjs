@@ -6,22 +6,59 @@ import { accessSync, appendFileSync, constants, cpSync, existsSync, lstatSync, m
 import { tmpdir } from 'os';
 import { basename, join, dirname, resolve, sep, delimiter } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
-import { isNestedCheckout, trackedFiles } from '../packages/core/lib/mjs-files.mjs';
-import { localToday } from '../packages/core/lib/local-today.mjs';
-import { getCareerOpsRoot } from '../packages/core/path-resolver.mjs';
+import { isNestedCheckout, trackedFiles } from '@career-ops/core/lib/mjs-files.mjs';
+import { localToday } from '@career-ops/core/lib/local-today.mjs';
+import { getCareerOpsRoot } from '@career-ops/core/path-resolver.mjs';
 import { describeDrift, diffSnapshots, snapshotDataRoot } from './data-root-guard.mjs';
 import { REQUIRED_TOOL_ENV, toolRequired } from './required-tools.mjs';
 import { annotations, recapLines, stepSummary } from './failure-recap.mjs';
-import { formatManifest, looseManifest } from '../packages/core/seeds/employers-fold.mjs';
-import { chunkInbox } from '../packages/core/seeds/employers-import.mjs';
-import { INBOX_DIR } from '../packages/core/seeds/employers-inbox.mjs';
-import { loadOwnDomainContributors } from '../packages/core/seeds/employers-validate.mjs';
+import { formatManifest, looseManifest } from '@career-ops/core/seeds/employers-fold.mjs';
+import { chunkInbox } from '@career-ops/core/seeds/employers-import.mjs';
+import { INBOX_DIR } from '@career-ops/core/seeds/employers-inbox.mjs';
+import { loadOwnDomainContributors } from '@career-ops/core/seeds/employers-validate.mjs';
+import {
+  ROOT,
+  TESTS_ROOT,
+  CORE_ROOT,
+  SKILLS_ROOT,
+  PLUGINS_ROOT,
+  CLI_ROOT,
+  WEB_ROOT,
+  DASHBOARD_ROOT,
+  coreScript,
+  coreAsset,
+  skillAsset,
+  modesPath,
+  pluginAsset,
+  templatePath,
+  employersPath,
+  webPath,
+  dashboardPath,
+  cliPath,
+  testPath,
+} from './repo-paths.mjs';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-export const ROOT = join(__dirname, '..');   // repo root (tests/ lives one level down)
-export const CORE_ROOT = join(ROOT, 'packages', 'core');
-export const SKILLS_ROOT = join(ROOT, 'packages', 'skills');
-export const PLUGINS_ROOT = join(ROOT, 'packages', 'plugins');
+export {
+  ROOT,
+  TESTS_ROOT,
+  CORE_ROOT,
+  SKILLS_ROOT,
+  PLUGINS_ROOT,
+  CLI_ROOT,
+  WEB_ROOT,
+  DASHBOARD_ROOT,
+  coreScript,
+  coreAsset,
+  skillAsset,
+  modesPath,
+  pluginAsset,
+  templatePath,
+  employersPath,
+  webPath,
+  dashboardPath,
+  cliPath,
+  testPath,
+};
 export const QUICK = process.argv.includes('--quick');
 export const NODE = process.execPath;
 
