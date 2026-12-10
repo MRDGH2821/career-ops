@@ -19,8 +19,8 @@ import { pass, fail, ROOT, codeMask } from './helpers.mjs';
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { relative } from 'node:path';
-import { trackedFiles } from '../packages/core/lib/mjs-files.mjs';
-import { collectSeenUrls, shouldDedupScanHistoryRow } from '../packages/core/scan.mjs';
+import { trackedFiles } from '@career-ops/core/lib/mjs-files.mjs';
+import { collectSeenUrls, shouldDedupScanHistoryRow } from '@career-ops/core/scan.mjs';
 
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 

@@ -23,6 +23,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const NO_ENTRIES = 'job_boards: []\ntracked_companies: []\n';
@@ -46,7 +47,7 @@ function runWithDefaultPath(script, { dataRoot, cwd }) {
   const env = { ...process.env, CAREER_OPS_ROOT: dataRoot };
   delete env.CAREER_OPS_DATA_DIR;
   delete env.CAREER_OPS_PORTALS;
-  const res = spawnSync(process.execPath, [join(ROOT, 'packages/core', script)], {
+  const res = spawnSync(process.execPath, [coreScript(script)], {
     cwd,
     env,
     encoding: 'utf-8',

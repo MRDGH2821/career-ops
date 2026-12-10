@@ -1,5 +1,5 @@
 // tests/backup.test.mjs — backup.mjs: destination discovery, exclusions, copy.
-import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import { pass, fail, NODE, ROOT, coreScript } from './helpers.mjs';
 import { spawnSync } from 'child_process';
 import { join, resolve } from 'path';
 import { pathToFileURL } from 'url';
@@ -13,7 +13,7 @@ const tmp = realpathSync(mkdtempSync(join(tmpdir(), 'co-backup-')));
 const ambientProfile = process.env.CAREER_OPS_PROFILE;
 delete process.env.CAREER_OPS_PROFILE;
 try {
-  const b = await import(pathToFileURL(join(ROOT, 'packages/core/backup.mjs')).href);
+  const b = await import(pathToFileURL(coreScript('backup.mjs')).href);
   const put = (base, rel, text = 'x') => {
     mkdirSync(join(base, rel, '..'), { recursive: true });
     writeFileSync(join(base, rel), text);

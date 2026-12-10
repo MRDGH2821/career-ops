@@ -2,8 +2,8 @@
 // `unless` clause vetoes a title only when no exception term is present.
 
 import { pass, fail } from './helpers.mjs';
-import { buildTitleFilter, compileKeyword } from '../packages/core/title-keywords.mjs';
-import { buildTitleFilterWithOverrides } from '../packages/core/scan.mjs';
+import { buildTitleFilter, compileKeyword } from '@career-ops/core/title-keywords.mjs';
+import { buildTitleFilterWithOverrides } from '@career-ops/core/scan.mjs';
 
 console.log('\ntitle filter — negative `unless` exceptions');
 

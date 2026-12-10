@@ -1,7 +1,7 @@
 // tests/scan-entry-response-cap.test.mjs — a portals.yml entry's max_response_mb
 // sets the response body cap for that entry's fetches.
 import { pass, fail } from "./helpers.mjs";
-import { applyEntryResponseCap } from "../packages/core/scan.mjs";
+import { applyEntryResponseCap } from "@career-ops/core/scan.mjs";
 
 console.log("\nscan — per-entry max_response_mb");
 

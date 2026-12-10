@@ -14,7 +14,15 @@
 
 import { mkdirSync, readFileSync, writeFileSync, copyFileSync, existsSync, utimesSync, symlinkSync, lstatSync, realpathSync } from 'fs';
 import { join, dirname } from 'path';
-import { pass, fail, makeUpdaterRepo, sealProcessGitEnv, rmSync, ROOT } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  makeUpdaterRepo,
+  sealProcessGitEnv,
+  rmSync,
+  ROOT,
+  coreScript,
+} from './helpers.mjs';
 import {
   SYSTEM_OVERLAY_FILE,
   OVERLAY_BASE_REF,
@@ -38,7 +46,7 @@ import {
   writeOverlayFile,
   recordOverlayBase,
   settleOverlayBase,
-} from '../packages/core/update-system.mjs';
+} from '@career-ops/core/update-system.mjs';
 
 // mergeSystemOverlays runs git with the process environment.
 sealProcessGitEnv();
@@ -578,7 +586,7 @@ console.log('\n🧪 Testing local system-file overlays (#4326)...');
 
 // ── 15. apply() calls the helpers in the order the guarantees need ──
 {
-  const source = readFileSync(join(ROOT, 'packages/core/update-system.mjs'), 'utf-8');
+  const source = readFileSync(coreScript('update-system.mjs'), 'utf-8');
   const body = source.slice(source.indexOf('async function apply() {'), source.indexOf('function rollback() {'));
   const at = (needle, from = 0) => body.indexOf(needle, from);
 
@@ -899,7 +907,7 @@ console.log('\n🧪 Testing local system-file overlays (#4326)...');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-  const source = readFileSync(join(ROOT, 'packages/core/update-system.mjs'), 'utf-8');
+  const source = readFileSync(coreScript('update-system.mjs'), 'utf-8');
   if (/overlayPending\[r\.file\] = \{ local: r\.worktree, upstream: r\.upstream, merge \}/.test(source)) {
     pass('apply() records the file\'s own blob for a pending conflict, not the merge input');
   } else {

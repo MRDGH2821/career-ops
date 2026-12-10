@@ -4,7 +4,7 @@
 // CLOSED on a missing or unparseable payload: a silent zero would look like an
 // empty board and quietly drop the source from every scan. Also covers
 // hostname-anchored detection and redirect:'error'.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -21,7 +21,7 @@ const flightPage = (jobs, cut = 90) => {
 const ID = '2a141dbd-5b9a-4aec-8a9f-e34d5089b24d';
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/joinup.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/joinup.mjs')).href);
   const joinup = mod.default;
 
   if (joinup.id === 'joinup') pass('joinup.id is "joinup"');

@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -13,7 +14,7 @@ function cvWarning(t, cv) {
   const dir = mkdtempSync(join(tmpdir(), 'doctor-cv-hint-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   writeFileSync(join(dir, 'cv.md'), cv);
-  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/doctor.mjs'), '--json', '--target', dir], {
+  const r = spawnSync(process.execPath, [coreScript('doctor.mjs'), '--json', '--target', dir], {
     cwd: dir, encoding: 'utf-8', timeout: 60_000, env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '' },
   });
   assert.equal(r.status, 0, describeSpawn(r));

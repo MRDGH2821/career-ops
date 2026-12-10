@@ -9,7 +9,7 @@
 // permalink is a `Source:` line in the description. Everything the policy
 // cannot attribute is dropped, and the fixtures below are the shapes the
 // live channels actually write (measured 2026-09-03).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -71,7 +71,7 @@ const SERVICE = post(1, '2024-01-01T00:00:00+00:00', 'Channel created', 'service
 const MEDIA_ONLY = post(12491, '2026-08-31T09:00:00+00:00', null);
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/telegram-channel.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/telegram-channel.mjs')).href);
   const tg = mod.default;
   const { parseChannelPage, employerName, classifyLink, applicationLink, postToJob } = mod;
 

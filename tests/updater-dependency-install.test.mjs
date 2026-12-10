@@ -32,14 +32,14 @@ import {
   UPDATE_APPLIED_INSTALL_FAILED_EXIT,
   installDependencies,
   refreshDependencies,
-} from '../packages/core/update-system.mjs';
-import { fail, makeUpdaterRepo, pass, rmSync } from './helpers.mjs';
+} from '@career-ops/core/update-system.mjs';
+import { fail, makeUpdaterRepo, pass, rmSync, coreScript } from './helpers.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const NIXOS = existsSync('/etc/NIXOS');
-const updaterSource = readFileSync(join(ROOT, 'packages/core/update-system.mjs'), 'utf8');
+const updaterSource = readFileSync(coreScript('update-system.mjs'), 'utf8');
 // The updater reads its system-layer list from here (#5554); rollback refuses without it.
-const manifestSource = readFileSync(join(ROOT, 'packages/core/lib', 'update-manifest.mjs'), 'utf8');
+const manifestSource = readFileSync(coreScript('lib', 'update-manifest.mjs'), 'utf8');
 
 function check(condition, passMessage, failMessage) {
   if (condition) pass(passMessage);

@@ -1,5 +1,5 @@
 // tests/providers/netempregos.test.mjs
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -43,7 +43,7 @@ function page(n, offset = 0) {
 }
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/netempregos.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/netempregos.mjs')).href);
   const netempregos = mod.default;
   const { parseNetEmpregosPage, buildPageUrl } = mod;
 

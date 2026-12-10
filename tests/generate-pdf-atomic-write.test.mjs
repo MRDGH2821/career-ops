@@ -20,9 +20,10 @@ import { linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSy
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const { renderHtmlToPdf } = await import(pathToFileURL(join(ROOT, 'packages/core/generate-pdf.mjs')).href);
+const { renderHtmlToPdf } = await import(pathToFileURL(coreScript('generate-pdf.mjs')).href);
 
 const NEW_PDF = Buffer.from('%PDF-1.7\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n'
   + '2 0 obj\n<< /Type /Pages /Count 1 >>\nendobj\n%%EOF');

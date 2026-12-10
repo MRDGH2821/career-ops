@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { writeEvaluationArtifacts } from '../packages/core/persist-evaluation-report.mjs';
+import { writeEvaluationArtifacts } from '@career-ops/core/persist-evaluation-report.mjs';
 
 const payload = {
   num: '035', today: '2026-10-22', company: 'Globex', role: 'Analyst', score: '4.2/5',

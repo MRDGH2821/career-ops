@@ -6,7 +6,7 @@
 // providers/dover.mjs for the full shape. A careers page published as
 // app.dover.com/jobs/<slug> resolves to its board uuid through
 // app.dover.com/api/v1/careers-page-slug/<slug> first.
-import { pass, fail, ROOT, captureConsoleErrors } from '../helpers.mjs';
+import { pass, fail, ROOT, captureConsoleErrors, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -37,7 +37,7 @@ const row = (id, title, extra = {}) => ({
 });
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/dover.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/dover.mjs')).href);
   const dover = mod.default;
   const { parseDoverPage, resolveBoard } = mod;
 

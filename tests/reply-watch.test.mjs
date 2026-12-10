@@ -5,11 +5,11 @@ import { writeFileSync, readFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { ROOT, NODE, rmSync } from './helpers.mjs';
+import { ROOT, NODE, rmSync, coreScript } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
-import { acquireTrackerLock, canonicalizeTrackerPath, trackerLockDirFor } from '../packages/core/tracker-utils.mjs';
+import { acquireTrackerLock, canonicalizeTrackerPath, trackerLockDirFor } from '@career-ops/core/tracker-utils.mjs';
 
-const SCRIPT = join(ROOT, 'packages/core/reply-watch.mjs');
+const SCRIPT = coreScript('reply-watch.mjs');
 
 function setupWorkspace() {
   const tmp = mkdtempSync(join(tmpdir(), 'career-ops-reply-watch-'));

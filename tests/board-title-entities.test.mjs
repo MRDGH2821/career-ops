@@ -13,12 +13,12 @@
 // to allow is refused. Every company whose name contains an ampersand is
 // affected, which is not a rare shape.
 
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 const { boardTitleOwner, boardIdentityMatches } = await import(
-  pathToFileURL(join(ROOT, 'packages/core/verify-portals.mjs')).href
+  pathToFileURL(coreScript('verify-portals.mjs')).href
 );
 
 console.log('\nverify-portals.mjs — HTML entities in a board page title (#3155)');

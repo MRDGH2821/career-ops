@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync, execFileSync } from 'node:child_process';
-import { ROOT, pass, fail } from './helpers.mjs';
+import { ROOT, pass, fail, coreScript } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const initial = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |\n|---|---|---|---|---|---|---|---|---|\n| 1 | 2026-01-05 | Fictional | Engineer | 4/5 | Applied | — | — | notes |\n';
@@ -19,7 +19,7 @@ function check(label, fn) {
   writeFileSync(tracker, initial);
   writeFileSync(join(root, 'cv.md'), '# Fictional master CV\n');
   const env = { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: tracker, CAREER_OPS_TRACKER_LOCK_TIMEOUT_MS: '100', CAREER_OPS_TRACKER_LOCK_RETRY_MS: '10' };
-  const run = (args, preload) => spawnSync(process.execPath, [...(preload ? ['--import', pathToFileURL(preload).href] : []), join(ROOT, 'packages/core/outcome.mjs'), '1', 'hired', '--json', ...args], { cwd, env, encoding: 'utf8', timeout: 15000 });
+  const run = (args, preload) => spawnSync(process.execPath, [...(preload ? ['--import', pathToFileURL(preload).href] : []), coreScript('outcome.mjs'), '1', 'hired', '--json', ...args], { cwd, env, encoding: 'utf8', timeout: 15000 });
   try { fn({ root, tracker, cwd, run }); pass(label); }
   catch (e) { fail(`${label}: ${e.message}`); process.exitCode = 1; }
   finally { rmSync(dir, { recursive: true, force: true, maxRetries: 10 }); }

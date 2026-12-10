@@ -15,7 +15,7 @@ import {
   createReexecMarker,
   consumeReexecMarker,
   isSafeManifestPath,
-} from '../packages/core/update-system.mjs';
+} from '@career-ops/core/update-system.mjs';
 
 let passed = 0;
 let failed = 0;

@@ -8,7 +8,7 @@ import {
   getAppDomains,
   matchCandidates,
   classifyReply
-} from '../packages/core/reply-matcher.mjs';
+} from '@career-ops/core/reply-matcher.mjs';
 
 // getAppDomains returns an array of bare hostnames, so membership is already an
 // exact whole-string comparison. Assert it through `===` rather than

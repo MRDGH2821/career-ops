@@ -7,12 +7,12 @@
 // named a root package-lock.json that has been gitignored since d01925e9 while
 // missing web/, scaffolder/ and dashboard/ (a Dependabot web bump, #6648, went
 // out without the 📦 label).
-import { pass, fail, warn, ROOT } from './helpers.mjs';
+import { pass, fail, warn, ROOT, modesPath } from './helpers.mjs';
 import assert from 'node:assert';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
-import { isLanguageModeSet, MARKET_MODE_SETS } from '../packages/core/lib/mode-sets.mjs';
+import { isLanguageModeSet, MARKET_MODE_SETS } from '@career-ops/core/lib/mode-sets.mjs';
 
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 
@@ -32,7 +32,7 @@ function globsFor(label) {
 }
 
 ok('the i18n label names every translation directory and no market set', () => {
-  const modesDir = join(ROOT, 'packages/skills/modes');
+  const modesDir = modesPath();
   const langs = readdirSync(modesDir, { withFileTypes: true })
     .filter((e) => e.isDirectory() && isLanguageModeSet(e.name) && existsSync(join(modesDir, e.name, 'README.md')))
     .map((e) => `modes/${e.name}/**`)

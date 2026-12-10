@@ -27,18 +27,18 @@ import {
   loadPrivacyGuard,
   bypassRequested,
   getPrivacyConfigPath,
-} from '../packages/core/lib/privacy-guard.mjs';
-import { getCareerOpsRoot } from '../packages/core/path-resolver.mjs';
+} from '@career-ops/core/lib/privacy-guard.mjs';
+import { getCareerOpsRoot } from '@career-ops/core/path-resolver.mjs';
 import {
   assertGoogleRequestAllowed,
   assertLlmRequestAllowed,
   checkLlmRequest,
   isLlmRequestUrl,
-} from '../packages/core/lib/llm-outbound.mjs';
+} from '@career-ops/core/lib/llm-outbound.mjs';
 import {
   wrapFetch,
   redactModeEnabled,
-} from '../packages/core/lib/pii-interceptor.mjs';
+} from '@career-ops/core/lib/pii-interceptor.mjs';
 
 // Fictional values only. None of these belong to a real person.
 const FAKE = Object.freeze({

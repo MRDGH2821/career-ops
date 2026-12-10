@@ -2,14 +2,14 @@
 // _json-ld.mjs is the extracted form of the isJobPosting / flattenJsonLd
 // copies eploy, sitemap and applicantpro each carried, so a fix to one
 // reaches all of them.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nShared — _json-ld');
 
 try {
-  const { isJobPosting, flattenJsonLd } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_json-ld.mjs')).href);
+  const { isJobPosting, flattenJsonLd } = await import(pathToFileURL(coreScript('providers/_json-ld.mjs')).href);
 
   if (isJobPosting({ '@type': 'JobPosting' })) pass('isJobPosting() accepts @type as a string');
   else fail('isJobPosting() should accept @type "JobPosting"');

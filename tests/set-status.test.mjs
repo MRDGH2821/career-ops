@@ -24,15 +24,15 @@ import { execFileSync } from 'child_process';
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, rmSync, chmodSync, existsSync, statSync, utimesSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
-import { acquireTrackerLock } from '../packages/core/tracker-utils.mjs';
+import { acquireTrackerLock } from '@career-ops/core/tracker-utils.mjs';
 // The ledger date is the LOCAL calendar day (#2932). Computing the expected
 // value with toISOString() here would compare a local date against a UTC one
 // and fail for the hours of the day where they differ — a test that passes
 // only in part of the UTC day.
-import { localToday } from '../packages/core/lib/local-today.mjs';
+import { localToday } from '@career-ops/core/lib/local-today.mjs';
 // directoryDenyBinds is shared with tests/mark-pdf-ready.test.mjs so the two
 // write-failure setups cannot drift apart again (#3423).
-import { pass, fail, ROOT, directoryDenyBinds } from './helpers.mjs';
+import { pass, fail, ROOT, directoryDenyBinds, coreScript } from './helpers.mjs';
 
 console.log('\nset-status.mjs — canonical tracker status writes');
 const NODE = process.execPath;
@@ -48,7 +48,7 @@ function runSetStatus(args, sandbox, extraEnv = {}) {
     ...extraEnv,
   };
   try {
-    const stdout = execFileSync(NODE, [join(ROOT, 'packages/core/set-status.mjs'), ...args], {
+    const stdout = execFileSync(NODE, [coreScript('set-status.mjs'), ...args], {
       cwd: ROOT, env, encoding: 'utf-8', timeout: 30000, stdio: ['pipe', 'pipe', 'pipe'],
     });
     return { code: 0, stdout, stderr: '' };

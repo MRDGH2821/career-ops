@@ -1,6 +1,6 @@
 // tests/providers/themuse.test.mjs — The Muse reads the server-rendered
 // /search HTML; the public JSON API was closed ~2026-11-09 (#6887).
-import { pass, fail, ROOT, captureConsoleErrors } from '../helpers.mjs';
+import { pass, fail, ROOT, captureConsoleErrors, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -41,7 +41,7 @@ const cards = (n, firstTitle) =>
 const NOW = Date.UTC(2026, 10, 12, 12, 0, 0);
 
 try {
-  const museModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/themuse.mjs')).href);
+  const museModule = await import(pathToFileURL(coreScript('providers/themuse.mjs')).href);
   const themuse = museModule.default;
   const { parseSearchPage, parsePostedOn } = museModule;
 
@@ -655,7 +655,7 @@ try {
     opts?.onResponse?.({ status: 403, headers: new Headers(header ? { 'cf-mitigated': header } : {}) });
     throw challengeError(body);
   };
-  const { classifyFetchError } = await import(pathToFileURL(join(ROOT, 'packages/core/verify-portals.mjs')).href);
+  const { classifyFetchError } = await import(pathToFileURL(coreScript('verify-portals.mjs')).href);
 
   // Page 1 challenged, seen through the cf-mitigated header.
   {

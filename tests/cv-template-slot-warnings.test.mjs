@@ -19,7 +19,8 @@ import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listTree } from '../packages/core/lib/walk-tree.mjs';
+import { listTree } from '@career-ops/core/lib/walk-tree.mjs';
+import { coreScript, templatePath } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -44,7 +45,7 @@ const payload = {
   experience: [{ company: 'Acme', role: 'Engineer', dates: '2024', bullets: ['Did a thing'] }],
 };
 
-const templates = listTree(join(ROOT, 'packages/core/templates'), { match: /cv-template[^/\\]*\.html$/ })
+const templates = listTree(templatePath(), { match: /cv-template[^/\\]*\.html$/ })
   .map((abs) => relative(ROOT, abs));
 
 function build(template, markdown) {
@@ -54,8 +55,8 @@ function build(template, markdown) {
     const out = join(dir, markdown ? 'out.md' : 'out.html');
     writeFileSync(input, JSON.stringify(payload));
     const args = markdown
-      ? [join(ROOT, 'packages/core/build-cv-html.mjs'), input, '--markdown', out, join(ROOT, template)]
-      : [join(ROOT, 'packages/core/build-cv-html.mjs'), input, out, join(ROOT, template)];
+      ? [coreScript('build-cv-html.mjs'), input, '--markdown', out, join(ROOT, template)]
+      : [coreScript('build-cv-html.mjs'), input, out, join(ROOT, template)];
     const report = JSON.parse(execFileSync(process.execPath, args, {
       cwd: ROOT,
       encoding: 'utf-8',

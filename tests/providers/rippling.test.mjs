@@ -4,14 +4,14 @@
 // `ats.rippling.com/api/v2/board/<slug>/jobs?page=&pageSize=` envelope
 // (`{ items, page, pageSize, totalItems, totalPages }`) — see the header
 // comment in providers/rippling.mjs for the full shape.
-import { pass, fail, ROOT, captureConsoleErrors } from '../helpers.mjs';
+import { pass, fail, ROOT, captureConsoleErrors, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — rippling');
 
 try {
-  const ripplingModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/rippling.mjs')).href);
+  const ripplingModule = await import(pathToFileURL(coreScript('providers/rippling.mjs')).href);
   const rippling = ripplingModule.default;
   const { parseRipplingPage } = ripplingModule;
 
@@ -391,7 +391,7 @@ try {
   // becomes the strong ATS-native identity, next to the board slug.
   {
     const { ripplingListingIdentity } = ripplingModule;
-    const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+    const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(coreScript('scan.mjs')).href);
     const postingId = '4f9a2c1e-7b3d-4e8a-9c6f-1a2b3c4d5e6f';
     const fetchItems = (slug, items) => rippling.fetch(
       { name: 'Acme', careers_url: `https://ats.rippling.com/${slug}/jobs` },

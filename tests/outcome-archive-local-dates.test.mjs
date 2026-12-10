@@ -37,8 +37,8 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, exist
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { execFileSync } from 'child_process';
-import { pass, fail, ROOT, NODE } from './helpers.mjs';
-import { formatApplicationAnswersSection } from '../packages/core/application-answers.mjs';
+import { pass, fail, ROOT, NODE, coreScript } from './helpers.mjs';
+import { formatApplicationAnswersSection } from '@career-ops/core/application-answers.mjs';
 
 console.log('\noutcome + archival path — dates follow the local calendar');
 
@@ -129,7 +129,7 @@ function makeWorkspace() {
 function recordHire(tz) {
   const dir = makeWorkspace();
   const before = dayIn(tz);
-  execFileSync(NODE, [join(ROOT, 'packages/core/outcome.mjs'), '1', 'hired', '--json'], {
+  execFileSync(NODE, [coreScript('outcome.mjs'), '1', 'hired', '--json'], {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
     timeout: 30_000,
@@ -220,7 +220,7 @@ function recordHire(tz) {
   const captureName = (tz) => {
     const out = execFileSync(
       NODE,
-      [join(ROOT, 'packages/core/archive-posting.mjs'), '--dry-run', 'https://boards.greenhouse.io/openai/jobs/123'],
+      [coreScript('archive-posting.mjs'), '--dry-run', 'https://boards.greenhouse.io/openai/jobs/123'],
       { encoding: 'utf8', env: { ...process.env, TZ: tz }, timeout: 30_000 },
     );
     return (out.match(/local:jds\/(\d{4}-\d{2}-\d{2})_/) || [])[1] ?? null;

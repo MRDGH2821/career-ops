@@ -21,13 +21,21 @@ import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'fs'
 import { join, relative } from 'path';
 import { tmpdir } from 'os';
 import { execFileSync } from 'child_process';
-import { listTree } from '../packages/core/lib/walk-tree.mjs';
-import { pass, fail, NODE, ROOT, isolatedBatchStatePath } from './helpers.mjs';
+import { listTree } from '@career-ops/core/lib/walk-tree.mjs';
+import {
+  pass,
+  fail,
+  NODE,
+  ROOT,
+  isolatedBatchStatePath,
+  modesPath,
+  coreScript,
+} from './helpers.mjs';
 
 console.log('\nLocalized tracker-addition templates (#3702)');
 
-const MODES = join(ROOT, 'packages/skills/modes');
-const ALIASES = JSON.parse(readFileSync(join(ROOT, 'packages/core/tracker-aliases.json'), 'utf-8'));
+const MODES = modesPath();
+const ALIASES = JSON.parse(readFileSync(coreScript('tracker-aliases.json'), 'utf-8'));
 
 // The files #3702 catalogued as showing a concrete row. A tripwire, not the
 // input: discovery below runs over all of modes/, and this set only asserts it
@@ -322,7 +330,7 @@ for (const rel of [...seen].sort()) {
 
     let out = '';
     try {
-      out = execFileSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs')], {
+      out = execFileSync(NODE, [coreScript('merge-tracker.mjs')], {
         encoding: 'utf-8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'],
         env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: adds, CAREER_OPS_BATCH_STATE: isolatedBatchStatePath(adds) },
       });

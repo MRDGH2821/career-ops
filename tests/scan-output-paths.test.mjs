@@ -12,7 +12,7 @@
 // resolution: importing the module in-process would read this process's env, not
 // a lane's. Each check spawns a real scan.mjs over the local-parser fixture
 // board, so nothing here touches the network.
-import { pass, fail, ROOT, NODE } from './helpers.mjs';
+import { pass, fail, ROOT, NODE, coreScript } from './helpers.mjs';
 import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync, mkdirSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -78,7 +78,7 @@ const runScan = (dir, env) => {
   // The sandbox IS the lane's data root. scan's defaults are anchored to
   // CAREER_OPS_ROOT (no longer to the child's cwd), so "default behavior"
   // here means: root pinned to the fixture, no per-file overrides.
-  return execFileSync(NODE, [join(ROOT, 'packages/core/scan.mjs')], {
+  return execFileSync(NODE, [coreScript('scan.mjs')], {
     cwd: dir,
     env: { ...childEnv, CAREER_OPS_ROOT: dir, ...env },
     encoding: 'utf-8',
@@ -261,7 +261,7 @@ function entries(pipelinePath) {
 {
   const dir = mkdtempSync(join(tmpdir(), 'scan-outpaths-import-'));
   try {
-    const scanUrl = pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href;
+    const scanUrl = pathToFileURL(coreScript('scan.mjs')).href;
     // The two overrides are cleared so an ambient value in the developer's own
     // shell cannot redirect scan-history/pipeline out of the directory watched.
     const env = { ...process.env, CAREER_OPS_ROOT: dir };

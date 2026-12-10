@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { findStaleScanQueries } from '../packages/core/audit-portals.mjs';
+import { findStaleScanQueries } from '@career-ops/core/audit-portals.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const entry = (scan_query, extra = {}) => ({ name: 'Example', scan_method: 'websearch', scan_query, ...extra });

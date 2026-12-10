@@ -8,16 +8,16 @@
 // fixture is the real page cut to five companies: the data-companies attribute,
 // the inline window.a16z_portfolio_companies script, and a logo-ticker element.
 
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreAsset, coreScript } from './helpers.mjs';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nvc-portfolios — a16z portfolio markup and seed ATS probing');
 
-const seeds = await import(pathToFileURL(join(ROOT, 'packages/core/seeds/vc-portfolios.mjs')).href);
+const seeds = await import(pathToFileURL(coreAsset('seeds/vc-portfolios.mjs')).href);
 const { parseA16zPayload, fetchA16zCompanies, fetchYCCompanies, toPortalEntries, toPortalEntry } = seeds;
-const { probeSeedBoards } = await import(pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href);
+const { probeSeedBoards } = await import(pathToFileURL(coreScript('scan-ats-full.mjs')).href);
 
 const FIXTURE = readFileSync(join(ROOT, 'tests/fixtures/a16z-portfolio-trimmed.html'), 'utf8');
 const ATTR_RE = /\sdata-companies="[^"]*"/;
@@ -244,7 +244,7 @@ const board = (answers, calls) => async (p) => {
 // directory sweeps' single-host limit (6).
 
 {
-  const { runSeedScan } = await import(pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href);
+  const { runSeedScan } = await import(pathToFileURL(coreScript('scan-ats-full.mjs')).href);
   const inFlight = new Map();
   const peak = new Map();
   const ctx = {

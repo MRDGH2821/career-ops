@@ -16,9 +16,18 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
-import { listTree } from '../packages/core/lib/walk-tree.mjs';
-import { KEYWORDS_HEADINGS, extractKeywords } from '../packages/core/keyword-match.mjs';
-import { pass, fail, NODE, ROOT, rmSync } from './helpers.mjs';
+import { listTree } from '@career-ops/core/lib/walk-tree.mjs';
+import { KEYWORDS_HEADINGS, extractKeywords } from '@career-ops/core/keyword-match.mjs';
+import {
+  pass,
+  fail,
+  NODE,
+  ROOT,
+  rmSync,
+  modesPath,
+  coreScript,
+  coreAsset,
+} from './helpers.mjs';
 
 console.log('\nkeyword-match: localized keyword headings');
 
@@ -55,7 +64,7 @@ function keywordHeadingsIn(text) {
   });
 }
 
-const modes = walk(join(ROOT, 'packages/skills/modes'))
+const modes = walk(modesPath())
   .map((abs) => ({ rel: relative(ROOT, abs).split(sep).join('/'), text: readFileSync(abs, 'utf-8') }))
   .filter(({ text }) => BLOCK_F.test(text));
 
@@ -80,7 +89,7 @@ for (const { rel, text } of modes) {
 // batch/batch-prompt.md lists its report headings rather than defining Block F,
 // so the walk above never sees it; its reports went unread until this check.
 check('batch/batch-prompt.md: the keyword heading it writes is read', () => {
-  const text = readFileSync(join(ROOT, 'packages/core/batch', 'batch-prompt.md'), 'utf-8');
+  const text = readFileSync(coreAsset('batch', 'batch-prompt.md'), 'utf-8');
   const heading = text.match(/^- `(## [^`]*Keywords[^`]*)`$/m)?.[1];
   assert.ok(heading, 'no `## ...Keywords...` heading listed in batch/batch-prompt.md');
   assert.deepEqual(keywordsUnder(heading), KEYWORDS,
@@ -133,7 +142,7 @@ check('the CLI scores a tailored HTML CV against a report written in Spanish', (
       '',
     ].join('\n'));
     writeFileSync(cv, '<html><body><p>Python and gRPC services on Kubernetes.</p></body></html>');
-    const out = execFileSync(NODE, [join(ROOT, 'packages/core/keyword-match.mjs'), report, '--cv', cv, '--json'], {
+    const out = execFileSync(NODE, [coreScript('keyword-match.mjs'), report, '--cv', cv, '--json'], {
       encoding: 'utf-8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'],
     });
     const result = JSON.parse(out);

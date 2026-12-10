@@ -14,7 +14,7 @@
 //     re-run keeps the existing turns and `stated_priorities`.
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, modesPath } from './helpers.mjs';
 
 console.log('\nDebrief re-run: check before saving, replace the round entry, keep verbatim turns (#7035)');
 
@@ -23,7 +23,7 @@ function check(label, ok, detail) {
   else fail(`${label}: ${detail}`);
 }
 
-const text = readFileSync(join(ROOT, 'packages/skills/modes', 'interview', 'debrief.md'), 'utf8');
+const text = readFileSync(modesPath('interview', 'debrief.md'), 'utf8');
 const readme = readFileSync(join(ROOT, 'interview-prep', 'sessions', 'README.md'), 'utf8');
 
 function section(heading) {

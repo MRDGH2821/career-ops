@@ -8,15 +8,15 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript, templatePath } from './helpers.mjs';
 
 console.log('\nproviders without detect() each get a portals.example.yml stanza');
 
 const { loadProviders } = await import(
-  pathToFileURL(join(ROOT, 'packages/core/providers', '_registry.mjs')).href
+  pathToFileURL(coreScript('providers', '_registry.mjs')).href
 );
 
-const providers = await loadProviders(join(ROOT, 'packages/core/providers'));
+const providers = await loadProviders(coreScript('providers'));
 const explicitOnlyIds = [...providers.values()]
   .filter((p) => typeof p.detect !== 'function')
   .map((p) => p.id)
@@ -28,7 +28,7 @@ if (explicitOnlyIds.length > 0) {
   fail('discovered zero providers with no detect() — loadProviders() likely broke, this suite would pass vacuously');
 }
 
-const exampleYml = readFileSync(join(ROOT, 'packages/core/templates', 'portals.example.yml'), 'utf-8');
+const exampleYml = readFileSync(templatePath('portals.example.yml'), 'utf-8');
 const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const missingStanza = explicitOnlyIds.filter((id) => {

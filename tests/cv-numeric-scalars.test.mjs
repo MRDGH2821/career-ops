@@ -11,7 +11,15 @@
 import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
-import { pass, fail, run, NODE, ROOT, lastRunFailure } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  run,
+  NODE,
+  ROOT,
+  lastRunFailure,
+  coreScript,
+} from './helpers.mjs';
 
 console.log('\nbuild-cv-html.mjs — numeric year/date scalars render instead of vanishing');
 
@@ -33,7 +41,7 @@ try {
   const output = join(dir, 'num.html');
   writeFileSync(input, JSON.stringify(PAYLOAD));
 
-  if (run(NODE, [join(ROOT, 'packages/core/build-cv-html.mjs'), input, output]) === null) {
+  if (run(NODE, [coreScript('build-cv-html.mjs'), input, output]) === null) {
     const f = lastRunFailure();
     fail(`build-cv-html.mjs crashed (exit ${f?.status}) - ${(f?.stderr || '').trim().split('\n').pop()}`);
   } else if (!existsSync(output)) {

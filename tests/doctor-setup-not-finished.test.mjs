@@ -5,10 +5,10 @@ import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { linkNodeModules } from './helpers.mjs';
+import { linkNodeModules, coreScript } from './helpers.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const DOCTOR = join(ROOT, 'packages/core/doctor.mjs');
+const DOCTOR = coreScript('doctor.mjs');
 const PLAYWRIGHT_STUB = join(ROOT, 'tests', 'fixtures', 'playwright-stub.mjs');
 
 function checkout({ withSetup }) {

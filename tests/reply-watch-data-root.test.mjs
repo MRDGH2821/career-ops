@@ -20,8 +20,15 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync
 import { tmpdir } from 'os';
 import { basename, join, relative, sep } from 'path';
 import { execFileSync } from 'child_process';
-import { pass, fail, warn, ROOT, NODE } from './helpers.mjs';
-import { walkTree } from '../packages/core/lib/walk-tree.mjs';
+import {
+  pass,
+  fail,
+  warn,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
+import { walkTree } from '@career-ops/core/lib/walk-tree.mjs';
 
 console.log('\nreply-watch + paste-reply — user-layer paths follow the data root');
 
@@ -120,7 +127,7 @@ function runScript(script, args, environment) {
   try {
     return {
       code: 0,
-      stdout: execFileSync(NODE, [join(ROOT, 'packages/core', script), ...args], {
+      stdout: execFileSync(NODE, [coreScript(script), ...args], {
         env: environment, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 30_000,
       }),
       stderr: '',
@@ -301,7 +308,7 @@ function runScript(script, args, environment) {
       + 'untouched-checkout check rather than reading or rewriting a developer\'s follow-ups');
   }
 
-  const src = readFileSync(join(ROOT, 'packages/core/reply-watch.mjs'), 'utf8');
+  const src = readFileSync(coreScript('reply-watch.mjs'), 'utf8');
 
   if (/FOLLOWUPS_FILE = path\.join\(DATA_ROOT, 'data', 'follow-ups\.md'\)/.test(src)) {
     pass('reply-watch resolves follow-ups.md against the data root');
@@ -341,7 +348,7 @@ for (const dir of cleanup) rmSync(dir, { recursive: true, force: true, maxRetrie
 // judging those needs the context each one carries.
 {
   for (const file of ['reply-watch.mjs', 'paste-reply.mjs']) {
-    const src = readFileSync(join(ROOT, 'packages/core', file), 'utf8');
+    const src = readFileSync(coreScript(file), 'utf8');
     const offenders = src.split('\n')
       .map((line, i) => ({ line: line.trim(), n: i + 1 }))
       .filter(({ line }) => line.includes('__dirname'))

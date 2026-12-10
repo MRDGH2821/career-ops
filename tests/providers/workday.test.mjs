@@ -1,5 +1,13 @@
 // tests/providers/workday.test.mjs — moved verbatim from test-all.mjs (#1440).
-import { pass, fail, warn, run, ROOT, captureConsoleErrors } from '../helpers.mjs';
+import {
+  pass,
+  fail,
+  warn,
+  run,
+  ROOT,
+  captureConsoleErrors,
+  coreScript,
+} from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -11,7 +19,7 @@ console.log('\nProvider — workday');
 const TRANSIENT = 'transient';
 
 try {
-  const workdayModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/workday.mjs')).href);
+  const workdayModule = await import(pathToFileURL(coreScript('providers/workday.mjs')).href);
   const workday = workdayModule.default;
   const { parseWorkdayResponse, workdayDedupKey, normalizeWorkdaySearchTerms, resolveWorkdaySearchTerms, isLocationCountPlaceholder } = workdayModule;
 

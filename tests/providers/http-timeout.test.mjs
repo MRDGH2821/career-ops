@@ -9,11 +9,11 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT, withLocalServerAs } from '../helpers.mjs';
+import { pass, fail, ROOT, withLocalServerAs, coreScript } from '../helpers.mjs';
 
 console.log('\nProvider — _http timeout');
 
-const { fetchJson, fetchText } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_http.mjs')).href);
+const { fetchJson, fetchText } = await import(pathToFileURL(coreScript('providers/_http.mjs')).href);
 
 // Independent upper bound: if the mechanism under test regresses and the call
 // never settles, this makes the test fail fast (hitting the elapsed assertion)
@@ -95,7 +95,7 @@ const isAbort = (err) => { const e = err?.cause ?? err; return e?.name === 'Abor
 // a deployment concern, so it is an env var; an unusable value must fall back
 // rather than fail a scan at request time.
 {
-  const { resolveDefaultTimeoutMs } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_http.mjs')).href);
+  const { resolveDefaultTimeoutMs } = await import(pathToFileURL(coreScript('providers/_http.mjs')).href);
   const eq = (label, actual, expected) => {
     if (actual === expected) pass(label);
     else fail(`${label} — got ${JSON.stringify(actual)}, want ${JSON.stringify(expected)}`);
@@ -160,8 +160,8 @@ const isAbort = (err) => { const e = err?.cause ?? err; return e?.name === 'Abor
   try {
     writeFileSync(join(dataRoot, '.env'), 'CAREER_OPS_HTTP_TIMEOUT_MS=300\n');
     const script = `
-      await import(${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href)});
-      const { fetchJson } = await import(${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/providers/_http.mjs')).href)});
+      await import(${JSON.stringify(pathToFileURL(coreScript('scan.mjs')).href)});
+      const { fetchJson } = await import(${JSON.stringify(pathToFileURL(coreScript('providers/_http.mjs')).href)});
       let fetchCalled = false;
       globalThis.fetch = (_url, { signal }) => {
         fetchCalled = true;

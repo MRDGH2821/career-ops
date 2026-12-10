@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseYearsRequirement } from '../packages/core/jd-years.mjs';
+import { parseYearsRequirement } from '@career-ops/core/jd-years.mjs';
 
 test('a sentence that opens with a digit is split from the one before it', () => {
   const r = parseYearsRequirement('We were founded 15 years ago. 3 years of experience required');

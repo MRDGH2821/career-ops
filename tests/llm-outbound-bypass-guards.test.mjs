@@ -3,9 +3,9 @@
 // Request/URL inputs, and stale Content-Length cleanup during redaction.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CATEGORY, PrivacyGuard, PrivacyGuardError } from '../packages/core/lib/privacy-guard.mjs';
-import { assertLlmRequestAllowed, isLlmRequestUrl } from '../packages/core/lib/llm-outbound.mjs';
-import { wrapFetch } from '../packages/core/lib/pii-interceptor.mjs';
+import { CATEGORY, PrivacyGuard, PrivacyGuardError } from '@career-ops/core/lib/privacy-guard.mjs';
+import { assertLlmRequestAllowed, isLlmRequestUrl } from '@career-ops/core/lib/llm-outbound.mjs';
+import { wrapFetch } from '@career-ops/core/lib/pii-interceptor.mjs';
 
 const FAKE_EMAIL = 'candidate.test@example.com';
 

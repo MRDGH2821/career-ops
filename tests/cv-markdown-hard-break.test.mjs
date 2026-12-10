@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { headingText, normalizePandocLine } from '../packages/core/lib/cv-markdown.mjs';
+import { headingText, normalizePandocLine } from '@career-ops/core/lib/cv-markdown.mjs';
 
 test('Pandoc hard breaks consume only the unpaired trailing backslash', () => {
   for (const [count, remaining] of [[1, 0], [2, 2], [3, 2], [4, 4], [5, 4]]) {

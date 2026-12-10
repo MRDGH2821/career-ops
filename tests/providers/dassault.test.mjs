@@ -1,11 +1,11 @@
 // tests/providers/dassault.test.mjs — moved verbatim from test-all.mjs (#1440).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — dassault (Exalead card_search_api XML parser)');
 try {
-  const dassaultModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/dassault.mjs')).href);
+  const dassaultModule = await import(pathToFileURL(coreScript('providers/dassault.mjs')).href);
   const dassault = dassaultModule.default;
   const { parseHits, buildUrl } = dassaultModule;
 

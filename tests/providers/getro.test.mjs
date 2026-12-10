@@ -5,15 +5,15 @@
 // (not external/untrusted input), so only an https check applies — no host
 // allowlist. Also covers the redirect:'error' guard, ctx.maxPages/getro_max_pages
 // clamping, the age-cutoff pagination bound, and malformed-payload tolerance.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — getro');
 
 try {
-  const getro = (await import(pathToFileURL(join(ROOT, 'packages/core/providers/getro.mjs')).href)).default;
-  const { extractCollectionId } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/getro.mjs')).href);
+  const getro = (await import(pathToFileURL(coreScript('providers/getro.mjs')).href)).default;
+  const { extractCollectionId } = await import(pathToFileURL(coreScript('providers/getro.mjs')).href);
 
   if (getro.id === 'getro') pass('getro.id is "getro"');
   else fail(`getro.id is ${JSON.stringify(getro.id)}`);

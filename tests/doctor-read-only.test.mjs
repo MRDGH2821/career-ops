@@ -5,8 +5,9 @@ import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, wr
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { walkTree } from '../packages/core/lib/walk-tree.mjs';
+import { walkTree } from '@career-ops/core/lib/walk-tree.mjs';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const TARGETS = ['modes/_profile.md', 'modes/_custom.md', 'modes/_brief.md', 'voice-dna.md'];
@@ -18,7 +19,7 @@ function fixture(t) {
 }
 
 function doctor(dir, args = ['--json']) {
-  const result = spawnSync(process.execPath, [join(ROOT, 'packages/core/doctor.mjs'), '--target', dir, ...args], {
+  const result = spawnSync(process.execPath, [coreScript('doctor.mjs'), '--target', dir, ...args], {
     cwd: dir, encoding: 'utf8', timeout: 30_000,
     // CAREER_OPS_PIPELINE names a specific pipeline file, so an inherited value
     // would have the run read or write outside this fixture.

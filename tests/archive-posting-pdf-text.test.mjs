@@ -6,7 +6,7 @@ import { join } from 'node:path';
 
 const root = mkdtempSync(join(tmpdir(), 'posting-pdf-text-'));
 process.env.CAREER_OPS_ROOT = root;
-const { postingPdfText } = await import('../packages/core/archive-posting.mjs');
+const { postingPdfText } = await import('@career-ops/core/archive-posting.mjs');
 test.after(() => rmSync(root, { recursive: true }));
 
 // One page per entry, one text line per array item, so no browser is needed.

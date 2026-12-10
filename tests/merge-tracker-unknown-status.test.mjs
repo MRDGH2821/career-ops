@@ -10,7 +10,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isolatedBatchStatePath } from './helpers.mjs';
+import { isolatedBatchStatePath, coreScript } from './helpers.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -35,7 +35,7 @@ function run(tsv) {
   mkdirSync(addsDir);
   writeFileSync(tracker, HEADER);
   writeFileSync(join(addsDir, '1-fixture.tsv'), tsv);
-  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/merge-tracker.mjs')], {
+  const r = spawnSync(process.execPath, [coreScript('merge-tracker.mjs')], {
     encoding: 'utf-8',
     timeout: 30_000,
     env: {

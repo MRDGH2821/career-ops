@@ -5,8 +5,17 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { detectColumns, isHeaderRow, parseTrackerRow, resolveColumns, resolveTsvColumns } from '../packages/core/tracker-parse.mjs';
-import { pass, fail, NODE, ROOT, rmSync, isolatedBatchStatePath } from './helpers.mjs';
+import { detectColumns, isHeaderRow, parseTrackerRow, resolveColumns, resolveTsvColumns } from '@career-ops/core/tracker-parse.mjs';
+import {
+  pass,
+  fail,
+  NODE,
+  ROOT,
+  rmSync,
+  isolatedBatchStatePath,
+  coreScript,
+  modesPath,
+} from './helpers.mjs';
 
 function check(label, run) {
   try { run(); pass(label); } catch (error) { fail(`${label}: ${error.message}`); }
@@ -40,7 +49,7 @@ for (const [mode, date, company, role] of markets) {
   const labels = { num: '#', date, company, role, score: 'Score', status: 'Status', pdf: 'PDF', report: 'Report', location: 'Location', via: 'Via', notes: 'Notes' };
   const shipped = fixture(labels, baseFields);
   check(`${mode}: exact shipped header reads all eight fields`, () => {
-    assert.ok(readFileSync(join(ROOT, 'packages/skills/modes', `${mode}.md`), 'utf8').includes(shipped[0]), 'fixture must match the shipped mode');
+    assert.ok(readFileSync(modesPath(`${mode}.md`), 'utf8').includes(shipped[0]), 'fixture must match the shipped mode');
     assert.ok(isHeaderRow(shipped[0]));
     assertRow(parseTrackerRow(shipped[2], resolveColumns(shipped)), baseFields);
   });
@@ -82,13 +91,13 @@ for (const [mode, date, company, role] of markets) {
         CAREER_OPS_PDF_INDEX: join(work, 'data', 'pdf-index.tsv'),
         CAREER_OPS_TRACKER_LOCK: join(work, 'tracker.lock'),
       };
-      execFileSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs')], { env, encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'] });
+      execFileSync(NODE, [coreScript('merge-tracker.mjs')], { env, encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'] });
       const merged = readFileSync(tracker, 'utf8').split('\n');
       const columns = resolveColumns(merged);
       const rows = merged.map(line => parseTrackerRow(line, columns)).filter(Boolean);
       assert.equal(rows.length, 1);
       assertRow(rows[0], fields, { report: '[41](../reports/041-acme.md)' });
-      execFileSync(NODE, [join(ROOT, 'packages/core/set-status.mjs'), '41', 'Interview', '--note', 'scheduled'], { env, encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'] });
+      execFileSync(NODE, [coreScript('set-status.mjs'), '41', 'Interview', '--note', 'scheduled'], { env, encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'] });
       const updated = readFileSync(tracker, 'utf8').split('\n');
       assert.equal(updated[0], lines[0], 'localized header stays intact');
       const changed = updated.map(line => parseTrackerRow(line, columns)).filter(Boolean);

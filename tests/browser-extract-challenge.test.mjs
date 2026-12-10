@@ -12,7 +12,14 @@
 // The CLI runs against a fake `playwright` (a module hook, as in
 // tests/fixtures/playwright-stub.mjs) whose page answers with the status and
 // DOM each case sets, so no case opens a browser or the network.
-import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -57,7 +64,7 @@ const JD_BODY = `Senior Platform Engineer\n\n${'You will own the infrastructure 
 
 function extract(status, pageTitle, h1, body) {
   const raw = { title: h1, text: body, anchors: [], jsonLdDescription: '', jsonLdTitle: '', bodyText: body, pageTitle };
-  const r = spawnSync(NODE, ['--import', pathToFileURL(register).href, join(ROOT, 'packages/core/browser-extract.mjs'), URL_], {
+  const r = spawnSync(NODE, ['--import', pathToFileURL(register).href, coreScript('browser-extract.mjs'), URL_], {
     cwd: dir, encoding: 'utf8', timeout: 60000,
     env: { ...process.env, FAKE_PAGE: JSON.stringify({ status, url: URL_, raw }) },
   });

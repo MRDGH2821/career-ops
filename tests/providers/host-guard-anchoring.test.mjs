@@ -28,11 +28,11 @@
 
 import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 
 console.log('\nProvider — SSRF host-guard anchoring (ADDING_A_PROVIDER.md section 2)');
 
-const PROVIDERS_DIR = join(ROOT, 'packages/core/providers');
+const PROVIDERS_DIR = coreScript('providers');
 
 /** Source with comments removed, so a rule quoted in prose is not a violation. */
 function codeOnly(src) {

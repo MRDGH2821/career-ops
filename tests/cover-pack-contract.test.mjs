@@ -32,7 +32,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { buildHtml } from '../packages/core/generate-cover-letter.mjs';
+import { buildHtml } from '@career-ops/core/generate-cover-letter.mjs';
 
 /** The 15 cover-letter slots the pack authoring contract declares. */
 const CONTRACT_SLOTS = [

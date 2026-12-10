@@ -8,13 +8,13 @@
 // global.fetch and assert the walk follows the API's own totalPages / nextPage
 // signal, clamped to the ceiling.
 
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreAsset } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nvc-portfolios — YC pagination (issue #2525)');
 
-const mod = await import(pathToFileURL(join(ROOT, 'packages/core/seeds/vc-portfolios.mjs')).href);
+const mod = await import(pathToFileURL(coreAsset('seeds/vc-portfolios.mjs')).href);
 const { fetchYCCompanies, parseYCNextPage, YC_MAX_PAGES } = mod;
 
 const realFetch = global.fetch;

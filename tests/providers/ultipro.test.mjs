@@ -1,12 +1,12 @@
 // tests/providers/ultipro.test.mjs
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — ultipro (UKG Pro / UltiPro Recruiting)');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/ultipro.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/ultipro.mjs')).href);
   const ultipro = mod.default;
   const { parseListPage, assertUltiproUrl, extractLocations, extractCandidateOpportunityDetail } = mod;
 

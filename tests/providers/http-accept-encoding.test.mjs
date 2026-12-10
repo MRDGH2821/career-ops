@@ -5,11 +5,11 @@
 // "Unterminated string in JSON at position 1024" rather than a transport error.
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 
 console.log('\nProvider — _http accept-encoding');
 
-const { fetchJson, fetchText } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_http.mjs')).href);
+const { fetchJson, fetchText } = await import(pathToFileURL(coreScript('providers/_http.mjs')).href);
 
 const realFetch = globalThis.fetch;
 let seen = null;

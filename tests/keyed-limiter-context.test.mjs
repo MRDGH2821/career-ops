@@ -2,8 +2,8 @@
 // the task whose slot release started it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createKeyedLimiter } from '../packages/core/providers/_http.mjs';
-import { withAbortScope, currentAbortSignal } from '../packages/core/providers/_connection-scope.mjs';
+import { createKeyedLimiter } from '@career-ops/core/providers/_http.mjs';
+import { withAbortScope, currentAbortSignal } from '@career-ops/core/providers/_connection-scope.mjs';
 
 test('a queued task keeps the abort signal of the board that queued it', async () => {
   const limiter = createKeyedLimiter({ perKey: 1 });

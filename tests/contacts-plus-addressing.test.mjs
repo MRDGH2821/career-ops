@@ -8,13 +8,13 @@
 // Recruiting platforms route replies through exactly this form (CutShort, Greenhouse, Lever,
 // Workable all use `name+token@reply.domain`), so the addresses being corrupted were the ones that
 // actually reach a human.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nextractContacts — plus-addressed relays (#3283)');
 try {
-  const { extractContacts } = await import(pathToFileURL(join(ROOT, 'packages/core/followup-cadence.mjs')).href);
+  const { extractContacts } = await import(pathToFileURL(coreScript('followup-cadence.mjs')).href);
   const first = (notes) => extractContacts(notes)[0]?.email;
 
   const cases = [

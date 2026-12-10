@@ -5,7 +5,7 @@
 // that assumption drops real postings before repost analysis ever sees them:
 // the second "Backend Engineer" from a Telegram channel is a different
 // employer's job. On a flagged entry only the URL may dedup.
-import { pass, fail, ROOT, NODE } from './helpers.mjs';
+import { pass, fail, ROOT, NODE, coreScript } from './helpers.mjs';
 import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync, mkdirSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -34,7 +34,7 @@ ${aggregator ? '    aggregator: true\n' : ''}    parser:
       command: node
       script: tests/fixtures/same-title-board.mjs
 `);
-    execFileSync(NODE, [join(ROOT, 'packages/core/scan.mjs')], {
+    execFileSync(NODE, [coreScript('scan.mjs')], {
       cwd: dir,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals },
       encoding: 'utf-8',

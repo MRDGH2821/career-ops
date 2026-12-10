@@ -1,6 +1,6 @@
 // tests/providers/scan-resolver-breaker.test.mjs — parallelEach honors an
 // abort predicate, so a resolver outage can stop a sweep instead of feeding it.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -8,7 +8,7 @@ console.log('\nScan — resolver circuit breaker');
 
 try {
   const { parallelEach } = await import(
-    pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href
+    pathToFileURL(coreScript('scan-ats-full.mjs')).href
   );
 
   // --- parallelEach stops pulling work once shouldStop flips ---

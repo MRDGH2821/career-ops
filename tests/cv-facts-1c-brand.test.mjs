@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { metricClaims } from '../packages/core/verify-cv-facts.mjs';
+import { metricClaims } from '@career-ops/core/verify-cv-facts.mjs';
 test('ERP brand 1C does not become a fabricated workflow count after rephrasing', () => {
   assert.deepEqual([...metricClaims('Used 1C warehouse and order workflows')], []);
   assert.deepEqual([...metricClaims('Used 1C warehouse/order workflows')], []);

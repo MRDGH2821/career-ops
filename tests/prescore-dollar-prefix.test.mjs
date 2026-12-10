@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractJdComp, scoreComp, profileFloor } from '../packages/core/prescore.mjs';
+import { extractJdComp, scoreComp, profileFloor } from '@career-ops/core/prescore.mjs';
 
 const floor = profileFloor({ compensation: { currency: 'USD', minimum: '$120,000' } });
 const currencyOf = (text) => extractJdComp(text).annual.map((figure) => figure.currency);

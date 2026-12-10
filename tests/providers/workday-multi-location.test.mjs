@@ -9,15 +9,15 @@
 // `1 + additionalLocations.length === announced count` relation are all as
 // those tenants returned them; the location lists are truncated to what the
 // assertions need.
-import { pass, fail, ROOT, captureConsoleErrors } from '../helpers.mjs';
+import { pass, fail, ROOT, captureConsoleErrors, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { spawnSync } from 'child_process';
-import { buildPostingAgeFilter, buildPostedDateFilter } from '../../packages/core/scan.mjs';
+import { buildPostingAgeFilter, buildPostedDateFilter } from '@career-ops/core/scan.mjs';
 
 console.log('\nProvider — workday multi-location placeholders');
 
-const workdayModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/workday.mjs')).href);
+const workdayModule = await import(pathToFileURL(coreScript('providers/workday.mjs')).href);
 const workday = workdayModule.default;
 const { isMultiLocationPlaceholder, locationsFromDetail, postedAtFromDetail, parseWorkdayResponse } = workdayModule;
 
@@ -220,7 +220,7 @@ for (const [label, doc, want] of [
 // zoneless date-time in the machine's local zone and an in-process TZ change is
 // not reliably picked up once the engine has cached the zone.
 {
-  const script = `import { postedAtFromDetail } from '${pathToFileURL(join(ROOT, 'packages/core/providers/workday.mjs')).href}';
+  const script = `import { postedAtFromDetail } from '${pathToFileURL(coreScript('providers/workday.mjs')).href}';
 process.stdout.write(JSON.stringify([
   postedAtFromDetail({ jobPostingInfo: { startDate: '2026-09-04' } }),
   postedAtFromDetail({ jobPostingInfo: { startDate: '2026-09-04T08:30:00Z' } }),

@@ -3,14 +3,14 @@
 // (#3175 phase 2): providers whose payloads embed HTML bodies must all strip
 // through this one pipeline so a divergent private copy cannot grow the way
 // entity decoders once did.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nShared — _html-to-text');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_html-to-text.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/_html-to-text.mjs')).href);
   const { htmlToText, DESCRIPTION_CAP } = mod;
 
   if (DESCRIPTION_CAP === 4000) pass('DESCRIPTION_CAP is 4000 (alibaba precedent)');

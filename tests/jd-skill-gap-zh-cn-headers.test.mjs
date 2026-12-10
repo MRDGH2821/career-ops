@@ -11,9 +11,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT } from './helpers.mjs';
+import { ROOT, coreScript } from './helpers.mjs';
 
-const { extractJdSkills } = await import(pathToFileURL(join(ROOT, 'packages/core/jd-skill-gap.mjs')).href);
+const { extractJdSkills } = await import(pathToFileURL(coreScript('jd-skill-gap.mjs')).href);
 
 const BULLETS = '\n- 熟悉 Python 和 Kubernetes\n- 了解 Terraform\n';
 const EXPECTED = ['Kubernetes', 'Python', 'Terraform'];

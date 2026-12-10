@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import { listenOnSafePort } from './helpers/listen-safe-port.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT, withLocalServerAs } from './helpers.mjs';
+import { pass, fail, ROOT, withLocalServerAs, coreScript } from './helpers.mjs';
 
 console.log('\nShared User-Agent constants');
 
@@ -15,8 +15,8 @@ const {
   DEFAULT_USER_AGENT,
   BROWSER_LIKE_USER_AGENT,
   MACOS_BROWSER_LIKE_USER_AGENT,
-} = await import(pathToFileURL(join(ROOT, 'packages/core/user-agent.mjs')).href);
-const { fetchJson } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_http.mjs')).href);
+} = await import(pathToFileURL(coreScript('user-agent.mjs')).href);
+const { fetchJson } = await import(pathToFileURL(coreScript('providers/_http.mjs')).href);
 
 // 1. Pinned to a literal, not derived from package.json — the exact
 // regression this test guards. The trailing /1.0 is a UA-format version

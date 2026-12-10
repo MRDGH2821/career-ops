@@ -9,7 +9,14 @@
 // Auto-discovered by test-all.mjs (tests/**/*.test.mjs, #1440) — imported
 // in-process alongside every other discovered suite, so this file must NEVER
 // exit the process itself; only pass()/fail() from ./helpers.mjs.
-import { pass, fail, NODE, ROOT, directoryDenyBinds } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  NODE,
+  ROOT,
+  directoryDenyBinds,
+  coreScript,
+} from './helpers.mjs';
 import { join } from 'path';
 import { execFileSync } from 'child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, chmodSync } from 'fs';
@@ -41,7 +48,7 @@ function runMarkPdfReady(args, sandbox, extraEnv = {}) {
     ...extraEnv,
   };
   try {
-    const stdout = execFileSync(NODE, [join(ROOT, 'packages/core/mark-pdf-ready.mjs'), ...args], {
+    const stdout = execFileSync(NODE, [coreScript('mark-pdf-ready.mjs'), ...args], {
       cwd: ROOT, env, encoding: 'utf-8', timeout: 30000, stdio: ['pipe', 'pipe', 'pipe'],
     });
     return { code: 0, stdout, stderr: '' };

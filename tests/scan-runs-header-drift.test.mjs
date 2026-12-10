@@ -8,13 +8,13 @@
 //
 // The failure is quiet and it points the wrong way: a name lookup lands on a neighbouring counter,
 // so the summary reports a confident, precise, wrong number rather than breaking visibly.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nscan-runs.tsv header drift (#3280)');
 try {
-  const { computeRunStats } = await import(pathToFileURL(join(ROOT, 'packages/core/stats.mjs')).href);
+  const { computeRunStats } = await import(pathToFileURL(coreScript('stats.mjs')).href);
 
   // A file created under an older header, with rows written after a counter was inserted.
   const header = 'timestamp\tstatus\tcompanies\tboards\tfound\tdupes\tnew_added\n';

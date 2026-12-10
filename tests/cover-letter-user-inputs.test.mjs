@@ -13,9 +13,10 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { buildHtml } from '../packages/core/generate-cover-letter.mjs';
-import { assertFacts, verifyFacts } from '../packages/core/verify-cv-facts.mjs';
+import { buildHtml } from '@career-ops/core/generate-cover-letter.mjs';
+import { assertFacts, verifyFacts } from '@career-ops/core/verify-cv-facts.mjs';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
+import { coreScript, modesPath } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const COVER_PDF_REGISTER = pathToFileURL(join(ROOT, 'tests', 'fixtures', 'cover-pdf-register.mjs')).href;
@@ -211,7 +212,7 @@ test('the fact-check CLI names only the files it read', () => {
     const probe = join(dir, 'probe.html');
     writeFileSync(probe, `<p>${PLAN}</p>`);
     writeFileSync(join(dir, 'cv.md'), 'Avery Quinn builds ledger services.\n');
-    const result = spawnSync(process.execPath, [join(ROOT, 'packages/core/verify-cv-facts.mjs'), probe, '--config', CONFIG], {
+    const result = spawnSync(process.execPath, [coreScript('verify-cv-facts.mjs'), probe, '--config', CONFIG], {
       cwd: dir,
       encoding: 'utf-8',
       timeout: 30_000,
@@ -235,7 +236,7 @@ function runCover(payload) {
   writeFileSync(payloadPath, JSON.stringify({ ...payload, output_path: 'output/letter.pdf' }));
   const result = spawnSync(process.execPath, [
     '--import', COVER_PDF_REGISTER,
-    join(ROOT, 'packages/core/generate-cover-letter.mjs'),
+    coreScript('generate-cover-letter.mjs'),
     '--payload', payloadPath,
   ], {
     cwd: dir,
@@ -290,8 +291,8 @@ test('the letter body is not a source for itself', () => {
 });
 
 test('cover mode tells the agent to pass those answers through as sources', () => {
-  const english = readFileSync(join(ROOT, 'packages/skills/modes/cover.md'), 'utf-8');
-  const turkish = readFileSync(join(ROOT, 'packages/skills/modes/tr/cover.md'), 'utf-8');
+  const english = readFileSync(modesPath('cover.md'), 'utf-8');
+  const turkish = readFileSync(modesPath('tr/cover.md'), 'utf-8');
   assert.match(english, /user_inputs/);
   assert.match(turkish, /user_inputs/);
   assert.match(english, /verbatim/);

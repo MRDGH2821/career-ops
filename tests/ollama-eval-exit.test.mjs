@@ -13,6 +13,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const URL_BASE = 'http://127.0.0.1:11434';
@@ -48,7 +49,7 @@ ${preloadBody}`);
       !/^(CAREER_OPS_|OLLAMA_|DOTENV_|NODE_OPTIONS$|NODE_PATH$|HTTPS?_PROXY$|ALL_PROXY$)/i.test(key)));
     // DOTENV_CONFIG_QUIET keeps dotenv's own banner out of the stderr checks.
     Object.assign(env, { CAREER_OPS_ROOT: dir, OLLAMA_TIMEOUT_MS: '10000', DOTENV_CONFIG_QUIET: 'true' });
-    const result = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, join(ROOT, 'packages/core/ollama-eval.mjs'),
+    const result = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, coreScript('ollama-eval.mjs'),
       '--url', URL_BASE, '--model', 'synthetic-test', '--no-save', 'Synthetic JD: build reliable software.'],
     { cwd: dir, encoding: 'utf8', timeout: 30000, env });
     let requests = [];

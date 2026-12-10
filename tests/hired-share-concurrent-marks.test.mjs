@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, realpa
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
-import { ROOT, pass, fail } from './helpers.mjs';
+import { ROOT, pass, fail, coreScript } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 const root = realpathSync(mkdtempSync(join(tmpdir(), 'career-ops-state-writers-')));
 mkdirSync(join(root, 'data'), { recursive: true });
@@ -51,7 +51,7 @@ try {
     for (const n of reports) assert.equal(state[n]?.status, 'never', `lost report ${n}`);
     assert.deepEqual(state['999'], previous);
   });
-  const status = spawnSync(process.execPath, [join(ROOT, 'packages/core/hired-share.mjs'), '--status'], { env, encoding: 'utf8' });
+  const status = spawnSync(process.execPath, [coreScript('hired-share.mjs'), '--status'], { env, encoding: 'utf8' });
   check('status does not ask about a hire whose sharing was declined', () => {
     assert.equal(status.status, 0, describeSpawn(status));
     assert.deepEqual(JSON.parse(status.stdout).askable, []);

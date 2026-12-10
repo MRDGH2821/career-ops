@@ -12,7 +12,7 @@
  * Run: node test-all.mjs --only followup-cadence-applied-date
  */
 import { pass, fail } from './helpers.mjs';
-import { parseAppliedDate } from '../packages/core/followup-cadence.mjs';
+import { parseAppliedDate } from '@career-ops/core/followup-cadence.mjs';
 
 console.log('\nfollowup-cadence.mjs — parseAppliedDate bounded-gap matching (#4084)');
 

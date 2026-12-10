@@ -14,14 +14,14 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { ROOT, NODE } from './helpers.mjs';
+import { ROOT, NODE, coreScript } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 // A queue with two pending items: #1 names Acme, #2 does not.
 function withQueue(fn) {
   const dir = mkdtempSync(join(tmpdir(), 'agent-inbox-flags-'));
   const inbox = join(dir, 'agent-inbox.md');
-  const run = (...args) => spawnSync(NODE, [join(ROOT, 'packages/core/agent-inbox.mjs'), ...args], {
+  const run = (...args) => spawnSync(NODE, [coreScript('agent-inbox.mjs'), ...args], {
     cwd: dir, encoding: 'utf-8', timeout: 30000,
     env: { ...process.env, CAREER_OPS_INBOX: inbox },
   });

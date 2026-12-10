@@ -1,7 +1,7 @@
 // tests/browser-extract.test.mjs — unit coverage for the pure logic in
 // browser-extract.mjs (config resolution + result normalizers). The Playwright
 // navigation path is exercised live, not here.
-import { pass, fail, rmSync, ROOT } from './helpers.mjs';
+import { pass, fail, rmSync, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { mkdtempSync, readFileSync, writeFileSync } from 'fs';
@@ -10,8 +10,8 @@ import { tmpdir } from 'os';
 console.log('\nbrowser-extract.mjs (config + normalizers)');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/browser-extract.mjs')).href);
-  const { resolveAtsApi, JD_TEXT_API_ATS } = await import(pathToFileURL(join(ROOT, 'packages/core/liveness-api.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('browser-extract.mjs')).href);
+  const { resolveAtsApi, JD_TEXT_API_ATS } = await import(pathToFileURL(coreScript('liveness-api.mjs')).href);
   const {
     resolveExtractorMode, compactText, normalizeJd, normalizeListing, parseArgs,
     workdayCxsUrl, jdHtmlToText, normalizeWorkdayJob,

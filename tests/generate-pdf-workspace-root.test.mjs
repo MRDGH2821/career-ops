@@ -8,7 +8,7 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
 import { pass, fail } from './helpers.mjs';
-import { getCareerOpsRoot } from '../packages/core/path-resolver.mjs';
+import { getCareerOpsRoot } from '@career-ops/core/path-resolver.mjs';
 
 console.log('\ngenerate-pdf-workspace-root.test.mjs — the containment root is read at use time (#3162)');
 
@@ -21,7 +21,7 @@ let failures = 0;
 try {
   // Poison the environment the way a sibling fixture does, THEN import.
   process.env.CAREER_OPS_TRACKER = join(foreign, 'applications.md');
-  const mod = await import('../packages/core/generate-pdf.mjs');
+  const mod = await import('@career-ops/core/generate-pdf.mjs');
   // Restore exactly as that sibling does in its finally.
   if (original === undefined) delete process.env.CAREER_OPS_TRACKER;
   else process.env.CAREER_OPS_TRACKER = original;

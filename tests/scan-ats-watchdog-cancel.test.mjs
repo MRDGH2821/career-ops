@@ -13,13 +13,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { boardScope } from '../packages/core/scan-ats-full.mjs';
+import { boardScope } from '@career-ops/core/scan-ats-full.mjs';
 import {
   withAbortScope,
   withConnectionScope,
   currentAbortSignal,
-} from '../packages/core/providers/_connection-scope.mjs';
-import { fetchJsonWithRetry, fetchJson, abortableSleep } from '../packages/core/providers/_http.mjs';
+} from '@career-ops/core/providers/_connection-scope.mjs';
+import { fetchJsonWithRetry, fetchJson, abortableSleep } from '@career-ops/core/providers/_http.mjs';
 
 test('the board abort signal rides in the scope; none leaks outside it', async () => {
   assert.equal(currentAbortSignal(), null, 'no signal outside a board');

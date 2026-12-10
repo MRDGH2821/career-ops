@@ -7,7 +7,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { matchInterviewRow } from '../packages/core/tracker-sync-check.mjs';
+import { matchInterviewRow } from '@career-ops/core/tracker-sync-check.mjs';
 
 const entries = [
   { num: 107, company: 'Saltmarsh Energy', role: 'Revenue Analytics Manager', status: 'Interview', lineNum: 5 },

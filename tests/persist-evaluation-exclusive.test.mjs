@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ROOT } from './helpers.mjs';
+import { ROOT, coreScript } from './helpers.mjs';
 
 const payload = {
   num: '035', today: '2026-10-22', company: 'Globex', role: 'Analyst', score: '4.2/5',
@@ -61,7 +61,7 @@ function scenario(kind) {
       };
       require('node:module').syncBuiltinESMExports();
     `);
-    const result = spawnSync(process.execPath, ['--require', preload, join(ROOT, 'packages/core/persist-evaluation-report.mjs')], {
+    const result = spawnSync(process.execPath, ['--require', preload, coreScript('persist-evaluation-report.mjs')], {
       cwd: root, input: JSON.stringify(payload), encoding: 'utf8', timeout: 30_000,
     });
     assert.equal(result.error, undefined, result.error?.message);

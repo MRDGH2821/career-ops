@@ -10,7 +10,7 @@
 //
 // Every assertion below iterates states.yml itself, so an alias added there is
 // covered here without touching this file.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, templatePath, coreScript } from './helpers.mjs';
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,7 +20,7 @@ const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} â
 const load = (file) => import(pathToFileURL(join(ROOT, file)).href);
 
 const { loadCanonicalStates, resolveCanonicalStateId } = await load('packages/core/tracker-utils.mjs');
-const states = loadCanonicalStates(join(ROOT, 'packages/core/templates', 'states.yml'));
+const states = loadCanonicalStates(templatePath('states.yml'));
 // Every spelling states.yml accepts for a state: its id, label and aliases.
 const spellings = (s) => [s.id, s.label, ...s.aliases];
 
@@ -38,7 +38,7 @@ ok('resolveCanonicalStateId maps every states.yml spelling to its id', () => {
 
 ok('neither script carries its own alias table', () => {
   for (const file of ['analyze-patterns.mjs', 'tracker-sync-check.mjs']) {
-    const src = readFileSync(join(ROOT, 'packages/core', file), 'utf-8');
+    const src = readFileSync(coreScript(file), 'utf-8');
     assert.match(src, /resolveCanonicalStateId\(/, `${file} resolves through states.yml`);
     assert.match(src, /loadCanonicalStates\(/, `${file} loads states.yml`);
     // An alias is by definition not an id; a quoted one outside the self-test

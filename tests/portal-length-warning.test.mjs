@@ -4,10 +4,10 @@
  */
 import { pathToFileURL } from 'url';
 import { join } from 'path';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 
 const { warnLongPortalFields, normalizeTextForATS } = await import(
-  pathToFileURL(join(ROOT, 'packages/core/generate-pdf.mjs')).href
+  pathToFileURL(coreScript('generate-pdf.mjs')).href
 );
 
 console.log('\nPortal length warning (#5629)');

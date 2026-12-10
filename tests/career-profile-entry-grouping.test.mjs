@@ -11,9 +11,10 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as yaml from 'js-yaml';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const CLI = join(ROOT, 'packages/core/career-profile.mjs');
+const CLI = coreScript('career-profile.mjs');
 const EXAMPLE_CV = join(ROOT, 'examples', 'cv-example.md');
 
 function importAll(cv) {

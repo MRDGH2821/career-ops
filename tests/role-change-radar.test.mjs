@@ -5,8 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { compareDescriptions, identityWarnings, MAX_TEXT, hashText } from '../packages/core/lib/role-change-compare.mjs';
-import { radar, discoverBaseline, validateCapture, fetchPosting, readRadarRequest } from '../packages/core/role-change-radar.mjs';
+import { compareDescriptions, identityWarnings, MAX_TEXT, hashText } from '@career-ops/core/lib/role-change-compare.mjs';
+import { radar, discoverBaseline, validateCapture, fetchPosting, readRadarRequest } from '@career-ops/core/role-change-radar.mjs';
 
 const original = 'Title: Platform Engineer\nCompany: Fictional Labs\nWork arrangement: Remote\nSalary: USD 100,000–120,000 per year, depending on experience\nResponsibilities\nBuild reliable systems.\nMaintain service documentation.\nQualifications\nKnowledge of SQL.\nLocation: London\nFull-time employment.';
 const app = { id: '7', reportNum: 7, company: 'Fictional Labs', title: 'Platform Engineer', url: 'https://example.com/jobs/123' };

@@ -24,7 +24,14 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, exist
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { execFileSync, spawnSync } from 'child_process';
-import { pass, fail, warn, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  warn,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
 
 console.log('\nopenrouter-runner — report numbers and blacklist follow the data root');
 
@@ -82,7 +89,7 @@ function inDataRoot(dir, expr, extraEnv = {}) {
 // live model call; the defect is entirely in which directory it names, so this
 // asserts that directory against the allocator that consumes it.
 {
-  const src = readFileSync(join(ROOT, 'packages/core/openrouter-runner.mjs'), 'utf8');
+  const src = readFileSync(coreScript('openrouter-runner.mjs'), 'utf8');
 
   // The reservation and the write must name the same root. Asserted on the source
   // because that pairing is the whole bug: each line is defensible alone.
@@ -177,7 +184,7 @@ function inDataRoot(dir, expr, extraEnv = {}) {
   // and cmdApply then RETURNS, so the process exits 0. execFileSync hands back only
   // stdout on a zero exit, which silently discards the very marker this assertion
   // looks for -- the leg then skipped instead of failing against the bug.
-  const r = spawnSync(NODE, [join(ROOT, 'packages/core/openrouter-runner.mjs'), 'apply', '1'], {
+  const r = spawnSync(NODE, [coreScript('openrouter-runner.mjs'), 'apply', '1'], {
     cwd: ROOT, env: env(dir, { OPENROUTER_API_KEY: '' }), encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'], timeout: 60_000,
   });
@@ -226,7 +233,7 @@ function inDataRoot(dir, expr, extraEnv = {}) {
   // across a BLACKLIST_DIR constant — a test that fails on a correct fix is
   // worse than no test. What matters is that no blacklist path is built from
   // the script's own directory; how the join is spelled is the author's call.
-  const src = readFileSync(join(ROOT, 'packages/core/openrouter-runner.mjs'), 'utf8');
+  const src = readFileSync(coreScript('openrouter-runner.mjs'), 'utf8');
   const blacklistLines = src
     .split('\n')
     .filter((line) => /BLACKLIST/.test(line) && !line.trim().startsWith('//'));
@@ -291,7 +298,7 @@ for (const dir of cleanup) rmSync(dir, { recursive: true, force: true, maxRetrie
 // own directory for good reasons, and judging those needs the context each
 // carries.
 {
-  const src = readFileSync(join(ROOT, 'packages/core/openrouter-runner.mjs'), 'utf8');
+  const src = readFileSync(coreScript('openrouter-runner.mjs'), 'utf8');
 
   // The one legitimate use, with its reason. .env ships beside the script and is
   // read by loadDotenv before any data path is resolved; it is configuration for

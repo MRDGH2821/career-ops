@@ -9,9 +9,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { modesPath } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const MODE = readFileSync(join(ROOT, 'packages/skills/modes', 'ideas.md'), 'utf-8').replace(/\r\n/g, '\n');
+const MODE = readFileSync(modesPath('ideas.md'), 'utf-8').replace(/\r\n/g, '\n');
 
 test('ideas mode delegates gap extraction to upskill.mjs --url-text', () => {
   assert.match(MODE, /node upskill\.mjs --url-text/);

@@ -1,7 +1,7 @@
 // #6605: a two-letter uppercase allow entry is an ISO country code, not the word "in".
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildLocationFilter } from '../packages/core/scan.mjs';
+import { buildLocationFilter } from '@career-ops/core/scan.mjs';
 
 test('strict allow IN does not match the word "in" in a worldwide label', () => {
   const accepts = buildLocationFilter({ allow: ['IN'], strict: true });

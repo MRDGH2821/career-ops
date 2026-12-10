@@ -2,7 +2,7 @@
 //
 // Everything here is synthetic: invented requirements, a throwaway tmpdir for
 // the CLI run. Nothing reads user data.
-import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import { pass, fail, NODE, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { spawnSync } from 'child_process';
@@ -13,7 +13,7 @@ import { isDeepStrictEqual } from 'util';
 console.log('\nskip-blockers.mjs: requirements behind recent skips');
 
 const { rankSkipBlockers, blockerGroups, parseRequirementImportance } =
-  await import(pathToFileURL(join(ROOT, 'packages/core/skip-blockers.mjs')).href);
+  await import(pathToFileURL(coreScript('skip-blockers.mjs')).href);
 
 const check = (label, actual, expected) => {
   if (isDeepStrictEqual(actual, expected)) pass(label);
@@ -85,7 +85,7 @@ check('a summary without the key yields no rows', parseRequirementImportance(und
       writeFileSync(join(sandbox, 'reports', file), `# Evaluation: Acme ${i}\n\n## Machine Summary\n\n\`\`\`yaml\nscore: 3.${i + 3}\nfinal_decision: "Skip"\nhard_stops: []\nsoft_gaps: []\nrequirement_importance:\n  - requirement: "Active TS/SCI clearance"\n    jd_signal: "Active TS/SCI clearance"\n    evidence: "stated"\n    importance: "critical"\n    match: "missing"\n\`\`\`\n`);
     }
     writeFileSync(join(sandbox, 'data', 'applications.md'), ['# Applications Tracker', '', '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |', '|---|---|---|---|---|---|---|---|---|', ...rows].join('\n') + '\n');
-    const res = spawnSync(NODE, [join(ROOT, 'packages/core/upskill.mjs')], {
+    const res = spawnSync(NODE, [coreScript('upskill.mjs')], {
       cwd: ROOT, encoding: 'utf-8', timeout: 60000, env: { ...process.env, CAREER_OPS_ROOT: sandbox },
     });
     const out = JSON.parse(res.stdout.slice(res.stdout.indexOf('{')));
@@ -94,7 +94,7 @@ check('a summary without the key yields no rows', parseRequirementImportance(und
       skips: 4,
       blockers: [{ label: 'Security clearance', kind: 'theme', skips: 4, missing: 4, partial: 0, closeCalls: 3, reports: [4, 3, 2, 1], wordings: ['Active TS/SCI clearance'], nudge: 'learn' }],
     });
-    const summary = spawnSync(NODE, [join(ROOT, 'packages/core/upskill.mjs'), '--summary'], {
+    const summary = spawnSync(NODE, [coreScript('upskill.mjs'), '--summary'], {
       cwd: ROOT, encoding: 'utf-8', timeout: 60000, env: { ...process.env, CAREER_OPS_ROOT: sandbox },
     }).stdout;
     check('--summary prints the blocker row', summary.split('\n').filter((l) => /BLOCKED|Security clearance/.test(l)), [

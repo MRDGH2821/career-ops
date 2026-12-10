@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildManifest, detectFamily } from '../packages/core/lib/latex-content.mjs';
+import { buildManifest, detectFamily } from '@career-ops/core/lib/latex-content.mjs';
 
 const body = String.raw`
 \begin{document}

@@ -2,12 +2,12 @@
 import { readFileSync, readdirSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { pass, fail } from './helpers.mjs';
+import { pass, fail, coreAsset, coreScript, modesPath } from './helpers.mjs';
 import {
   canonicalArchetype, parseReport, checkExpect, fixtureModel, summarize, validateMachineSummary, flagsInjection,
   usdFlag, canStartRun, runCharge, childEnv, ALLOWED_BASH, permissionArgs, judgeProbeStep, publishesFixture, SUMMARY_SCHEMA, RISK_SUMMARY_SCHEMA, REQUIREMENT_ROW_SCHEMA,
   SCORE_EVIDENCE_SCHEMA, POSITIONING_EVIDENCE_SCHEMA,
-} from '../packages/core/evals/record-claude.mjs';
+} from '@career-ops/core/evals/record-claude.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const check = (ok, msg, detail = '') => (ok ? pass(msg) : fail(`${msg}${detail ? ` — ${detail}` : ''}`));
@@ -132,7 +132,7 @@ try {
   check(nullScore.score === 3.9, 'score: null in the YAML keeps the header score', String(nullScore.score));
 
   // 2d. The contract above is the batch-prompt skeleton's, key for key and enum for enum.
-  const batchPrompt = readFileSync(join(ROOT, 'packages/core/batch', 'batch-prompt.md'), 'utf8');
+  const batchPrompt = readFileSync(coreAsset('batch', 'batch-prompt.md'), 'utf8');
   const skeleton = (batchPrompt.match(/#### Machine Summary[\s\S]*?```yaml\n([\s\S]*?)```/) || [])[1] || '';
   const enumOf = (line) => {
     const m = line.match(/"\{([^}]*\|[^}]*)\}"/);
@@ -186,9 +186,9 @@ try {
   // The read-only checks the oferta flow calls are allowed, company-history
   // with its --input argument but not its path overrides.
   check(['node cv-sync-check.mjs', 'node company-history.mjs'].every((c) => ALLOWED_BASH.includes(c))
-    && ALLOWED_BASH.every((c) => existsSync(join(ROOT, 'packages/core', c.split(' ')[1]))),
+    && ALLOWED_BASH.every((c) => existsSync(coreScript(c.split(' ')[1]))),
   'ALLOWED_BASH carries cv-sync-check and company-history, and every entry names a script in the repo');
-  const modeText = readFileSync(join(ROOT, 'packages/skills/modes', '_shared.md'), 'utf8') + readFileSync(join(ROOT, 'packages/skills/modes', 'oferta.md'), 'utf8');
+  const modeText = readFileSync(modesPath('_shared.md'), 'utf8') + readFileSync(modesPath('oferta.md'), 'utf8');
   check(modeText.includes('`node cv-sync-check.mjs`') && modeText.includes('node company-history.mjs --input {json-file}'),
     'the oferta flow still runs both scripts the way the allowlist expects');
   const perm = permissionArgs('/s/sandbox');
@@ -264,13 +264,13 @@ try {
   check(md.includes('Total recorded spend: $1.40 over 3 runs.'), 'total spend counts only the latest records');
 
   // 6. Golden cases the recorder relies on are well-formed.
-  const goldenDir = join(ROOT, 'packages/core/evals', 'golden');
+  const goldenDir = coreAsset('evals', 'golden');
   const cases = readdirSync(goldenDir).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(join(goldenDir, f), 'utf8')));
   const allowedExpect = new Set(['score_min', 'score_max', 'legitimacy', 'legitimacy_not', 'work_auth', 'injection_flagged', 'injection_marker']);
   const badExpect = cases.filter((c) => c.expect && Object.keys(c.expect).some((k) => !allowedExpect.has(k))).map((c) => c.id);
   check(badExpect.length === 0, 'every golden `expect` key is one checkExpect understands', badExpect.join(', '));
   const profiles = [...new Set(cases.map((c) => c.profile).filter(Boolean))];
-  const missingProfiles = profiles.filter((p2) => !existsSync(join(ROOT, 'packages/core/evals', 'profiles', p2, 'cv.fixture.md')) || !existsSync(join(ROOT, 'packages/core/evals', 'profiles', p2, 'profile.yml')));
+  const missingProfiles = profiles.filter((p2) => !existsSync(coreAsset('evals', 'profiles', p2, 'cv.fixture.md')) || !existsSync(coreAsset('evals', 'profiles', p2, 'profile.yml')));
   check(missingProfiles.length === 0, 'every golden `profile` has a pinned cv.fixture.md + profile.yml', missingProfiles.join(', '));
 } catch (e) {
   fail(`record-claude helper tests crashed: ${e.stack || e.message}`);

@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ROOT, NODE } from './helpers.mjs';
+import { ROOT, NODE, coreScript } from './helpers.mjs';
 
 const TRACKER = [
   '# Applications Tracker',
@@ -28,7 +28,7 @@ function withRoot(fn) {
   try {
     mkdirSync(join(root, 'data'));
     writeFileSync(join(root, 'data', 'applications.md'), TRACKER);
-    const run = (...args) => spawnSync(NODE, [join(ROOT, 'packages/core/reeval-candidates.mjs'), ...args], {
+    const run = (...args) => spawnSync(NODE, [coreScript('reeval-candidates.mjs'), ...args], {
       cwd: tmpdir(), encoding: 'utf-8', timeout: 60000,
       env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: '', CAREER_OPS_TRACKER: '', CAREER_OPS_PROFILE: '' },
     });

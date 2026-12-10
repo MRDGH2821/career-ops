@@ -17,7 +17,14 @@
 //
 // Tests extract the real bash snippets from batch-runner.sh so the tests and
 // the implementation can never drift apart.
-import { pass, fail, rmSync, getBash } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  getBash,
+  coreAsset,
+  CORE_ROOT,
+} from './helpers.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, existsSync, mkdtempSync as _mdt } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -25,7 +32,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = readFileSync(join(ROOT, 'packages/core/batch/batch-runner.sh'), 'utf-8').replace(/\r\n/g, '\n');
+const SRC = readFileSync(coreAsset('batch/batch-runner.sh'), 'utf-8').replace(/\r\n/g, '\n');
 
 // Extract the curl prefetch block once so flag assertions target only that region,
 // not unrelated SRC matches that happen to share flag names.
@@ -466,7 +473,7 @@ if (!wordCountMatch) {
     '',
   ].join('\n'));
   const savedEnv = { PROJECT_DIR: process.env.PROJECT_DIR, NODE_OPTIONS: process.env.NODE_OPTIONS };
-  process.env.PROJECT_DIR = join(ROOT, 'packages/core');
+  process.env.PROJECT_DIR = CORE_ROOT;
   process.env.NODE_OPTIONS = `--import=${pathToFileURL(dnsStub).href}`;
   try {
     // Extract the curl block and word-count block from SRC.

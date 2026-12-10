@@ -14,6 +14,7 @@ import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 // 01:30 UTC on the 18th is still the 17th in New York.
@@ -27,7 +28,7 @@ function renderAt(tz) {
     `  constructor(...a) { if (a.length === 0) { super(FROZEN.getTime()); } else { super(...a); } }` +
     `  static now() { return FROZEN.getTime(); }` +
     `};` +
-    `const { renderPortalsYaml } = await import(${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/harvest-buildlist.mjs')).href)});` +
+    `const { renderPortalsYaml } = await import(${JSON.stringify(pathToFileURL(coreScript('harvest-buildlist.mjs')).href)});` +
     `process.stdout.write(renderPortalsYaml({ resolved: [{ name: 'Globex', buildlistSlug: 'globex', vendor: 'ashby', slug: 'globex',` +
     `  board: 'https://jobs.ashbyhq.com/globex', profile: { sector: 'AI' }, alternates: [] }] }));`;
   const r = spawnSync(process.execPath, ['--input-type=module', '-e', script], {

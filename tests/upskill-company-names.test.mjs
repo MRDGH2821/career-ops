@@ -23,7 +23,7 @@
 // what made the original suppression bug expensive. An engineer who genuinely
 // needs Snowflake-the-tool and once applied to Snowflake-the-company sees it
 // listed under excludedAsCompanyName rather than losing it without a trace.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -31,7 +31,7 @@ console.log('\nupskill.mjs company-name exclusion (a tracked employer is not a s
 
 try {
   const { aggregateGaps, extractSkills, knownSkillsText } =
-    await import(pathToFileURL(join(ROOT, 'packages/core/upskill.mjs')).href);
+    await import(pathToFileURL(coreScript('upskill.mjs')).href);
 
   // ── the reported bug, reproduced in the shape reports actually write ──────
   {

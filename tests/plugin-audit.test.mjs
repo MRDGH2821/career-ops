@@ -5,11 +5,12 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { auditPlugin } from '../packages/core/plugin-audit.mjs';
+import { auditPlugin } from '@career-ops/core/plugin-audit.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'packages/core/plugin-audit.mjs');
+const SCRIPT = coreScript('plugin-audit.mjs');
 
 function runAudit(...args) {
   const r = spawnSync(process.execPath, [SCRIPT, ...args], {

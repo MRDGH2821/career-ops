@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ROOT, NODE } from './helpers.mjs';
+import { ROOT, NODE, coreScript } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const dirs = [];
@@ -35,7 +35,7 @@ function verify({ tracker, portals }) {
   // environment names are case-insensitive on Windows.
   for (const key of Object.keys(env)) if (key.toUpperCase().startsWith('CAREER_OPS_')) delete env[key];
   env.CAREER_OPS_ROOT = dir;
-  return spawnSync(NODE, [join(ROOT, 'packages/core/verify-pipeline.mjs')], { cwd: dir, env, encoding: 'utf-8', timeout: 60000 });
+  return spawnSync(NODE, [coreScript('verify-pipeline.mjs')], { cwd: dir, env, encoding: 'utf-8', timeout: 60000 });
 }
 
 test('an unparseable portals.yml fails the run when a tracker exists', () => {

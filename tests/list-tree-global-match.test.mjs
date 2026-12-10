@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
-import { listTree } from '../packages/core/lib/walk-tree.mjs';
+import { listTree } from '@career-ops/core/lib/walk-tree.mjs';
 
 test('listTree applies a global match regex to every path', () => {
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-list-tree-match-'));

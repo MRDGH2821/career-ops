@@ -14,7 +14,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { listenOnSafePort } from './helpers/listen-safe-port.mjs';
-import { ROOT, NODE } from './helpers.mjs';
+import { ROOT, NODE, coreScript } from './helpers.mjs';
 
 const HTML = '<!DOCTYPE html><html><body><h1>Test Candidate</h1></body></html>';
 
@@ -51,7 +51,7 @@ async function runAgainstMock(argsFor) {
   const scratch = makeScratch();
   try {
     const result = await new Promise((resolve) => {
-      execFile(NODE, [join(ROOT, 'packages/core/openai-tailor.mjs'), ...argsFor(base, scratch)], { cwd: scratch, timeout: 30000, env: childEnv(scratch) },
+      execFile(NODE, [coreScript('openai-tailor.mjs'), ...argsFor(base, scratch)], { cwd: scratch, timeout: 30000, env: childEnv(scratch) },
         (err, stdout, stderr) => resolve({ code: err ? err.code : 0, out: (stdout ?? '') + (stderr ?? '') }));
     });
     return { ...result, body: requests.at(-1) ?? null };
@@ -87,7 +87,7 @@ test('an empty, blank or missing value is refused before any request', () => {
       ['--url', ['--url=', ...files]], ['--url', [...files, '--url']], ['--key', ['--key', '', ...files]],
       ['--jd', ['--jd', '', '--report', report]], ['--report', ['--report=', '--jd', jd]],
     ]) {
-      const r = spawnSync(NODE, [join(ROOT, 'packages/core/openai-tailor.mjs'), ...args], { cwd: scratch, encoding: 'utf-8', timeout: 30000, env: childEnv(scratch) });
+      const r = spawnSync(NODE, [coreScript('openai-tailor.mjs'), ...args], { cwd: scratch, encoding: 'utf-8', timeout: 30000, env: childEnv(scratch) });
       assert.equal(r.status, 1, `${JSON.stringify(args)}: exit ${r.status}\n${r.stderr}`);
       assert.match(r.stderr, new RegExp(`${flag} requires a value`), r.stderr);
     }

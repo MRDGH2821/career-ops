@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { mergeTracker } from '../packages/core/merge-tracker.mjs';
-import { writeEvaluationArtifacts } from '../packages/core/persist-evaluation-report.mjs';
-import { trackerTsvLine } from '../packages/core/lib/tracker-addition.mjs';
-import { extractTrackerReportLinks } from '../packages/core/tracker-parse.mjs';
+import { mergeTracker } from '@career-ops/core/merge-tracker.mjs';
+import { writeEvaluationArtifacts } from '@career-ops/core/persist-evaluation-report.mjs';
+import { trackerTsvLine } from '@career-ops/core/lib/tracker-addition.mjs';
+import { extractTrackerReportLinks } from '@career-ops/core/tracker-parse.mjs';
 
 const PRIMARY = 'https://himalayas.app/companies/exampleco/jobs/product-lead-123456';
 const FIRST = 'https://jobs.ashbyhq.com/exampleco/11111111-1111-4111-8111-111111111111';

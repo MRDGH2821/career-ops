@@ -7,15 +7,15 @@ import { chmodSync, existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileS
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { getBash, rmSync, ROOT } from './helpers.mjs';
+import { getBash, rmSync, ROOT, coreAsset, webPath } from './helpers.mjs';
 
 const bash = getBash();
 // The cap lives in web/. A checkout without web/ skips this test.
-const capModule = join(ROOT, 'apps/web', 'src', 'lib', 'oversized-prompt.mjs');
+const capModule = webPath('src', 'lib', 'oversized-prompt.mjs');
 const POSIX_ARG_LIMIT = existsSync(capModule)
   ? (await import(pathToFileURL(capModule).href)).POSIX_ARG_LIMIT
   : null;
-const SRC = readFileSync(join(ROOT, 'packages/core/batch/batch-runner.sh'), 'utf8').replace(/\r\n/g, '\n');
+const SRC = readFileSync(coreAsset('batch/batch-runner.sh'), 'utf8').replace(/\r\n/g, '\n');
 const dispatchBlock = SRC.match(/  local full_prompt=""\n  local -a model_args=\(\)\n[\s\S]*?\n    esac\n/)?.[0];
 const runWorker = SRC.match(/^run_worker\(\) \{\n[\s\S]*?\n\}\n/m)?.[0];
 

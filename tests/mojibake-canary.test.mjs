@@ -11,7 +11,7 @@
 
 import { readFileSync } from 'fs';
 import { relative } from 'path';
-import { trackedFiles } from '../packages/core/lib/mjs-files.mjs';
+import { trackedFiles } from '@career-ops/core/lib/mjs-files.mjs';
 import { pass, fail, ROOT } from './helpers.mjs';
 
 console.log('\nmojibake-canary — double-encoded UTF-8 detection in templates/ and modes/');

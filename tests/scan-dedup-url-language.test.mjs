@@ -23,8 +23,8 @@ import {
   normalizeUrlForDedup,
   recordUrlVariant,
   variantTitleKey,
-} from '../packages/core/scan.mjs';
-import { SCAN_HISTORY_COLUMNS } from '../packages/core/lib/scan-history-columns.mjs';
+} from '@career-ops/core/scan.mjs';
+import { SCAN_HISTORY_COLUMNS } from '@career-ops/core/lib/scan-history-columns.mjs';
 
 console.log('\nScan dedup — language versions sharing a URL key');
 

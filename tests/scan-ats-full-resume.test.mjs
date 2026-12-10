@@ -3,11 +3,11 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\nscan-ats-full — resume machinery');
 
-const mod = await import(pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href);
+const mod = await import(pathToFileURL(coreScript('scan-ats-full.mjs')).href);
 const { parallelEach, withTimeout, datasetFingerprint, restorePendingRetries, retryCheckpointFields } = mod;
 
 // withTimeout: passes a fast promise through untouched.
@@ -388,7 +388,7 @@ const { loadCheckpoint, checkpointCompatible, checkpointMismatch } = mod;
 // board that simply had nothing fresh. The counter is a local in main(), so
 // this asserts on the source of the payload literal rather than a run.
 {
-  const src = readFileSync(join(ROOT, 'packages/core/scan-ats-full.mjs'), 'utf-8');
+  const src = readFileSync(coreScript('scan-ats-full.mjs'), 'utf-8');
   const start = src.indexOf('if (opts.json) {');
   const end = src.indexOf('offers: offers.map(', start);
 

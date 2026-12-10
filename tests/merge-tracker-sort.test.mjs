@@ -10,7 +10,15 @@
 // CLI integration, like tests/merge-tracker.test.mjs: importing
 // merge-tracker.mjs would run the merge at import time, so these drive the real
 // script through the CAREER_OPS_TRACKER / CAREER_OPS_ADDITIONS overrides.
-import { pass, fail, NODE, ROOT, rmSync, isolatedBatchStatePath } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  NODE,
+  ROOT,
+  rmSync,
+  isolatedBatchStatePath,
+  coreScript,
+} from './helpers.mjs';
 import { join } from 'path';
 import { execFileSync } from 'child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'fs';
@@ -47,7 +55,7 @@ function runMerge(opts = {}) {
     }
     let output = '';
     try {
-      output = execFileSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs'), '--allow-headerless', ...(opts.args ?? [])], {
+      output = execFileSync(NODE, [coreScript('merge-tracker.mjs'), '--allow-headerless', ...(opts.args ?? [])], {
         encoding: 'utf-8',
         timeout: 30000,
         stdio: ['ignore', 'pipe', 'pipe'],

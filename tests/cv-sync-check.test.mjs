@@ -25,6 +25,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -36,7 +37,7 @@ function runAgainst(dataRoot) {
   // assertions would pass or fail on the developer's own data.
   const env = { ...process.env, CAREER_OPS_ROOT: dataRoot };
   delete env.CAREER_OPS_PROFILE;
-  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/cv-sync-check.mjs')], {
+  const r = spawnSync(process.execPath, [coreScript('cv-sync-check.mjs')], {
     cwd: ROOT,
     encoding: 'utf-8',
     timeout: 30_000,
@@ -123,7 +124,7 @@ test('the shipped prompt files raise no hardcoded-metric warning', () => {
 });
 
 test('a candidate metric is flagged and a time window is not', async () => {
-  const { hardcodedMetrics } = await import('../packages/core/cv-sync-check.mjs');
+  const { hardcodedMetrics } = await import('@career-ops/core/cv-sync-check.mjs');
   const found = (line) => hardcodedMetrics(line).map(m => m.match);
   assert.deepEqual(found('Saved 170+ hours of manual review'), ['170+ hours']);
   assert.deepEqual(found('Wrote 300+ tests for the billing service'), ['300+ tests']);
@@ -135,7 +136,7 @@ test('a candidate metric is flagged and a time window is not', async () => {
 });
 
 test('importing the module runs no checks', async () => {
-  const r = spawnSync(process.execPath, ['--input-type=module', '-e', `await import(${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/cv-sync-check.mjs')).href)}); console.log('imported');`], {
+  const r = spawnSync(process.execPath, ['--input-type=module', '-e', `await import(${JSON.stringify(pathToFileURL(coreScript('cv-sync-check.mjs')).href)}); console.log('imported');`], {
     cwd: ROOT,
     encoding: 'utf-8',
     timeout: 30_000,

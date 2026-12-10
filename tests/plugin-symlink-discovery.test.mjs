@@ -14,7 +14,7 @@
 // one of those sees the LINK path rather than the resolved checkout. So the
 // second half of this file drives loadPlugins() end to end on a symlinked
 // plugin and calls the hook it returns.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, pluginAsset } from './helpers.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, symlinkSync, rmSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
@@ -35,7 +35,7 @@ import { pathToFileURL } from 'url';
 const LINK_TYPE = process.platform === 'win32' ? 'junction' : 'dir';
 const linkPlugin = (target, linkPath) => symlinkSync(target, linkPath, LINK_TYPE);
 
-const { discoverPlugins, pluginRoots, loadPlugins } = await import(pathToFileURL(join(ROOT, 'packages/plugins/_engine.mjs')).href);
+const { discoverPlugins, pluginRoots, loadPlugins } = await import(pathToFileURL(pluginAsset('_engine.mjs')).href);
 
 console.log('\nplugins/_engine.mjs — symlinked plugin discovery (#3140)');
 

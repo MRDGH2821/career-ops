@@ -5,12 +5,13 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { listTemplates, resolveTemplate, validateTemplate, DEFAULT_TEMPLATES_DIR } from '../packages/core/cv-templates.mjs';
+import { listTemplates, resolveTemplate, validateTemplate, DEFAULT_TEMPLATES_DIR } from '@career-ops/core/cv-templates.mjs';
 import { chromium } from 'playwright';
 import { toolRequired } from './required-tools.mjs';
+import { templatePath } from './repo-paths.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const TEMPLATE = join(ROOT, 'packages/core/templates', 'cv-template.zh-minimal.html');
+const TEMPLATE = templatePath('cv-template.zh-minimal.html');
 const HAS_PDFTOTEXT = spawnSync('pdftotext', ['-v'], { stdio: 'ignore' }).status === 0;
 // Probe the launch the extraction test makes: chromium.executablePath() names the
 // headed binary, while a headless launch may use chrome-headless-shell instead.

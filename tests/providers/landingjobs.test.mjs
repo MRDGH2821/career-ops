@@ -1,13 +1,13 @@
 // tests/providers/landingjobs.test.mjs — moved verbatim from test-all.mjs (#1440).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { boardTruncation } from '../../packages/core/lib/board-truncation.mjs';
+import { boardTruncation } from '@career-ops/core/lib/board-truncation.mjs';
 
 console.log('\nProvider — landingjobs');
 
 try {
-  const ljModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/landingjobs.mjs')).href);
+  const ljModule = await import(pathToFileURL(coreScript('providers/landingjobs.mjs')).href);
   const landingjobs = ljModule.default;
   const { normalizeLandingJob, companyFromUrl, landingSalary } = ljModule;
 

@@ -4,14 +4,14 @@
 // reject non-https, IP-literal, loopback, link-local, and internal-suffix hosts
 // before any request goes out. Also covers the redirect:'error' guard and
 // malformed-payload tolerance.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — consider');
 
 try {
-  const consider = (await import(pathToFileURL(join(ROOT, 'packages/core/providers/consider.mjs')).href)).default;
+  const consider = (await import(pathToFileURL(coreScript('providers/consider.mjs')).href)).default;
 
   if (consider.id === 'consider') pass('consider.id is "consider"');
   else fail(`consider.id is ${JSON.stringify(consider.id)}`);
@@ -436,8 +436,8 @@ try {
   // network layer is the only thing stubbed here — _http.mjs calls the global
   // fetch from inside the context, so the stub can read the store.
   {
-    const { makeHttpCtx } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_http.mjs')).href);
-    const { providerFetchContext } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_ip-guard.mjs')).href);
+    const { makeHttpCtx } = await import(pathToFileURL(coreScript('providers/_http.mjs')).href);
+    const { providerFetchContext } = await import(pathToFileURL(coreScript('providers/_ip-guard.mjs')).href);
     const realFetch = globalThis.fetch;
     const guardedHosts = {};
     globalThis.fetch = async (url) => {

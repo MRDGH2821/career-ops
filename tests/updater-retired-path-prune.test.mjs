@@ -16,8 +16,8 @@
 // `node test-all.mjs` red. Found in review by @nikitacometa.
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { staleSystemFiles } from '../packages/core/update-system.mjs';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { staleSystemFiles } from '@career-ops/core/update-system.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\nupdate-system.mjs — retired paths stay prunable');
 
@@ -28,7 +28,7 @@ const RETIRED = [
   'set-status-tests.mjs',
 ];
 
-const src = readFileSync(join(ROOT, 'packages/core/lib', 'update-manifest.mjs'), 'utf-8');
+const src = readFileSync(coreScript('lib', 'update-manifest.mjs'), 'utf-8');
 const block = src.match(/const SYSTEM_PATHS = \[([\s\S]*?)\n\];/);
 const systemPaths = block ? Array.from(block[1].matchAll(/'([^']+)'/g), (m) => m[1]) : [];
 

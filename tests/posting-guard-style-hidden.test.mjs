@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { guard } from '../packages/core/posting-guard.mjs';
+import { guard } from '@career-ops/core/posting-guard.mjs';
 
 test('styleHidden does not hide visible JD blocks that use hyphenated CSS properties', () => {
   const cases = [

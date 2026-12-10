@@ -23,10 +23,10 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ownRootEnv } from './helpers.mjs';
+import { ownRootEnv, coreScript } from './helpers.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const { classifyPair } = await import(pathToFileURL(join(ROOT, 'packages/core/verify-tracker-url-match.mjs')).href);
+const { classifyPair } = await import(pathToFileURL(coreScript('verify-tracker-url-match.mjs')).href);
 
 // ---------------------------------------------------------------------------
 // The report URL is read through tracker-utils' shared reportUrlToken() (header
@@ -103,7 +103,7 @@ function workspace(num, rowUrl, reportUrl) {
 }
 
 function runCheck(root) {
-  const res = spawnSync(process.execPath, [join(ROOT, 'packages/core/verify-tracker-url-match.mjs'), '--json'], {
+  const res = spawnSync(process.execPath, [coreScript('verify-tracker-url-match.mjs'), '--json'], {
     encoding: 'utf-8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'],
     // Pin the root at the fixture and blank the inherited overrides, so a
     // developer's exported CAREER_OPS_TRACKER / DATA_DIR cannot redirect the run.

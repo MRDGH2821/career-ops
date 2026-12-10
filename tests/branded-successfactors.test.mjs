@@ -1,6 +1,6 @@
 import assert from 'assert/strict';
-import { detectBrandedSuccessFactors, classifyUnknownHostSeeds, makeHeadProbe } from '../packages/core/branded-successfactors.mjs';
-import { runHistorySeedScan, parseArgs } from '../packages/core/scan-ats-full.mjs';
+import { detectBrandedSuccessFactors, classifyUnknownHostSeeds, makeHeadProbe } from '@career-ops/core/branded-successfactors.mjs';
+import { runHistorySeedScan, parseArgs } from '@career-ops/core/scan-ats-full.mjs';
 import { pass, fail } from './helpers.mjs';
 
 console.log('\nBranded SuccessFactors detection (#5739)');

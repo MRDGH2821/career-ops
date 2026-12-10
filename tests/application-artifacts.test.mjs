@@ -4,9 +4,9 @@ import { tmpdir } from 'os';
 import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { rmSync } from './helpers.mjs';
-import { applicationArtifactPaths, ensureApplicationArtifactDirs, slugifySegment, writeReuseDecision } from '../packages/core/application-artifacts.mjs';
-import { repoRelativeManifestPath, workspaceRelativeManifestPath } from '../packages/core/generate-pdf.mjs';
-import { getCareerOpsRoot } from '../packages/core/path-resolver.mjs';
+import { applicationArtifactPaths, ensureApplicationArtifactDirs, slugifySegment, writeReuseDecision } from '@career-ops/core/application-artifacts.mjs';
+import { repoRelativeManifestPath, workspaceRelativeManifestPath } from '@career-ops/core/generate-pdf.mjs';
+import { getCareerOpsRoot } from '@career-ops/core/path-resolver.mjs';
 
 function expectError(label, action, pattern) {
   try {

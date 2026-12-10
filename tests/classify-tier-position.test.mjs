@@ -16,14 +16,14 @@
 // the LEFTMOST marker is the role's own. That also keeps "Senior Intern
 // Coordinator" senior — a role that manages interns, where `senior` genuinely
 // leads the title.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nclassify-tier.mjs — the leftmost level marker is the role\'s own');
 
 try {
-  const { classifyTier } = await import(pathToFileURL(join(ROOT, 'packages/core/classify-tier.mjs')).href);
+  const { classifyTier } = await import(pathToFileURL(coreScript('classify-tier.mjs')).href);
 
   const check = (title, expected) => {
     const got = classifyTier(title);

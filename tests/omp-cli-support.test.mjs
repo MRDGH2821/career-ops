@@ -1,16 +1,23 @@
 // tests/omp-cli-support.test.mjs — Oh My Pi (omp) CLI support coverage (#4158)
-import { pass, fail, NODE, ROOT, rmSync } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  NODE,
+  ROOT,
+  rmSync,
+  coreScript,
+} from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { existsSync, readFileSync, writeFileSync, mkdirSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { AGENT_CLIS } from '../packages/core/lib/agent-cli.mjs';
-import { SYSTEM_PATHS } from '../packages/core/lib/update-manifest.mjs';
-import { CLI_CANDIDATES, detectCli } from '../packages/core/rank-pipeline.mjs';
+import { AGENT_CLIS } from '@career-ops/core/lib/agent-cli.mjs';
+import { SYSTEM_PATHS } from '@career-ops/core/lib/update-manifest.mjs';
+import { CLI_CANDIDATES, detectCli } from '@career-ops/core/rank-pipeline.mjs';
 
 console.log('\n🧪 Testing Oh My Pi (omp) CLI support (#4158)...');
 
-const DOCTOR = join(ROOT, 'packages/core/doctor.mjs');
+const DOCTOR = coreScript('doctor.mjs');
 
 // 1. .omp/AGENTS.md content & manifest registration
 {

@@ -31,8 +31,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { metricClaims, auditClaims } from '../packages/core/verify-cv-facts.mjs';
+import { metricClaims, auditClaims } from '@career-ops/core/verify-cv-facts.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -95,7 +96,7 @@ function run({ source, generated }, args = []) {
   try {
     const r = spawnSync(
       process.execPath,
-      [join(ROOT, 'packages/core/verify-cv-facts.mjs'), join(dataRoot, 'generated.md'), ...args],
+      [coreScript('verify-cv-facts.mjs'), join(dataRoot, 'generated.md'), ...args],
       {
         cwd: dataRoot,
         encoding: 'utf-8',

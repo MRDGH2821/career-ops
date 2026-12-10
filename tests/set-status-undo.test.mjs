@@ -5,12 +5,13 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseStatusLog, foldObservations } from '../packages/core/funnel-velocity.mjs';
-import { loadCanonicalStates } from '../packages/core/tracker-utils.mjs';
+import { parseStatusLog, foldObservations } from '@career-ops/core/funnel-velocity.mjs';
+import { loadCanonicalStates } from '@career-ops/core/tracker-utils.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript, templatePath } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const states = loadCanonicalStates(join(ROOT, 'packages/core/templates', 'states.yml'));
+const states = loadCanonicalStates(templatePath('states.yml'));
 
 function sandbox(status = 'Evaluated', ledger = null) {
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-undo-'));
@@ -23,7 +24,7 @@ function sandbox(status = 'Evaluated', ledger = null) {
     `| 7 | 2026-02-01 | Acme | Backend Engineer | 4.4/5 | ${status} | ❌ | | |`, '',
   ].join('\n'));
   if (ledger) writeFileSync(join(dir, 'data', 'status-log.tsv'), ledger);
-  const run = (...args) => spawnSync(process.execPath, [join(ROOT, 'packages/core/set-status.mjs'), ...args], {
+  const run = (...args) => spawnSync(process.execPath, [coreScript('set-status.mjs'), ...args], {
     cwd: ROOT,
     encoding: 'utf-8',
     env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_TRACKER: tracker },

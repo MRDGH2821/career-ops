@@ -2,7 +2,14 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pass, fail, ROOT, NODE, rmSync } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  NODE,
+  rmSync,
+  coreScript,
+} from './helpers.mjs';
 
 console.log('\nverify-pipeline — corporate-form duplicates (#4421)');
 
@@ -18,7 +25,7 @@ try {
       `| ${i + 1} | 2026-09-01 | ${r.company} | ${r.via} | ${r.role} | 3.0/5 | SKIP | ❌ | — | ${r.notes} |\n`).join('');
     writeFileSync(tracker, table);
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('CAREER_OPS_')));
-    const child = spawnSync(NODE, [join(ROOT, 'packages/core/verify-pipeline.mjs'), '--no-hints'], {
+    const child = spawnSync(NODE, [coreScript('verify-pipeline.mjs'), '--no-hints'], {
       cwd: ROOT, env: { ...env, CAREER_OPS_ROOT: tmp },
       encoding: 'utf8', windowsHide: true, timeout: 60_000,
     });

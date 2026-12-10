@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeCoverage, keywordCount, expandTerms } from '../packages/core/keyword-match.mjs';
+import { analyzeCoverage, keywordCount, expandTerms } from '@career-ops/core/keyword-match.mjs';
 
 test('bare "programmatic" is not an equivalent of the Programmatic media aliases', () => {
   assert.equal(analyzeCoverage(['Programmatic Advertising'], 'Built programmatic access to the API.').coveragePct, 0);

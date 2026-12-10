@@ -4,7 +4,7 @@
 // list for that entry, and [] turns the tier filter off there. Runs scan.mjs
 // against a local-parser board with one intern, one entry and one senior
 // posting, and asserts on what reached the pipeline and on the summary line.
-import { pass, fail, ROOT, NODE } from './helpers.mjs';
+import { pass, fail, ROOT, NODE, coreScript } from './helpers.mjs';
 import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync, mkdirSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -33,7 +33,7 @@ ${entryExtra}    parser:
       command: node
       script: tests/fixtures/tier-board.mjs
 `);
-    const stdout = execFileSync(NODE, [join(ROOT, 'packages/core/scan.mjs')], {
+    const stdout = execFileSync(NODE, [coreScript('scan.mjs')], {
       cwd: dir,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals },
       encoding: 'utf-8',

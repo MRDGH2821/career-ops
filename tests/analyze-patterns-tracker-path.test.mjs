@@ -10,7 +10,14 @@
 // reached through a symlink (macOS's /var -> /private/var tmpdir is one), and
 // when the tracker file is itself a symlink, whose links are relative to its
 // target.
-import { pass, fail, ROOT, NODE, rmSync } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  NODE,
+  rmSync,
+  coreScript,
+} from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { mkdtempSync, mkdirSync, realpathSync, symlinkSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
@@ -44,7 +51,7 @@ function trackerRow(num, link) {
 }
 
 function analyze(env) {
-  const out = execFileSync(NODE, [join(ROOT, 'packages/core/analyze-patterns.mjs'), '--min-threshold', '1'], {
+  const out = execFileSync(NODE, [coreScript('analyze-patterns.mjs'), '--min-threshold', '1'], {
     encoding: 'utf-8',
     timeout: 60000,
     env: { ...process.env, CAREER_OPS_TRACKER: '', ...env },

@@ -1,11 +1,11 @@
 // tests/providers/rheinmetall.test.mjs — moved verbatim from test-all.mjs (#1549).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — rheinmetall (SSR vacancy-list parser)');
 try {
-  const rheinmetallModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/rheinmetall.mjs')).href);
+  const rheinmetallModule = await import(pathToFileURL(coreScript('providers/rheinmetall.mjs')).href);
   const rheinmetall = rheinmetallModule.default;
   const { resolveListUrl, parseVacancies } = rheinmetallModule;
 

@@ -19,10 +19,10 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT } from './helpers.mjs';
+import { ROOT, pluginAsset } from './helpers.mjs';
 
-const lock = await import(pathToFileURL(join(ROOT, 'packages/plugins/_lock.mjs')).href);
-const engine = await import(pathToFileURL(join(ROOT, 'packages/plugins/_engine.mjs')).href);
+const lock = await import(pathToFileURL(pluginAsset('_lock.mjs')).href);
+const engine = await import(pathToFileURL(pluginAsset('_engine.mjs')).href);
 
 const manifestFor = (dir, version = '1.0.0') => ({
   id: 'lp', version, dir, hooks: [], requiredEnv: [], allowedHosts: [],

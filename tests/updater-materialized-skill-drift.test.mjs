@@ -47,8 +47,15 @@
 import { mkdtempSync, writeFileSync, mkdirSync, readFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { pass, fail, rmSync, ROOT, hermeticGitRunner } from './helpers.mjs';
-import { gitIn, systemTreeDiffers, driftPathspecExcludingSkillEntrypoints } from '../packages/core/update-system.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  hermeticGitRunner,
+  coreScript,
+} from './helpers.mjs';
+import { gitIn, systemTreeDiffers, driftPathspecExcludingSkillEntrypoints } from '@career-ops/core/update-system.mjs';
 
 const SYSTEM_PATHS = ['scan.mjs', '.agents/', '.claude/skills/', 'scaffolder/'];
 const ENTRYPOINT_PATH = '.claude/skills/career-ops/SKILL.md';
@@ -260,7 +267,7 @@ console.log('\n🧪 Testing updater drift detection over materialized skill entr
 //    repo's existing convention for call-site guards it cannot otherwise
 //    exercise (see e.g. updater-migration-tests.mjs's source-pattern checks).
 {
-  const source = readFileSync(join(ROOT, 'packages/core/update-system.mjs'), 'utf-8');
+  const source = readFileSync(coreScript('update-system.mjs'), 'utf-8');
   // Anchored on the exact call this file's own doc comment (top) and PR
   // description cite: systemTreeDiffers's first argument must be the
   // filtered pathspec, not the raw SYSTEM_PATHS list.

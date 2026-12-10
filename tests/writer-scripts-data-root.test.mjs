@@ -26,7 +26,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, realpathSync, copyFileSync } from 'node:fs';
-import { linkNodeModules } from './helpers.mjs';
+import { linkNodeModules, coreScript } from './helpers.mjs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -63,7 +63,7 @@ function fixture() {
 }
 
 function run(script, args, { dataRoot, decoyCwd }) {
-  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core', script), ...args], {
+  const r = spawnSync(process.execPath, [coreScript(script), ...args], {
     cwd: decoyCwd,
     encoding: 'utf-8',
     timeout: 120_000,
@@ -188,7 +188,7 @@ function markerFixture(script) {
   mkdirSync(join(dataRoot, 'data'), { recursive: true });
   mkdirSync(join(dataRoot, 'output'), { recursive: true });
 
-  for (const file of CLOSURE[script]) copyFileSync(join(ROOT, 'packages/core', file), join(codeRoot, file));
+  for (const file of CLOSURE[script]) copyFileSync(coreScript(file), join(codeRoot, file));
   // tracker-utils.mjs imports js-yaml, and a real paint loads Playwright, so
   // without this the child dies before it can print anything
   // and the assertions say nothing. linkNodeModules() rather than a raw

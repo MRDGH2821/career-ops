@@ -16,8 +16,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { isPluginInstallCopy } from '../packages/core/path-resolver.mjs';
-import { linkNodeModules } from './helpers.mjs';
+import { isPluginInstallCopy } from '@career-ops/core/path-resolver.mjs';
+import { linkNodeModules, coreScript } from './helpers.mjs';
 import { ensureDataRoot, ensureDependencies, runNpmInstall, sessionStart } from '../scripts/claude-plugin-session-start.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -90,7 +90,7 @@ test('a checkout outside the plugins root keeps its own data root', (t) => {
   const base = sandbox(t);
   const checkout = join(base, 'career-ops');
   mkdirSync(checkout, { recursive: true });
-  copyFileSync(join(ROOT, 'packages/core/path-resolver.mjs'), join(checkout, 'path-resolver.mjs'));
+  copyFileSync(coreScript('path-resolver.mjs'), join(checkout, 'path-resolver.mjs'));
   assert.equal(dataRootFrom(checkout, childEnv(base)), checkout);
 });
 
@@ -121,7 +121,7 @@ test('a checkout refuses a data root inside a plugin copy too', (t) => {
   const base = sandbox(t);
   const checkout = join(base, 'career-ops');
   mkdirSync(checkout, { recursive: true });
-  copyFileSync(join(ROOT, 'packages/core/path-resolver.mjs'), join(checkout, 'path-resolver.mjs'));
+  copyFileSync(coreScript('path-resolver.mjs'), join(checkout, 'path-resolver.mjs'));
   const inside = join(base, 'plugins', 'cache', 'mk', 'career-ops', '1.0.0', 'userdata');
   assert.equal(rootErrorFrom(checkout, childEnv(base, { CAREER_OPS_ROOT: inside })).code, 'CAREER_OPS_UNSAFE_DATA_ROOT');
 });
@@ -133,7 +133,7 @@ test('a data root under a symlink into a plugin copy is refused before it exists
   const base = sandbox(t);
   const checkout = join(base, 'career-ops');
   mkdirSync(checkout, { recursive: true });
-  copyFileSync(join(ROOT, 'packages/core/path-resolver.mjs'), join(checkout, 'path-resolver.mjs'));
+  copyFileSync(coreScript('path-resolver.mjs'), join(checkout, 'path-resolver.mjs'));
   const copy = join(base, 'plugins', 'cache', 'mk', 'career-ops', '1.0.0');
   mkdirSync(copy, { recursive: true });
   const link = join(base, 'link-to-copy');

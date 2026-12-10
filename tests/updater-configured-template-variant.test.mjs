@@ -43,7 +43,7 @@ import {
   snapshotConfiguredTemplateVariants,
   snapshotConfiguredTemplateVariantsAcrossProfiles,
   REEXEC_FALLBACK_FILES,
-} from '../packages/core/update-system.mjs';
+} from '@career-ops/core/update-system.mjs';
 
 console.log('\n🧪 Testing user-configured template-variant carve-out...');
 

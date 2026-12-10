@@ -2,8 +2,8 @@
 // are fictional fixtures; fetchJson never makes a network request.
 import assert from 'node:assert/strict';
 import { pass, fail } from '../helpers.mjs';
-import provider, { parseSmartRecruitersResponse } from '../../packages/core/providers/smartrecruiters.mjs';
-import { normalizeUrl } from '../../packages/core/url-key.mjs';
+import provider, { parseSmartRecruitersResponse } from '@career-ops/core/providers/smartrecruiters.mjs';
+import { normalizeUrl } from '@career-ops/core/url-key.mjs';
 
 const entry = {
   name: 'Example Research & Design',

@@ -21,8 +21,8 @@ import { pass, fail, warn, ROOT } from './helpers.mjs';
 import {
   SCRATCH_PREFIX, SCRATCH_OWNER_FILE, MIN_SCRATCH_AGE_MS, MAX_SCRATCH_AGE_MS, isScratchDir,
   sweepScratchDirs, markScratchOwner, scratchOwnerAlive,
-} from '../packages/core/lib/scratch-dirs.mjs';
-import { collectMjsFiles } from '../packages/core/lib/mjs-files.mjs';
+} from '@career-ops/core/lib/scratch-dirs.mjs';
+import { collectMjsFiles } from '@career-ops/core/lib/mjs-files.mjs';
 import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 

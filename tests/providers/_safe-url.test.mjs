@@ -1,14 +1,14 @@
 // Direct, provider-independent coverage for providers/_safe-url.mjs. The
 // cross-provider behaviour — each JSON provider dropping one bad posting rather
 // than aborting the page — is in url-encoding-surrogate.test.mjs.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — _safe-url (encodeURIComponent that never throws)');
 
 try {
-  const { safeEncodeURIComponent } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_safe-url.mjs')).href);
+  const { safeEncodeURIComponent } = await import(pathToFileURL(coreScript('providers/_safe-url.mjs')).href);
 
   const eq = (label, actual, expected) => {
     if (actual === expected) pass(label);

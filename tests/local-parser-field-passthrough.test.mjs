@@ -5,11 +5,11 @@
 // board, the transport Job Bank targets actually use.
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\nlocal-parser — extra fields reach the scanner');
 
-const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/local-parser.mjs')).href);
+const mod = await import(pathToFileURL(coreScript('providers/local-parser.mjs')).href);
 const { normalizeParserJob } = mod;
 const entry = { name: 'Job Bank — help desk', careers_url: 'https://www.jobbank.gc.ca/jobsearch/jobsearch' };
 

@@ -1,5 +1,5 @@
 // tests/providers/jobstreet.test.mjs — moved verbatim from test-all.mjs (#1440).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -7,7 +7,7 @@ console.log('\nProvider — jobstreet');
 
 
 try {
-  const jobstreetModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/jobstreet.mjs')).href);
+  const jobstreetModule = await import(pathToFileURL(coreScript('providers/jobstreet.mjs')).href);
   const jobstreet = jobstreetModule.default;
   const { parseJobstreetItem } = jobstreetModule;
 

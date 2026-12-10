@@ -17,9 +17,10 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync, existsSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CORE_ROOT, modesPath } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const PDF_MODE = readFileSync(join(ROOT, 'packages/skills/modes', 'pdf.md'), 'utf-8').replace(/\r\n/g, '\n');
+const PDF_MODE = readFileSync(modesPath('pdf.md'), 'utf-8').replace(/\r\n/g, '\n');
 const AGENTS = readFileSync(join(ROOT, 'AGENTS.md'), 'utf-8').replace(/\r\n/g, '\n');
 
 // Step 21a runs from its own number up to Step 22.
@@ -96,7 +97,7 @@ function runDocumentedStep(payload, report = '', dirPrefix = 'pdf-ats-variant-')
     const redirect = redirectAt === -1 ? undefined : fillArg(tokens[redirectAt + 1], atsTemplate);
     const cmdTokens = redirectAt === -1 ? tokens : tokens.slice(0, redirectAt);
     const args = cmdTokens.slice(1).map((t) => fillArg(t, atsTemplate));
-    const r = spawnSync(process.execPath, args, { cwd: join(ROOT, 'packages/core'), env, encoding: 'utf-8', timeout: 60_000 });
+    const r = spawnSync(process.execPath, args, { cwd: CORE_ROOT, env, encoding: 'utf-8', timeout: 60_000 });
     assert.equal(r.error, undefined, `${raw} failed to spawn: ${r.error?.message}`);
     if (redirect) writeFileSync(redirect, r.stdout);
     if (args[0] === 'cv-templates.mjs') atsTemplate = r.stdout.trim();

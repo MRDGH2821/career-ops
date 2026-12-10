@@ -1,12 +1,22 @@
 // tests/company-scope.test.mjs — batch/company-scope.mjs picks the rows of a
 // `--company` run, and batch-runner.sh --dry-run honours it before --limit.
-import { pass, fail, rmSync, getBash, linkNodeModules, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  getBash,
+  linkNodeModules,
+  ROOT,
+  NODE,
+  coreAsset,
+  coreScript,
+} from './helpers.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, chmodSync, cpSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { join, delimiter } from 'node:path';
 import { tmpdir } from 'node:os';
-import { requestedLabels, companyOfNotes, companyOfUrl, matchesCompany, idsForCompanies } from '../packages/core/batch/company-scope.mjs';
-import { normalizeCompany } from '../packages/core/tracker-utils.mjs';
+import { requestedLabels, companyOfNotes, companyOfUrl, matchesCompany, idsForCompanies } from '@career-ops/core/batch/company-scope.mjs';
+import { normalizeCompany } from '@career-ops/core/tracker-utils.mjs';
 
 console.log('\nbatch/company-scope.mjs — --company scope');
 const eq = (label, got, want) => (JSON.stringify(got) === JSON.stringify(want) ? pass(label) : fail(`${label}: expected ${JSON.stringify(want)}, got ${JSON.stringify(got)}`));
@@ -69,12 +79,12 @@ if (!bash) {
   try {
     const batch = join(work, 'batch');
     mkdirSync(batch, { recursive: true });
-    for (const f of ['batch-runner.sh', 'company-scope.mjs', 'batch-prompt.md']) cpSync(join(ROOT, 'packages/core/batch', f), join(batch, f));
+    for (const f of ['batch-runner.sh', 'company-scope.mjs', 'batch-prompt.md']) cpSync(coreAsset('batch', f), join(batch, f));
     chmodSync(join(batch, 'batch-runner.sh'), 0o755);
-    for (const d of ['lib']) cpSync(join(ROOT, 'packages/core', d), join(work, d), { recursive: true });
+    for (const d of ['lib']) cpSync(coreScript(d), join(work, d), { recursive: true });
     // company-scope.mjs imports normalizeCompany from tracker-utils.mjs (and its siblings)
     // and the shared ATS host table from ats-vendor.mjs.
-    for (const f of ['tracker-utils.mjs', 'tracker-parse.mjs', 'tracker-aliases.json', 'path-resolver.mjs', 'ats-vendor.mjs']) cpSync(join(ROOT, 'packages/core', f), join(work, f));
+    for (const f of ['tracker-utils.mjs', 'tracker-parse.mjs', 'tracker-aliases.json', 'path-resolver.mjs', 'ats-vendor.mjs']) cpSync(coreScript(f), join(work, f));
     cpSync(join(ROOT, 'package.json'), join(work, 'package.json'));
     const linkProblem = linkNodeModules(work);
     if (linkProblem) throw new Error(linkProblem);

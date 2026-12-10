@@ -1,12 +1,12 @@
 // tests/providers/pythonorg.test.mjs — provider-contract tests for Python.org Jobs RSS provider.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — pythonorg');
 
 try {
-  const pythonorgModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/pythonorg.mjs')).href);
+  const pythonorgModule = await import(pathToFileURL(coreScript('providers/pythonorg.mjs')).href);
   const pythonorg = pythonorgModule.default;
   const { parsePythonOrgFeed, assertPythonOrgUrl } = pythonorgModule;
 

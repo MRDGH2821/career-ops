@@ -2,7 +2,7 @@
 // WP Job Manager `?feed=job_feed` provider. Fixtures are invented.
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT, captureConsoleErrors } from '../helpers.mjs';
+import { pass, fail, ROOT, captureConsoleErrors, coreScript } from '../helpers.mjs';
 
 console.log('\nProvider — wp-job-manager');
 
@@ -46,8 +46,8 @@ function makeCtx(pages, extra = {}) {
 }
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/wp-job-manager.mjs')).href);
-  const { resolveProvider } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_registry.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/wp-job-manager.mjs')).href);
+  const { resolveProvider } = await import(pathToFileURL(coreScript('providers/_registry.mjs')).href);
   const wpjm = mod.default;
   const { parseWpJobManagerFeed, resolveHost, buildFeedUrl } = mod;
 

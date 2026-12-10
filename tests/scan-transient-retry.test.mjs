@@ -11,9 +11,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SCAN = join(ROOT, 'packages/core/scan.mjs');
+const SCAN = coreScript('scan.mjs');
 
 function run(script) {
   const dir = mkdtempSync(join(tmpdir(), 'co-scan-transient-'));

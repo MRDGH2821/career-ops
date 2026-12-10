@@ -1,8 +1,8 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import * as yaml from 'js-yaml';
-import { pass, fail, ROOT } from './helpers.mjs';
-import { extractRows } from '../packages/core/check-table-freshness.mjs';
+import { pass, fail, ROOT, templatePath } from './helpers.mjs';
+import { extractRows } from '@career-ops/core/check-table-freshness.mjs';
 
 // Norway (NO) rows in the jurisdiction templates (#6615). Pins the verified
 // dates, citations and official URLs, and that the NO key stays quoted so a
@@ -15,7 +15,7 @@ function check(label, ok, detail) {
   else fail(`${label}: ${detail}`);
 }
 
-const read = (f) => readFileSync(join(ROOT, 'packages/core/templates', f), 'utf8');
+const read = (f) => readFileSync(templatePath(f), 'utf8');
 
 // --- candidate-paid fees ---
 {

@@ -13,7 +13,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { pass, fail } from './helpers.mjs';
+import { pass, fail, coreScript } from './helpers.mjs';
 
 console.log('\nsalary-gap reads reports numbered 1000 and up');
 
@@ -49,7 +49,7 @@ try {
     '',
   ].join('\n'));
 
-  const run = spawnSync(process.execPath, [join(ROOT, 'packages/core/salary-gap.mjs')], {
+  const run = spawnSync(process.execPath, [coreScript('salary-gap.mjs')], {
     cwd: ROOT,
     env: { ...process.env, CAREER_OPS_ROOT: dataRoot },
     encoding: 'utf8',

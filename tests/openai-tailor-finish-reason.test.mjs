@@ -16,7 +16,7 @@ import { execFile } from 'child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import { pass, fail, NODE, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\nopenai-tailor.mjs — saves only a reply that finished (finish_reason "stop")');
 
@@ -54,7 +54,7 @@ function run() {
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(OPENAI_|CAREER_OPS_)/.test(k)));
   env.CAREER_OPS_ROOT = scratch;
   const argv = [
-    join(ROOT, 'packages/core/openai-tailor.mjs'),
+    coreScript('openai-tailor.mjs'),
     '--url', base, '--model', 'test/model',
     '--jd', join(scratch, 'jd.txt'), '--report', join(scratch, 'report.md'),
   ];

@@ -8,8 +8,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
-import { runTracker, payForReport, SALARY_COLUMNS } from '../packages/core/tracker.mjs';
-import { COMP_FIELDS } from '../packages/core/lib/comp-fields.mjs';
+import { runTracker, payForReport, SALARY_COLUMNS } from '@career-ops/core/tracker.mjs';
+import { COMP_FIELDS } from '@career-ops/core/lib/comp-fields.mjs';
 
 const ENV_KEYS = ['CAREER_OPS_ROOT', 'CAREER_OPS_DATA_DIR', 'CAREER_OPS_PROFILE', 'CAREER_OPS_TRACKER', 'CAREER_OPS_TRACKER_DB'];
 const saved = {};

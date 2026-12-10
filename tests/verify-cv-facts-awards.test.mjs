@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { verifyFacts } from '../packages/core/verify-cv-facts.mjs';
+import { verifyFacts } from '@career-ops/core/verify-cv-facts.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'cv-award-facts-'));
 process.on('exit', () => rmSync(tmp, { recursive: true, force: true }));

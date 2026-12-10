@@ -6,7 +6,15 @@
 // was therefore treated as a data row and got `—` where `Via` belongs. The
 // migrated tracker then had no Via column for any reader to detect, and a
 // second run inserted another.
-import { pass, fail, rmSync, ROOT, NODE, isolatedBatchStatePath } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  NODE,
+  isolatedBatchStatePath,
+  coreScript,
+} from './helpers.mjs';
 import assert from 'node:assert';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,7 +29,7 @@ function migrate(header) {
   try {
     writeFileSync(tracker, ['# Applications Tracker', '', header, '|---|---|---|---|---|---|---|---|---|',
       '| 1 | 2026-10-01 | Acme | Engineer | 4.0/5 | Applied | ❌ | — | n |', ''].join('\n'));
-    const run = () => spawnSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs'), '--migrate-via'], {
+    const run = () => spawnSync(NODE, [coreScript('merge-tracker.mjs'), '--migrate-via'], {
       cwd: dir, encoding: 'utf-8', timeout: 30000,
       env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: join(dir, 'none'), CAREER_OPS_BATCH_STATE: isolatedBatchStatePath(join(dir, 'none')) },
     });

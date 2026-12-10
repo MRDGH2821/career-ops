@@ -1,14 +1,14 @@
 // Outcome status and journal must wait for the whole submitted CV copy.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ROOT } from './helpers.mjs';
+import { ROOT, CORE_ROOT } from './helpers.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
 
-const rootCode = join(ROOT, 'packages', 'core');
+const rootCode = CORE_ROOT;
 const initial = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |\n|---|---|---|---|---|---|---|---|---|\n| 1 | 2026-01-05 | Fictional | Engineer | 4/5 | Applied | — | — | notes |\n';
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function until(fn) {

@@ -16,11 +16,11 @@ import { createServer } from 'node:http';
 import { listenOnSafePort } from '../helpers/listen-safe-port.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT, withLocalServerAs } from '../helpers.mjs';
+import { pass, fail, ROOT, withLocalServerAs, coreScript } from '../helpers.mjs';
 
 console.log('\nProvider — _http body cap');
 
-const { fetchJson, fetchText, fetchResponse, fetchJsonWithRetry, DEFAULT_MAX_BODY_BYTES, MAX_ERROR_BODY_BYTES } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_http.mjs')).href);
+const { fetchJson, fetchText, fetchResponse, fetchJsonWithRetry, DEFAULT_MAX_BODY_BYTES, MAX_ERROR_BODY_BYTES } = await import(pathToFileURL(coreScript('providers/_http.mjs')).href);
 
 const BIG = 2 * 1024 * 1024; // honest 2MiB body
 const bigJson = JSON.stringify({ jobs: 'x'.repeat(BIG) });

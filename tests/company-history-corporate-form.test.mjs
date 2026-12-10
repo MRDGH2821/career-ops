@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ROOT, NODE } from './helpers.mjs';
+import { ROOT, NODE, coreScript } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const dirs = [];
@@ -35,7 +35,7 @@ function card(companies, query) {
   // environment names are case-insensitive on Windows.
   for (const key of Object.keys(env)) if (key.toUpperCase().startsWith('CAREER_OPS_')) delete env[key];
   env.CAREER_OPS_ROOT = root;
-  const r = spawnSync(NODE, [join(ROOT, 'packages/core/company-history.mjs'), '--company', query], { cwd: root, env, encoding: 'utf-8', timeout: 30000 });
+  const r = spawnSync(NODE, [coreScript('company-history.mjs'), '--company', query], { cwd: root, env, encoding: 'utf-8', timeout: 30000 });
   assert.equal(r.status, 0, describeSpawn(r));
   return JSON.parse(r.stdout);
 }

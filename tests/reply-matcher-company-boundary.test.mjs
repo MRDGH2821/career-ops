@@ -21,7 +21,7 @@
 //
 // The fix must not cost the short names that are real: HP, 3M and IBM all have
 // to keep matching when they appear as words.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -29,7 +29,7 @@ console.log('\nreply-matcher.mjs — a company signal must name a company');
 
 try {
   const { checkCompanyMatch, matchCandidates } = await import(
-    pathToFileURL(join(ROOT, 'packages/core/reply-matcher.mjs')).href
+    pathToFileURL(coreScript('reply-matcher.mjs')).href
   );
 
   const check = (label, actual, expected) => {

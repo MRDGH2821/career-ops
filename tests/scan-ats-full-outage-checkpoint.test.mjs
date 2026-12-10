@@ -25,7 +25,16 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, run, formatRunFailure, lastRunFailure, NODE, ROOT } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  run,
+  formatRunFailure,
+  lastRunFailure,
+  NODE,
+  ROOT,
+  coreScript,
+} from './helpers.mjs';
 
 console.log('\nscan-ats-full — a resolver-outage stop keeps its checkpoint (#2283)');
 
@@ -65,7 +74,7 @@ function makeSandbox() {
   // the whole run. Overwriting argv[1] is what makes scan-ats-full.mjs's
   // "invoked directly?" guard fire under an importing parent — preferred over
   // a --import preload so the test runs on any Node the project supports.
-  const scanUrl = pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href;
+  const scanUrl = pathToFileURL(coreScript('scan-ats-full.mjs')).href;
   writeFileSync(join(dir, 'launch.mjs'), `
 import dns from 'node:dns';
 const code = process.env.STUB_DNS_CODE;
@@ -77,7 +86,7 @@ dns.lookup = (hostname, options, callback) => {
   err.hostname = hostname;
   process.nextTick(cb, err);
 };
-process.argv[1] = ${JSON.stringify(join(ROOT, 'packages/core/scan-ats-full.mjs'))};
+process.argv[1] = ${JSON.stringify(coreScript('scan-ats-full.mjs'))};
 await import(${JSON.stringify(scanUrl)});
 `, 'utf-8');
   return dir;

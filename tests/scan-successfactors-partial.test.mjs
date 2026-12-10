@@ -64,8 +64,8 @@ test('a failed SuccessFactors CSB page does not discard a successful sibling or 
 
 for (const outcome of ['failed', 'missing-probe', 'complete']) {
   test(`raised-limit fallback reports only real full-read failures (${outcome})`, async () => {
-    const { default: provider } = await import('../packages/core/providers/successfactors.mjs');
-    const { boardTruncation } = await import('../packages/core/lib/board-truncation.mjs');
+    const { default: provider } = await import('@career-ops/core/providers/successfactors.mjs');
+    const { boardTruncation } = await import('@career-ops/core/lib/board-truncation.mjs');
     const posting = (id) => ({ response: { id, unifiedStandardTitle: 'Engineer ' + id, unifiedUrlTitle: 'Engineer-' + id } });
     let calls = 0;
     const jobs = await provider.fetch({ name: 'Example Careers', careers_url: 'https://careers.example.com', max_pages: 200 }, {

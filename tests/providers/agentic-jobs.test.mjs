@@ -2,13 +2,13 @@
 // (public REST API at agentic-engineering-jobs.com/api/v1/jobs, #2143 —
 // the previous HTML scraper broke when the site's markup changed). Follows
 // the discovered-test layout from #1440.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — agentic-jobs (agentic-engineering-jobs.com REST API)');
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/agentic-jobs.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/agentic-jobs.mjs')).href);
   const agentic = mod.default;
   const { countryName, stripHtml, normalizeAgenticLocation, normalizeAgenticSalary, normalizeAgenticJob } = mod;
 

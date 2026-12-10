@@ -1,14 +1,14 @@
 // tests/providers/darwinbox.test.mjs — Darwinbox careers (alljobs API) provider.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — darwinbox (Darwinbox careers alljobs API)');
 
-const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/darwinbox.mjs')).href);
+const mod = await import(pathToFileURL(coreScript('providers/darwinbox.mjs')).href);
 const darwinbox = mod.default;
 const { parseDarwinboxResponse, jobLocation, resolveBoard, resolveMaxPages } = mod;
-const { loadProviders, resolveProvider } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_registry.mjs')).href);
+const { loadProviders, resolveProvider } = await import(pathToFileURL(coreScript('providers/_registry.mjs')).href);
 
 const ORIGIN = 'https://acme.darwinbox.in';
 const BOARD = { origin: ORIGIN, companyId: 'main' };
@@ -93,7 +93,7 @@ for (const [entry, label] of rejectCases) {
 {
   const realError = console.error;
   console.error = () => {};
-  const providers = await loadProviders(join(ROOT, 'packages/core/providers'));
+  const providers = await loadProviders(coreScript('providers'));
   console.error = realError;
   const routed = resolveProvider({ name: 'Acme', careers_url: CAREERS }, providers);
   if (routed?.provider?.id === 'darwinbox') pass('the registry routes a <tenant>.darwinbox.in URL to darwinbox');

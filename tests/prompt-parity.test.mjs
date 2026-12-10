@@ -2,7 +2,7 @@
 // prompt against drift from the canonical interactive Block A / Block G markers.
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, modesPath, coreAsset } from './helpers.mjs';
 
 console.log('\nprompt parity (interactive ↔ batch)');
 
@@ -16,9 +16,9 @@ function section(text, startMarker, endMarker) {
 }
 
 try {
-  const oferta = readFileSync(join(ROOT, 'packages/skills/modes', 'oferta.md'), 'utf8');
-  const batch = readFileSync(join(ROOT, 'packages/core/batch', 'batch-prompt.md'), 'utf8');
-  const shared = readFileSync(join(ROOT, 'packages/skills/modes', '_shared.md'), 'utf8');
+  const oferta = readFileSync(modesPath('oferta.md'), 'utf8');
+  const batch = readFileSync(coreAsset('batch', 'batch-prompt.md'), 'utf8');
+  const shared = readFileSync(modesPath('_shared.md'), 'utf8');
 
   const trackerInstruction = section(oferta, '- Score: copy the already-decided', '\n- Status:');
   const batchScoreInstruction = section(batch, '#### Global Score', '#### Machine Summary');

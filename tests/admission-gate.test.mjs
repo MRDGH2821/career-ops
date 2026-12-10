@@ -17,11 +17,12 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { createAdmissionGate, formatSkipCounts } from '../packages/core/lib/admission-gate.mjs';
-import { parseBlacklist, collectSeenUrls } from '../packages/core/scan.mjs';
-import { admitPluginJobs } from '../packages/core/plugins.mjs';
-import { validateManifest } from '../packages/plugins/_engine.mjs';
+import { createAdmissionGate, formatSkipCounts } from '@career-ops/core/lib/admission-gate.mjs';
+import { parseBlacklist, collectSeenUrls } from '@career-ops/core/scan.mjs';
+import { admitPluginJobs } from '@career-ops/core/plugins.mjs';
+import { validateManifest } from '@career-ops/plugins/_engine.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript, pluginAsset } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -140,7 +141,7 @@ test('the manifest jobPostings flag is validated and carried through', () => {
     assert.equal(validateManifest({ ...base, jobPostings: true }, dir, 'demo').jobPostings, true);
     assert.equal(validateManifest(base, dir, 'demo').jobPostings, false);
     assert.equal(validateManifest({ ...base, jobPostings: 'yes' }, dir, 'demo'), null);
-    const gmail = JSON.parse(readFileSync(join(ROOT, 'packages/plugins', 'gmail', 'manifest.json'), 'utf8'));
+    const gmail = JSON.parse(readFileSync(pluginAsset('gmail', 'manifest.json'), 'utf8'));
     assert.equal(gmail.jobPostings, true, 'the bundled gmail job-lead ingest opts in');
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -151,11 +152,11 @@ test('the manifest jobPostings flag is validated and carried through', () => {
 // would bring back the drift this file exists to prevent.
 test('every non-scan.mjs pipeline writer admits through the shared gate', () => {
   for (const file of ['scan-hn.mjs', 'scan-interamt.mjs', 'openrouter-runner.mjs', 'plugins.mjs']) {
-    const src = readFileSync(join(ROOT, 'packages', 'core', file), 'utf8');
+    const src = readFileSync(coreScript(file), 'utf8');
     assert.match(src, /from '\.\/lib\/admission-gate\.mjs'/, `${file} does not import the admission gate`);
     assert.match(src, /createAdmissionGate\(/, `${file} does not build the admission gate`);
   }
-  const interamt = readFileSync(join(ROOT, 'packages/core/scan-interamt.mjs'), 'utf8');
+  const interamt = readFileSync(coreScript('scan-interamt.mjs'), 'utf8');
   assert.doesNotMatch(interamt, /function matches(Title|Location)\(/, 'scan-interamt brought back a private matcher');
 });
 
@@ -187,7 +188,7 @@ test('openrouter-runner scan skips tracked, blacklisted and out-of-region postin
       { url: 'https://boards.example/acme/3', company: 'Acme', role: 'AI Engineer', location: 'Munich' },
       { url: 'https://boards.example/acme/4', company: 'Acme', role: 'AI Lead', location: 'Berlin' },
     ];
-    const runner = pathToFileURL(join(ROOT, 'packages/core/openrouter-runner.mjs')).href;
+    const runner = pathToFileURL(coreScript('openrouter-runner.mjs')).href;
     const r = runModule(dir, `
       const { addToPipeline } = await import(${JSON.stringify(runner)});
       const added = await addToPipeline(${JSON.stringify(entries)}, { location_filter: { allow: ['Berlin'] } });
@@ -217,7 +218,7 @@ test('openrouter-runner marks the row whose URL matches exactly, not a prefix of
       '- [ ] https://x.test/jobs/1?gh_jid=9 | C | Role',
       '',
     ].join('\n'));
-    const runner = pathToFileURL(join(ROOT, 'packages/core/openrouter-runner.mjs')).href;
+    const runner = pathToFileURL(coreScript('openrouter-runner.mjs')).href;
     const r = runModule(dir, `
       const { markPipelineDone } = await import(${JSON.stringify(runner)});
       await markPipelineDone('https://x.test/jobs/1', { pipelinePath: ${JSON.stringify(pipelinePath)} });

@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\nfollowup-cadence.mjs — entries ordered most overdue first within a bucket');
 
@@ -73,7 +73,7 @@ try {
     CAREER_OPS_PROFILE: DEFAULT_CADENCE_PROFILE,
   };
   const out = execFileSync(process.execPath,
-    ['--import', pathToFileURL(freeze).href, join(ROOT, 'packages/core/followup-cadence.mjs'), '--json'],
+    ['--import', pathToFileURL(freeze).href, coreScript('followup-cadence.mjs'), '--json'],
     { cwd: ROOT, env, encoding: 'utf-8', timeout: 30000 });
   const result = JSON.parse(out);
 

@@ -9,17 +9,24 @@
 // The classifier is tested on the message shapes Playwright throws. doctor
 // itself is driven with PLAYWRIGHT_BROWSERS_PATH pointing at a stub browser, so
 // no real Chromium is launched.
-import { pass, fail, NODE, ROOT, rmSync } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  NODE,
+  ROOT,
+  rmSync,
+  coreScript,
+} from './helpers.mjs';
 import { spawnSync } from 'child_process';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'fs';
 import { isDeepStrictEqual } from 'util';
 import { tmpdir } from 'os';
 import { dirname, join } from 'path';
-import { classifyChromiumLaunchError } from '../packages/core/lib/chromium-launch-error.mjs';
+import { classifyChromiumLaunchError } from '@career-ops/core/lib/chromium-launch-error.mjs';
 
 console.log('\ndoctor.mjs — Chromium launch errors');
 
-const DOCTOR = join(ROOT, 'packages/core/doctor.mjs');
+const DOCTOR = coreScript('doctor.mjs');
 const NIXOS = existsSync('/etc/NIXOS');
 // install-deps is apt-only on Linux, so doctor prescribes it only where apt is
 // the package manager; elsewhere on Linux it names the distro's own.

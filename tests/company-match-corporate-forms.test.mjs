@@ -10,13 +10,13 @@
 //
 // This key has to SPLIT rather than merge, so the discrimination cases below are load-bearing:
 // each strip creates a new chance to collapse two companies that are genuinely different.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\ncompanyMatch — CJK/Korean corporate-form markers (#2570)');
 try {
-  const { companyMatch } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+  const { companyMatch } = await import(pathToFileURL(coreScript('scan.mjs')).href);
 
   // The exact regression pair confirmed on the issue.
   if (companyMatch('株式会社メルカリ', 'メルカリ') === true) {

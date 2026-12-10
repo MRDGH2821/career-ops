@@ -3,13 +3,13 @@
 // titles and silently deleted out-of-range references (#2790). They now share
 // the safe decoder in providers/_html-entities.mjs, so their output must match
 // it: any non-emittable reference is left as raw text, never a bad code unit.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProviders — entity decoding is illegal-code-point safe (#2790)');
 
-const load = (f) => import(pathToFileURL(join(ROOT, 'packages/core/providers/' + f)).href);
+const load = (f) => import(`@career-ops/core/providers/${f}`);
 const { decodeEntities } = await load('_html-entities.mjs');
 
 // A NUL or a *lone* surrogate must never reach a title. A valid supplementary
@@ -158,7 +158,7 @@ for (const [label, getTitle] of checked) {
 // rather than silently excused by an exception list.
 {
   const { readdirSync, readFileSync } = await import('fs');
-  const dir = join(ROOT, 'packages/core/providers');
+  const dir = coreScript('providers');
   // Every provider on main writes the import one way, but the guard must not
   // depend on that: quote style and `const`/arrow declarations are exactly the
   // cosmetic variations a re-introduced copy would arrive with, and matching

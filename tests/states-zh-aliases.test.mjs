@@ -5,13 +5,22 @@
 // "Evaluated": merge-tracker.mjs defaults an unknown status to Evaluated, and
 // the only trace was one warning line. verify-pipeline, normalize-statuses and
 // set-status reported the same spellings as non-canonical.
-import { pass, fail, NODE, ROOT, rmSync, isolatedBatchStatePath } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  NODE,
+  ROOT,
+  rmSync,
+  isolatedBatchStatePath,
+  coreScript,
+  templatePath,
+} from './helpers.mjs';
 import assert from 'node:assert';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { loadCanonicalStates, resolveCanonicalState } from '../packages/core/tracker-utils.mjs';
+import { loadCanonicalStates, resolveCanonicalState } from '@career-ops/core/tracker-utils.mjs';
 
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 
@@ -33,7 +42,7 @@ const ALIASES = [
   ['已入职', 'Hired'], ['已入職', 'Hired'],
 ];
 
-const states = loadCanonicalStates(join(ROOT, 'packages/core/templates', 'states.yml'));
+const states = loadCanonicalStates(templatePath('states.yml'));
 
 ok('every Chinese spelling resolves to its canonical state', () => {
   for (const [text, label] of ALIASES) {
@@ -74,7 +83,7 @@ function mergeStatuses(statuses) {
       writeFileSync(join(adds, `${n}-example-${n}.tsv`),
         `${TSV_HEAD}\n${n}\t2026-11-0${n}\tExample ${n} Ltd\tBackend Engineer ${n}\t${status}\t4.${n}/5\t❌\t—\tsynthetic row\n`);
     });
-    const run = spawnSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs')], {
+    const run = spawnSync(NODE, [coreScript('merge-tracker.mjs')], {
       encoding: 'utf-8',
       // The data root is the fixture too: the merge reads its ledgers for
       // occupied numbers, and the developer's own would renumber these rows.
@@ -107,7 +116,7 @@ function withTracker(rows, fn) {
   try {
     mkdirSync(join(root, 'data'));
     writeFileSync(join(root, 'data', 'applications.md'), [...TRACKER_HEAD, ...rows, ''].join('\n'));
-    const run = (script, ...args) => spawnSync(NODE, [join(ROOT, 'packages/core', script), ...args], {
+    const run = (script, ...args) => spawnSync(NODE, [coreScript(script), ...args], {
       encoding: 'utf-8',
       env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: '' },
     });

@@ -5,8 +5,15 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'fs';
 import { spawnSync } from 'child_process';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
-import { applyAdd, appendDigestBullet, digestEntries } from '../packages/core/add-entry.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
+import { applyAdd, appendDigestBullet, digestEntries } from '@career-ops/core/add-entry.mjs';
 
 console.log('\nadd-entry.mjs — append an update bullet to an existing article-digest entry');
 
@@ -133,7 +140,7 @@ const without = (text, line) => {
     writeFileSync(digest, DIGEST);
     const env = { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_CV: cv, CAREER_OPS_ARTICLE_DIGEST: digest };
     const input = JSON.stringify({ articleDigestUpdate: { dedupKey: 'Widgets', bullet: BULLET } });
-    const run = (...flags) => spawnSync(NODE, [join(ROOT, 'packages/core/add-entry.mjs'), '--stdin', ...flags], { input, env, encoding: 'utf8', timeout: 30000 });
+    const run = (...flags) => spawnSync(NODE, [coreScript('add-entry.mjs'), '--stdin', ...flags], { input, env, encoding: 'utf8', timeout: 30000 });
     const status = (res) => { try { return JSON.parse(res.stdout).articleDigestUpdate?.status; } catch { return `exit ${res.status}: ${res.stderr.trim()}`; } };
 
     const dry = run('--dry-run');
@@ -144,7 +151,7 @@ const without = (text, line) => {
     const again = run();
     check(again.status === 0 && status(again) === 'duplicate' && readFileSync(digest, 'utf8') === after, 'rerunning the same payload is a no-op');
     check(readFileSync(cv, 'utf8') === cvText, 'cv.md is unchanged');
-    const missing = spawnSync(NODE, [join(ROOT, 'packages/core/add-entry.mjs'), '--stdin'], {
+    const missing = spawnSync(NODE, [coreScript('add-entry.mjs'), '--stdin'], {
       input: JSON.stringify({ articleDigestUpdate: { dedupKey: 'Gadgets', bullet: BULLET } }), env, encoding: 'utf8', timeout: 30000,
     });
     check(missing.status === 1 && /no entry named "Gadgets"/.test(missing.stderr) && readFileSync(digest, 'utf8') === after, 'an unknown entry exits 1 and writes nothing');

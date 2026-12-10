@@ -4,13 +4,13 @@
 // them verbatim, so without this the PDF showed literal underscores. Only an
 // underscore pair on word boundaries is italic: snake_case, a_b paths and
 // __double__ underscores stay as written.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\ngenerate-pdf.mjs — markdown italic becomes <em>');
 
-const { normalizeTextForATS } = await import(pathToFileURL(join(ROOT, 'packages/core/generate-pdf.mjs')).href);
+const { normalizeTextForATS } = await import(pathToFileURL(coreScript('generate-pdf.mjs')).href);
 const body = (html) => normalizeTextForATS(`<p>${html}</p>`).html;
 
 const cases = [

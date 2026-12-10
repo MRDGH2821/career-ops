@@ -4,7 +4,14 @@
 // paths themselves. See plan/opencode-json-ignore.md for context.
 // Each scenario uses a fresh --target dir so no MCP config / .env / env
 // leaks across cases.
-import { pass, fail, NODE, ROOT, rmSync } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  NODE,
+  ROOT,
+  rmSync,
+  coreScript,
+} from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
@@ -12,7 +19,7 @@ import { delimiter, join } from 'path';
 
 console.log('\ndoctor.mjs — CLI resolution');
 
-const DOCTOR = join(ROOT, 'packages/core/doctor.mjs');
+const DOCTOR = coreScript('doctor.mjs');
 
 function runDoctor(cwd, args, env) {
   const baseEnv = { ...process.env };

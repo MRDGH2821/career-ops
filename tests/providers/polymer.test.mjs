@@ -1,14 +1,14 @@
 // tests/providers/polymer.test.mjs — Polymer public Hire jobs API.
-import { pass, fail, ROOT, captureConsoleErrors } from '../helpers.mjs';
+import { pass, fail, ROOT, captureConsoleErrors, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — polymer (Polymer Hire jobs API)');
 
-const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/polymer.mjs')).href);
+const mod = await import(pathToFileURL(coreScript('providers/polymer.mjs')).href);
 const polymer = mod.default;
 const { parsePolymerPage, jobLocation } = mod;
-const { loadProviders, resolveProvider } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_registry.mjs')).href);
+const { loadProviders, resolveProvider } = await import(pathToFileURL(coreScript('providers/_registry.mjs')).href);
 
 const SLUG = 'acme';
 const BOARD = `https://jobs.polymer.co/${SLUG}`;
@@ -54,7 +54,7 @@ for (const [entry, label] of rejectCases) {
 
 const realError = console.error;
 console.error = () => {};
-const providers = await loadProviders(join(ROOT, 'packages/core/providers'));
+const providers = await loadProviders(coreScript('providers'));
 console.error = realError;
 const routed = resolveProvider({ name: 'Acme', careers_url: BOARD }, providers);
 if (routed?.provider?.id === 'polymer') pass('the registry routes a jobs.polymer.co URL to polymer');

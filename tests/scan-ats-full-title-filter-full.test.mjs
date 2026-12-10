@@ -3,11 +3,11 @@
 // without either scanner's config being a compromise between the two.
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\nscan-ats-full — title_filter_full override');
 
-const mod = await import(pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href);
+const mod = await import(pathToFileURL(coreScript('scan-ats-full.mjs')).href);
 const { resolveTitleFilterConfig } = mod;
 
 const broad = { positive: ['Backend', 'Solana'] };

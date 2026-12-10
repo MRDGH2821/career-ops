@@ -11,12 +11,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { linkNodeModules } from './helpers.mjs';
+import { linkNodeModules, CORE_ROOT, coreScript } from './helpers.mjs';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
-import { extractCellUrl } from '../packages/core/tracker-parse.mjs';
+import { extractCellUrl } from '@career-ops/core/tracker-parse.mjs';
 
 function postingHref(row) {
   const cells = row.split('|').map(s => s.trim());
@@ -31,10 +31,10 @@ test('merge-tracker merges with the status as written when templates/states.yml 
     const codeRoot = join(tmp, 'code');
     const dataRoot = join(tmp, 'user');
     mkdirSync(codeRoot, { recursive: true });
-    for (const entry of readdirSync(join(ROOT, 'packages/core'), { withFileTypes: true })) {
-      if (entry.isFile() && /\.(mjs|json)$/.test(entry.name)) cpSync(join(ROOT, 'packages/core', entry.name), join(codeRoot, entry.name));
+    for (const entry of readdirSync(CORE_ROOT, { withFileTypes: true })) {
+      if (entry.isFile() && /\.(mjs|json)$/.test(entry.name)) cpSync(coreScript(entry.name), join(codeRoot, entry.name));
     }
-    cpSync(join(ROOT, 'packages/core/lib'), join(codeRoot, 'lib'), { recursive: true });
+    cpSync(coreScript('lib'), join(codeRoot, 'lib'), { recursive: true });
     // linkNodeModules() rather than a raw symlinkSync: a bare call leaves a
     // dangling link when the tree is absent, so merge-tracker dies at module
     // load and every assertion below passes vacuously. The helper returns a
@@ -81,10 +81,10 @@ test('an Applied row keeps its posting when templates/states.yml is missing', (t
     const codeRoot = join(tmp, 'code');
     const dataRoot = join(tmp, 'user');
     mkdirSync(codeRoot, { recursive: true });
-    for (const entry of readdirSync(join(ROOT, 'packages/core'), { withFileTypes: true })) {
-      if (entry.isFile() && /\.(mjs|json)$/.test(entry.name)) cpSync(join(ROOT, 'packages/core', entry.name), join(codeRoot, entry.name));
+    for (const entry of readdirSync(CORE_ROOT, { withFileTypes: true })) {
+      if (entry.isFile() && /\.(mjs|json)$/.test(entry.name)) cpSync(coreScript(entry.name), join(codeRoot, entry.name));
     }
-    cpSync(join(ROOT, 'packages/core/lib'), join(codeRoot, 'lib'), { recursive: true });
+    cpSync(coreScript('lib'), join(codeRoot, 'lib'), { recursive: true });
     const depsReason = linkNodeModules(codeRoot, ROOT);
     if (depsReason) return t.skip(depsReason);
 

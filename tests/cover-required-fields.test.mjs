@@ -4,8 +4,8 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ROOT, NODE } from './helpers.mjs';
-import { buildHtml } from '../packages/core/generate-cover-letter.mjs';
+import { ROOT, NODE, coreScript } from './helpers.mjs';
+import { buildHtml } from '@career-ops/core/generate-cover-letter.mjs';
 
 const baseTemplate = './packages/core/templates/cover-letter-template.html';
 
@@ -78,7 +78,7 @@ test('CLI without --out rejects truthy non-string role_title and reports missing
       letter: { ...validLetter, role_title: 123 },
     }));
 
-    const res = spawnSync(NODE, [join(ROOT, 'packages/core/generate-cover-letter.mjs'), '--payload', payloadPath], {
+    const res = spawnSync(NODE, [coreScript('generate-cover-letter.mjs'), '--payload', payloadPath], {
       encoding: 'utf-8',
     });
 

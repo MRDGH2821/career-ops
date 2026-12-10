@@ -1,6 +1,13 @@
 // tests/sync-pdf-flags.test.mjs — regression coverage for syncing tracker PDF flags.
 
-import { pass, fail, warn, NODE, ROOT } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  warn,
+  NODE,
+  ROOT,
+  coreScript,
+} from './helpers.mjs';
 import { join } from 'path';
 import { execFileSync, spawnSync } from 'child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, symlinkSync } from 'fs';
@@ -45,7 +52,7 @@ function runSync() {
       writeFileSync(join(work, 'output', pdf), '%PDF-1.4\n');
     }
     
-    execFileSync(NODE, [join(ROOT, 'packages/core/sync-pdf-flags.mjs')], {
+    execFileSync(NODE, [coreScript('sync-pdf-flags.mjs')], {
       encoding: 'utf-8',
       timeout: 30000,
       cwd: work,
@@ -105,7 +112,7 @@ try {
     writeFileSync(tracker, TRACKER_HEADER);
     writeFileSync(pdfIndex, PDF_MANIFEST);
 
-    const result = spawnSync(NODE, [join(ROOT, 'packages/core/sync-pdf-flags.mjs'), '--dry-rn', '--json'], {
+    const result = spawnSync(NODE, [coreScript('sync-pdf-flags.mjs'), '--dry-rn', '--json'], {
       encoding: 'utf-8',
       timeout: 30000,
       env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_PDF_INDEX: pdfIndex },
@@ -130,7 +137,7 @@ try {
     writeFileSync(tracker, TRACKER_HEADER);
     mkdirSync(pdfIndexDir);
 
-    const result = spawnSync(NODE, [join(ROOT, 'packages/core/sync-pdf-flags.mjs'), '--json'], {
+    const result = spawnSync(NODE, [coreScript('sync-pdf-flags.mjs'), '--json'], {
       encoding: 'utf-8',
       timeout: 30000,
       env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_PDF_INDEX: pdfIndexDir },
@@ -173,7 +180,7 @@ try {
     writeFileSync(tracker, TRACKER_HEADER);
     writeFileSync(pdfIndex, manifest);
 
-    const result = spawnSync(NODE, [join(ROOT, 'packages/core/sync-pdf-flags.mjs'), '--prune', '--json'], {
+    const result = spawnSync(NODE, [coreScript('sync-pdf-flags.mjs'), '--prune', '--json'], {
       encoding: 'utf-8',
       timeout: 30000,
       env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_PDF_INDEX: pdfIndex },
@@ -219,7 +226,7 @@ try {
     writeFileSync(tracker, TRACKER_HEADER);
     writeFileSync(pdfIndex, manifest);
 
-    const result = spawnSync(NODE, [join(ROOT, 'packages/core/sync-pdf-flags.mjs'), '--prune', '--write', '--json'], {
+    const result = spawnSync(NODE, [coreScript('sync-pdf-flags.mjs'), '--prune', '--write', '--json'], {
       encoding: 'utf-8',
       timeout: 30000,
       env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_PDF_INDEX: pdfIndex },
@@ -273,7 +280,7 @@ try {
     writeFileSync(tracker, TRACKER_HEADER);
     writeFileSync(pdfIndex, manifest);
 
-    const result = spawnSync(NODE, [join(ROOT, 'packages/core/sync-pdf-flags.mjs'), '--prune', '--write', '--json'], {
+    const result = spawnSync(NODE, [coreScript('sync-pdf-flags.mjs'), '--prune', '--write', '--json'], {
       encoding: 'utf-8',
       timeout: 30000,
       env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_PDF_INDEX: pdfIndex },
@@ -307,7 +314,7 @@ try {
     writeFileSync(tracker, TRACKER_HEADER);
     writeFileSync(pdfIndex, PDF_MANIFEST);
 
-    const result = spawnSync(NODE, [join(ROOT, 'packages/core/sync-pdf-flags.mjs'), '--write', '--json'], {
+    const result = spawnSync(NODE, [coreScript('sync-pdf-flags.mjs'), '--write', '--json'], {
       encoding: 'utf-8',
       timeout: 30000,
       env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_PDF_INDEX: pdfIndex },
@@ -332,7 +339,7 @@ try {
 
     writeFileSync(tracker, TRACKER_HEADER);
 
-    const result = spawnSync(NODE, [join(ROOT, 'packages/core/sync-pdf-flags.mjs'), '--prune', '--json'], {
+    const result = spawnSync(NODE, [coreScript('sync-pdf-flags.mjs'), '--prune', '--json'], {
       encoding: 'utf-8',
       timeout: 30000,
       env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_PDF_INDEX: pdfIndex },
@@ -371,7 +378,7 @@ try {
     writeFileSync(tracker, TRACKER_HEADER);
     writeFileSync(pdfIndex, manifest);
 
-    const result = spawnSync(NODE, [join(ROOT, 'packages/core/sync-pdf-flags.mjs'), '--prune', '--dry-run', '--write', '--json'], {
+    const result = spawnSync(NODE, [coreScript('sync-pdf-flags.mjs'), '--prune', '--dry-run', '--write', '--json'], {
       encoding: 'utf-8',
       timeout: 30000,
       env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_PDF_INDEX: pdfIndex },
@@ -424,7 +431,7 @@ try {
     writeFileSync(tracker, TRACKER_HEADER);
     writeFileSync(pdfIndex, manifest);
 
-    const result = spawnSync(NODE, [join(ROOT, 'packages/core/sync-pdf-flags.mjs'), '--prune', '--write', '--json'], {
+    const result = spawnSync(NODE, [coreScript('sync-pdf-flags.mjs'), '--prune', '--write', '--json'], {
       encoding: 'utf-8',
       timeout: 30000,
       env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_PDF_INDEX: pdfIndex },
@@ -496,7 +503,7 @@ console.log('\nsync-pdf-flags.mjs — a deleted PDF leaves a stale manifest row 
       '',
     ].join('\n'));
 
-    execFileSync(NODE, [join(ROOT, 'packages/core/sync-pdf-flags.mjs')], {
+    execFileSync(NODE, [coreScript('sync-pdf-flags.mjs')], {
       encoding: 'utf-8',
       timeout: 30000,
       cwd: work,
@@ -563,7 +570,7 @@ const PDF_HEADER = '# report\tpdf\thtml\tformat\tdate\tkind';
       '',
     ].join('\n'));
 
-    execFileSync(NODE, [join(ROOT, 'packages/core/sync-pdf-flags.mjs')], {
+    execFileSync(NODE, [coreScript('sync-pdf-flags.mjs')], {
       encoding: 'utf-8',
       timeout: 30000,
       cwd: work,
@@ -608,7 +615,7 @@ const PDF_HEADER = '# report\tpdf\thtml\tformat\tdate\tkind';
     const env = { ...process.env, CAREER_OPS_ROOT: repo };
     delete env.CAREER_OPS_TRACKER;
     delete env.CAREER_OPS_PDF_INDEX;
-    execFileSync(NODE, [join(ROOT, 'packages/core/sync-pdf-flags.mjs')], { encoding: 'utf-8', timeout: 30000, cwd: repo, env });
+    execFileSync(NODE, [coreScript('sync-pdf-flags.mjs')], { encoding: 'utf-8', timeout: 30000, cwd: repo, env });
 
     const after = readFileSync(join(external, 'data', 'applications.md'), 'utf-8');
     if (rowIn(after, 1).includes('✅')) {
@@ -634,7 +641,7 @@ const PDF_HEADER = '# report\tpdf\thtml\tformat\tdate\tkind';
     writeFileSync(tracker, TRACKER_FOR(ROW(1, 'Acme', '❌')));
     writeFileSync(pdfIndex, [PDF_HEADER, '1\t../outside/cv.pdf\t\tletter\t2026-01-01\tcv', ''].join('\n'));
 
-    const result = spawnSync(NODE, [join(ROOT, 'packages/core/sync-pdf-flags.mjs')], {
+    const result = spawnSync(NODE, [coreScript('sync-pdf-flags.mjs')], {
       encoding: 'utf-8',
       timeout: 30000,
       cwd: work,
@@ -660,7 +667,7 @@ const PDF_HEADER = '# report\tpdf\thtml\tformat\tdate\tkind';
     const pdfIndex = join(work, 'pdf-index.tsv');
     writeFileSync(tracker, TRACKER_FOR(ROW(1, 'Acme', '❌')));
     writeFileSync(pdfIndex, [PDF_HEADER, '1\t\t\tletter\t2026-01-01\tcv', ''].join('\n'));
-    execFileSync(NODE, [join(ROOT, 'packages/core/sync-pdf-flags.mjs')], {
+    execFileSync(NODE, [coreScript('sync-pdf-flags.mjs')], {
       encoding: 'utf-8',
       timeout: 30000,
       cwd: work,
@@ -696,7 +703,7 @@ if (process.platform === 'win32') {
       '',
     ].join('\n'));
 
-    const result = spawnSync(NODE, [join(ROOT, 'packages/core/sync-pdf-flags.mjs')], {
+    const result = spawnSync(NODE, [coreScript('sync-pdf-flags.mjs')], {
       encoding: 'utf-8',
       timeout: 30000,
       cwd: work,
@@ -723,7 +730,7 @@ if (process.platform === 'win32') {
 // keep the row the "render" wrote while it waited.
 
 {
-  const { acquirePipelineLock } = await import('../packages/core/pipeline-lock.mjs');
+  const { acquirePipelineLock } = await import('@career-ops/core/pipeline-lock.mjs');
   const { spawn } = await import('child_process');
 
   const setup = (prefix) => {
@@ -750,7 +757,7 @@ if (process.platform === 'win32') {
     const lock = await acquirePipelineLock(pdfIndex);
     try {
       const code = await new Promise((resolveExit) => {
-        const child = spawn(NODE, [join(ROOT, 'packages/core/sync-pdf-flags.mjs'), '--prune', '--write', '--json'], {
+        const child = spawn(NODE, [coreScript('sync-pdf-flags.mjs'), '--prune', '--write', '--json'], {
           env: {
             ...process.env,
             CAREER_OPS_TRACKER: tracker,
@@ -784,7 +791,7 @@ if (process.platform === 'win32') {
     let exited = false;
     let released = false;
     try {
-      const child = spawn(NODE, [join(ROOT, 'packages/core/sync-pdf-flags.mjs'), '--prune', '--write', '--json'], {
+      const child = spawn(NODE, [coreScript('sync-pdf-flags.mjs'), '--prune', '--write', '--json'], {
         env: {
           ...process.env,
           CAREER_OPS_TRACKER: tracker,

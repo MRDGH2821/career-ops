@@ -10,7 +10,7 @@
 // ("Beijing, China", "Pudong, Shanghai") always matched.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildLocationFilter } from '../packages/core/scan.mjs';
+import { buildLocationFilter } from '@career-ops/core/scan.mjs';
 
 const cases = [
   // [keyword, locations that contain the place, a location that does not]

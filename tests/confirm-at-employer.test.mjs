@@ -12,8 +12,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   confirmAtEmployer, makeBoardLister, titleSimilarity, titleContains, boardOfPosting, knownBoards, companySlugs, VERDICTS,
-} from '../packages/core/confirm-at-employer.mjs';
-import { markTruncated } from '../packages/core/lib/board-truncation.mjs';
+} from '@career-ops/core/confirm-at-employer.mjs';
+import { markTruncated } from '@career-ops/core/lib/board-truncation.mjs';
 
 const AGG = 'https://www.linkedin.com/jobs/view/4000000001/';
 const HEADER = 'url\tfirst_seen\tportal\ttitle\tcompany\tstatus\tlocation\tfingerprint\tposted_at\ttrust_score\ttrust_flags\tnormalized_company\n';

@@ -1,5 +1,5 @@
 // tests/providers/bulldogjob.test.mjs — Bulldogjob (bulldogjob.pl) provider.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -60,7 +60,7 @@ async function captureStderr(fn) {
 }
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/bulldogjob.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/bulldogjob.mjs')).href);
   const bj = mod.default;
   const { parseBulldogjobPage, buildSearchPath, resolveMaxPages } = mod;
 

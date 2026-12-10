@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { templatePath } from './repo-paths.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -12,8 +13,8 @@ function markup(html) {
 }
 
 test("Compact and Executive section titles precede their bodies", () => {
-  const compact = readFileSync(path.join(ROOT, "packages/core/templates/cv-template.compact.html"), "utf8");
-  const executive = readFileSync(path.join(ROOT, "packages/core/templates/cv-template.executive.html"), "utf8");
+  const compact = readFileSync(templatePath("cv-template.compact.html"), "utf8");
+  const executive = readFileSync(templatePath("cv-template.executive.html"), "utf8");
 
   for (const [name, html] of [["compact", compact], ["executive", executive]]) {
     assert.doesNotMatch(html, /font-variant\s*:\s*small-caps/i, `${name} declares small-caps`);

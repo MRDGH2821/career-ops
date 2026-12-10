@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, pass, fail } from './helpers.mjs';
+import { ROOT, pass, fail, coreScript } from './helpers.mjs';
 
 function check(label, fn) {
   try { fn(); pass(label); } catch (err) { fail(`${label}: ${err.message}`); process.exitCode = 1; }
@@ -32,7 +32,7 @@ const pipelines = Array.from({ length: 4 }, (_, i) => {
   return file;
 });
 const sync = (pipeline, args = []) => new Promise((resolve, reject) => {
-  const child = spawn(process.execPath, ['--import', pathToFileURL(hook).href, join(ROOT, 'packages/core/sync-batch-input.mjs'), '--pipeline', pipeline, '--input', input, '--state', state, ...args], { env: { ...process.env, CAREER_OPS_ROOT: root, BATCH_INPUT: input }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(process.execPath, ['--import', pathToFileURL(hook).href, coreScript('sync-batch-input.mjs'), '--pipeline', pipeline, '--input', input, '--state', state, ...args], { env: { ...process.env, CAREER_OPS_ROOT: root, BATCH_INPUT: input }, stdio: ['ignore', 'pipe', 'pipe'] });
   let stdout = '', stderr = '';
   child.stdout.on('data', bytes => stdout += bytes);
   child.stderr.on('data', bytes => stderr += bytes);

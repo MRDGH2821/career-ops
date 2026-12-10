@@ -5,9 +5,9 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, readFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { extractWithAI } from '../packages/core/scan-hn.mjs';
+import { extractWithAI } from '@career-ops/core/scan-hn.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
-import { PORTAL_TOP_LEVEL_KEYS, portalTopLevelTypos } from '../packages/core/validate-portals.mjs';
+import { PORTAL_TOP_LEVEL_KEYS, portalTopLevelTypos } from '@career-ops/core/validate-portals.mjs';
 
 test('Hacker News AI Extraction Logic', async (t) => {
   const mockModel = {

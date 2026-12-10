@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { failureExcerpt } from '../packages/core/lib/failure-excerpt.mjs';
+import { failureExcerpt } from '@career-ops/core/lib/failure-excerpt.mjs';
 
 const TAP_FAILURE = String.raw`TAP version 13
 # Subtest: d fails

@@ -6,7 +6,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 
 console.log('\nProvider — zoho-recruit');
 
@@ -15,8 +15,8 @@ const BOARD_URL = 'https://exampleco.zohorecruit.com/jobs/Careers';
 const BOARD = { origin: 'https://exampleco.zohorecruit.com' };
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/zoho-recruit.mjs')).href);
-  const { resolveProvider } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_registry.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/zoho-recruit.mjs')).href);
+  const { resolveProvider } = await import(pathToFileURL(coreScript('providers/_registry.mjs')).href);
   const zoho = mod.default;
 
   if (zoho.id === 'zoho-recruit') pass('zoho-recruit.id is "zoho-recruit"');

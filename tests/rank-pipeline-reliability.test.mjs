@@ -12,9 +12,9 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT } from './helpers.mjs';
+import { ROOT, coreScript } from './helpers.mjs';
 import { envWithPathFirst, writeFakeCli } from './helpers/fake-cli.mjs';
-import { CLI_CANDIDATES, buildPrompt, resolveRankTimeoutMs } from '../packages/core/rank-pipeline.mjs';
+import { CLI_CANDIDATES, buildPrompt, resolveRankTimeoutMs } from '@career-ops/core/rank-pipeline.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROWS = Array.from({ length: 12 }, (_, i) => `- [ ] https://example.test/${i} | Example | Engineer ${i}`);
@@ -30,7 +30,7 @@ function sandbox(t, cliBody, bin = 'grok') {
 }
 
 function rank(root, args = [], extra = {}, bin = 'grok') {
-  const result = spawnSync(process.execPath, [join(ROOT, 'packages/core/rank-pipeline.mjs'), '--cli', bin, ...args], {
+  const result = spawnSync(process.execPath, [coreScript('rank-pipeline.mjs'), '--cli', bin, ...args], {
     cwd: root,
     encoding: 'utf8',
     timeout: 60_000,

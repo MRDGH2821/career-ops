@@ -1,12 +1,12 @@
 // tests/providers/flowxtra.test.mjs
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — flowxtra');
 
 try {
-  const flowxtraModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/flowxtra.mjs')).href);
+  const flowxtraModule = await import(pathToFileURL(coreScript('providers/flowxtra.mjs')).href);
   const flowxtra = flowxtraModule.default;
   const { normalizeFlowxtraJob } = flowxtraModule;
 

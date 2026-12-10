@@ -25,9 +25,9 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { load as yamlLoad } from 'js-yaml';
-import { parseBoardUrl, importList } from '../packages/core/seeds/employers-import.mjs';
-import { boardIdentity, readInbox } from '../packages/core/seeds/employers-validate.mjs';
-import { inboxCoords, inboxCareersUrl } from '../packages/core/seeds/employers-inbox.mjs';
+import { parseBoardUrl, importList } from '@career-ops/core/seeds/employers-import.mjs';
+import { boardIdentity, readInbox } from '@career-ops/core/seeds/employers-validate.mjs';
+import { inboxCoords, inboxCareersUrl } from '@career-ops/core/seeds/employers-inbox.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const TEMPLATE = 'packages/core/templates/portals.example.yml';

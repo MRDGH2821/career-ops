@@ -4,7 +4,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpat
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT, linkNodeModules } from './helpers.mjs';
+import { ROOT, linkNodeModules, coreScript, CORE_ROOT } from './helpers.mjs';
 
 const URL = 'https://example.test/one';
 const ORIGINAL = `# Pipeline\n\n## Pending\n- [ ] ${URL} | Example | Engineer\n\n## Processed\n`;
@@ -22,7 +22,7 @@ function fixture(t, mode = 'CAREER_OPS_ROOT') {
   mkdirSync(code); mkdirSync(data);
   // Copy the actual entry's relative import closure, so its code root differs
   // from both the data root and cwd. No installed CLI or network is involved.
-  const stack = [join(ROOT, 'packages/core/reconcile-pipeline.mjs')], seen = new Set();
+  const stack = [coreScript('reconcile-pipeline.mjs')], seen = new Set();
   const imports = /(?:import|export)\s[^'"]*?from\s*['"](\.[^'"]+)['"]|import\(\s*['"](\.[^'"]+)['"]\s*\)|^import\s*['"](\.[^'"]+)['"]/gm;
   while (stack.length) {
     const file = stack.pop();
@@ -33,7 +33,7 @@ function fixture(t, mode = 'CAREER_OPS_ROOT') {
       if (existsSync(target)) stack.push(target);
     }
   }
-  const coreRoot = join(ROOT, 'packages', 'core');
+  const coreRoot = CORE_ROOT;
   for (const file of seen) {
     const target = join(code, relative(coreRoot, file));
     mkdirSync(dirname(target), { recursive: true }); copyFileSync(file, target);

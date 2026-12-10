@@ -15,9 +15,9 @@
 import { readdirSync, readFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { pass, fail } from './helpers.mjs';
-import { looksLikeScoreCell } from '../packages/core/tracker-parse.mjs';
-import { normalizedTrackerScore } from '../packages/core/lib/tracker-addition.mjs';
+import { pass, fail, CORE_ROOT, coreScript } from './helpers.mjs';
+import { looksLikeScoreCell } from '@career-ops/core/tracker-parse.mjs';
+import { normalizedTrackerScore } from '@career-ops/core/lib/tracker-addition.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -98,8 +98,8 @@ const defRe = (name) => new RegExp(
 );
 
 const scanned = [
-  ...readdirSync(join(ROOT, 'packages/core')).filter(n => n.endsWith('.mjs')).map(n => `packages/core/${n}`),
-  ...readdirSync(join(ROOT, 'packages/core/lib')).filter(n => n.endsWith('.mjs')).map(n => `packages/core/lib/${n}`),
+  ...readdirSync(CORE_ROOT).filter(n => n.endsWith('.mjs')).map(n => `packages/core/${n}`),
+  ...readdirSync(coreScript('lib')).filter(n => n.endsWith('.mjs')).map(n => `packages/core/lib/${n}`),
 ].filter(rel => rel !== HOME);
 
 const rogue = [];

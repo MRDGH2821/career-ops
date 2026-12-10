@@ -1,14 +1,14 @@
 // tests/providers/turbohire.test.mjs — TurboHire careers-page provider.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — turbohire (TurboHire careers page)');
 
-const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/turbohire.mjs')).href);
+const mod = await import(pathToFileURL(coreScript('providers/turbohire.mjs')).href);
 const turbohire = mod.default;
 const { parseTurbohireResponse, jobLocation, employerName, postingSegment, resolveTenant } = mod;
-const { loadProviders, resolveProvider } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_registry.mjs')).href);
+const { loadProviders, resolveProvider } = await import(pathToFileURL(coreScript('providers/_registry.mjs')).href);
 
 const ORIGIN = 'https://acme.turbohire.co';
 const BOARD = { tenant: 'acme', origin: ORIGIN };
@@ -88,7 +88,7 @@ for (const [entry, label] of rejectCases) {
 {
   const realError = console.error;
   console.error = () => {};
-  const providers = await loadProviders(join(ROOT, 'packages/core/providers'));
+  const providers = await loadProviders(coreScript('providers'));
   console.error = realError;
   const routed = resolveProvider({ name: 'Acme', careers_url: `${ORIGIN}/` }, providers);
   if (routed?.provider?.id === 'turbohire') pass('the registry routes a <tenant>.turbohire.co URL to turbohire');

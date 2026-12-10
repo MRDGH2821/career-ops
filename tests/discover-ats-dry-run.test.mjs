@@ -11,7 +11,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, NODE } from './helpers.mjs';
+import { ROOT, NODE, coreScript } from './helpers.mjs';
 
 const initial = '# User configuration\ntracked_companies:\n  - name: Existing\n    careers_url: https://jobs.lever.co/existing\njob_boards: []\n';
 
@@ -22,7 +22,7 @@ function withPortals(fn) {
   writeFileSync(portals, initial);
   // Only the Greenhouse answer is stubbed, so no request leaves the machine.
   writeFileSync(preload, `
-    import greenhouse from ${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/providers/greenhouse.mjs')).href)};
+    import greenhouse from ${JSON.stringify(pathToFileURL(coreScript('providers/greenhouse.mjs')).href)};
     greenhouse.fetch = async () => [{ title: 'Engineer', url: 'https://example.test/job' }];
   `);
   // Only the temp directory: an inherited CAREER_OPS_* setting could point the
@@ -30,7 +30,7 @@ function withPortals(fn) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('CAREER_OPS_')));
   const run = (...flags) => {
     const r = spawnSync(NODE, ['--import', pathToFileURL(preload).href,
-      join(ROOT, 'packages/core/discover-ats.mjs'), 'Alpha', '--vendors', 'gh', ...flags], {
+      coreScript('discover-ats.mjs'), 'Alpha', '--vendors', 'gh', ...flags], {
       cwd: dir, encoding: 'utf-8', timeout: 30000,
       env: { ...env, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals },
     });

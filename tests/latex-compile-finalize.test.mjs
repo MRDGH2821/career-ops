@@ -17,6 +17,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const SCRIPT_FILES = ['generate-latex.mjs', 'path-resolver.mjs', 'lib/cli-flags.mjs', 'lib/is-main-module.mjs'];
@@ -44,7 +45,7 @@ function makeWorkspace() {
   const dir = mkdtempSync(join(tmpdir(), 'latex-finalize-'));
   for (const file of SCRIPT_FILES) {
     mkdirSync(dirname(join(dir, file)), { recursive: true });
-    copyFileSync(join(ROOT, 'packages/core', file), join(dir, file));
+    copyFileSync(coreScript(file), join(dir, file));
   }
   const fake = join(dir, 'tectonic');
   writeFileSync(fake, FAKE_TECTONIC);

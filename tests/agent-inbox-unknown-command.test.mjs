@@ -6,7 +6,14 @@
 // that checks the exit status (a dashboard, cron, an agent's shell tool) read
 // that as "queued". Asking for help, with `--help`, `-h` or no arguments at
 // all, still prints usage and exits 0.
-import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
 import assert from 'node:assert';
 import { existsSync, mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
@@ -18,7 +25,7 @@ const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} â
 const dir = mkdtempSync(join(tmpdir(), 'agent-inbox-unknown-'));
 try {
   const run = (inbox, ...args) => {
-    const r = spawnSync(NODE, [join(ROOT, 'packages/core/agent-inbox.mjs'), ...args], {
+    const r = spawnSync(NODE, [coreScript('agent-inbox.mjs'), ...args], {
       cwd: dir, encoding: 'utf-8', timeout: 30000,
       env: { ...process.env, CAREER_OPS_INBOX: inbox },
     });

@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -39,7 +40,7 @@ function sandbox(body = TRACKER) {
 }
 
 function spawn(sb, args, { tracker = sb.tracker } = {}) {
-  return spawnSync(process.execPath, [join(ROOT, 'packages/core/set-status.mjs'), ...args], {
+  return spawnSync(process.execPath, [coreScript('set-status.mjs'), ...args], {
     cwd: ROOT,
     encoding: 'utf-8',
     timeout: 30_000,

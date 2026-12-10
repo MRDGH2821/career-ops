@@ -4,7 +4,7 @@
 // configs that are legal but easy to miscount: two targets sharing a name, and
 // a board whose code-bearing postings are blacklisted. Bad config shapes are
 // covered by tests/scan-field-filters-parity.test.mjs, through both tools.
-import { pass, fail, ROOT, NODE } from './helpers.mjs';
+import { pass, fail, ROOT, NODE, coreScript } from './helpers.mjs';
 import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync, mkdirSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -29,7 +29,7 @@ function scanWith(portalsBody, { blacklist = null } = {}) {
     let stderr = '';
     let exitCode = 0;
     try {
-      stdout = execFileSync(NODE, [join(ROOT, 'packages/core/scan.mjs')], {
+      stdout = execFileSync(NODE, [coreScript('scan.mjs')], {
         cwd: dir,
         env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals },
         encoding: 'utf-8',

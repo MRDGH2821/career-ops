@@ -15,17 +15,27 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT, copyEmployerRegistry, employerRegistryToday, unlistedEmployerBoard, unusedEmployerContributionDay, writeOwnDomainInbox } from './helpers.mjs';
-import { OWN_DOMAIN_ATS } from '../packages/core/lib/ats-board-url.mjs';
-import { listTree } from '../packages/core/lib/walk-tree.mjs';
+import {
+  ROOT,
+  copyEmployerRegistry,
+  employerRegistryToday,
+  unlistedEmployerBoard,
+  unusedEmployerContributionDay,
+  writeOwnDomainInbox,
+  employersPath,
+  coreAsset,
+  coreScript,
+} from './helpers.mjs';
+import { OWN_DOMAIN_ATS } from '@career-ops/core/lib/ats-board-url.mjs';
+import { listTree } from '@career-ops/core/lib/walk-tree.mjs';
 
-import { applyFold, formatManifest, looseManifest, planFold } from '../packages/core/seeds/employers-fold.mjs';
-import { INBOX_DIR } from '../packages/core/seeds/employers-inbox.mjs';
-import { compareContributionIds, validateRegistry } from '../packages/core/seeds/employers-validate.mjs';
+import { applyFold, formatManifest, looseManifest, planFold } from '@career-ops/core/seeds/employers-fold.mjs';
+import { INBOX_DIR } from '@career-ops/core/seeds/employers-inbox.mjs';
+import { compareContributionIds, validateRegistry } from '@career-ops/core/seeds/employers-validate.mjs';
 
-const FOLD = join(ROOT, 'packages/core/seeds', 'employers-fold.mjs');
-const IMPORTER = join(ROOT, 'packages/core/seeds', 'employers-import.mjs');
-const VALIDATOR = join(ROOT, 'packages/core/seeds', 'employers-validate.mjs');
+const FOLD = coreAsset('seeds', 'employers-fold.mjs');
+const IMPORTER = coreAsset('seeds', 'employers-import.mjs');
+const VALIDATOR = coreAsset('seeds', 'employers-validate.mjs');
 const { GITHUB_ACTIONS: _ga, GITHUB_STEP_SUMMARY: _gss, ...PLAIN_ENV } = process.env;
 const node = (script, args, cwd) => spawnSync(process.execPath, [script, ...args], { cwd, encoding: 'utf8', env: PLAIN_ENV });
 
@@ -57,7 +67,7 @@ function withInbox(files, body) {
 const unlisted = (line) => ({ ...line, board: unlistedEmployerBoard(line.ats, line.board) });
 /** The board file a line folds into, and whether the committed registry has it yet. */
 const boardFile = (line) => `employers/boards/${line.ats}/${line.board[0].toLowerCase()}.ndjson`;
-const isNewFile = (path) => !existsSync(join(ROOT, 'packages', 'core', path));
+const isNewFile = (path) => !existsSync(coreScript(path));
 /** The row a fold wrote for `line`, read back from its board file. */
 const foldedRow = (dir, line) => readFileSync(join(dir, boardFile(line)), 'utf8').split('\n').filter(Boolean)
   .map((l) => JSON.parse(l)).find((row) => row.board === line.board);
@@ -169,8 +179,8 @@ test('idempotent and deterministic: a second fold changes nothing, and two copie
 });
 
 // A committed contribution id without a number whose -2 is still free.
-const TAKEN = readdirSync(join(ROOT, 'packages/core/employers/contributions')).map((f) => f.replace(/\.json$/, ''))
-  .sort().find((id) => !id.includes('.') && !existsSync(join(ROOT, 'packages/core/employers/contributions', `${id}-2.json`)));
+const TAKEN = readdirSync(employersPath('contributions')).map((f) => f.replace(/\.json$/, ''))
+  .sort().find((id) => !id.includes('.') && !existsSync(employersPath('contributions', `${id}-2.json`)));
 const [TAKEN_DATE, TAKEN_LOGIN] = [TAKEN.slice(0, 10), TAKEN.slice(11)];
 
 test('a taken contribution id gets -2, and an organization manifest is rewritten with the rows it really added', () => withInbox({
@@ -260,7 +270,7 @@ test('a numbered id already in contributions/ is an error that names a free numb
 
 test('ids without a number keep their order: compareContributionIds sorts them as plain text', () => {
   // Only the committed ids that carry no number: a numbered one sorts by its number (.9 before .10), which is the second half of this test.
-  const committed = readdirSync(join(ROOT, 'packages/core/employers/contributions')).map((f) => f.replace(/\.json$/, '')).filter((id) => !/\.\d+$/.test(id));
+  const committed = readdirSync(employersPath('contributions')).map((f) => f.replace(/\.json$/, '')).filter((id) => !/\.\d+$/.test(id));
   const plain = [...committed, '2026-11-10-octocat', '2026-11-10-octocat-2', '2026-11-10-octo', '2026-11-10-octo-cat', '2026-11-09-zed', '2026-11-10-a1', '2026-11-10-a-1'];
   assert.deepEqual([...plain].sort(compareContributionIds), [...plain].sort());
   const numbered = ['2026-11-10-octocat.10', '2026-11-10-octocat-2', '2026-11-10-octocat.2', '2026-11-10-octocat', '2026-11-10-octocat.9'];

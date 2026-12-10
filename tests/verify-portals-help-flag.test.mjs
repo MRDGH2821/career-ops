@@ -38,6 +38,7 @@ import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const NOTHING_TO_VERIFY = /nothing to verify/i;
@@ -61,7 +62,7 @@ after(() => {
 });
 
 function runVerify(...args) {
-  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/verify-portals.mjs'), ...args], {
+  const r = spawnSync(process.execPath, [coreScript('verify-portals.mjs'), ...args], {
     cwd: ROOT,
     encoding: 'utf-8',
     timeout: 30_000,

@@ -16,10 +16,10 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ROOT } from './helpers.mjs';
-import { classifyInboxDiff, parseRawDiff, renderInboxOnlySummary } from '../packages/core/seeds/employers-inbox.mjs';
+import { ROOT, coreAsset } from './helpers.mjs';
+import { classifyInboxDiff, parseRawDiff, renderInboxOnlySummary } from '@career-ops/core/seeds/employers-inbox.mjs';
 
-const VALIDATOR = join(ROOT, 'packages/core/seeds', 'employers-validate.mjs');
+const VALIDATOR = coreAsset('seeds', 'employers-validate.mjs');
 const { GITHUB_ACTIONS: _ga, GITHUB_STEP_SUMMARY: _gss, GITHUB_OUTPUT: _go, ...PLAIN_ENV } = process.env;
 
 const IN = 'employers/inbox';

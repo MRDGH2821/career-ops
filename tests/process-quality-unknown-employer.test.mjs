@@ -15,7 +15,7 @@
 // That row is not a company, it is three — and 0.67 is arithmetic across
 // unrelated employers. The number a user acts on ("this company wastes my
 // time") is precisely the one that cannot be computed here.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -23,7 +23,7 @@ console.log('\nprocess-quality.mjs — an undisclosed employer is not a company'
 
 try {
   const { aggregateProcessQuality } = await import(
-    pathToFileURL(join(ROOT, 'packages/core/process-quality.mjs')).href
+    pathToFileURL(coreScript('process-quality.mjs')).href
   );
 
   const rows = [

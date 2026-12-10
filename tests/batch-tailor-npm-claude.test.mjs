@@ -13,7 +13,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT } from './helpers.mjs';
+import { ROOT, coreScript } from './helpers.mjs';
 import { envWithPathFirst, writeFakeCli } from './helpers/fake-cli.mjs';
 
 test('an npm-installed claude is run once per selected job, with the prompt as one argument', (t) => {
@@ -27,7 +27,7 @@ test('an npm-installed claude is run once per selected job, with the prompt as o
   writeFakeCli(join(root, 'bin'), 'claude',
     `require('node:fs').appendFileSync(${JSON.stringify(calls)}, JSON.stringify(process.argv.slice(2)) + '\\n');\n`);
 
-  const result = spawnSync(process.execPath, [join(ROOT, 'packages/core/batch-tailor.mjs')], {
+  const result = spawnSync(process.execPath, [coreScript('batch-tailor.mjs')], {
     cwd: root,
     encoding: 'utf8',
     timeout: 60_000,

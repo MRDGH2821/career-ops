@@ -6,14 +6,14 @@
 //
 // Imported directly (like rank-pipeline.test.mjs) so the pure functions are
 // exercised without spawning the CLI.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\ndiscard-analytics — discard log parsing + aggregation');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/discard-analytics.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('discard-analytics.mjs')).href);
   const { parseDiscardLog, aggregateDiscards, renderSummary } = mod;
   const check = (label, cond) => (cond ? pass(label) : fail(label));
 

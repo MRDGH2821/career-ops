@@ -9,9 +9,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
-import { boardTruncation, markTruncated, describeTruncation, partialBoardsNote, partialRepeatHints } from '../packages/core/lib/board-truncation.mjs';
-import { computeConsecutiveFailures, computePartialStreaks } from '../packages/core/scan.mjs';
-import { computePortalStats } from '../packages/core/stats.mjs';
+import { boardTruncation, markTruncated, describeTruncation, partialBoardsNote, partialRepeatHints } from '@career-ops/core/lib/board-truncation.mjs';
+import { computeConsecutiveFailures, computePartialStreaks } from '@career-ops/core/scan.mjs';
+import { computePortalStats } from '@career-ops/core/stats.mjs';
 
 test('a whole board reads as not truncated', () => {
   assert.equal(boardTruncation([{ title: 'a' }]), null);

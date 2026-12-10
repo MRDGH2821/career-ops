@@ -8,7 +8,14 @@
 //
 // The rows here have no posting URL, so the run reports which rows it selected
 // and checks nothing: no network, no browser.
-import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
 import assert from 'node:assert';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -29,7 +36,7 @@ try {
     '',
   ].join('\n'));
   const run = (...args) => {
-    const r = spawnSync(NODE, [join(ROOT, 'packages/core/check-liveness.mjs'), '--tracker', '--no-record', ...args], {
+    const r = spawnSync(NODE, [coreScript('check-liveness.mjs'), '--tracker', '--no-record', ...args], {
       cwd: dir, encoding: 'utf-8', timeout: 30000,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_TRACKER: '', CAREER_OPS_DATA_DIR: '' },
     });

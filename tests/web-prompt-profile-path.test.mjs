@@ -5,15 +5,15 @@
 // Sites: run-prompts.mjs (pdf, evaluate, cover), apply/answer-prompt.mjs and
 // assistant-preamble.mjs (the assistant route's system prompt).
 
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, WEB_ROOT, webPath } from './helpers.mjs';
 import { existsSync } from 'fs';
 import { join, resolve } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nweb prompts — profile path under CAREER_OPS_PROFILE');
 
-const lib = join(ROOT, 'apps/web', 'src', 'lib');
-if (!existsSync(join(ROOT, 'apps/web'))) {
+const lib = webPath('src', 'lib');
+if (!existsSync(WEB_ROOT)) {
   pass('web prompt profile path skipped: no web/ in this checkout');
 } else {
   const load = (rel) => import(pathToFileURL(join(lib, rel)).href);

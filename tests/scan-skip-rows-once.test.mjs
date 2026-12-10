@@ -14,13 +14,13 @@
 // The writer runs in a child process because discovered suites share one
 // process (and one module cache) with the rest of test-all, so scan.mjs may
 // already be imported with its real SCAN_HISTORY_PATH baked in.
-import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import { pass, fail, NODE, ROOT, coreScript } from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { join, relative, sep } from 'path';
 import { pathToFileURL } from 'url';
 import { tmpdir } from 'os';
-import { trackedFiles } from '../packages/core/lib/mjs-files.mjs';
+import { trackedFiles } from '@career-ops/core/lib/mjs-files.mjs';
 
 console.log('\nscan-history skip rows — once per posting per status, not once per run');
 
@@ -42,7 +42,7 @@ function record(urls, status) {
   const jobFile = join(root, `job-${++jobSeq}.json`);
   const offers = urls.map((u) => ({ url: u, source: 'interamt', title: 'Referent', company: 'Stadt', location: 'Berlin' }));
   writeFileSync(jobFile, JSON.stringify({ offers, status }));
-  const out = execFileSync(NODE, ['--input-type=module', '-e', writerSource, pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href, jobFile], {
+  const out = execFileSync(NODE, ['--input-type=module', '-e', writerSource, pathToFileURL(coreScript('scan.mjs')).href, jobFile], {
     // An exported path override outranks CAREER_OPS_ROOT, and the history one
     // would take these fixture rows into the developer's real file. So it is
     // pinned to the fixture's, and every other override scan.mjs honours is
@@ -145,7 +145,7 @@ if (direct.has('packages/core/check-liveness.mjs') && unexplained.length === 0 &
 
 // The two scanners this fixed record every skip bucket through the helper.
 for (const file of ['scan-interamt.mjs', 'scan-dayforce.mjs']) {
-  const src = codeOnly(readFileSync(join(ROOT, 'packages/core', file), 'utf8'));
+  const src = codeOnly(readFileSync(coreScript(file), 'utf8'));
   const throughHelper = (src.match(/appendUnrecordedToScanHistory\(/g) || []).length;
   if (throughHelper >= 4 && !SKIP_APPEND.test(src)) {
     pass(`${file} records its ${throughHelper} skip buckets through appendUnrecordedToScanHistory`);

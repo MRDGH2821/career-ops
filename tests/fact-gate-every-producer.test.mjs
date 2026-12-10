@@ -23,8 +23,9 @@ import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listTree } from '../packages/core/lib/walk-tree.mjs';
+import { listTree } from '@career-ops/core/lib/walk-tree.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { CORE_ROOT, coreScript, modesPath } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -39,7 +40,7 @@ const GATED_RENDERERS = ['generate-pdf.mjs', 'generate-latex.mjs', 'generate-cov
 
 // Forward slashes on every platform: relative() gives `modes\pdf.md` on Windows.
 const repoPath = (path) => relative(ROOT, path).split(sep).join('/');
-const modeFiles = () => listTree(join(ROOT, 'packages/skills/modes'), { match: /\.md$/ });
+const modeFiles = () => listTree(modesPath(), { match: /\.md$/ });
 
 test('every mode that builds or writes a CV runs the fact gate', () => {
   const producers = modeFiles().filter(path => PRODUCER_RE.test(readFileSync(path, 'utf-8')));
@@ -63,7 +64,7 @@ const RENDERS_PDF_RE = /\.pdf\(|\bpdflatex\b|\btectonic\b|renderHtmlToPdf/;
 const IMPORTS_GATE_RE = /from\s+['"]\.\/verify-cv-facts\.mjs['"]|import\(\s*['"]\.\/verify-cv-facts\.mjs['"]\s*\)/;
 
 test('every script that renders a candidate-facing PDF imports the fact gate', () => {
-  const coreDir = join(ROOT, 'packages', 'core');
+  const coreDir = CORE_ROOT;
   const renderers = readdirSync(coreDir)
     .filter(name => name.endsWith('.mjs') && !NOT_CANDIDATE_DOCUMENTS.has(name))
     .filter(name => RENDERS_PDF_RE.test(readFileSync(join(coreDir, name), 'utf-8')));
@@ -114,7 +115,7 @@ function envWithoutPath() {
 }
 
 function runLatex(root, ...args) {
-  const result = spawnSync(process.execPath, [join(ROOT, 'packages/core/generate-latex.mjs'), ...args], {
+  const result = spawnSync(process.execPath, [coreScript('generate-latex.mjs'), ...args], {
     cwd: root,
     encoding: 'utf-8',
     timeout: 30_000,

@@ -8,14 +8,14 @@
 // HTML-escaped independently; the <br> separator is template markup emitted
 // between them, never injected into escaped content.
 import { join } from 'path';
-import { pass, fail, ROOT } from './helpers.mjs';
-import { buildHtml } from '../packages/core/generate-cover-letter.mjs';
+import { pass, fail, ROOT, templatePath } from './helpers.mjs';
+import { buildHtml } from '@career-ops/core/generate-cover-letter.mjs';
 
 console.log('\nCover letter signature block');
 
 // The shipped base template, passed explicitly so an installed template pack
 // or profile default cannot redirect resolution mid-test.
-const TEMPLATE = join(ROOT, 'packages/core/templates', 'cover-letter-template.html');
+const TEMPLATE = templatePath('cover-letter-template.html');
 
 const basePayload = {
   candidate: { name: 'Jane Doe' },

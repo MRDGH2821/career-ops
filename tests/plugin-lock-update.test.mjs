@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { readLock, writeLockEntry, removeLockEntry } from '../packages/plugins/_lock.mjs';
-import { lockGate } from '../packages/plugins/_engine.mjs';
+import { readLock, writeLockEntry, removeLockEntry } from '@career-ops/plugins/_lock.mjs';
+import { lockGate } from '@career-ops/plugins/_engine.mjs';
 
 function freshRoot() {
   return mkdtempSync(join(tmpdir(), 'co-lock-'));

@@ -7,7 +7,14 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir, platform } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
 
 // child.kill('SIGTERM') is TerminateProcess on Windows, so the handler never
 // runs there. The save is proved where the signal is delivered.
@@ -64,7 +71,7 @@ function prepare(dir) {
   const preload = join(dir, 'preload.mjs');
   writeFileSync(preload, `
 import { appendFileSync } from 'node:fs';
-import provider from ${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/providers', 'greenhouse.mjs')).href)};
+import provider from ${JSON.stringify(pathToFileURL(coreScript('providers', 'greenhouse.mjs')).href)};
 provider.fetchListing = undefined;
 provider.fetch = async (entry) => {
   appendFileSync(${JSON.stringify(fetched)}, entry.name + '\\n');
@@ -103,7 +110,7 @@ function stopSweep(dir, preload, extraArgs) {
   return new Promise((resolve) => {
     const child = spawn(NODE, [
       '--import', pathToFileURL(preload).href,
-      join(ROOT, 'packages/core/scan-ats-full.mjs'),
+      coreScript('scan-ats-full.mjs'),
       '--ats', 'greenhouse', '--limit', String(COMPANIES), '--since', '7', '--json',
       ...extraArgs,
     ], { cwd: dir, env: { ...childEnv(dir, 'stop'), CAREER_OPS_SCAN_RUN: SCAN_RUN_ID } });
@@ -160,7 +167,7 @@ try {
     writeFileSync(join(dir, 'data', 'cache', 'ats-companies', 'greenhouse.json'), JSON.stringify(['sandbox-co-0']), 'utf-8');
     const refused = spawnSync(NODE, [
       '--import', pathToFileURL(preload).href,
-      join(ROOT, 'packages/core/scan-ats-full.mjs'),
+      coreScript('scan-ats-full.mjs'),
       '--ats', 'greenhouse', '--limit', String(COMPANIES), '--since', '7', '--json', '--resume',
     ], { cwd: dir, encoding: 'utf-8', timeout: 30_000, env: childEnv(dir, 'continue') });
     if (refused.status === 1 && /company dataset changed since the checkpoint/.test(refused.stderr) && textHasUrl(pipeline(dir), FIRST) && existsSync(checkpointPath(dir))) {
@@ -173,7 +180,7 @@ try {
     writeFileSync(fetched, '', 'utf-8');
     const resumed = spawnSync(NODE, [
       '--import', pathToFileURL(preload).href,
-      join(ROOT, 'packages/core/scan-ats-full.mjs'),
+      coreScript('scan-ats-full.mjs'),
       '--ats', 'greenhouse', '--limit', String(COMPANIES), '--since', '7', '--json', '--resume',
     ], { cwd: dir, encoding: 'utf-8', timeout: 30_000, env: childEnv(dir, 'continue') });
     const text = pipeline(dir);

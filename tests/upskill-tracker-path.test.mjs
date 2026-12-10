@@ -9,7 +9,14 @@
 // was built from no reports at all. Resolving only against the spelled path
 // breaks the opposite case: a tracker file that is itself a symlink, whose
 // links are relative to its target. Both must resolve.
-import { pass, fail, ROOT, NODE, rmSync } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  NODE,
+  rmSync,
+  coreScript,
+} from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { mkdtempSync, mkdirSync, realpathSync, symlinkSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
@@ -36,7 +43,7 @@ function writeFixture(root) {
 }
 
 function reportsRead(root, tracker = '') {
-  const out = execFileSync(NODE, [join(ROOT, 'packages/core/upskill.mjs'), '--min-reports', '1'], {
+  const out = execFileSync(NODE, [coreScript('upskill.mjs'), '--min-reports', '1'], {
     encoding: 'utf-8',
     timeout: 60000,
     env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: tracker },

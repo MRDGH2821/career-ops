@@ -1,5 +1,5 @@
 // tests/providers/jobspresso.test.mjs — moved verbatim from test-all.mjs (#1440).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -9,7 +9,7 @@ try {
   const {
     default: jobspresso,
     parseJobspressoFeed,
-  } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/jobspresso.mjs')).href);
+  } = await import(pathToFileURL(coreScript('providers/jobspresso.mjs')).href);
 
   if (jobspresso.id === 'jobspresso') {
     pass('jobspresso.id is "jobspresso"');

@@ -15,7 +15,7 @@ import {
   saveTokenMap,
   replaceUserFile,
   isTokenKey,
-} from '../packages/core/pii-workspace.mjs';
+} from '@career-ops/core/pii-workspace.mjs';
 
 function withTempDir(fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pii-ws-test-'));
@@ -886,7 +886,7 @@ test('status warns about a map inside the data root and lists readable values wi
 });
 
 test('workspace_files under protected: is refused, not guarded as values', async () => {
-  const { readPrivacyConfig } = await import('../packages/core/lib/privacy-guard.mjs');
+  const { readPrivacyConfig } = await import('@career-ops/core/lib/privacy-guard.mjs');
   withTempDir((dir) => {
     const cfg = path.join(dir, 'privacy.yml');
     fs.writeFileSync(cfg, 'protected:\n  names:\n    - Jane Placeholder\n  workspace_files:\n    - notes/me.md\n', 'utf8');
@@ -908,7 +908,7 @@ test('a listed workspace file that does not exist is reported; a missing default
 });
 
 test('a top-level workspace_files list is never read as protected values', async () => {
-  const { readPrivacyConfig } = await import('../packages/core/lib/privacy-guard.mjs');
+  const { readPrivacyConfig } = await import('@career-ops/core/lib/privacy-guard.mjs');
   withTempDir((dir) => {
     const cfg = path.join(dir, 'privacy.yml');
     fs.writeFileSync(cfg, 'names:\n  - Jane Placeholder\nworkspace_files:\n  - notes/me.md\n', 'utf8');

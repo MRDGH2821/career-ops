@@ -11,11 +11,11 @@
 // providers/_ip-guard.mjs isBlockedAddress, brackets stripped.
 import { pass, fail } from './helpers.mjs';
 import { isIP } from 'node:net';
-import { setHostResolver } from '../packages/core/liveness-browser.mjs';
-import { assertSafeRemoteUrl } from '../packages/core/openrouter-runner.mjs';
-import { validateUrlSecurity as upskillGuard } from '../packages/core/upskill.mjs';
-import { isPrivateOrInternalHostname } from '../packages/core/company-funded.mjs';
-import { isSafePublicHttpUrl } from '../packages/core/sync-batch-input.mjs';
+import { setHostResolver } from '@career-ops/core/liveness-browser.mjs';
+import { assertSafeRemoteUrl } from '@career-ops/core/openrouter-runner.mjs';
+import { validateUrlSecurity as upskillGuard } from '@career-ops/core/upskill.mjs';
+import { isPrivateOrInternalHostname } from '@career-ops/core/company-funded.mjs';
+import { isSafePublicHttpUrl } from '@career-ops/core/sync-batch-input.mjs';
 
 console.log('\nprivate-host guards — bracketed IPv6 and the rest of private space');
 

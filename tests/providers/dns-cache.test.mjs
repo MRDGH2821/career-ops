@@ -1,6 +1,13 @@
 // tests/providers/dns-cache.test.mjs — cache semantics for providers/_dns-cache.mjs.
 // Driven with a stub resolver: no network, no real DNS, deterministic clock.
-import { pass, fail, run, NODE, ROOT } from '../helpers.mjs';
+import {
+  pass,
+  fail,
+  run,
+  NODE,
+  ROOT,
+  coreScript,
+} from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -8,7 +15,7 @@ console.log('\nProvider — DNS cache');
 
 try {
   const { createCachedLookup, isResolverFailure } = await import(
-    pathToFileURL(join(ROOT, 'packages/core/providers/_dns-cache.mjs')).href
+    pathToFileURL(coreScript('providers/_dns-cache.mjs')).href
   );
 
   /**

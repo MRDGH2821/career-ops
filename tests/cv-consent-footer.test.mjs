@@ -15,7 +15,7 @@ import { execFileSync } from 'child_process';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pass, fail, ROOT, NODE } from './helpers.mjs';
-import { stripEmptySections } from '../packages/core/cv-sections-core.mjs';
+import { stripEmptySections } from '@career-ops/core/cv-sections-core.mjs';
 
 console.log('\nCV consent footer ({{CONSENT}} + .cv-consent)');
 

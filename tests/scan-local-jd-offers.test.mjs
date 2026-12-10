@@ -12,7 +12,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { appendToPipeline, appendToScanHistory, collectSeenCompanyRoles, collectSeenUrls, isOfferSeen, matchesSeenCompanyRole, companyRoleDedupKey, verifyOffers, requisitionIdsForDedup, unrecordedOffers } from '../packages/core/scan.mjs';
+import { appendToPipeline, appendToScanHistory, collectSeenCompanyRoles, collectSeenUrls, isOfferSeen, matchesSeenCompanyRole, companyRoleDedupKey, verifyOffers, requisitionIdsForDedup, unrecordedOffers } from '@career-ops/core/scan.mjs';
 
 const REMOTE = 'https://mx.linkedin.com/jobs/view/manager-4492212791';
 const offer = (over = {}) => ({

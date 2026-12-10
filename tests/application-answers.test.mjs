@@ -35,7 +35,14 @@
 // Anti-vacuity: a round-trip suite over an empty corpus passes trivially, so the
 // corpus is asserted to actually produce entries before any equality is checked.
 
-import { pass, fail, run, lastRunFailure, ROOT } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  run,
+  lastRunFailure,
+  ROOT,
+  coreScript,
+} from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { mkdtempSync, writeFileSync, rmSync } from 'fs';
@@ -48,7 +55,7 @@ try {
     formatApplicationAnswersSection,
     parseApplicationAnswersSection,
     upsertApplicationAnswersSection,
-  } = await import(pathToFileURL(join(ROOT, 'packages/core/application-answers.mjs')).href);
+  } = await import(pathToFileURL(coreScript('application-answers.mjs')).href);
 
   // ── 1. corpus ────────────────────────────────────────────────────────────
   // Deliberately includes every lossy path: array selections, a missing file

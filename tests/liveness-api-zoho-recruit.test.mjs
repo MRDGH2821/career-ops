@@ -13,7 +13,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { resolveAtsApi, checkLivenessViaApi, classifyZohoPostingPage, isAtsPosting } from '../packages/core/liveness-api.mjs';
+import { resolveAtsApi, checkLivenessViaApi, classifyZohoPostingPage, isAtsPosting } from '@career-ops/core/liveness-api.mjs';
 import { ROOT } from './helpers.mjs';
 
 const fixture = (name) => readFileSync(join(ROOT, 'tests', 'fixtures', name), 'utf8');

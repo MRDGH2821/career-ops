@@ -20,8 +20,17 @@
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync, symlinkSync, lstatSync, chmodSync, readlinkSync, renameSync as fsRename } from 'fs';
 import { join } from 'path';
-import { pass, fail, makeUpdaterRepo, captureConsoleErrors, rmSync, ROOT, hermeticGitRunner } from './helpers.mjs';
-import { gitIn, restoreAfterFailedUpdate, restoreBootstrapBackups, backupSystemFiles, checkoutErrorIsBenign, capturePreUpdateIndex, restoreWrittenDirtyState, locallyModifiedSystemFiles, parsePorcelainStatus, gitStatusEntries, refreshPreUpdateSnapshot, preservedCheckoutCollision, preservedSpecCollision } from '../packages/core/update-system.mjs';
+import {
+  pass,
+  fail,
+  makeUpdaterRepo,
+  captureConsoleErrors,
+  rmSync,
+  ROOT,
+  hermeticGitRunner,
+  coreScript,
+} from './helpers.mjs';
+import { gitIn, restoreAfterFailedUpdate, restoreBootstrapBackups, backupSystemFiles, checkoutErrorIsBenign, capturePreUpdateIndex, restoreWrittenDirtyState, locallyModifiedSystemFiles, parsePorcelainStatus, gitStatusEntries, refreshPreUpdateSnapshot, preservedCheckoutCollision, preservedSpecCollision } from '@career-ops/core/update-system.mjs';
 
 function write(dir, rel, text) {
   mkdirSync(join(dir, rel, '..'), { recursive: true });
@@ -170,7 +179,7 @@ console.log('\n🧪 Testing that a failed update restores what it had checked ou
 
 // ── 5. both failure paths in apply() restore before rethrowing ──
 {
-  const source = readFileSync(join(ROOT, 'packages/core/update-system.mjs'), 'utf-8');
+  const source = readFileSync(coreScript('update-system.mjs'), 'utf-8');
   const start = source.indexOf('async function apply() {');
   const end = source.indexOf('\nfunction rollback(', start);
   const body = start === -1 || end === -1 ? '' : source.slice(start, end)
@@ -214,7 +223,7 @@ console.log('\n🧪 Testing that a failed update restores what it had checked ou
 //    the failed primary left — must not survive the refusal, and the refusal
 //    must reach the user as the honest error it is.
 {
-  const source = readFileSync(join(ROOT, 'packages/core/update-system.mjs'), 'utf-8');
+  const source = readFileSync(coreScript('update-system.mjs'), 'utf-8');
   const start = source.indexOf('async function apply() {');
   const end = source.indexOf('\nfunction rollback(', start);
   const body = start === -1 || end === -1 ? '' : source.slice(start, end)
@@ -576,7 +585,7 @@ console.log('\n🧪 Testing that a failed update restores what it had checked ou
 {
   // apply()'s failure paths all restore the pre-update dirty state: the
   // bootstrap catch, the per-path checkout catch, and both abort restores.
-  const source = readFileSync(join(ROOT, 'packages/core/update-system.mjs'), 'utf-8');
+  const source = readFileSync(coreScript('update-system.mjs'), 'utf-8');
   const calls = source.match(/restoreWrittenDirtyState\(/g) || [];
   if (calls.length >= 5) {
     pass('every failed-update restore also restores the pre-update dirty state');
@@ -1132,7 +1141,7 @@ for (const [label, content, withBak] of [['matching the target', 'a v2\n', false
 //    template-variant loading is awaited first, so a file staged during it is
 //    in the snapshot and the backups that a failed update restores from.
 {
-  const source = readFileSync(join(ROOT, 'packages/core/update-system.mjs'), 'utf-8');
+  const source = readFileSync(coreScript('update-system.mjs'), 'utf-8');
   const templates = source.indexOf('await snapshotConfiguredTemplateVariantsAcrossProfiles(');
   const refresh = source.indexOf('refreshPreUpdateSnapshot(initialStatusPaths, initialIndexState);', templates);
   // The overlay planning (#4326) wraps the call in mergePathLists(), so match
@@ -1477,7 +1486,7 @@ if (process.platform !== 'win32') {
 //    restoreWrittenDirtyState() outside it, so a HEAD restore that throws
 //    cannot skip the dirty-state restore.
 {
-  const src = readFileSync(join(ROOT, 'packages/core/update-system.mjs'), 'utf-8');
+  const src = readFileSync(coreScript('update-system.mjs'), 'utf-8');
   const shapes = ['revertPaths(updated, initialStatusPaths', 'revertPaths([...updated], initialStatusPaths'];
   let ok = true;
   for (const shape of shapes) {

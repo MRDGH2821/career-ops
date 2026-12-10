@@ -17,8 +17,8 @@ import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { isAbsolute, join, resolve } from 'node:path';
 import { ROOT, rmSync } from './helpers.mjs';
-import { buildCtx, runHook, mergeProviderPlugins } from '../packages/plugins/_engine.mjs';
-import { getCareerOpsRoot } from '../packages/core/path-resolver.mjs';
+import { buildCtx, runHook, mergeProviderPlugins } from '@career-ops/plugins/_engine.mjs';
+import { getCareerOpsRoot } from '@career-ops/core/path-resolver.mjs';
 
 const manifest = { id: 'ctx-demo', allowedHosts: [], requiredEnv: [], optionalEnv: [], allowsLocalhost: false };
 

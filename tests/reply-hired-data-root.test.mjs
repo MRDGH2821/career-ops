@@ -30,9 +30,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { CORE_ROOT } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const CORE_ROOT = join(ROOT, 'packages', 'core');
 const SCRIPTS = ['hired-share.mjs', 'reply-watch.mjs', 'paste-reply.mjs'];
 // Runtime assets an import scan cannot see.
 const ASSETS = ['tracker-aliases.json', 'templates/states.yml'];

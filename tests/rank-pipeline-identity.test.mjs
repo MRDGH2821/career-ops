@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { ROOT } from './helpers.mjs';
+import { ROOT, coreScript } from './helpers.mjs';
 import { envWithPathFirst, writeFakeCli } from './helpers/fake-cli.mjs';
 
 const raw = '- [ ] https://example.test/job | Example | Engineer';
@@ -19,7 +19,7 @@ function runRanking(rows, results, current = null, limit = rows.length) {
     writeFakeCli(join(root, 'bin'), 'fixture-ranker',
       (current === null ? '' : `require('node:fs').writeFileSync(process.env.RANK_PIPELINE, ${JSON.stringify(current.join('\n'))});\n`)
       + `console.log(${JSON.stringify(JSON.stringify(results))});\n`);
-    execFileSync(process.execPath, [join(ROOT, 'packages/core/rank-pipeline.mjs'), '--cli', 'fixture-ranker', '--limit', String(limit)], {
+    execFileSync(process.execPath, [coreScript('rank-pipeline.mjs'), '--cli', 'fixture-ranker', '--limit', String(limit)], {
       env: envWithPathFirst(join(root, 'bin'), {
         CAREER_OPS_ROOT: root,
         RANK_PIPELINE: join(root, 'data', 'pipeline.md'),

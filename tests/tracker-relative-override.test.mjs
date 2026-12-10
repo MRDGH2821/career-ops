@@ -5,7 +5,15 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { ROOT, NODE, pass, fail, linkRepoPackage, rmSync } from './helpers.mjs';
+import {
+  ROOT,
+  NODE,
+  pass,
+  fail,
+  linkRepoPackage,
+  rmSync,
+  coreScript,
+} from './helpers.mjs';
 
 const sandbox = realpathSync(mkdtempSync(join(tmpdir(), 'co-relative-tracker-')));
 const code = join(sandbox, 'code');
@@ -50,7 +58,7 @@ try {
   for (const dir of [code, data, external, cwdA, cwdB]) mkdirSync(dir, { recursive: true });
   // Copy only code and system inputs. Shared lib/ dependencies follow the
   // existing isolated evaluator fixture pattern; no user files are copied.
-  cpSync(join(ROOT, 'packages/core/lib'), join(code, 'lib'), { recursive: true });
+  cpSync(coreScript('lib'), join(code, 'lib'), { recursive: true });
   for (const file of [
     'path-resolver.mjs', 'tracker-utils.mjs', 'tracker-parse.mjs', 'tracker-aliases.json',
     'tracker.mjs', 'set-status.mjs', 'funnel-velocity.mjs', 'stats.mjs',
@@ -59,7 +67,7 @@ try {
     'web/src/lib/core/tracker-files.mjs', 'web/src/lib/core/code-root.mjs',
   ]) {
     mkdirSync(dirname(join(code, file)), { recursive: true });
-    const srcFile = file.startsWith('web/') ? join(ROOT, 'apps', file) : join(ROOT, 'packages/core', file);
+    const srcFile = file.startsWith('web/') ? join(ROOT, 'apps', file) : coreScript(file);
   copyFileSync(srcFile, join(code, file));
   }
   linkRepoPackage(code, 'js-yaml');

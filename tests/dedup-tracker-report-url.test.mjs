@@ -19,7 +19,7 @@ import { join, dirname, resolve, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { containedReportTarget } from '../packages/core/tracker-utils.mjs';
+import { containedReportTarget } from '@career-ops/core/tracker-utils.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DEDUP = join(HERE, '..', 'packages/core/dedup-tracker.mjs');

@@ -1,4 +1,4 @@
-import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import { pass, fail, NODE, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { spawnSync } from 'child_process';
 import {
@@ -61,7 +61,7 @@ try {
   const success = spawnSync(
     NODE,
     [
-      join(ROOT, 'packages/core/set-status.mjs'),
+      coreScript('set-status.mjs'),
       '--row',
       '1',
       'Interview',
@@ -120,7 +120,7 @@ try {
   const failure = spawnSync(
     NODE,
     [
-      join(ROOT, 'packages/core/set-status.mjs'),
+      coreScript('set-status.mjs'),
       '--row',
       '1',
       'NotARealStatus',

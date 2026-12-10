@@ -7,7 +7,7 @@
 // floor and rejected as well. Either way the roles from the other market vanish
 // from the scan without a message.
 // Run: node test-all.mjs --only salary-floor-by-currency
-import { buildSalaryFilter } from '../packages/core/scan.mjs';
+import { buildSalaryFilter } from '@career-ops/core/scan.mjs';
 import { pass, fail } from './helpers.mjs';
 
 console.log('\nsalary_filter.min_by_currency');

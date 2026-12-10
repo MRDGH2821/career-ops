@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const OVERRIDES = ['CAREER_OPS_DATA_DIR', 'CAREER_OPS_TRACKER', 'CAREER_OPS_PIPELINE', 'CAREER_OPS_SCAN_HISTORY', 'CAREER_OPS_PORTALS', 'CAREER_OPS_PROFILE', 'CAREER_OPS_FOLLOWUPS', 'CAREER_OPS_REPORTS', 'CAREER_OPS_CV', 'CAREER_OPS_JDS', 'CAREER_OPS_ADDITIONS'];
@@ -32,7 +33,7 @@ function withStaleSentinel(fn) {
     utimesSync(sentinel, longAgo, longAgo);
     const env = { ...process.env, CAREER_OPS_ROOT: root };
     for (const key of OVERRIDES) env[key] = '';
-    fn(sentinel, (...args) => spawnSync(process.execPath, [join(ROOT, 'packages/core/verify-pipeline.mjs'), ...args], { cwd: root, encoding: 'utf8', timeout: 30000, env }));
+    fn(sentinel, (...args) => spawnSync(process.execPath, [coreScript('verify-pipeline.mjs'), ...args], { cwd: root, encoding: 'utf8', timeout: 30000, env }));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

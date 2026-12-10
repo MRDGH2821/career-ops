@@ -1,5 +1,5 @@
 // tests/providers/jobbankca.test.mjs
-import { pass, fail, ROOT, rmSync } from '../helpers.mjs';
+import { pass, fail, ROOT, rmSync, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'fs';
@@ -8,7 +8,7 @@ import { tmpdir } from 'os';
 console.log('\nProvider — jobbankca');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/jobbankca.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/jobbankca.mjs')).href);
   const jobbankca = mod.default;
   const { parseJobBankFeed, parseJobBankConfig, buildFeedUrl, assertJobBankUrl } = mod;
 

@@ -19,7 +19,17 @@
 import { copyFileSync, mkdirSync, writeFileSync } from 'fs';
 import { spawnSync, execFileSync } from 'child_process';
 import { dirname, join } from 'path';
-import { pass, fail, warn, NODE, ROOT, rmSync, hermeticGitEnv, makeUpdaterRepo } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  warn,
+  NODE,
+  ROOT,
+  rmSync,
+  hermeticGitEnv,
+  makeUpdaterRepo,
+  coreScript,
+} from './helpers.mjs';
 
 console.log('\n🧪 Testing updater check on a checkout git cannot read...');
 
@@ -32,7 +42,7 @@ const curlHome = (dir) => join(dir, '.git', 'co-curl-home');
 
 function makeFixture({ commit = true } = {}) {
   const { dir, g } = makeUpdaterRepo({ prefix: 'co-unreadable-' });
-  copyFileSync(join(ROOT, 'packages/core/update-system.mjs'), join(dir, 'update-system.mjs'));
+  copyFileSync(coreScript('update-system.mjs'), join(dir, 'update-system.mjs'));
   copyFileSync(join(ROOT, 'VERSION'), join(dir, 'VERSION'));
   mkdirSync(curlHome(dir));
   writeFileSync(join(curlHome(dir), '.curlrc'), '');

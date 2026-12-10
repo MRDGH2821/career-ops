@@ -14,9 +14,9 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync 
 import { tmpdir } from 'node:os';
 import { join, win32 } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT } from './helpers.mjs';
-import { describeCliFailure } from '../packages/core/rank-pipeline.mjs';
-import { resolveCliLaunch } from '../packages/core/lib/agent-launch.mjs';
+import { ROOT, coreScript } from './helpers.mjs';
+import { describeCliFailure } from '@career-ops/core/rank-pipeline.mjs';
+import { resolveCliLaunch } from '@career-ops/core/lib/agent-launch.mjs';
 
 const TITLE = 'R&D "Labs" & Ops';
 
@@ -63,7 +63,7 @@ function sandbox(t, bin) {
 function rank(root, args) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) =>
     !/^path$/i.test(k) && !/^CAREER_OPS_(CLI|RANK_CLI|DATA_DIR)$/.test(k)));
-  const result = spawnSync(process.execPath, [join(ROOT, 'packages/core/rank-pipeline.mjs'), '--dry-run', ...args], {
+  const result = spawnSync(process.execPath, [coreScript('rank-pipeline.mjs'), '--dry-run', ...args], {
     cwd: root,
     encoding: 'utf8',
     timeout: 60_000,

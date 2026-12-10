@@ -9,7 +9,7 @@
 // set-status, merge-tracker, dedup-tracker and contact-lookup already share.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { checkCompanyMatch, matchCandidates } from '../packages/core/reply-matcher.mjs';
+import { checkCompanyMatch, matchCandidates } from '@career-ops/core/reply-matcher.mjs';
 
 test('a tracker company with a legal suffix matches the plain name in the mail', () => {
   assert.equal(checkCompanyMatch('Thanks for applying to Acme', 'Acme Inc.'), true);

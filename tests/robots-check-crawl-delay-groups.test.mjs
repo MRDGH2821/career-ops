@@ -5,7 +5,7 @@ import {
   isPathAllowed,
   crawlDelaySeconds,
   ROBOTS_PRODUCT_TOKEN,
-} from '../packages/core/robots-check.mjs';
+} from '@career-ops/core/robots-check.mjs';
 
 test('a Crawl-delay-only * group does not inherit Disallow rules from the following agent group', async () => {
   const body = [

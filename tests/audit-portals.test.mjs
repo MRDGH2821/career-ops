@@ -15,7 +15,7 @@
 // The baseline diff is the one part that CAN automate the migration case: a
 // board that keeps answering after its ATS moved collapses toward zero, and
 // only DROPS are reported so growth and new entries stay quiet.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { readFileSync } from 'fs';
 import { pathToFileURL } from 'url';
@@ -23,7 +23,7 @@ import { pathToFileURL } from 'url';
 console.log('\naudit-portals — board classification');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/audit-portals.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('audit-portals.mjs')).href);
   const {
     classifyBoard, sampleJobs, diffAgainstBaseline, auditCompanies,
     findUnclaimedEntries, DEFAULT_SMALL_THRESHOLD, VERDICTS,
@@ -188,7 +188,7 @@ try {
   // scan.mjs loads the data root's .env when imported, which can move the audit onto another
   // portals.yml than the scanner reads; the audit takes the cap helper from lib/ instead.
   {
-    const src = readFileSync(join(ROOT, 'packages/core/audit-portals.mjs'), 'utf8');
+    const src = readFileSync(coreScript('audit-portals.mjs'), 'utf8');
     if (!/from '\.\/scan\.mjs'/.test(src)) pass('audit-portals.mjs does not import scan.mjs');
     else fail('audit-portals.mjs imports scan.mjs, which loads the data root .env as a side effect');
   }

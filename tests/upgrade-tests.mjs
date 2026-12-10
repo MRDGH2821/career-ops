@@ -35,8 +35,8 @@ import { chmodSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync,
 import { tmpdir } from 'os';
 import { delimiter, join, dirname } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
-import { seedFixture, loadExpectations } from '../packages/core/seed-fixture.mjs';
-import { isMainModule } from '../packages/core/lib/is-main-module.mjs';
+import { seedFixture, loadExpectations } from '@career-ops/core/seed-fixture.mjs';
+import { isMainModule } from '@career-ops/core/lib/is-main-module.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const CANONICAL = 'https://github.com/career-ops-hq/career-ops.git';

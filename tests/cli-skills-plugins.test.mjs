@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CORE_ROOT, modesPath } from './repo-paths.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
@@ -84,7 +85,7 @@ test('e2e: exercises a supported skill with selected workspace and installed run
     assert.equal(listRes.status, 0, listRes.stderr);
     const listJson = JSON.parse(listRes.stdout);
     assert.equal(listJson.ok, true);
-    assert.equal(listJson.runtimeRoot, join(ROOT, 'packages', 'core'));
+    assert.equal(listJson.runtimeRoot, CORE_ROOT);
     assert.equal(listJson.workspace.path, ws);
     assert.equal(listJson.agent.agentId, 'codex');
 
@@ -95,7 +96,7 @@ test('e2e: exercises a supported skill with selected workspace and installed run
     assert.equal(dryJson.ok, true);
     assert.equal(dryJson.dryRun, true);
     assert.equal(dryJson.mode, 'deep');
-    assert.equal(dryJson.modeFile, join(ROOT, 'packages', 'skills', 'modes', 'deep.md'));
+    assert.equal(dryJson.modeFile, modesPath('deep.md'));
     assert.deepEqual(dryJson.marketOverlays, ['modes/de']);
 
     // 3. skill run executing the selected agent
@@ -109,7 +110,7 @@ test('e2e: exercises a supported skill with selected workspace and installed run
     assert.equal(probe.cwd, ws);
     assert.equal(probe.root, ws);
     assert.equal(probe.dataDir, ws);
-    assert.equal(probe.runtimeDir, join(ROOT, 'packages', 'core'));
+    assert.equal(probe.runtimeDir, CORE_ROOT);
   } finally {
     rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   }

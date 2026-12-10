@@ -15,7 +15,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { acquirePipelineLock } from '../packages/core/pipeline-lock.mjs';
+import { acquirePipelineLock } from '@career-ops/core/pipeline-lock.mjs';
 
 const SCRIPT = join(dirname(dirname(fileURLToPath(import.meta.url))), 'packages', 'core', 'reconcile-pipeline.mjs');
 const DONE_URL = 'https://jobs.example.test/4521';

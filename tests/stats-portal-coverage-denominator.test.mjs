@@ -5,7 +5,14 @@
 // "173 companies configured | 58 have produced a match (49.6%)" did not divide
 // out: 58/173 is 33.5%. The JSON keeps configuredCompanies as the raw entry
 // count and adds enabledCompanies, the number the percentage is a share of.
-import { pass, fail, run, NODE, ROOT } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  run,
+  NODE,
+  ROOT,
+  coreScript,
+} from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'fs';
@@ -13,7 +20,7 @@ import { tmpdir } from 'os';
 
 console.log('\nstats.mjs — portal coverage count and percentage share one denominator');
 
-const stats = await import(pathToFileURL(join(ROOT, 'packages/core/stats.mjs')).href);
+const stats = await import(pathToFileURL(coreScript('stats.mjs')).href);
 
 // Five entries: one disabled, one a duplicate name. Three distinct enabled
 // names (Acme, Beta, Gama), two of which have produced a scanned job.
@@ -69,7 +76,7 @@ try {
     'https://jobs.ashbyhq.com/beta/2\t2026-10-01\tashby\tEngineer\tBeta\tadded',
     'https://jobs.lever.co/delta/3\t2026-10-01\tlever\tEngineer\tDelta\tadded',
   ].join('\n') + '\n');
-  const out = run(NODE, [join(ROOT, 'packages/core/stats.mjs'), '--summary'], {
+  const out = run(NODE, [coreScript('stats.mjs'), '--summary'], {
     env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: '' },
   });
   const line = (out || '').split('\n').find((l) => l.startsWith('Portals:')) || '';

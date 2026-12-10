@@ -1,16 +1,16 @@
 // tests/providers/startup-jobs.test.mjs — provider-contract tests for the
 // Startup Jobs board-wide RSS provider (providers/startup-jobs.mjs).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — startup-jobs');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/startup-jobs.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/startup-jobs.mjs')).href);
   const startupJobs = mod.default;
   const { parseStartupJobsFeed } = mod;
-  const { buildTitleFilter } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+  const { buildTitleFilter } = await import(pathToFileURL(coreScript('scan.mjs')).href);
 
   if (startupJobs.id === 'startup-jobs') pass('startup-jobs.id is "startup-jobs"');
   else fail(`startup-jobs.id is ${JSON.stringify(startupJobs.id)}`);

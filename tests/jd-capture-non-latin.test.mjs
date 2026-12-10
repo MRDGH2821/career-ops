@@ -8,14 +8,14 @@
 // empty company slug as "attribute nothing", so set-status.mjs could never
 // recognise the capture it had just written and re-archived the posting at
 // the Interview transition.
-import { pass, fail, ROOT, rmSync } from './helpers.mjs';
+import { pass, fail, ROOT, rmSync, coreScript } from './helpers.mjs';
 import assert from 'node:assert';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 
-const { captureSlug, findCaptureForReport } = await import(pathToFileURL(join(ROOT, 'packages/core/jd-capture.mjs')).href);
+const { captureSlug, findCaptureForReport } = await import(pathToFileURL(coreScript('jd-capture.mjs')).href);
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 
 ok('a long non-Latin name is cut to the byte budget of an ASCII slug, and the whole filename stays under 255 bytes', () => {

@@ -1,12 +1,12 @@
 // tests/providers/nofluffjobs.test.mjs — moved verbatim from test-all.mjs (#1440).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — nofluffjobs');
 
 try {
-  const nofluffjobsModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/nofluffjobs.mjs')).href);
+  const nofluffjobsModule = await import(pathToFileURL(coreScript('providers/nofluffjobs.mjs')).href);
   const nfj = nofluffjobsModule.default;
   const { parseNoFluffJobsResponse } = nofluffjobsModule;
 

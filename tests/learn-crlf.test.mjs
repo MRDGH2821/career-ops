@@ -5,7 +5,14 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fail, NODE, pass, rmSync, ROOT } from './helpers.mjs';
+import {
+  fail,
+  NODE,
+  pass,
+  rmSync,
+  ROOT,
+  coreScript,
+} from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 console.log('\nlearn.mjs apply on CRLF rule files');
@@ -56,7 +63,7 @@ function scratchRoot(eol) {
 function run(root, args) {
   const env = { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: '' };
   for (const key of ['CAREER_OPS_HEADLESS', 'CAREER_OPS_BATCH_STATE']) delete env[key];
-  return spawnSync(NODE, [join(ROOT, 'packages/core/learn.mjs'), ...args], { cwd: root, env, encoding: 'utf8', timeout: 60_000 });
+  return spawnSync(NODE, [coreScript('learn.mjs'), ...args], { cwd: root, env, encoding: 'utf8', timeout: 60_000 });
 }
 
 function accept(root, change) {

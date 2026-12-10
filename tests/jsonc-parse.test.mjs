@@ -3,7 +3,7 @@
 // tests/playwright-mcp-detection.test.mjs; this file owns the parser itself,
 // where the interesting cases are the ones a naive regex stripper corrupts:
 // "//" inside a string, an escaped quote, a comma inside a string value.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -11,7 +11,7 @@ console.log('\njsonc-parse.mjs — comment and trailing-comma tolerance');
 
 try {
   const { parseJsonc, parseConfigByExtension } = await import(
-    pathToFileURL(join(ROOT, 'packages/core/jsonc-parse.mjs')).href
+    pathToFileURL(coreScript('jsonc-parse.mjs')).href
   );
 
   const check = (label, actual, expected) => {

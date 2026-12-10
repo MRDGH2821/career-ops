@@ -7,12 +7,19 @@
  * or anchoring to the code repository (__dirname).
  */
 
-import { pass, fail, ROOT, NODE, rmSync } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  NODE,
+  rmSync,
+  CORE_ROOT,
+} from './helpers.mjs';
 import { mkdtempSync, writeFileSync, readFileSync, mkdirSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { execFileSync } from 'child_process';
-import { canonicalizeTrackerPath } from '../packages/core/path-resolver.mjs';
+import { canonicalizeTrackerPath } from '@career-ops/core/path-resolver.mjs';
 
 console.log('\nCLI tracker path resolution — CAREER_OPS_TRACKER & CAREER_OPS_DATA_DIR support');
 
@@ -32,7 +39,7 @@ function evalModule(script, envOverrides = {}) {
     }
   }
   const out = execFileSync(NODE, ['--input-type=module', '-e', script], {
-    cwd: join(ROOT, 'packages/core'),
+    cwd: CORE_ROOT,
     encoding: 'utf-8',
     env: cleanEnv,
   });
@@ -147,7 +154,7 @@ try {
       '--tracker-only',
       '--csv', connectionsCsv,
     ], {
-      cwd: join(ROOT, 'packages/core'),
+      cwd: CORE_ROOT,
       encoding: 'utf-8',
       env: { ...process.env, CAREER_OPS_TRACKER: customTracker },
     });
@@ -241,7 +248,7 @@ try {
       '--file', activeInterviews,
       '--today', '2026-07-01',
     ], {
-      cwd: join(ROOT, 'packages/core'),
+      cwd: CORE_ROOT,
       encoding: 'utf-8',
       env: { ...process.env, CAREER_OPS_TRACKER: customTracker },
     });

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { verifyClaim, analyze, extractQuantifiedClaims, computeCalculation } from '../packages/core/negotiation-roi.mjs';
+import { verifyClaim, analyze, extractQuantifiedClaims, computeCalculation } from '@career-ops/core/negotiation-roi.mjs';
 
 test('verifyClaim rejects h/hr/hour unit prefixes inside unrelated words', () => {
   const claim = { type: 'time-reduction', before: { value: 8 }, after: { value: 2 } };

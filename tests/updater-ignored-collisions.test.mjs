@@ -3,7 +3,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from 
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pass, fail, hermeticGitRunner, rmSync } from './helpers.mjs';
-import { locallyModifiedSystemFiles, backupSystemFiles } from '../packages/core/update-system.mjs';
+import { locallyModifiedSystemFiles, backupSystemFiles } from '@career-ops/core/update-system.mjs';
 
 // Exercise all Git ignore sources; global ignores are scoped to the fixture.
 for (const ignoreSource of ['gitignore', 'info-exclude', 'global-exclude']) {

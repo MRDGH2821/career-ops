@@ -2,15 +2,15 @@
 // provider guard refuses. plugins/_net.mjs kept its own copy of the blocked
 // ranges and fell behind providers/_ip-guard.mjs; it now delegates, and this
 // pins the two to the same verdicts.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, pluginAsset, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nPlugin egress — IP guard parity');
 
 try {
-  const net = await import(pathToFileURL(join(ROOT, 'packages/plugins/_net.mjs')).href);
-  const guard = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_ip-guard.mjs')).href);
+  const net = await import(pathToFileURL(pluginAsset('_net.mjs')).href);
+  const guard = await import(pathToFileURL(coreScript('providers/_ip-guard.mjs')).href);
 
   // These passed the plugin guard while the provider guard refused them.
   const missedBefore = ['198.18.0.1', '198.19.255.1', 'fe90::1', 'febf::1', 'ff02::1', '::127.0.0.1', '::7f00:1', '::a9fe:a9fe'];

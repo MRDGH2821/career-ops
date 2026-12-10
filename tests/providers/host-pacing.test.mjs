@@ -10,11 +10,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   configureHostPacing, createPacer, hostFamily, pacerForHost, resetHostPacing, hostPacingStats,
-} from '../../packages/core/providers/_host-pacing.mjs';
-import { fetchJson } from '../../packages/core/providers/_http.mjs';
+} from '@career-ops/core/providers/_host-pacing.mjs';
+import { fetchJson } from '@career-ops/core/providers/_http.mjs';
 import {
   isRateLimitedError, rateLimitedItem, resolveRateLimitRetry, retryRateLimitedBoards,
-} from '../../packages/core/lib/deferred-board-retry.mjs';
+} from '@career-ops/core/lib/deferred-board-retry.mjs';
 
 function fakeClock() {
   let t = 1_000_000;

@@ -1,7 +1,7 @@
 // Fictional responses only; every fetch is stubbed. No ATS requests.
 import assert from 'node:assert/strict';
 import { pass, fail } from '../helpers.mjs';
-import provider, { parseSmartRecruitersResponse } from '../../packages/core/providers/smartrecruiters.mjs';
+import provider, { parseSmartRecruitersResponse } from '@career-ops/core/providers/smartrecruiters.mjs';
 
 console.log('\nSmartRecruiters fallback URL encoding');
 

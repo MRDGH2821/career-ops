@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript, templatePath } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const root = mkdtempSync(join(tmpdir(), 'funnel-velocity-empty-benchmarks-'));
@@ -23,7 +24,7 @@ function run(...args) {
   const env = { ...process.env };
   for (const key of Object.keys(env)) if (key.toUpperCase().startsWith('CAREER_OPS_')) delete env[key];
   env.CAREER_OPS_ROOT = root;
-  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/funnel-velocity.mjs'), ...args], { cwd: root, encoding: 'utf-8', env, timeout: 60_000 });
+  const r = spawnSync(process.execPath, [coreScript('funnel-velocity.mjs'), ...args], { cwd: root, encoding: 'utf-8', env, timeout: 60_000 });
   assert.equal(r.error, undefined, describeSpawn(r));
   return r;
 }
@@ -38,6 +39,6 @@ test('--benchmarks "" exits 1 instead of using the default benchmarks', () => {
 });
 
 test('control: a named --benchmarks file is still read', () => {
-  const r = run('--benchmarks', join(ROOT, 'packages/core/templates', 'benchmarks.yml'));
+  const r = run('--benchmarks', templatePath('benchmarks.yml'));
   assert.equal(r.status, 0, describeSpawn(r));
 });

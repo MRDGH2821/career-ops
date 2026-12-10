@@ -7,10 +7,10 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { fail, pass, ROOT, withLocalServerAs } from '../helpers.mjs';
+import { fail, pass, ROOT, withLocalServerAs, coreScript } from '../helpers.mjs';
 
-const { fetchJson, fetchText } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_http.mjs')).href);
-const { withHttpCache } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_http-cache.mjs')).href);
+const { fetchJson, fetchText } = await import(pathToFileURL(coreScript('providers/_http.mjs')).href);
+const { withHttpCache } = await import(pathToFileURL(coreScript('providers/_http-cache.mjs')).href);
 
 const hits = [];
 const server = createServer((req, res) => {

@@ -1,9 +1,9 @@
 // #6413: known worldwide eligibility is not missing location data.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildLocationFilter } from '../packages/core/scan.mjs';
-import { parseHimalayasResponse } from '../packages/core/providers/himalayas.mjs';
-import { buildWorkplacePolicy, isCountryKeyword } from '../packages/core/providers/_country.mjs';
+import { buildLocationFilter } from '@career-ops/core/scan.mjs';
+import { parseHimalayasResponse } from '@career-ops/core/providers/himalayas.mjs';
+import { buildWorkplacePolicy, isCountryKeyword } from '@career-ops/core/providers/_country.mjs';
 
 const worldwideLabels = [
   'Worldwide',

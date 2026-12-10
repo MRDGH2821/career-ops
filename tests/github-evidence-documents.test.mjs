@@ -6,11 +6,11 @@
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { pass, fail, rmSync, ROOT } from './helpers.mjs';
+import { pass, fail, rmSync, ROOT, modesPath } from './helpers.mjs';
 import {
   isDocumentPath, documentKeywords, summarizeDocuments, collectDocuments, renderDocumentsMarkdown, codeSpan, runCli,
   MAX_DOCUMENT_REPOS, MAX_DOCUMENTS_PER_REPO,
-} from '../packages/core/github-evidence.mjs';
+} from '@career-ops/core/github-evidence.mjs';
 
 console.log('\ngithub-evidence.mjs — document names on default branches (names only, never read)');
 
@@ -440,7 +440,7 @@ function cli(root, runGh) {
 // ── 6. modes/expand.md: confirm before reading ──────────────────────
 
 {
-  const flat = readFileSync(join(ROOT, 'packages/skills/modes/expand.md'), 'utf-8').replace(/\s+/g, ' ');
+  const flat = readFileSync(modesPath('expand.md'), 'utf-8').replace(/\s+/g, ' ');
   const has = (probe) => flat.includes(probe.replace(/\s+/g, ' '));
   check(has('documents the evidence did not read'), 'expand presents flagged files as documents the evidence did not read');
   check(has('Ask which reflect the user\'s own work'), 'expand asks which documents are the user\'s own work');

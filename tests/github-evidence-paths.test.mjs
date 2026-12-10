@@ -5,9 +5,9 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pass, fail, rmSync } from './helpers.mjs';
-import { EVIDENCE_SUBDIR, evidenceWriteDir, listScanFiles } from '../packages/core/lib/github-evidence-paths.mjs';
-import { findPreviousScan } from '../packages/core/github-evidence.mjs';
-import { findLatestScan } from '../packages/core/evidence-freshness.mjs';
+import { EVIDENCE_SUBDIR, evidenceWriteDir, listScanFiles } from '@career-ops/core/lib/github-evidence-paths.mjs';
+import { findPreviousScan } from '@career-ops/core/github-evidence.mjs';
+import { findLatestScan } from '@career-ops/core/evidence-freshness.mjs';
 
 console.log('\nlib/github-evidence-paths.mjs — scan files in output/diagnostics/ and the legacy output/');
 

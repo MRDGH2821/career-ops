@@ -1,13 +1,13 @@
 // tests/providers/wttj.test.mjs — Welcome to the Jungle provider (public
 // Algolia search index behind welcometothejungle.com; credentials fetched
 // fresh from /api/env). Follows the discovered-test layout from #1440.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — wttj (Welcome to the Jungle Algolia index)');
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/wttj.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/wttj.mjs')).href);
   const wttj = mod.default;
   const { parseEnvPayload, normalizeWttjHit } = mod;
 

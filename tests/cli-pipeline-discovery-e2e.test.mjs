@@ -12,9 +12,9 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { ROOT } from './helpers.mjs';
+import { ROOT, cliPath } from './helpers.mjs';
 
-const BIN_PATH = resolve(ROOT, 'apps', 'cli', 'bin', 'career-ops.mjs');
+const BIN_PATH = cliPath('bin', 'career-ops.mjs');
 
 function makeTempDir(prefix) {
   return realpathSync(mkdtempSync(join(tmpdir(), prefix)));

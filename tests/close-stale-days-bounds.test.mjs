@@ -5,11 +5,12 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'nod
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { isoMinusDays, MAX_DAYS } from '../packages/core/close-stale.mjs';
+import { isoMinusDays, MAX_DAYS } from '@career-ops/core/close-stale.mjs';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'packages/core/close-stale.mjs');
+const SCRIPT = coreScript('close-stale.mjs');
 
 const TRACKER = [
   '# Applications Tracker',

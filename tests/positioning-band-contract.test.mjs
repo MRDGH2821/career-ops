@@ -4,13 +4,13 @@
 // and checks that the Machine Summary parser keeps the new fields.
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { parseMachineSummary } from '../packages/core/analyze-patterns.mjs';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { parseMachineSummary } from '@career-ops/core/analyze-patterns.mjs';
+import { pass, fail, ROOT, modesPath, coreAsset } from './helpers.mjs';
 
 console.log('\npositioning band - report and Machine Summary contract (#4720)');
 
-const oferta = readFileSync(join(ROOT, 'packages/skills/modes/oferta.md'), 'utf8').replace(/\r\n/g, '\n');
-const batch = readFileSync(join(ROOT, 'packages/core/batch/batch-prompt.md'), 'utf8').replace(/\r\n/g, '\n');
+const oferta = readFileSync(modesPath('oferta.md'), 'utf8').replace(/\r\n/g, '\n');
+const batch = readFileSync(coreAsset('batch/batch-prompt.md'), 'utf8').replace(/\r\n/g, '\n');
 const check = (ok, message) => (ok ? pass(message) : fail(message));
 
 check(

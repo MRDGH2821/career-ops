@@ -1,6 +1,6 @@
 // tests/providers/germantechjobs.test.mjs — provider-contract tests for the
 // GermanTechJobs board-wide RSS provider (providers/germantechjobs.mjs).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -31,7 +31,7 @@ const SAMPLE = `<?xml version="1.0" encoding="utf-8"?>
 </rss>`;
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/germantechjobs.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/germantechjobs.mjs')).href);
   const germantechjobs = mod.default;
   const { parseGermantechjobsFeed } = mod;
 

@@ -21,7 +21,15 @@
 // Drives the REAL dedup-tracker.mjs CLI against a temp tracker via the
 // CAREER_OPS_TRACKER hook: the deletion is what loses data, so the rows left in
 // the file are what is asserted.
-import { pass, fail, rmSync, linkRepoPackage, ROOT } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  linkRepoPackage,
+  ROOT,
+  coreScript,
+  templatePath,
+} from './helpers.mjs';
 import assert from 'node:assert';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, writeFileSync, readFileSync, realpathSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -124,8 +132,8 @@ const IN_MOTION = ['applied', 'responded', 'assessment', 'interview', 'offer', '
 const KEPT_ON_TITLE = ['rejected'];
 const NOT_IN_MOTION = ['evaluated', 'speculative', 'rejected', 'discarded', 'skip'];
 
-const { loadCanonicalStates } = await import(pathToFileURL(join(ROOT, 'packages/core/tracker-utils.mjs')).href);
-const states = loadCanonicalStates(join(ROOT, 'packages/core/templates', 'states.yml'));
+const { loadCanonicalStates } = await import(pathToFileURL(coreScript('tracker-utils.mjs')).href);
+const states = loadCanonicalStates(templatePath('states.yml'));
 
 ok('every state in states.yml is classified here as in motion or not', () => {
   const unclassified = states.map((s) => s.id.toLowerCase()).filter((id) => !IN_MOTION.includes(id) && !NOT_IN_MOTION.includes(id));
@@ -182,7 +190,7 @@ function inSandbox(statesYml, fn) {
   try {
     for (const file of SANDBOX_FILES) {
       mkdirSync(dirname(join(dir, file)), { recursive: true });
-      copyFileSync(join(ROOT, 'packages/core', file), join(dir, file));
+      copyFileSync(coreScript(file), join(dir, file));
     }
     linkRepoPackage(dir, 'js-yaml');
     if (statesYml !== null) {
@@ -203,7 +211,7 @@ function inSandbox(statesYml, fn) {
 }
 
 ok('control: the sandbox copy dedups normally when states.yml is beside it', () => {
-  inSandbox(readFileSync(join(ROOT, 'packages/core/templates', 'states.yml'), 'utf-8'), ({ r, tracker }) => {
+  inSandbox(readFileSync(templatePath('states.yml'), 'utf-8'), ({ r, tracker }) => {
     assert.equal(r.status, 0, describeSpawn(r, `exited ${r.status}`));
     assert.ok(!readFileSync(tracker, 'utf-8').includes('| 2 | 2026-09-02 |'), 'the duplicate row is still there');
   });

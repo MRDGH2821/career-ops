@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import greenhouse from '../../packages/core/providers/greenhouse.mjs';
+import greenhouse from '@career-ops/core/providers/greenhouse.mjs';
 
 const entry = { name: 'Example', careers_url: 'https://job-boards.greenhouse.io/example' };
 const valid = {

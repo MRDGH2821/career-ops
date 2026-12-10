@@ -1,12 +1,12 @@
 // tests/providers/garena.test.mjs
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — garena');
 
 try {
-  const garenaModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/garena.mjs')).href);
+  const garenaModule = await import(pathToFileURL(coreScript('providers/garena.mjs')).href);
   const garena = garenaModule.default;
   const { parseGarenaResponse } = garenaModule;
 

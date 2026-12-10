@@ -1,13 +1,13 @@
 // tests/generate-pdf-middot.test.mjs — normalizeTextForATS turns a middle dot
 // separator into " | " but keeps the Catalan l·l (ela geminada), which is a
 // letter inside a word, not a separator.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\ngenerate-pdf.mjs — Catalan l·l survives ATS normalization');
 
-const { normalizeTextForATS } = await import(pathToFileURL(join(ROOT, 'packages/core/generate-pdf.mjs')).href);
+const { normalizeTextForATS } = await import(pathToFileURL(coreScript('generate-pdf.mjs')).href);
 const body = (html) => normalizeTextForATS(`<p>${html}</p>`).html;
 
 const cases = [

@@ -24,8 +24,8 @@ import { mkdtempSync, mkdirSync, copyFileSync, existsSync } from 'fs';
 import { spawnSync } from 'child_process';
 import { tmpdir } from 'os';
 import { dirname, join } from 'path';
-import { pass, fail, NODE, ROOT, rmSync, hermeticGitEnv } from './helpers.mjs';
-import { gitIn } from '../packages/core/update-system.mjs';
+import { pass, fail, NODE, ROOT, rmSync, hermeticGitEnv, linkNodeModules } from './helpers.mjs';
+import { gitIn } from '@career-ops/core/update-system.mjs';
 
 console.log('\n🧪 Testing updater-migration-tests.mjs fixture cleanup...');
 
@@ -50,6 +50,8 @@ function makeCopy(dir) {
     mkdirSync(dirname(join(dir, file)), { recursive: true });
     copyFileSync(join(ROOT, file), join(dir, file));
   }
+  const linkReason = linkNodeModules(dir);
+  if (linkReason !== null) throw new Error(`linkNodeModules failed: ${linkReason}`);
 }
 
 function spawnIn(cwd, fixtureDir, args) {

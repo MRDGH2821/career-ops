@@ -2,11 +2,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { parseArgs } from '../packages/core/scan-ats-full.mjs';
+import { parseArgs } from '@career-ops/core/scan-ats-full.mjs';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -15,7 +16,7 @@ function run(...args) {
   const env = { ...process.env, CAREER_OPS_ROOT: root };
   delete env.FORCE_COLOR;
   try {
-    return spawnSync(process.execPath, [join(ROOT, 'packages/core/scan-ats-full.mjs'), ...args], {
+    return spawnSync(process.execPath, [coreScript('scan-ats-full.mjs'), ...args], {
       cwd: root, encoding: 'utf8', timeout: 30000, env,
     });
   } finally {

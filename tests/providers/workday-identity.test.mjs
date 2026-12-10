@@ -1,12 +1,12 @@
 // tests/providers/workday-identity.test.mjs — a Workday posting's listingIdentity:
 // the site it was read from, and its id within that site, `<token>:<place>`.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — workday listingIdentity');
 
-const { parseWorkdayResponse, workdayPostingId } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/workday.mjs')).href);
+const { parseWorkdayResponse, workdayPostingId } = await import(pathToFileURL(coreScript('providers/workday.mjs')).href);
 const page = (...paths) => ({ total: paths.length, jobPostings: paths.map((externalPath, i) => ({ title: `Role ${i}`, externalPath })) });
 const SITE = 'https://acme.wd1.myworkdayjobs.com/ext';
 const idOf = (careers_url, externalPath) => parseWorkdayResponse(page(externalPath), { name: 'X', careers_url })[0]?.listingIdentity;

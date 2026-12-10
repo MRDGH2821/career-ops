@@ -7,13 +7,13 @@
 // 2026-11-10), with fictional companies and URLs: the field names, value
 // spellings and neighbouring keys are the real ones, so a parser that reads the
 // wrong key or drops the field fails here.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProviders — employmentType');
 
-const load = (file) => import(pathToFileURL(join(ROOT, 'packages/core/providers', file)).href);
+const load = (file) => import(pathToFileURL(coreScript('providers', file)).href);
 const types = (jobs) => jobs.map((j) => ('employmentType' in j ? j.employmentType : '<absent>'));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const expect = (label, got, want) => {

@@ -15,6 +15,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
@@ -52,7 +53,7 @@ process.on('exit', () => { if (requests === 0) writeSync(2, 'no request was made
     delete env.CAREER_OPS_PORTALS;
     // With trusted proxy egress, the request would go through undici, past the stub.
     delete env.CAREER_OPS_TRUST_PROXY_EGRESS;
-    return spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, join(ROOT, 'packages/core/harvest-buildlist.mjs'),
+    return spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, coreScript('harvest-buildlist.mjs'),
       '--limit', '1', '--portals-file', portals, ...args], { cwd: dir, encoding: 'utf8', timeout: 30000, env });
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }

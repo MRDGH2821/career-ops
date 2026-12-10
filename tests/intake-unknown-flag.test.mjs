@@ -12,6 +12,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const CV = '# Avery Quinn\n\nSenior analytics engineer. Metric layer, SQL.\n';
@@ -25,7 +26,7 @@ function sandbox() {
 }
 
 function spawn(sb, args, extraEnv = {}) {
-  return spawnSync(process.execPath, [join(ROOT, 'packages/core/intake.mjs'), ...args], {
+  return spawnSync(process.execPath, [coreScript('intake.mjs'), ...args], {
     cwd: ROOT,
     encoding: 'utf-8',
     timeout: 30_000,

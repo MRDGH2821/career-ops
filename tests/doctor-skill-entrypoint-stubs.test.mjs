@@ -6,7 +6,14 @@
 // update-system.mjs apply repairs that, but returns early on an install that is
 // already up to date, so a fresh Windows clone never reaches the repair and the
 // CLI just loads an empty skill. This pins the doctor check that says so.
-import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  NODE,
+  ROOT,
+  coreScript,
+  coreAsset,
+} from './helpers.mjs';
 import { execFileSync, execSync } from 'child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, copyFileSync, symlinkSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
@@ -14,7 +21,7 @@ import { dirname, join } from 'path';
 
 console.log('\ndoctor.mjs — skill entrypoint stubs');
 
-const DOCTOR = join(ROOT, 'packages/core/doctor.mjs');
+const DOCTOR = coreScript('doctor.mjs');
 const POINTER = '../../../.agents/skills/career-ops/SKILL.md';
 const CLAUDE = '.claude/skills/career-ops/SKILL.md';
 const OPENCODE = '.opencode/skills/career-ops/SKILL.md';
@@ -97,7 +104,7 @@ function repairCase(label, dirPrefix, pickCommand, run) {
     put(dir, '.agents/skills/career-ops/SKILL.md', CANONICAL);
     const mod = join(dir, 'scaffolder', 'bin', 'skill-entrypoints.mjs');
     mkdirSync(dirname(mod), { recursive: true });
-    copyFileSync(join(ROOT, 'packages/core/scaffolder', 'bin', 'skill-entrypoints.mjs'), mod);
+    copyFileSync(coreAsset('scaffolder', 'bin', 'skill-entrypoints.mjs'), mod);
     const stub = put(dir, CLAUDE, POINTER);
     const state = runDoctor(dir);
     const warning = state._error ? null : skillWarning(state);

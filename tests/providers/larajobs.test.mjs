@@ -1,13 +1,13 @@
 // tests/providers/larajobs.test.mjs — provider-contract tests for the LaraJobs
 // board-wide RSS provider (providers/larajobs.mjs).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — larajobs');
 
 try {
-  const larajobsModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/larajobs.mjs')).href);
+  const larajobsModule = await import(pathToFileURL(coreScript('providers/larajobs.mjs')).href);
   const larajobs = larajobsModule.default;
   const { parseLarajobsFeed } = larajobsModule;
 

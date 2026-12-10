@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import * as coverage from '../packages/core/keyword-match.mjs';
+import * as coverage from '@career-ops/core/keyword-match.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
@@ -75,7 +76,7 @@ test('real report CLI adds the same review list to JSON and Markdown without cha
     const cvPath = join(dir, 'cv.md');
     writeFileSync(report, '# Example\n\n## Keywords extracted\n\n- Python\n- Kubernetes\n- Go\n');
     writeFileSync(cvPath, cv);
-    const run = flags => spawnSync(process.execPath, [join(ROOT, 'packages/core/keyword-match.mjs'), report, '--cv', cvPath, ...flags], {
+    const run = flags => spawnSync(process.execPath, [coreScript('keyword-match.mjs'), report, '--cv', cvPath, ...flags], {
       encoding: 'utf8', env: { ...process.env, CAREER_OPS_ROOT: dir }, timeout: 20000,
     });
     const json = run(['--json']);

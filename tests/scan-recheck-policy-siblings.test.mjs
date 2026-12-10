@@ -20,15 +20,15 @@
 // The gate runs in a child process because discovered suites share one process
 // (and one module cache) with the rest of test-all, so scan.mjs may already be
 // imported with its real data paths baked in.
-import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import { pass, fail, NODE, ROOT, coreScript } from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { join, relative, sep } from 'path';
 import { pathToFileURL } from 'url';
 import { tmpdir } from 'os';
-import { localToday } from '../packages/core/lib/local-today.mjs';
-import { trackedFiles } from '../packages/core/lib/mjs-files.mjs';
-import { collectSeenCompanyRoles, collectSeenUrls, formatScanHistoryRow, seenJobKey, shouldDedupScanHistoryRow } from '../packages/core/scan.mjs';
+import { localToday } from '@career-ops/core/lib/local-today.mjs';
+import { trackedFiles } from '@career-ops/core/lib/mjs-files.mjs';
+import { collectSeenCompanyRoles, collectSeenUrls, formatScanHistoryRow, seenJobKey, shouldDedupScanHistoryRow } from '@career-ops/core/scan.mjs';
 
 console.log('\nscan_history.recheck_after_days — the gate and the sibling scanners apply it too');
 
@@ -97,8 +97,8 @@ try {
   for (const name of SCANNER_PATH_VARS) delete env[name];
   const out = JSON.parse(execFileSync(NODE, [
     '--input-type=module', '-e', probeSource,
-    pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href,
-    pathToFileURL(join(ROOT, 'packages/core/lib', 'admission-gate.mjs')).href,
+    pathToFileURL(coreScript('scan.mjs')).href,
+    pathToFileURL(coreScript('lib', 'admission-gate.mjs')).href,
     jobFile,
   ], { env, encoding: 'utf8' }));
 
@@ -134,7 +134,7 @@ try {
 
 // scan-dayforce builds its own seen set: loadConfig hands back the policy.
 try {
-  const { loadConfig } = await import(pathToFileURL(join(ROOT, 'packages/core/scan-dayforce.mjs')).href);
+  const { loadConfig } = await import(pathToFileURL(coreScript('scan-dayforce.mjs')).href);
   const portals = join(root, 'portals.yml');
   writeFileSync(portals, 'scan_history:\n  recheck_after_days: 30\ndayforce_boards: []\n');
   const withWindow = loadConfig(portals).historyPolicy;

@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT } from './helpers.mjs';
+import { ROOT, coreScript } from './helpers.mjs';
 
 test('intake ledger uses a null-prototype dictionary and ignores Object.prototype keys like toString/constructor', async () => {
   const root = mkdtempSync(join(tmpdir(), 'co-intake-proto-'));
@@ -14,7 +14,7 @@ test('intake ledger uses a null-prototype dictionary and ignores Object.prototyp
   mkdirSync(docsDir, { recursive: true });
   writeFileSync(statePath, JSON.stringify({ ingested: { 'cv/ok.md': { hash: 'abc', ingestedAt: '2026-01-01T00:00:00Z' } } }));
 
-  const modUrl = new URL(`${pathToFileURL(join(ROOT, 'packages/core/intake.mjs')).href}?t=${Date.now()}`);
+  const modUrl = new URL(`${pathToFileURL(coreScript('intake.mjs')).href}?t=${Date.now()}`);
   const prevRoot = process.env.CAREER_OPS_ROOT;
   const prevDocs = process.env.CAREER_OPS_DOCUMENTS_DIR;
   const prevState = process.env.CAREER_OPS_INTAKE_STATE;

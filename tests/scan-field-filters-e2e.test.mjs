@@ -6,7 +6,7 @@
 // actually reached the pipeline and on the counters the run printed. It covers
 // the local-parser passthrough in the same pass: without it `job.noc` never
 // reaches the filter at all.
-import { pass, fail, ROOT, NODE } from './helpers.mjs';
+import { pass, fail, ROOT, NODE, coreScript } from './helpers.mjs';
 import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync, mkdirSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -43,7 +43,7 @@ ${entryExtra}    parser:
       command: node
       script: tests/fixtures/${fixture}
 `);
-    const stdout = execFileSync(NODE, [join(ROOT, 'packages/core/scan.mjs')], {
+    const stdout = execFileSync(NODE, [coreScript('scan.mjs')], {
       cwd: dir,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals },
       encoding: 'utf-8',

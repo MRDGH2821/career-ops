@@ -12,14 +12,15 @@ import {
   MAX_FIELD_LENGTH,
   LINKEDIN_DOCTOR_LABEL,
   linkedInPluginFix,
-} from '../packages/core/lib/linkedin-import.mjs';
-import { parseScanHistoryLine } from '../packages/core/lib/scan-history-columns.mjs';
-import { buildWorkplacePolicy } from '../packages/core/providers/_country.mjs';
+} from '@career-ops/core/lib/linkedin-import.mjs';
+import { parseScanHistoryLine } from '@career-ops/core/lib/scan-history-columns.mjs';
+import { buildWorkplacePolicy } from '@career-ops/core/providers/_country.mjs';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const CLI = join(ROOT, 'packages/core/linkedin-import.mjs');
-const DOCTOR = join(ROOT, 'packages/core/doctor.mjs');
+const CLI = coreScript('linkedin-import.mjs');
+const DOCTOR = coreScript('doctor.mjs');
 const PLAYWRIGHT_STUB = join(ROOT, 'tests', 'fixtures', 'playwright-stub.mjs');
 
 const A = '1000000001';

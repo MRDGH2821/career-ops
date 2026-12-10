@@ -5,8 +5,8 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
-import { acquirePipelineLock } from '../packages/core/pipeline-lock.mjs';
-import { writeFileAtomic } from '../packages/core/tracker-utils.mjs';
+import { acquirePipelineLock } from '@career-ops/core/pipeline-lock.mjs';
+import { writeFileAtomic } from '@career-ops/core/tracker-utils.mjs';
 
 test('a first reverse sweep preserves a pipeline created by a concurrent writer', { timeout: 20_000 }, async () => {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'ats-full-create-')));

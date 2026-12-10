@@ -3,8 +3,8 @@ import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
 import { spawnSync } from 'child_process';
-import { pass, fail, ROOT, NODE } from './helpers.mjs';
-import { inputViolation } from '../packages/core/evals/confine-input-hook.mjs';
+import { pass, fail, ROOT, NODE, coreAsset } from './helpers.mjs';
+import { inputViolation } from '@career-ops/core/evals/confine-input-hook.mjs';
 
 const check = (ok, msg, detail = '') => (ok ? pass(msg) : fail(`${msg}${detail ? ` — ${detail}` : ''}`));
 
@@ -67,7 +67,7 @@ try {
     'plain company-history calls without --input, and other commands, are left to the permission rules');
 
   // The CLI runs the file as a hook: event on stdin, sandbox in argv, a deny decision on stdout.
-  const hook = join(ROOT, 'packages/core/evals', 'confine-input-hook.mjs');
+  const hook = coreAsset('evals', 'confine-input-hook.mjs');
   const run = (command, args = [sandbox]) => spawnSync(NODE, [hook, ...args],
     { input: JSON.stringify({ tool_name: 'Bash', tool_input: { command } }), encoding: 'utf8' });
   const denied = run(`node company-history.mjs --input ${abs(outside, 'company.json')}`);

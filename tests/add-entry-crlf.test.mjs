@@ -2,7 +2,7 @@
 // article-digest.md must insert CRLF lines, not a bare LF among CRLF lines.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applyAdd } from '../packages/core/add-entry.mjs';
+import { applyAdd } from '@career-ops/core/add-entry.mjs';
 
 const CV = ['# CV', '', '## Experience', '', '- Job A', '', '## Projects', '', '- **Old** thing', '', '## Skills', '', '- x', ''].join('\r\n');
 const DIGEST = ['# Digest', '', '## Old -- thing', '', 'body', ''].join('\r\n');

@@ -15,6 +15,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const sandboxes = [];
@@ -48,7 +49,7 @@ globalThis.fetch = async (url, init) => {
 };
 `);
   const r = spawnSync(process.execPath, [
-    '--import', pathToFileURL(hook).href, join(ROOT, 'packages/core/gemini-eval.mjs'), '--no-save', '--file', join(dir, 'jd.txt'),
+    '--import', pathToFileURL(hook).href, coreScript('gemini-eval.mjs'), '--no-save', '--file', join(dir, 'jd.txt'),
   ], {
     cwd: dir, encoding: 'utf-8', timeout: 60_000,
     env: {

@@ -11,7 +11,7 @@
 // content (div, p, img, font with color), self-closing forms, and end tags for open, unopened
 // and mismatched names. Text between tags includes `<`, comments and CDATA, and an element that
 // holds raw text often holds a tag too, to show whether it was read as markup.
-import { ENTITIES } from '../packages/core/providers/_html-entity-table.mjs';
+import { ENTITIES } from '@career-ops/core/providers/_html-entity-table.mjs';
 
 function rng(seed) {
   let a = seed | 0;

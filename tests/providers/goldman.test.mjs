@@ -1,5 +1,5 @@
 // tests/providers/goldman.test.mjs — goldman provider contract.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -41,7 +41,7 @@ async function quiet(fn) {
 }
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/goldman.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/goldman.mjs')).href);
   const provider = mod.default;
 
   if (provider.id === 'goldman') pass('goldman.id is "goldman"');
@@ -101,7 +101,7 @@ try {
   }
 
   // listingIdentity: the exact triple, and the same posting at a second URL is already seen.
-  const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+  const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(coreScript('scan.mjs')).href);
   const id = rows[0]?.listingIdentity;
   if (id?.ats_provider === 'goldman' && id?.board_slug === 'higher.gs.com' && id?.posting_id === '187325' && Object.keys(id).length === 3) {
     pass('goldman.fetch() returns the goldman/higher.gs.com/<sourceId> listingIdentity');

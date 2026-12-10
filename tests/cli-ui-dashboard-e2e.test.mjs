@@ -13,9 +13,9 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { ROOT } from './helpers.mjs';
+import { ROOT, CORE_ROOT, cliPath } from './helpers.mjs';
 
-const BIN_PATH = resolve(ROOT, 'apps', 'cli', 'bin', 'career-ops.mjs');
+const BIN_PATH = cliPath('bin', 'career-ops.mjs');
 
 function makeTempDir(prefix) {
   return realpathSync(mkdtempSync(join(tmpdir(), prefix)));
@@ -131,12 +131,12 @@ writeFileSync(${JSON.stringify(capturedEnvPath)}, JSON.stringify({
     assert.equal(receipt.ok, true);
     assert.equal(receipt.app, 'ui');
     assert.equal(receipt.reused, true);
-    assert.equal(receipt.codeRoot, join(ROOT, 'packages', 'core'));
+    assert.equal(receipt.codeRoot, CORE_ROOT);
     assert.equal(receipt.workspace.path, ws);
 
     const captured = JSON.parse(readFileSync(capturedEnvPath, 'utf8'));
     assert.equal(captured.CAREER_OPS_ROOT, ws);
-    assert.equal(captured.CAREER_OPS_CODE_ROOT, join(ROOT, 'packages', 'core'));
+    assert.equal(captured.CAREER_OPS_CODE_ROOT, CORE_ROOT);
     assert.equal(captured.CAREER_OPS_TRACKER, join(ws, 'data', 'applications.md'));
     assert.ok(captured.argv.includes('4567'));
 
@@ -215,7 +215,7 @@ writeFileSync(${JSON.stringify(capturedDashPath)}, JSON.stringify({
     assert.equal(receipt.ok, true);
     assert.equal(receipt.app, 'dashboard');
     assert.equal(receipt.reused, true);
-    assert.equal(receipt.codeRoot, join(ROOT, 'packages', 'core'));
+    assert.equal(receipt.codeRoot, CORE_ROOT);
     assert.equal(receipt.workspace.path, ws);
     assert.equal(existsSync(receipt.binaryPath), true);
 
@@ -224,8 +224,8 @@ writeFileSync(${JSON.stringify(capturedDashPath)}, JSON.stringify({
       assert.equal(captured.cwd, ws);
       assert.deepEqual(captured.argv, ['--path', ws, '--lang', 'en']);
       assert.equal(captured.CAREER_OPS_ROOT, ws);
-      assert.equal(captured.CAREER_OPS_CODE_ROOT, join(ROOT, 'packages', 'core'));
-      assert.equal(captured.CAREER_OPS_RUNTIME_DIR, join(ROOT, 'packages', 'core'));
+      assert.equal(captured.CAREER_OPS_CODE_ROOT, CORE_ROOT);
+      assert.equal(captured.CAREER_OPS_RUNTIME_DIR, CORE_ROOT);
       assert.equal(captured.CAREER_OPS_TRACKER, join(ws, 'data', 'applications.md'));
     }
   } finally {

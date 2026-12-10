@@ -1,11 +1,11 @@
 // tests/providers/deutschebahn.test.mjs — db.jobs search-fragment parser.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — deutschebahn (db.jobs search-fragment parser)');
 try {
-  const dbModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/deutschebahn.mjs')).href);
+  const dbModule = await import(pathToFileURL(coreScript('providers/deutschebahn.mjs')).href);
   const db = dbModule.default;
   const { resolveConfig: dbConfig, parseHits: dbParseHits } = dbModule;
 

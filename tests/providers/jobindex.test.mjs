@@ -1,5 +1,5 @@
 // tests/providers/jobindex.test.mjs
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -44,7 +44,7 @@ function page(n, offset = 0) {
 }
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/jobindex.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/jobindex.mjs')).href);
   const jobindex = mod.default;
   const { parseJobindexFeed, buildFeedUrl } = mod;
 

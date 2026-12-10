@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT, describeSpawn } from './helpers.mjs';
+import { ROOT, describeSpawn, coreScript } from './helpers.mjs';
 
 function trackerRoot(t) {
   const root = mkdtempSync(join(tmpdir(), 'tracker-min-score-'));
@@ -24,7 +24,7 @@ function trackerRoot(t) {
 }
 
 function query(root, args) {
-  return spawnSync(process.execPath, [join(ROOT, 'packages/core/tracker.mjs'), 'query', '--json', ...args], {
+  return spawnSync(process.execPath, [coreScript('tracker.mjs'), 'query', '--json', ...args], {
     env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: root }, encoding: 'utf8', timeout: 20_000,
   });
 }

@@ -7,7 +7,15 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
 import { pathToFileURL } from 'node:url';
-import { fail, linkRepoPackage, NODE, pass, rmSync, ROOT } from './helpers.mjs';
+import {
+  fail,
+  linkRepoPackage,
+  NODE,
+  pass,
+  rmSync,
+  ROOT,
+  coreScript,
+} from './helpers.mjs';
 
 const exec = promisify(execFile);
 const answer = 'Synthetic evaluation: caf\u00e9.';
@@ -32,9 +40,9 @@ async function fixture(engine, scenario, check) {
     ]) {
       const dest = join(code, file);
       mkdirSync(dirname(dest), { recursive: true });
-      copyFileSync(join(ROOT, 'packages/core', file), dest);
+      copyFileSync(coreScript(file), dest);
     }
-    cpSync(join(ROOT, 'packages/core/lib'), join(code, 'lib'), { recursive: true });
+    cpSync(coreScript('lib'), join(code, 'lib'), { recursive: true });
     linkRepoPackage(code, 'js-yaml');
     write(join(code, 'modes/_shared.md'), '## Scoring System\nUse evidence.\n');
     write(join(code, 'modes/oferta.md'), 'Evaluate the job.\n');

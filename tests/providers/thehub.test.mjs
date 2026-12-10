@@ -1,12 +1,12 @@
 // tests/providers/thehub.test.mjs — moved verbatim from test-all.mjs (#1440).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — thehub');
 
 try {
-  const thehubModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/thehub.mjs')).href);
+  const thehubModule = await import(pathToFileURL(coreScript('providers/thehub.mjs')).href);
   const thehub = thehubModule.default;
   const { normalizeHubJob, parseThehubConfig } = thehubModule;
 

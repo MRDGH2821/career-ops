@@ -17,7 +17,7 @@
  */
 
 import { pass, fail } from './helpers.mjs';
-import { wasEverShippedUpstream } from '../packages/core/update-system.mjs';
+import { wasEverShippedUpstream } from '@career-ops/core/update-system.mjs';
 
 console.log('\n🧪 Testing never-shipped vs. retired-upstream prune discrimination...');
 

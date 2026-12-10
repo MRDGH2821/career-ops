@@ -31,12 +31,12 @@ import {
   matchesSeenCompanyRole,
   requisitionIdsForDedup,
   resolveDedupIncludeLanguage,
-} from '../packages/core/scan.mjs';
+} from '@career-ops/core/scan.mjs';
 import {
   parseScanHistoryLine,
   scanHistoryLineHasColumn,
   SCAN_HISTORY_COLUMNS,
-} from '../packages/core/lib/scan-history-columns.mjs';
+} from '@career-ops/core/lib/scan-history-columns.mjs';
 
 console.log('\nscan.mjs — requisition id + language-aware company+role dedupe');
 

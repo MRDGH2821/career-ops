@@ -17,9 +17,9 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ROOT } from './helpers.mjs';
+import { ROOT, coreScript } from './helpers.mjs';
 
-const SCRIPT = join(ROOT, 'packages/core/scan.mjs');
+const SCRIPT = coreScript('scan.mjs');
 const dataRoot = mkdtempSync(join(tmpdir(), 'co-scan-window-'));
 after(() => rmSync(dataRoot, { recursive: true, force: true }));
 

@@ -17,7 +17,7 @@
 // The last group is the important one: a listing page that parses to nothing
 // must THROW. Returning [] would render a broken parser as a board with no
 // openings — indistinguishable from a healthy quiet board.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -86,7 +86,7 @@ const CARD_MINIMAL = `
 const PAGE = `<html><body><div class='card-jobs-list'>${CARD_FULL}${CARD_MINIMAL}</div></body></html>`;
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/itviec.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/itviec.mjs')).href);
   const itviec = mod.default;
   const { parseListingPage, buildListUrl, visibleText, parsePostedAt, assertParsedSomething } = mod;
 

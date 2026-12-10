@@ -2,7 +2,7 @@
 // (server-rendered HTML at generalist.world/jobs/, one plain GET, no
 // pagination). Fixtures use fictional employers only. Follows the
 // discovered-test layout from #1440.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -10,11 +10,11 @@ const LIST_URL = 'https://generalist.world/jobs/';
 
 console.log('\nProvider — generalist-world (generalist.world/jobs/ HTML board)');
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/generalist-world.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/generalist-world.mjs')).href);
   const gw = mod.default;
   const { parseGeneralistWorldJobs, normalizeGeneralistWorldCard, resolveGeneralistWorldUrl } = mod;
-  const { resolveProvider } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_registry.mjs')).href);
-  const { decodeEntities } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_html-entities.mjs')).href);
+  const { resolveProvider } = await import(pathToFileURL(coreScript('providers/_registry.mjs')).href);
+  const { decodeEntities } = await import(pathToFileURL(coreScript('providers/_html-entities.mjs')).href);
 
   if (gw.id === 'generalist-world') pass('generalist-world.id is "generalist-world"');
   else fail(`generalist-world.id is ${JSON.stringify(gw.id)}`);

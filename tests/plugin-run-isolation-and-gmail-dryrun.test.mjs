@@ -4,10 +4,10 @@ import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, pluginAsset } from './helpers.mjs';
 
 test('cmdRun result isolation: only the requested plugin id\'s results are collected (#2354)', async () => {
-  const { filterResultsForId, loadPlugins, runHook } = await import(pathToFileURL(join(ROOT, 'packages/plugins/_engine.mjs')).href);
+  const { filterResultsForId, loadPlugins, runHook } = await import(pathToFileURL(pluginAsset('_engine.mjs')).href);
   const fakeResults = [
     { id: 'linkedin-alerts', ok: true, result: [{ title: 'Correct', url: 'https://a.test/1' }] },
     { id: 'gmail',           ok: true, result: [{ title: 'Wrong',   url: 'https://b.test/2' }] },
@@ -57,7 +57,7 @@ test('cmdRun result isolation: only the requested plugin id\'s results are colle
 });
 
 test('gmail plugin gates saveProcessedIds behind !ctx.dryRun (#2354)', async () => {
-  const gmailMod = await import(pathToFileURL(join(ROOT, 'packages/plugins/gmail/index.mjs')).href);
+  const gmailMod = await import(pathToFileURL(pluginAsset('gmail/index.mjs')).href);
   const mockCtx = {
     dryRun: true,
     env: { GMAIL_CLIENT_ID: 'x', GMAIL_CLIENT_SECRET: 'y', GMAIL_REFRESH_TOKEN: 'z' },

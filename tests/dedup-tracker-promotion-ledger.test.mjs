@@ -20,17 +20,24 @@
 //
 // Drives the REAL dedup-tracker.mjs CLI against a temp tracker via the
 // CAREER_OPS_TRACKER hook. The status-log and follow-ups land next to it.
-import { pass, fail, rmSync, ROOT } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  coreScript,
+  templatePath,
+} from './helpers.mjs';
 import assert from 'node:assert';
 import { existsSync, mkdirSync, mkdtempSync, statSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { loadCanonicalStates } from '../packages/core/tracker-utils.mjs';
-import { parseStatusLog, replayObservations } from '../packages/core/funnel-velocity.mjs';
+import { loadCanonicalStates } from '@career-ops/core/tracker-utils.mjs';
+import { parseStatusLog, replayObservations } from '@career-ops/core/funnel-velocity.mjs';
 
-const DEDUP = join(ROOT, 'packages/core/dedup-tracker.mjs');
-const STATES = loadCanonicalStates(join(ROOT, 'packages/core/templates', 'states.yml'));
+const DEDUP = coreScript('dedup-tracker.mjs');
+const STATES = loadCanonicalStates(templatePath('states.yml'));
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 
 const HEADER = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |';

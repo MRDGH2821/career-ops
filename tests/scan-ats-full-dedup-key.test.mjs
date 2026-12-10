@@ -7,13 +7,13 @@
 // to the pre-#3439 URL-normalization behavior otherwise.
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\nscan-ats-full — dedupTokenFor (#3439)');
 
-const mod = await import(pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href);
+const mod = await import(pathToFileURL(coreScript('scan-ats-full.mjs')).href);
 const { dedupTokenFor, SOURCES, providerForSource, unseenCheckpointOffers } = mod;
-const workdayModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/workday.mjs')).href);
+const workdayModule = await import(pathToFileURL(coreScript('providers/workday.mjs')).href);
 
 const workdaySiteA = { url: 'https://acme.wd5.myworkdayjobs.com/External/job/Remote/Staff-Engineer_JR00123' };
 const workdaySiteB = { url: 'https://acme.wd5.myworkdayjobs.com/Careers/job/Remote/Staff-Engineer_JR00123' };
@@ -22,7 +22,7 @@ const workdayOtherTenant = { url: 'https://other.wd5.myworkdayjobs.com/External/
 // The bug, reproduced directly: URL normalization alone treats the two sites
 // as different postings.
 {
-  const { normalizeUrlForDedup } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+  const { normalizeUrlForDedup } = await import(pathToFileURL(coreScript('scan.mjs')).href);
   if (normalizeUrlForDedup(workdaySiteA.url) !== normalizeUrlForDedup(workdaySiteB.url)) {
     pass('reproduces the bug: normalizeUrlForDedup alone does NOT collapse the two sites');
   } else {
@@ -55,8 +55,8 @@ const workdayOtherTenant = { url: 'https://other.wd5.myworkdayjobs.com/External/
 // A provider with no dedupKey (e.g. greenhouse) falls back to URL normalization,
 // unchanged from before #3439.
 {
-  const greenhouseModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/greenhouse.mjs')).href);
-  const { normalizeUrlForDedup, seenJobKey } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+  const greenhouseModule = await import(pathToFileURL(coreScript('providers/greenhouse.mjs')).href);
+  const { normalizeUrlForDedup, seenJobKey } = await import(pathToFileURL(coreScript('scan.mjs')).href);
   const job = { url: 'https://boards.greenhouse.io/acme/jobs/12345?gh_src=abc' };
   const token = dedupTokenFor(job, greenhouseModule.default);
   const urlKey = normalizeUrlForDedup(job.url);
@@ -70,7 +70,7 @@ const workdayOtherTenant = { url: 'https://other.wd5.myworkdayjobs.com/External/
 // No provider at all (e.g. a seed-pass job whose SOURCES lookup misses) — must
 // not throw, must fall back to URL normalization.
 {
-  const { normalizeUrlForDedup } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+  const { normalizeUrlForDedup } = await import(pathToFileURL(coreScript('scan.mjs')).href);
   const job = { url: 'https://jobs.lever.co/acme/abc-123?lever-source=Indeed' };
   let token;
   try {
@@ -102,7 +102,7 @@ if (SOURCES.workday.provider === workdayModule.default) {
 // scan-history.tsv records the URL it was first seen on and
 // normalizeUrlForDedup never equates two different sites' URLs.
 {
-  const { collectSeenUrls } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+  const { collectSeenUrls } = await import(pathToFileURL(coreScript('scan.mjs')).href);
 
   // A legacy scan-history.tsv row: this requisition was recorded under
   // site A ("External") on a previous run, tagged with the portal/source
@@ -148,7 +148,7 @@ if (SOURCES.workday.provider === workdayModule.default) {
 // has to drop it, and the requisition token has to stay so the other site
 // does not come back as new either.
 {
-  const { seenJobKey } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+  const { seenJobKey } = await import(pathToFileURL(coreScript('scan.mjs')).href);
   const siteA = { ...workdaySiteA, source: 'workday-full' };
   const siteB = { ...workdaySiteB, source: 'workday-full' };
   const seen = new Set([seenJobKey(siteA.url)]);

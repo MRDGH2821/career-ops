@@ -26,7 +26,14 @@ import { execFileSync } from 'child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { pass, fail, ROOT, NODE, rmSync } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  NODE,
+  rmSync,
+  coreScript,
+} from './helpers.mjs';
 
 console.log('\nverify-pipeline — Check 11 does not count a SKIP row as a submission channel (#3978)');
 
@@ -57,7 +64,7 @@ try {
     writeFileSync(tracker, table, 'utf-8');
     const env = { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_REPORTS: reports };
     try {
-      const stdout = execFileSync(NODE, [join(ROOT, 'packages/core/verify-pipeline.mjs')], { cwd: ROOT, env, encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'], timeout: 60_000 });
+      const stdout = execFileSync(NODE, [coreScript('verify-pipeline.mjs')], { cwd: ROOT, env, encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'], timeout: 60_000 });
       return { status: 0, stdout, stderr: '' };
     } catch (err) {
       return {

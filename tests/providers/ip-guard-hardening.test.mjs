@@ -8,8 +8,8 @@ import {
   isSinkholeAddress,
   isTrustedProxyLookup,
   providerFetchContext,
-} from '../../packages/core/providers/_ip-guard.mjs';
-import { isBlockedIp } from '../../packages/plugins/_net.mjs';
+} from '@career-ops/core/providers/_ip-guard.mjs';
+import { isBlockedIp } from '@career-ops/plugins/_net.mjs';
 
 test('isBlockedAddress blocks ISATAP, Teredo private/metadata, site-local, discard, and benchmarking IPv6 ranges', () => {
   const blocked = [

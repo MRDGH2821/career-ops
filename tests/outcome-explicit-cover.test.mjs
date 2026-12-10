@@ -14,7 +14,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, readdi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT } from './helpers.mjs';
+import { ROOT, coreScript } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const TRACKER = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |\n|---|---|---|---|---|---|---|---|---|\n'
@@ -39,7 +39,7 @@ function workspace() {
   // environment names are case-insensitive on Windows.
   for (const key of Object.keys(env)) if (key.toUpperCase().startsWith('CAREER_OPS_')) delete env[key];
   env.CAREER_OPS_ROOT = root;
-  const run = (...args) => spawnSync(process.execPath, [join(ROOT, 'packages/core/outcome.mjs'), '1', 'rejected', '--json', ...args], { cwd, env, encoding: 'utf8', timeout: 15000 });
+  const run = (...args) => spawnSync(process.execPath, [coreScript('outcome.mjs'), '1', 'rejected', '--json', ...args], { cwd, env, encoding: 'utf8', timeout: 15000 });
   return { root, run };
 }
 

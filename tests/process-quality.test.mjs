@@ -13,7 +13,7 @@
  *      exits — so a direct run returns 0 even when assertions fail.
  */
 
-import { parseActiveInterviews, extractFriction, aggregateProcessQuality, findColumn } from '../packages/core/process-quality.mjs';
+import { parseActiveInterviews, extractFriction, aggregateProcessQuality, findColumn } from '@career-ops/core/process-quality.mjs';
 import { execFileSync } from 'child_process';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';

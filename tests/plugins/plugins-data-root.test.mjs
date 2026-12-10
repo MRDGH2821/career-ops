@@ -19,7 +19,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { ROOT, linkNodeModules } from '../helpers.mjs';
+import { ROOT, linkNodeModules, coreScript, pluginAsset } from '../helpers.mjs';
 import { describeSpawn, exitedNonZero } from '../helpers/describe-spawn.mjs';
 import {
   pluginRoots,
@@ -30,8 +30,8 @@ import {
   loadPlugins,
   mergeProviderPlugins,
   warnConfigLeftInCodeRoot,
-} from '../../packages/plugins/_engine.mjs';
-import { classifySource } from '../../packages/plugins/_registry.mjs';
+} from '@career-ops/plugins/_engine.mjs';
+import { classifySource } from '@career-ops/plugins/_registry.mjs';
 import {
   lockPath,
   readLock,
@@ -39,8 +39,8 @@ import {
   removeLockEntry,
   hashPluginTree,
   migrateLegacyLock,
-} from '../../packages/plugins/_lock.mjs';
-import { scaffoldNew } from '../../packages/core/plugin-install.mjs';
+} from '@career-ops/plugins/_lock.mjs';
+import { scaffoldNew } from '@career-ops/core/plugin-install.mjs';
 
 function makeSandbox(prefix) {
   const dir = mkdtempSync(join(tmpdir(), prefix));
@@ -74,7 +74,7 @@ function importClosure(entry) {
 
 function disposableCheckout() {
   const checkout = mkdtempSync(join(tmpdir(), 'plugins-data-root-checkout-'));
-  for (const file of importClosure(join(ROOT, 'packages/core/plugins.mjs'))) {
+  for (const file of importClosure(coreScript('plugins.mjs'))) {
     const rel = relative(ROOT, file);
     if (rel.startsWith('..')) continue;
     const dest = join(checkout, rel);
@@ -84,8 +84,8 @@ function disposableCheckout() {
   // Runtime reads, not imports: the scaffold template for `new`, and the
   // tracker alias data plugins.mjs loads.
   cpSync(join(ROOT, 'package.json'), join(checkout, 'package.json'));
-  cpSync(join(ROOT, 'packages/plugins', '_template'), join(checkout, 'packages/plugins', '_template'), { recursive: true });
-  cpSync(join(ROOT, 'packages/core/tracker-aliases.json'), join(checkout, 'packages/core/tracker-aliases.json'));
+  cpSync(pluginAsset('_template'), join(checkout, 'packages/plugins', '_template'), { recursive: true });
+  cpSync(coreScript('tracker-aliases.json'), join(checkout, 'packages/core/tracker-aliases.json'));
   const linkReason = linkNodeModules(checkout, ROOT);
   if (linkReason) throw new Error(`linkNodeModules could not give the fixture a dependency tree: ${linkReason}`);
   return checkout;

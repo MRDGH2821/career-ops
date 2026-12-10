@@ -10,7 +10,7 @@
  *
  * Run: node tests/salary-gap-relocation-period.test.mjs
  */
-import { reportToObservation, fold, relocationForApplication, loadRelocationTable } from '../packages/core/salary-gap.mjs';
+import { reportToObservation, fold, relocationForApplication, loadRelocationTable } from '@career-ops/core/salary-gap.mjs';
 import { spawnSync } from 'child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';

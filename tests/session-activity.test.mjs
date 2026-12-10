@@ -18,7 +18,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import {
   checkActivity, claimActivity, releaseActivity, gcStaleActivity, describeActiveOwner,
-} from '../packages/core/session-activity.mjs';
+} from '@career-ops/core/session-activity.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 // Every test gets its own scratch dir passed as `activityDir`, so nothing here

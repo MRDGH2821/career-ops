@@ -9,7 +9,15 @@
 //
 // Each case runs the real CLI against its own temp tracker and asserts on the
 // files afterwards, because the bytes left on disk are what the user can restore.
-import { pass, fail, warn, rmSync, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  warn,
+  rmSync,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
 import assert from 'node:assert';
 import { existsSync, mkdtempSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -37,7 +45,7 @@ function sandbox(fn) {
   const tracker = join(dir, 'applications.md');
   writeFileSync(tracker, TRACKER);
   const cli = (trackerPath, ...args) => {
-    const r = spawnSync(NODE, [join(ROOT, 'packages/core/tracker.mjs'), 'delete', ...args], {
+    const r = spawnSync(NODE, [coreScript('tracker.mjs'), 'delete', ...args], {
       encoding: 'utf-8',
       timeout: 30_000,
       env: { ...process.env, CAREER_OPS_TRACKER: trackerPath, CAREER_OPS_TRACKER_DB: join(dir, 'applications.db') },

@@ -17,8 +17,8 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { asciiFold } from '../packages/core/lib/ascii-fold.mjs';
-import { companyMatchesHostname, asciiFoldForHostname } from '../packages/core/providers/_trust-validator.mjs';
+import { asciiFold } from '@career-ops/core/lib/ascii-fold.mjs';
+import { companyMatchesHostname, asciiFoldForHostname } from '@career-ops/core/providers/_trust-validator.mjs';
 
 test("'space' separates on punctuation, 'delete' does not", () => {
   assert.equal(asciiFold("Smith&Jones"), 'smith jones');

@@ -7,7 +7,7 @@
 // scan is missing exactly when the user asks the validator. Each config below
 // goes through BOTH tools, and both must reject it for a field_filters /
 // filter_on reason — or, for the valid ones, both must accept it.
-import { pass, fail, ROOT, NODE } from './helpers.mjs';
+import { pass, fail, ROOT, NODE, coreScript } from './helpers.mjs';
 import { mkdtempSync, writeFileSync, rmSync, mkdirSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -38,7 +38,7 @@ function judge(portalsBody) {
     writeFileSync(join(dir, 'data', 'pipeline.md'), '# Pipeline\n\n');
     const portals = join(dir, 'portals.yml');
     writeFileSync(portals, portalsBody);
-    const scan = exec([join(ROOT, 'packages/core/scan.mjs'), '--dry-run'], {
+    const scan = exec([coreScript('scan.mjs'), '--dry-run'], {
       cwd: dir,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals },
     });

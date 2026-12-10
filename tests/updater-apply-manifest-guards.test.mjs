@@ -17,12 +17,12 @@ import {
   preservedCheckoutCollision,
   rejectUserLayerPaths,
   preservedSpecCollision,
-} from '../packages/core/update-system.mjs';
+} from '@career-ops/core/update-system.mjs';
 import assert from 'node:assert/strict';
-import { pass } from './helpers.mjs';
+import { pass, coreScript } from './helpers.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const updaterSource = readFileSync(join(ROOT, 'packages/core/update-system.mjs'), 'utf8').replace(/\r\n/g, '\n');
+const updaterSource = readFileSync(coreScript('update-system.mjs'), 'utf8').replace(/\r\n/g, '\n');
 
 function check(condition, ok, bad) {
   // Must throw, not only count: node --test runs this file as a single test

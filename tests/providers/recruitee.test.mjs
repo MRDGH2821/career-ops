@@ -1,6 +1,6 @@
 // tests/providers/recruitee.test.mjs — Recruitee provider: detect(), the
 // offers-API fetch, and the offer parser.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -8,7 +8,7 @@ console.log('\nProvider — recruitee');
 
 
 try {
-  const recruiteeModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/recruitee.mjs')).href);
+  const recruiteeModule = await import(pathToFileURL(coreScript('providers/recruitee.mjs')).href);
   const recruitee = recruiteeModule.default;
   const { parseRecruiteeResponse } = recruiteeModule;
 

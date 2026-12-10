@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { normalizeLeverJob } from '../../packages/core/browser-extract.mjs';
-import { leverDescription } from '../../packages/core/providers/lever.mjs';
+import { normalizeLeverJob } from '@career-ops/core/browser-extract.mjs';
+import { leverDescription } from '@career-ops/core/providers/lever.mjs';
 
 const url = 'https://jobs.lever.co/example/engineer';
 

@@ -7,7 +7,7 @@ import {
   computeListingFingerprint,
   validateListingFingerprint,
   listingKey,
-} from '../packages/core/listing-fingerprint.mjs';
+} from '@career-ops/core/listing-fingerprint.mjs';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
 const STRONG = { ats_provider: 'greenhouse', board_slug: 'example', posting_id: '12345' };

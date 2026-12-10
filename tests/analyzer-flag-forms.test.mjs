@@ -12,7 +12,14 @@
 //     default log and said it was not found; `--since=`, `--reason=` and
 //     `--top=` were dropped even when the log was found.
 // A mistyped flag (`--sumary`) was ignored the same way.
-import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
 import assert from 'node:assert';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -51,7 +58,7 @@ try {
   ].join('\n'));
 
   const run = (script, ...args) => {
-    const r = spawnSync(NODE, [join(ROOT, 'packages', 'core', script), ...args], {
+    const r = spawnSync(NODE, [coreScript(script), ...args], {
       cwd: dir, encoding: 'utf-8', timeout: 30000,
       env: { ...process.env, CAREER_OPS_ROOT: empty, CAREER_OPS_TRACKER: '', CAREER_OPS_DATA_DIR: '' },
     });

@@ -15,12 +15,13 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   TECTONIC_VERSION, TECTONIC_ASSETS, tectonicAsset, verifySha256, installTectonic,
-} from '../packages/core/install-latex-engine.mjs';
-import { localTectonicPath } from '../packages/core/generate-latex.mjs';
+} from '@career-ops/core/install-latex-engine.mjs';
+import { localTectonicPath } from '@career-ops/core/generate-latex.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'packages/core/install-latex-engine.mjs');
+const SCRIPT = coreScript('install-latex-engine.mjs');
 
 function run(script, args, env = process.env) {
   const result = spawnSync(process.execPath, [script, ...args], {
@@ -282,7 +283,7 @@ test('generate-latex reports installHint when no LaTeX engine is found', { skip:
     const tex = join(dir, 'cv.tex');
     writeFileSync(tex, '\\documentclass{article}\n\\begin{document}\nHello\n\\end{document}\n');
     const env = { ...process.env, PATH: dirname(process.execPath), Path: dirname(process.execPath) };
-    const result = run(join(ROOT, 'packages/core/generate-latex.mjs'), [tex, '--compile-only'], env);
+    const result = run(coreScript('generate-latex.mjs'), [tex, '--compile-only'], env);
     const report = JSON.parse(result.stdout);
     if (report.engine) return; // a tectonic/pdflatex lives beside node; nothing to assert
     assert.equal(report.compiled, false);

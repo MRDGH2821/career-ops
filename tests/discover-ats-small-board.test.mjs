@@ -7,9 +7,9 @@
  * are shared with audit-portals.mjs through lib/small-board.mjs. No network.
  */
 
-import { flagSmallBoards, renderPortalEntry, insertIntoTrackedCompanies } from '../packages/core/discover-ats.mjs';
-import { DEFAULT_SMALL_THRESHOLD as AUDIT_THRESHOLD, classifyBoard } from '../packages/core/audit-portals.mjs';
-import { DEFAULT_SMALL_THRESHOLD, isSmallBoard, smallBoardDetail } from '../packages/core/lib/small-board.mjs';
+import { flagSmallBoards, renderPortalEntry, insertIntoTrackedCompanies } from '@career-ops/core/discover-ats.mjs';
+import { DEFAULT_SMALL_THRESHOLD as AUDIT_THRESHOLD, classifyBoard } from '@career-ops/core/audit-portals.mjs';
+import { DEFAULT_SMALL_THRESHOLD, isSmallBoard, smallBoardDetail } from '@career-ops/core/lib/small-board.mjs';
 import * as yaml from 'js-yaml';
 import { execFileSync } from 'child_process';
 import { dirname, join } from 'path';

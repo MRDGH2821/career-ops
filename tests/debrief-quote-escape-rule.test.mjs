@@ -15,7 +15,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import * as yaml from 'js-yaml';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, modesPath } from './helpers.mjs';
 
 console.log('\nDebrief quote-escape rule: backslash-before-quotes keeps the exact value (#6540)');
 
@@ -24,7 +24,7 @@ function check(label, ok, detail) {
   else fail(`${label}: ${detail}`);
 }
 
-const read = (...p) => readFileSync(join(ROOT, 'packages/skills/modes', ...p), 'utf8');
+const read = (...p) => readFileSync(modesPath(...p), 'utf8');
 const bullet = (...dir) => {
   const raw = read(...dir, 'debrief.md');
   const line = raw.split('\n').find((l) => l.includes('`stated_priorities`') && l.includes('`quote`'));

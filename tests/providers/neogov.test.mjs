@@ -2,14 +2,14 @@
 // Pages the HTML list endpoint 10 at a time under its own ceiling; covers detect()
 // host/path gating, the HTML parser (entities, off-site links, empty-vs-wrong-page),
 // and the pagination contract.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — neogov');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/neogov.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/neogov.mjs')).href);
   const neogov = mod.default;
   const { parseNeogovPage } = mod;
 

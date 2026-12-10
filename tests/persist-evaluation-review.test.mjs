@@ -5,8 +5,8 @@ import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { tryAcquireDirLockSync } from '../packages/core/lib/dir-lock.mjs';
-import { writeEvaluationArtifacts } from '../packages/core/persist-evaluation-report.mjs';
+import { tryAcquireDirLockSync } from '@career-ops/core/lib/dir-lock.mjs';
+import { writeEvaluationArtifacts } from '@career-ops/core/persist-evaluation-report.mjs';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
 const payload = {

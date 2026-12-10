@@ -3,18 +3,18 @@
 // most of this suite exercises decryptMokaHrEnvelope() and parseMokaHrJobs()
 // with a synthetic AES round-trip that uses the observed production envelope
 // shape, fixed IV, and key size.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { createCipheriv } from 'crypto';
 
 console.log('\nProvider — mokahr (MokaHR AES-encrypted jobs/v2 API)');
 try {
-  const modUrl = pathToFileURL(join(ROOT, 'packages/core/providers/mokahr.mjs')).href;
+  const modUrl = pathToFileURL(coreScript('providers/mokahr.mjs')).href;
   const mokahr = (await import(modUrl)).default;
   const { decryptMokaHrEnvelope, parseMokaHrJobs } = await import(modUrl);
-  const { normalizeUrlForDedup } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
-  const { normalizeUrl } = await import(pathToFileURL(join(ROOT, 'packages/core/url-key.mjs')).href);
+  const { normalizeUrlForDedup } = await import(pathToFileURL(coreScript('scan.mjs')).href);
+  const { normalizeUrl } = await import(pathToFileURL(coreScript('url-key.mjs')).href);
 
   if (mokahr.id === 'mokahr') pass('mokahr.id is "mokahr"');
   else fail(`mokahr.id is ${JSON.stringify(mokahr.id)}`);

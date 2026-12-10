@@ -1,14 +1,14 @@
 // tests/providers/velorahr.test.mjs — VeloraHR career sites (<tenant>.career.velorahr.com).
-import { pass, fail, ROOT, captureConsoleErrors } from '../helpers.mjs';
+import { pass, fail, ROOT, captureConsoleErrors, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — velorahr (VeloraHR career sites)');
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/velorahr.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/velorahr.mjs')).href);
   const velorahr = mod.default;
   const { parseVeloraHrPage } = mod;
-  const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+  const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(coreScript('scan.mjs')).href);
 
   const ORIGIN = 'https://acme.career.velorahr.com';
   const CAREERS = `${ORIGIN}/acme-careers-123`;

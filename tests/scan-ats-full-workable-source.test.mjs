@@ -2,12 +2,12 @@
 // company directory, one board per employer built from Workable's XML feed.
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\nscan-ats-full — Workable feed source');
 
-const { SOURCES, loadSourceList, providerForSource, parseArgs } = await import(pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href);
-const { WORKABLE_FEED_URL } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/workable.mjs')).href);
+const { SOURCES, loadSourceList, providerForSource, parseArgs } = await import(pathToFileURL(coreScript('scan-ats-full.mjs')).href);
+const { WORKABLE_FEED_URL } = await import(pathToFileURL(coreScript('providers/workable.mjs')).href);
 
 const check = (ok, label, detail) => (ok ? pass(label) : fail(detail ? `${label} — ${detail}` : label));
 const src = SOURCES.workable;

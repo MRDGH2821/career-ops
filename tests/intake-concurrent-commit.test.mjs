@@ -6,7 +6,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
-import { ROOT, pass, fail } from './helpers.mjs';
+import { ROOT, pass, fail, coreScript } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 const root = mkdtempSync(join(tmpdir(), 'career-ops-state-writers-'));
 mkdirSync(join(root, 'data'), { recursive: true });
@@ -34,7 +34,7 @@ syncBuiltinESMExports();\n`);
 const env = { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: join(root, 'data', 'applications.md') };
 function check(label, fn) { try { fn(); pass(label); } catch (e) { fail(`${label}: ${e.message}`); process.exitCode = 1; } }
 const child = (script, args, extraEnv = {}) => new Promise((resolve, reject) => {
-  const p = spawn(process.execPath, ['--import', pathToFileURL(hook).href, join(ROOT, 'packages/core', script), ...args], { env: { ...env, ...extraEnv }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const p = spawn(process.execPath, ['--import', pathToFileURL(hook).href, coreScript(script), ...args], { env: { ...env, ...extraEnv }, stdio: ['ignore', 'pipe', 'pipe'] });
   let stdout = '', stderr = '';
   p.stdout.on('data', b => stdout += b); p.stderr.on('data', b => stderr += b);
   p.on('error', reject); p.on('close', status => resolve({ status, stdout, stderr }));
@@ -57,7 +57,7 @@ try {
     for (const s of sources) assert.ok(state[s]?.hash, `lost confirmation ${s}`);
     assert.deepEqual(state['cv/old.md'], previous);
   });
-  const scan = spawnSync(process.execPath, [join(ROOT, 'packages/core/intake.mjs')], { env, encoding: 'utf8' });
+  const scan = spawnSync(process.execPath, [coreScript('intake.mjs')], { env, encoding: 'utf8' });
   check('the next scan never proposes confirmed documents again', () => {
     assert.equal(scan.status, 0, describeSpawn(scan));
     for (const s of JSON.parse(scan.stdout).sources) assert.equal(s.status, 'ingested', s.path);

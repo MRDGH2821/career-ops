@@ -1,12 +1,12 @@
 // tests/providers/himalayas.test.mjs — moved verbatim from test-all.mjs (#1440).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — himalayas');
 
 try {
-  const himalayasModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/himalayas.mjs')).href);
+  const himalayasModule = await import(pathToFileURL(coreScript('providers/himalayas.mjs')).href);
   const himalayas = himalayasModule.default;
   const { parseHimalayasResponse } = himalayasModule;
 

@@ -25,6 +25,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { CORE_ROOT, coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 // The node_modules that actually serves the repo's packages. A worktree has
@@ -45,8 +46,6 @@ const CLEARED_ENV = [
   'CAREER_OPS_ADDITIONS', 'CAREER_OPS_REPORTS_DIR', 'CAREER_OPS_FOLLOWUPS',
   'CAREER_OPS_PDF_INDEX', 'CAREER_OPS_TRACKER_LOCK',
 ];
-
-const CORE_ROOT = join(ROOT, 'packages', 'core');
 
 /** Relative-import closure of `entry` (static and literal dynamic imports). */
 function importClosure(entry) {
@@ -215,7 +214,7 @@ for (const mode of MODES) {
 // instead: the allocator's own tests call it directly and would stay green if
 // either call site drifted back to the code root.
 test('openrouter-runner.mjs reserves and releases report numbers under DATA_ROOT', () => {
-  const src = readFileSync(join(ROOT, 'packages/core/openrouter-runner.mjs'), 'utf-8');
+  const src = readFileSync(coreScript('openrouter-runner.mjs'), 'utf-8');
   const reserve = src.match(/reserveReportNumbers\(\s*1\s*,\s*\{([^}]*)\}/);
   assert.ok(reserve, 'reserveReportNumbers(1, { ... }) call not found');
   assert.match(reserve[1], /rootDir:\s*DATA_ROOT\b/, `reserve rootDir is not DATA_ROOT: ${reserve[1]}`);

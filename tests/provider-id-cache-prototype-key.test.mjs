@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { openProviderIdCache } from '../packages/core/provider-id-cache.mjs';
+import { openProviderIdCache } from '@career-ops/core/provider-id-cache.mjs';
 
 test('a cache key named __proto__ survives save and reopen', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-id-cache-proto-'));

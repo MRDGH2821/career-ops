@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import { pass, fail, NODE, ROOT, coreScript } from './helpers.mjs';
 
 // A static `import` of playwright runs before argv is parsed, so --help,
 // --dry-run, and a missing pipeline pay to load the browser package and crash
@@ -23,7 +23,7 @@ export async function resolve(specifier, context, next) {
 const emptyRoot = mkdtempSync(join(tmpdir(), 'archive-no-pw-'));
 
 function run(args) {
-  return spawnSync(NODE, ['--import', SIMULATE_PLAYWRIGHT_NOT_INSTALLED, join(ROOT, 'packages/core/archive-posting.mjs'), ...args], {
+  return spawnSync(NODE, ['--import', SIMULATE_PLAYWRIGHT_NOT_INSTALLED, coreScript('archive-posting.mjs'), ...args], {
     encoding: 'utf-8',
     timeout: 20000,
     env: { ...process.env, FORCE_COLOR: '0', CAREER_OPS_ROOT: emptyRoot, CAREER_OPS_TRACKER: '' },

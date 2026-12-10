@@ -20,9 +20,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const { intInRange, hasControlChar, boundedPositiveInt } = await import(pathToFileURL(join(ROOT, 'packages/core/providers', '_config-utils.mjs')).href);
+const { intInRange, hasControlChar, boundedPositiveInt } = await import(pathToFileURL(coreScript('providers', '_config-utils.mjs')).href);
 
 test('a value inside the range is returned unchanged', () => {
   assert.equal(intInRange(50, 100, 1, 100), 50);

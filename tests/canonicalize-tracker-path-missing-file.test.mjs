@@ -10,8 +10,8 @@ import assert from 'node:assert';
 import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, realpathSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { canonicalizeTrackerPath, resolveTrackerPathForWrite } from '../packages/core/path-resolver.mjs';
-import { trackerLockDirFor } from '../packages/core/tracker-utils.mjs';
+import { canonicalizeTrackerPath, resolveTrackerPathForWrite } from '@career-ops/core/path-resolver.mjs';
+import { trackerLockDirFor } from '@career-ops/core/tracker-utils.mjs';
 
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 

@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const HEAD = ['# Applications Tracker', '', '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |', '|---|------|---------|------|-------|--------|-----|--------|-------|'];
@@ -31,7 +32,7 @@ function run(args, { additions = false, eol = '\r\n', seed = null } = {}) {
     writeFileSync(join(dir, 'reports', '002-newco-2026-01-03.md'), '# R2\n\n**URL:** https://x.example/2\n');
     if (additions) writeFileSync(join(dir, 'batch', 'tracker-additions', '2.tsv'), ADDITION);
     const env = { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_TRACKER: apps };
-    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/merge-tracker.mjs'), ...args], { cwd: dir, encoding: 'utf-8', timeout: 60_000, env });
+    const r = spawnSync(process.execPath, [coreScript('merge-tracker.mjs'), ...args], { cwd: dir, encoding: 'utf-8', timeout: 60_000, env });
     assert.equal(r.status, 0, describeSpawn(r, `merge-tracker ${args.join(' ')} exited ${r.status}\n\n`));
     return readFileSync(apps, 'utf-8');
   } finally {

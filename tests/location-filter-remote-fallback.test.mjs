@@ -1,7 +1,7 @@
 // #5429: opt out of only the final title rescue, preserving location evidence.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildLocationFilter } from '../packages/core/scan.mjs';
+import { buildLocationFilter } from '@career-ops/core/scan.mjs';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

@@ -5,8 +5,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { extractHeadings, compareStructure, discoverLangs, checkLang, formatReport, toJSON, coveragePercent } from '../packages/core/i18n-drift.mjs';
+import { extractHeadings, compareStructure, discoverLangs, checkLang, formatReport, toJSON, coveragePercent } from '@career-ops/core/i18n-drift.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -32,11 +33,11 @@ function linkForTest(t, target, path, directory = false) {
 }
 
 function installCLI(root) {
-  copyFileSync(join(ROOT, 'packages/core/i18n-drift.mjs'), join(root, 'i18n-drift.mjs'));
-  copyFileSync(join(ROOT, 'packages/core/path-resolver.mjs'), join(root, 'path-resolver.mjs'));
+  copyFileSync(coreScript('i18n-drift.mjs'), join(root, 'i18n-drift.mjs'));
+  copyFileSync(coreScript('path-resolver.mjs'), join(root, 'path-resolver.mjs'));
   mkdirSync(join(root, 'lib'), { recursive: true });
   for (const name of ['is-main-module.mjs', 'mjs-files.mjs', 'mode-sets.mjs', 'scratch-dirs.mjs', 'walk-tree.mjs']) {
-    const source = join(ROOT, 'packages/core/lib', name);
+    const source = coreScript('lib', name);
     if (existsSync(source)) copyFileSync(source, join(root, 'lib', name));
   }
 }

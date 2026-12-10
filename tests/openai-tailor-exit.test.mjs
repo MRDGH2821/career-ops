@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const URL_BASE = 'http://127.0.0.1:1234/v1';
@@ -57,7 +58,7 @@ ${preloadBody}`);
       !/^(CAREER_OPS_|OPENAI_|DOTENV_|NODE_OPTIONS$|NODE_PATH$|HTTPS?_PROXY$|ALL_PROXY$)/i.test(key)));
     // DOTENV_CONFIG_QUIET keeps dotenv's own banner out of the stderr checks.
     Object.assign(env, { CAREER_OPS_ROOT: dir, OPENAI_TIMEOUT_MS: '10000', DOTENV_CONFIG_QUIET: 'true' });
-    const result = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, join(ROOT, 'packages/core/openai-tailor.mjs'),
+    const result = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, coreScript('openai-tailor.mjs'),
       '--url', URL_BASE, '--model', 'synthetic-test', '--jd', join(dir, 'jd.txt'), '--report', join(dir, 'report.md'),
       ...(apiKey ? ['--key', apiKey] : [])],
     { cwd: dir, encoding: 'utf8', timeout: 30000, env });

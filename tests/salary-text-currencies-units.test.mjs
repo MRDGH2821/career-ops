@@ -5,7 +5,7 @@
 // words zł, Kč, Ft and lei. Before, each of these returned null, so the posting's
 // advertised pay never reached prescore or salary-gap.
 import { pass, fail } from './helpers.mjs';
-import { parseAmount, compensationCurrency } from '../packages/core/providers/_salary-text.mjs';
+import { parseAmount, compensationCurrency } from '@career-ops/core/providers/_salary-text.mjs';
 
 console.log('\n_salary-text — currencies, units and Swiss grouping');
 

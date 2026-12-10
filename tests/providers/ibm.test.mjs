@@ -1,13 +1,13 @@
 // tests/providers/ibm.test.mjs — moved from test-all.mjs (#1440); pagination
 // cases follow providers/ADDING_A_PROVIDER.md section 2.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — ibm');
 
 try {
-  const ibmModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/ibm.mjs')).href);
+  const ibmModule = await import(pathToFileURL(coreScript('providers/ibm.mjs')).href);
   const ibm = ibmModule.default;
   const { parseIbmResponse, buildPostFilter } = ibmModule;
 

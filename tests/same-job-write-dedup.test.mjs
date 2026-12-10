@@ -6,8 +6,8 @@ import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { appendToPipeline, collectSeenUrls, seenJobKey } from '../packages/core/scan.mjs';
-import { localToday } from '../packages/core/lib/local-today.mjs';
+import { appendToPipeline, collectSeenUrls, seenJobKey } from '@career-ops/core/scan.mjs';
+import { localToday } from '@career-ops/core/lib/local-today.mjs';
 
 const SCAN_URL = new URL('../packages/core/scan.mjs', import.meta.url).href;
 

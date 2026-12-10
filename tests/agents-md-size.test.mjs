@@ -14,8 +14,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { SYSTEM_PATHS } from '../packages/core/lib/update-manifest.mjs';
-import { listTree } from '../packages/core/lib/walk-tree.mjs';
+import { SYSTEM_PATHS } from '@career-ops/core/lib/update-manifest.mjs';
+import { listTree } from '@career-ops/core/lib/walk-tree.mjs';
+import { modesPath, skillAsset } from './repo-paths.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
@@ -60,7 +61,7 @@ test('every modes/_*.md file AGENTS.md points to exists and ships with updates',
     .filter((f) => !['modes/_profile.md', 'modes/_custom.md', 'modes/_brief.md'].includes(f));
   for (const [, file] of MOVED) assert.ok(pointed.includes(file), `AGENTS.md never names ${file}`);
   for (const file of pointed) {
-    assert.ok(existsSync(join(ROOT, 'packages', 'skills', file)), `AGENTS.md points at ${file}, which does not exist`);
+    assert.ok(existsSync(skillAsset(file)), `AGENTS.md points at ${file}, which does not exist`);
     assert.ok(SYSTEM_PATHS.includes(`packages/skills/${file}`), `${file} is missing from SYSTEM_PATHS in lib/update-manifest.mjs, so updates would not ship it`);
   }
 });
@@ -81,7 +82,7 @@ test('every quoted AGENTS.md section a mode file cites is an AGENTS.md heading',
   const headings = [...agents.matchAll(/^#{1,6} (.+)$/gm)].map(([, title]) => title.trim());
   const isHeading = (name) => headings.some((h) => h === name || h.startsWith(`${name} `));
   const dangling = [];
-  for (const file of listTree(join(ROOT, 'packages/skills/modes'), { match: /\.md$/ }).map((path) => relative(ROOT, path))) {
+  for (const file of listTree(modesPath(), { match: /\.md$/ }).map((path) => relative(ROOT, path))) {
     const text = read(file);
     // AGENTS.md → "X", AGENTS.md, section "X", and "X" in AGENTS.md (up to three connector words, any language)
     const cited = [

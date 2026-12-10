@@ -1,12 +1,12 @@
 // tests/providers/remotli.test.mjs
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — remotli');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/remotli.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/remotli.mjs')).href);
   const remotli = mod.default;
   const { normalizeRemotliJob } = mod;
 

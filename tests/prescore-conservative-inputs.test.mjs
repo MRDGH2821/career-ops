@@ -5,8 +5,8 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { prescore, configuredThreshold, extractJdComp, scoreComp, profileFloor } from '../packages/core/prescore.mjs';
-import { extractJdSkillsByClass, extractJdSkills } from '../packages/core/jd-skill-gap.mjs';
+import { prescore, configuredThreshold, extractJdComp, scoreComp, profileFloor } from '@career-ops/core/prescore.mjs';
+import { extractJdSkillsByClass, extractJdSkills } from '@career-ops/core/jd-skill-gap.mjs';
 
 const profile = {
   target_roles: { primary: ['Backend Developer'] },

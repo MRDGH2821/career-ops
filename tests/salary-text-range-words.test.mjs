@@ -5,7 +5,7 @@
 // only accepted a dash between the bounds, so both came back null and
 // salary-gap.mjs and prescore.mjs dropped the advertised pay.
 import { pass, fail } from './helpers.mjs';
-import { parseAmount, parseAnnualCompensation } from '../packages/core/providers/_salary-text.mjs';
+import { parseAmount, parseAnnualCompensation } from '@career-ops/core/providers/_salary-text.mjs';
 
 console.log('\n_salary-text — ranges written with words');
 

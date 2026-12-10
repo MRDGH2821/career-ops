@@ -11,7 +11,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { buildOutputName, parseOutputName, slugFromReport, kebab, padReportNum } from '../packages/core/lib/output-names.mjs';
+import { buildOutputName, parseOutputName, slugFromReport, kebab, padReportNum } from '@career-ops/core/lib/output-names.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CAPTURE_REGISTER = fileURLToPath(new URL('./fixtures/cover-pdf-capture-register.mjs', import.meta.url));
@@ -197,7 +198,7 @@ function runCover({ flags = [], reports = [], candidate = { name: 'Avery Quinn',
     writeFileSync(payloadPath, JSON.stringify(payload));
     const res = spawnSync(process.execPath, [
       '--import', pathToFileURL(CAPTURE_REGISTER).href,
-      join(ROOT, 'packages/core/generate-cover-letter.mjs'),
+      coreScript('generate-cover-letter.mjs'),
       '--payload', payloadPath,
       ...flags,
     ], {

@@ -4,13 +4,13 @@
 // a FALSE warning is worse than none: it tells someone who explicitly opted out
 // of a cloud provider that they're billing to it. The cloud switches are
 // documented as `=1`, which makes `=0` the natural way to turn one off.
-import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import { pass, fail, NODE, ROOT, coreScript } from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { join } from 'path';
 
 console.log('\ndoctor.mjs — billing source');
 
-const DOCTOR = join(ROOT, 'packages/core/doctor.mjs');
+const DOCTOR = coreScript('doctor.mjs');
 
 /** Run doctor and return its human output (it exits non-zero when it finds issues). */
 function runDoctor(env) {

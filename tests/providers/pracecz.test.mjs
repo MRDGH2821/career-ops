@@ -1,5 +1,5 @@
 // tests/providers/pracecz.test.mjs
-import { pass, fail, ROOT, rmSync } from '../helpers.mjs';
+import { pass, fail, ROOT, rmSync, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { isDeepStrictEqual } from 'util';
@@ -73,7 +73,7 @@ const captureStderr = async (run) => {
 };
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/pracecz.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/pracecz.mjs')).href);
   const pracecz = mod.default;
   const { buildSearchUrl, extractResults, normalizeItem } = mod;
 

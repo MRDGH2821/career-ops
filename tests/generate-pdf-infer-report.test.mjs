@@ -2,13 +2,13 @@
 // takes the 3-digit report number from the output file name, then the input
 // file name, and never from an ATS variant (modes/pdf.md renders that one
 // without --report so it does not replace the styled CV in pdf-index.tsv).
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\ngenerate-pdf.mjs — report number inferred from the file name');
 
-const { inferReportNumber } = await import(pathToFileURL(join(ROOT, 'packages/core/generate-pdf.mjs')).href);
+const { inferReportNumber } = await import(pathToFileURL(coreScript('generate-pdf.mjs')).href);
 const num = (out, inp) => inferReportNumber(out, inp)?.reportNum ?? null;
 
 const cases = [

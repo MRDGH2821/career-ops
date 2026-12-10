@@ -2,11 +2,11 @@
 // board entries. Rows are { guid, name, jobs } objects, not slugs.
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\nscan-ats-full — Paylocity source');
 
-const { SOURCES } = await import(pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href);
+const { SOURCES } = await import(pathToFileURL(coreScript('scan-ats-full.mjs')).href);
 const GUID = '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
 const BOARD = `https://recruiting.paylocity.com/Recruiting/Jobs/All/${GUID}`;
 const source = SOURCES.paylocity;

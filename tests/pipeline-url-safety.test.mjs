@@ -18,7 +18,7 @@ import {
   formatPipelineOffer,
   formatScanHistoryRow,
   safePostingUrl,
-} from '../packages/core/scan.mjs';
+} from '@career-ops/core/scan.mjs';
 
 test('safePostingUrl keeps http(s) and refuses every other scheme', () => {
   assert.equal(safePostingUrl('https://boards.example/jobs/1'), 'https://boards.example/jobs/1');

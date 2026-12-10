@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { uidPart, contactUid, parseContacts, buildVcf } from '../packages/core/contacts.mjs';
+import { uidPart, contactUid, parseContacts, buildVcf } from '@career-ops/core/contacts.mjs';
 
 const NAME = 'Jos\u00e9';
 const COMPANY = 'Caf\u00e9';

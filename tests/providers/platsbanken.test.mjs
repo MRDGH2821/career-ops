@@ -1,5 +1,5 @@
 // tests/providers/platsbanken.test.mjs
-import { pass, fail, ROOT, rmSync } from '../helpers.mjs';
+import { pass, fail, ROOT, rmSync, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'fs';
@@ -24,7 +24,7 @@ const ad = (over = {}) => ({
 const response = (hits) => ({ total: { value: hits.length }, positions: hits.length, hits });
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/platsbanken.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/platsbanken.mjs')).href);
   const platsbanken = mod.default;
   const { parsePlatsbankenConfig, buildSearchUrl, postingUrl, parsePlatsbankenResponse, rawHitCount } = mod;
 

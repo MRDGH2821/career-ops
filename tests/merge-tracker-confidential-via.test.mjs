@@ -26,7 +26,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isolatedBatchStatePath } from './helpers.mjs';
+import { isolatedBatchStatePath, coreScript } from './helpers.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -70,7 +70,7 @@ function merge(opts) {
 
     // The `via=` TAG is the headerless form's own field (#1596), so this
     // fixture stays headerless and opts into it explicitly.
-    execFileSync(process.execPath, [join(ROOT, 'packages/core/merge-tracker.mjs'), '--allow-headerless'], {
+    execFileSync(process.execPath, [coreScript('merge-tracker.mjs'), '--allow-headerless'], {
       encoding: 'utf-8',
       timeout: 30_000,
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -151,7 +151,7 @@ test('a LEGACY tracker with no Via column keeps its existing behaviour', () => {
       ['2', '2026-02-10', '?', 'Data Engineer', 'Applied', '4.3/5', '✅', '—', 're-blast', 'via=Hays'].join('\t') + '\n');
     // The `via=` TAG is the headerless form's own field (#1596), so this
     // fixture stays headerless and opts into it explicitly.
-    execFileSync(process.execPath, [join(ROOT, 'packages/core/merge-tracker.mjs'), '--allow-headerless'], {
+    execFileSync(process.execPath, [coreScript('merge-tracker.mjs'), '--allow-headerless'], {
       encoding: 'utf-8', timeout: 30_000, stdio: ['ignore', 'pipe', 'pipe'],
       env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: addsDir, CAREER_OPS_BATCH_STATE: isolatedBatchStatePath(addsDir) },
     });

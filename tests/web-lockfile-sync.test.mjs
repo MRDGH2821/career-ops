@@ -12,12 +12,12 @@
 
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, webPath } from './helpers.mjs';
 
 console.log('\n🔎 web/package-lock.json matches web/package.json');
 
 const ok = (cond, msg) => (cond ? pass(msg) : fail(msg));
-const read = (rel) => JSON.parse(readFileSync(join(ROOT, 'apps/web', rel), 'utf8'));
+const read = (rel) => JSON.parse(readFileSync(webPath(rel), 'utf8'));
 
 const pkg = read('package.json');
 const lock = read('package-lock.json');

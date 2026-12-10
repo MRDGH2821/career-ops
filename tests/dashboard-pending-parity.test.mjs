@@ -13,7 +13,14 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { pass, fail, ROOT } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  dashboardPath,
+  coreScript,
+  webPath,
+} from './helpers.mjs';
 
 console.log('\ndashboard Inbox: Go reader in step with the Node pipeline readers');
 
@@ -22,8 +29,8 @@ function check(name, fn) {
   catch (error) { fail(`${name}: ${error.message}`); }
 }
 
-const goSource = readFileSync(join(ROOT, 'apps/dashboard', 'internal', 'data', 'pending.go'), 'utf8');
-const jsSource = readFileSync(join(ROOT, 'packages/core/lib', 'pipeline-sections.mjs'), 'utf8');
+const goSource = readFileSync(dashboardPath('internal', 'data', 'pending.go'), 'utf8');
+const jsSource = readFileSync(coreScript('lib', 'pipeline-sections.mjs'), 'utf8');
 
 check('the Go section table lists the same heading pairs as lib/pipeline-sections.mjs, in order', () => {
   const js = jsSource.match(/const SECTION_PAIRS = \[([\s\S]*?)\n\];/);
@@ -69,7 +76,7 @@ check('every heading in lib/pipeline-sections.mjs uses only letters the Go fold 
   }
 });
 
-const fixtureDir = join(ROOT, 'apps/dashboard', 'internal', 'data', 'testdata');
+const fixtureDir = dashboardPath('internal', 'data', 'testdata');
 
 check('pending-url-keys.json holds the href this Node gives each URL, as sync-batch-input.mjs writes it', () => {
   // pending_test.go holds the Go key of each URL to this href, so a row of
@@ -81,10 +88,10 @@ check('pending-url-keys.json holds the href this Node gives each URL, as sync-ba
   }
 });
 
-const webTable = join(ROOT, 'apps/web', 'src', 'lib', 'pipeline-table.mjs');
-const webRank = join(ROOT, 'apps/web', 'src', 'lib', 'core', 'inbox-rank.mjs');
+const webTable = webPath('src', 'lib', 'pipeline-table.mjs');
+const webRank = webPath('src', 'lib', 'core', 'inbox-rank.mjs');
 
-if (!existsSync(join(ROOT, 'apps/web', 'src'))) {
+if (!existsSync(webPath('src'))) {
   pass('web/ not installed; the parseInbox fixture check is skipped (the Go half still runs in go test)');
 } else {
   const { parseInbox } = await import(pathToFileURL(webTable).href);

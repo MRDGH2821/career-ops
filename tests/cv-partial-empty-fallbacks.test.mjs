@@ -15,7 +15,16 @@
 import { mkdtempSync, writeFileSync, readFileSync, rmSync, cpSync, existsSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
-import { pass, fail, run, NODE, ROOT, lastRunFailure } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  run,
+  NODE,
+  ROOT,
+  lastRunFailure,
+  coreScript,
+  templatePath,
+} from './helpers.mjs';
 
 console.log('\nbuild-cv-html.mjs — partial _EMPTY fallbacks render for mixed rows');
 
@@ -71,7 +80,7 @@ function build(label, templateArg) {
   const output = join(dir, `${label}.html`);
   writeFileSync(input, JSON.stringify(PAYLOAD));
 
-  const args = [join(ROOT, 'packages/core/build-cv-html.mjs'), input, output];
+  const args = [coreScript('build-cv-html.mjs'), input, output];
   if (templateArg) args.push(templateArg);
 
   if (run(NODE, args) === null) {
@@ -120,7 +129,7 @@ function checkRows(label, html) {
 // rewritten, so the spelling is the single variable.
 function blockSuffixedTemplate() {
   const packDir = join(dir, 'pack');
-  cpSync(join(ROOT, 'packages/core/templates'), packDir, { recursive: true });
+  cpSync(templatePath(), packDir, { recursive: true });
 
   for (const [section, prefix] of [['certifications', 'cert'], ['awards', 'award']]) {
     const file = join(packDir, 'sections', `${section}.html`);

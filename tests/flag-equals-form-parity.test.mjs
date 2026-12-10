@@ -23,7 +23,7 @@ import { join } from 'path';
 import { spawnSync } from 'child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
-import { resolveTargetRef, dismiss } from '../packages/core/update-system.mjs';
+import { resolveTargetRef, dismiss } from '@career-ops/core/update-system.mjs';
 
 console.log('\n🧪 Testing --flag=value parity (doctor, upskill, update-system)...');
 

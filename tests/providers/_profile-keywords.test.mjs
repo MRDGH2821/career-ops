@@ -2,7 +2,7 @@
 import { writeFileSync, mkdtempSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
-import { pass, fail, ROOT, rmSync } from '../helpers.mjs';
+import { pass, fail, ROOT, rmSync, coreScript } from '../helpers.mjs';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider helper — _profile-keywords');
@@ -11,7 +11,7 @@ console.log('\nProvider helper — _profile-keywords');
 // throws after mkdtempSync used to skip the rmSync and leave the dir in tmp.
 let tmp;
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_profile-keywords.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/_profile-keywords.mjs')).href);
   const { profileTargetKeywords, resolveProfileKeywords } = mod;
 
   const profile = {

@@ -2,14 +2,14 @@
 // extractor (#1896). These fixtures moved here verbatim from upskill.mjs's
 // self-test when the tokenizer was relocated (PR 1, pure relocation) — behavior
 // must stay byte-identical, so the same assertions now guard the shared module.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nskill-extract.mjs (shared skill tokenizer, #1896)');
 
 try {
-  const { extractSkills, canonicalize } = await import(pathToFileURL(join(ROOT, 'packages/core/skill-extract.mjs')).href);
+  const { extractSkills, canonicalize } = await import(pathToFileURL(coreScript('skill-extract.mjs')).href);
 
   // canonicalization: aliases + display casing, unknown tokens pass through
   const s1 = extractSkills('Needs k8s, golang and Postgres experience; NodeJS a plus');
@@ -437,7 +437,7 @@ try {
   // End to end, on the Skills line of the shipped example CV
   // (examples/dual-track-engineer-instructor/cv.md), which jd-skill-gap used to
   // answer with Hugging Face as a gap.
-  const { classifySkillGaps } = await import(pathToFileURL(join(ROOT, 'packages/core/jd-skill-gap.mjs')).href);
+  const { classifySkillGaps } = await import(pathToFileURL(coreScript('jd-skill-gap.mjs')).href);
   const exampleCv = '## Skills\n\nEngineering: TypeScript, Python (daily), SQL. LangChain, LangGraph, Anthropic SDK, HuggingFace Transformers.\n';
   const classified = classifySkillGaps(['Hugging Face', 'LangChain'], exampleCv);
   if (classified.existing.includes('Hugging Face') && classified.gap.length === 0) {
@@ -546,7 +546,7 @@ try {
   // End to end in jd-skill-gap: a requirement that opens with one of these names
   // keeps it (the sentence-opener rule only drops words the vocabulary does not
   // know), and "Machine Learning" is one skill, not "Machine" and "Learning".
-  const { extractJdSkills } = await import(pathToFileURL(join(ROOT, 'packages/core/jd-skill-gap.mjs')).href);
+  const { extractJdSkills } = await import(pathToFileURL(coreScript('jd-skill-gap.mjs')).href);
   const toolBullets = '## Requirements\n- Jira experience preferred\n- Linux administration\n- Git workflows\n- Oracle databases\n- Excel modelling skills\n- Machine Learning and Python\n';
   const toolSkills = extractJdSkills(toolBullets);
   const toolWanted = ['Jira', 'Linux', 'Git', 'Oracle', 'Excel', 'Machine Learning', 'Python'];

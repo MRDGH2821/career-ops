@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ROOT, NODE } from './helpers.mjs';
+import { ROOT, NODE, coreScript } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const dirs = [];
@@ -30,7 +30,7 @@ function workspace() {
   // environment names are case-insensitive on Windows.
   for (const key of Object.keys(env)) if (key.toUpperCase().startsWith('CAREER_OPS_')) delete env[key];
   env.CAREER_OPS_ROOT = root;
-  const run = (...args) => spawnSync(NODE, [join(ROOT, 'packages/core/intake.mjs'), ...args], { cwd: root, env, encoding: 'utf-8', timeout: 30000 });
+  const run = (...args) => spawnSync(NODE, [coreScript('intake.mjs'), ...args], { cwd: root, env, encoding: 'utf-8', timeout: 30000 });
   const pending = () => JSON.parse(run().stdout).sources.filter((s) => s.status !== 'ingested').map((s) => s.path).sort();
   return { root, run, pending };
 }

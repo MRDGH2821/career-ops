@@ -12,11 +12,11 @@
 
 import { existsSync, readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
-import { ROOT, pass, fail } from './helpers.mjs';
+import { ROOT, pass, fail, coreAsset } from './helpers.mjs';
 
 console.log('\nDistributed license files (#4886)');
 
-const FONTS = join(ROOT, 'packages/core/fonts');
+const FONTS = coreAsset('fonts');
 const families = new Set(
   readdirSync(FONTS)
     .filter(f => f.endsWith('.woff2'))
@@ -34,7 +34,7 @@ if (existsSync(join(FONTS, 'README.md'))) pass('fonts/README.md names the upstre
 else fail('fonts/README.md is missing — it should name the upstream source of each font family');
 
 const rootLicense = readFileSync(join(ROOT, 'LICENSE'), 'utf8');
-const scaffolderLicense = join(ROOT, 'packages/core/scaffolder', 'LICENSE');
+const scaffolderLicense = coreAsset('scaffolder', 'LICENSE');
 if (!existsSync(scaffolderLicense)) {
   fail('scaffolder/LICENSE is missing — the npm package declares MIT but ships no license text');
 } else if (readFileSync(scaffolderLicense, 'utf8') !== rootLicense) {

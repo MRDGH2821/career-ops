@@ -21,9 +21,10 @@ import {
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { acquireTrackerLock, openTrackerTransaction } from '../packages/core/tracker-utils.mjs';
+import { acquireTrackerLock, openTrackerTransaction } from '@career-ops/core/tracker-utils.mjs';
 import { describeWriterTimeout } from './helpers/writer-timeout.mjs';
 import { waitForContentionMarker } from './helpers/tracker-contention-marker.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const NODE = process.execPath;
@@ -625,7 +626,7 @@ test('followup-seed: seeds follow-ups under its own lock while the tracker lock 
     let stderr = '';
     let result;
     try {
-      const child = startNode([join(ROOT, 'packages/core/followup-seed.mjs'), '1', '--json'], {
+      const child = startNode([coreScript('followup-seed.mjs'), '1', '--json'], {
         cwd: ROOT,
         env: {
           ...process.env,
@@ -803,7 +804,7 @@ test('reply-watch surfaces conflicting replies without applying an arbitrary las
 
     let stdout = '';
     let stderr = '';
-    const child = startNode([join(ROOT, 'packages/core/reply-watch.mjs'), candidatesPath], {
+    const child = startNode([coreScript('reply-watch.mjs'), candidatesPath], {
       cwd: ROOT,
       env: {
         ...process.env,

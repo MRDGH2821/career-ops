@@ -15,15 +15,23 @@ import { linkSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileS
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as yaml from 'js-yaml';
-import { ROOT, NODE, pass, fail, ownRootEnv, rmSync } from './helpers.mjs';
-import { fetchTextWithRetry } from '../packages/core/providers/_http.mjs';
+import {
+  ROOT,
+  NODE,
+  pass,
+  fail,
+  ownRootEnv,
+  rmSync,
+  coreScript,
+} from './helpers.mjs';
+import { fetchTextWithRetry } from '@career-ops/core/providers/_http.mjs';
 import {
   CHECKPOINT_EVERY, MAX_COMPANIES, boardFromUrl, decodeEntities, dedupeBoards, extractAtsBoards,
   extractCompanyName, harvest, loadTrackedEntries, oneLine, readCheckpoint,
   pacedRetryCtx, renderPortalsYaml, renderSummary, retryPolicy, yamlString,
-} from '../packages/core/harvest-buildlist.mjs';
+} from '@career-ops/core/harvest-buildlist.mjs';
 
-const SCRIPT = join(ROOT, 'packages/core/harvest-buildlist.mjs');
+const SCRIPT = coreScript('harvest-buildlist.mjs');
 const CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/;
 
 function check(name, fn) {

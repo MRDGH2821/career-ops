@@ -10,14 +10,22 @@
 //
 // Both checks run scan.mjs in a child process: stdout has to be measured on a
 // real pipe, and the parent's own stdout carries the suite log.
-import { pass, fail, warn, run, NODE, ROOT } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  warn,
+  run,
+  NODE,
+  ROOT,
+  coreScript,
+} from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nscan.mjs — --json stdout stays machine-parseable (#1906)');
 
 try {
-  const scanUrl = JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+  const scanUrl = JSON.stringify(pathToFileURL(coreScript('scan.mjs')).href);
 
   // dotenv is an optional import in scan.mjs. If it is not installed the
   // banner cannot fire and both checks below would pass without proving

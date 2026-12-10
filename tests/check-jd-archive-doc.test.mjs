@@ -12,9 +12,9 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, NODE } from './helpers.mjs';
+import { ROOT, NODE, coreScript } from './helpers.mjs';
 
-const SCRIPT = join(ROOT, 'packages/core/check-jd-archive.mjs');
+const SCRIPT = coreScript('check-jd-archive.mjs');
 
 function docSection() {
   const doc = readFileSync(join(ROOT, 'docs', 'SCRIPTS.md'), 'utf8');

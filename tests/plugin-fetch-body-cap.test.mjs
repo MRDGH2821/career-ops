@@ -11,7 +11,7 @@ import { listenOnSafePort } from './helpers/listen-safe-port.mjs';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { gzipSync } from 'node:zlib';
-import { buildCtx } from '../packages/plugins/_engine.mjs';
+import { buildCtx } from '@career-ops/plugins/_engine.mjs';
 
 const manifest = { id: 'cap-demo', allowedHosts: ['127.0.0.1'], requiredEnv: [], optionalEnv: [], allowsLocalhost: true };
 const MB = 1024 * 1024;

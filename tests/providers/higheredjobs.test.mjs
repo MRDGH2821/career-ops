@@ -1,12 +1,12 @@
 // tests/providers/higheredjobs.test.mjs — moved verbatim from test-all.mjs (#1440).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — higheredjobs');
 
 try {
-  const hejModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/higheredjobs.mjs')).href);
+  const hejModule = await import(pathToFileURL(coreScript('providers/higheredjobs.mjs')).href);
   const higheredjobs = hejModule.default;
   const { parseHigherEdJobsFeed } = hejModule;
 

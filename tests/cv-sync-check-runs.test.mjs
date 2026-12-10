@@ -7,7 +7,7 @@
 // expected missing-cv.md failure and CI stayed green. Exit code alone cannot cover
 // this script; assert on the output instead.
 
-import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import { pass, fail, NODE, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { spawnSync } from 'child_process';
 import { mkdtempSync, rmSync } from 'fs';
@@ -19,7 +19,7 @@ const work = mkdtempSync(join(tmpdir(), 'cops-cvsync-'));
 try {
   // Empty data root: no cv.md, no config/profile.yml. The script is EXPECTED to
   // exit 1 here — that is a clean, reported failure, not a crash.
-  const res = spawnSync(NODE, [join(ROOT, 'packages/core/cv-sync-check.mjs')], {
+  const res = spawnSync(NODE, [coreScript('cv-sync-check.mjs')], {
     encoding: 'utf-8',
     timeout: 30000,
     env: { ...process.env, CAREER_OPS_ROOT: work },

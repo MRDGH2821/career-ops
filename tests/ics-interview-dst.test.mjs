@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseIcs, parseIcsDate, wallToInstant, buildRow } from '../packages/core/ics-interview.mjs';
+import { parseIcs, parseIcsDate, wallToInstant, buildRow } from '@career-ops/core/ics-interview.mjs';
 
 // RFC 5545 section 3.3.5: first occurrence in an overlap, pre-gap offset
 // for a nonexistent time. Both hemispheres and a half-hour transition matter.

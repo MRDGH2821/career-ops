@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { boardOfPosting, knownBoards } from '../packages/core/confirm-at-employer.mjs';
-import { loadProviders, resolveProvider } from '../packages/core/providers/_registry.mjs';
+import { boardOfPosting, knownBoards } from '@career-ops/core/confirm-at-employer.mjs';
+import { loadProviders, resolveProvider } from '@career-ops/core/providers/_registry.mjs';
 
 const HEADER = 'url\tfirst_seen\tportal\ttitle\tcompany\tstatus\tlocation\tfingerprint\tposted_at\ttrust_score\ttrust_flags\tnormalized_company\n';
 

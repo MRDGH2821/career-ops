@@ -6,9 +6,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'packages/core/followup-cadence.mjs');
+const SCRIPT = coreScript('followup-cadence.mjs');
 
 function runWithTracker(trackerContent) {
   const dir = mkdtempSync(join(tmpdir(), 'cadence-empty-'));

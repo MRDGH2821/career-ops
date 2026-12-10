@@ -3,7 +3,7 @@
 // live feed shape with fictional content.
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 
 console.log('\nProvider — homerun');
 
@@ -73,7 +73,7 @@ const EMPTY_FEED = `<?xml version="1.0" encoding="UTF-8" ?>
 </feed>`;
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/homerun.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/homerun.mjs')).href);
   const homerun = mod.default;
   const { parseHomerunFeed, parseHomerunSalary } = mod;
 

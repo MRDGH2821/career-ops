@@ -28,8 +28,20 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } fro
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, relative, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { pass, fail, warn, ROOT, NODE, rmSync, getBash, bashSource } from './helpers.mjs';
-import { listTree } from '../packages/core/lib/walk-tree.mjs';
+import {
+  pass,
+  fail,
+  warn,
+  ROOT,
+  NODE,
+  rmSync,
+  getBash,
+  bashSource,
+  modesPath,
+  skillAsset,
+  coreScript,
+} from './helpers.mjs';
+import { listTree } from '@career-ops/core/lib/walk-tree.mjs';
 
 console.log('\nMode command arguments: posting values stay out of shell text (#5853)');
 
@@ -66,8 +78,8 @@ const CANONICAL_SOURCE = {
 };
 
 const read = rel => {
-  const target = rel.startsWith('modes/') ? join(ROOT, 'packages/skills', rel)
-    : rel.startsWith('batch/') ? join(ROOT, 'packages/core', rel)
+  const target = rel.startsWith('modes/') ? skillAsset(rel)
+    : rel.startsWith('batch/') ? coreScript(rel)
     : join(ROOT, rel);
   return readFileSync(target, 'utf8').replace(/\r\n/g, '\n');
 };
@@ -85,7 +97,7 @@ function commandBlocks(text, script) {
 
 /** Every mode document, plus the batch worker prompt. */
 function scannedFiles() {
-  const modes = listTree(join(ROOT, 'packages/skills/modes'), { match: /\.md$/ })
+  const modes = listTree(modesPath(), { match: /\.md$/ })
     .map(abs => relative(ROOT, abs).split(sep).join('/'));
   return ['batch/batch-prompt.md', ...modes];
 }

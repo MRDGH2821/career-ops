@@ -1,11 +1,11 @@
 // tests/jd-capture.test.mjs — Unit tests for jd-capture.mjs report-keyed capture lookup (#134).
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, utimesSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
 import { pathToFileURL } from 'url';
 
-const { captureSlug, findCaptureForReport, reportPrefix } = await import(pathToFileURL(join(ROOT, 'packages/core/jd-capture.mjs')).href);
+const { captureSlug, findCaptureForReport, reportPrefix } = await import(pathToFileURL(coreScript('jd-capture.mjs')).href);
 
 console.log('\njd-capture.mjs — report-keyed capture lookup');
 

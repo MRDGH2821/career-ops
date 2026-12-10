@@ -35,7 +35,7 @@
 import { readFileSync, existsSync } from 'fs';
 import { relative, join, dirname } from 'path';
 import { pass, fail, ROOT } from './helpers.mjs';
-import { listTemplates, DEFAULT_TEMPLATES_DIR } from '../packages/core/cv-templates.mjs';
+import { listTemplates, DEFAULT_TEMPLATES_DIR } from '@career-ops/core/cv-templates.mjs';
 
 console.log('\nCV template page-break control — no orphaned project tech line');
 

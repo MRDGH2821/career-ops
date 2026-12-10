@@ -14,7 +14,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ROOT } from './helpers.mjs';
+import { ROOT, coreScript } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const PAYLOAD = {
@@ -45,7 +45,7 @@ function workspace() {
   // environment names are case-insensitive on Windows.
   for (const key of Object.keys(env)) if (key.toUpperCase().startsWith('CAREER_OPS_')) delete env[key];
   env.CAREER_OPS_ROOT = dir;
-  const run = (...args) => spawnSync(process.execPath, [join(ROOT, 'packages/core/build-cv-html.mjs'), ...args], { cwd: dir, env, encoding: 'utf8', timeout: 30000 });
+  const run = (...args) => spawnSync(process.execPath, [coreScript('build-cv-html.mjs'), ...args], { cwd: dir, env, encoding: 'utf8', timeout: 30000 });
   const stray = () => readdirSync(dir).filter((name) => name.startsWith('-'));
   return { dir, run, stray };
 }

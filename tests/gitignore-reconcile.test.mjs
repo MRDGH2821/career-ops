@@ -14,8 +14,15 @@ import { execFileSync } from 'child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { DEFAULT_SCRIPT_TIMEOUT_MS, pass, fail, rmSync, ROOT } from './helpers.mjs';
-import { reconcileGitignore } from '../packages/core/update-system.mjs';
+import {
+  DEFAULT_SCRIPT_TIMEOUT_MS,
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  coreScript,
+} from './helpers.mjs';
+import { reconcileGitignore } from '@career-ops/core/update-system.mjs';
 
 console.log('\n🔁 .gitignore reconcile (append-if-missing)');
 
@@ -241,7 +248,7 @@ const ok = (cond, msg) => (cond ? pass(msg) : fail(msg));
 // still pass with a trimming read, so this is a source-level guard, matching
 // tests/js-yaml-import-form.test.mjs and tests/source-no-nul-bytes.test.mjs.
 {
-  const src = readFileSync(join(ROOT, 'packages/core/update-system.mjs'), 'utf-8');
+  const src = readFileSync(coreScript('update-system.mjs'), 'utf-8');
 
   const readCall = src.match(/const upstreamGitignore = (\w+)\(/);
   if (!readCall) fail('could not find the upstreamGitignore read in update-system.mjs — update this test');

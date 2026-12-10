@@ -1,5 +1,5 @@
 // tests/providers/vdab.test.mjs
-import { pass, fail, ROOT, rmSync } from '../helpers.mjs';
+import { pass, fail, ROOT, rmSync, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'fs';
@@ -8,7 +8,7 @@ import { tmpdir } from 'os';
 console.log('\nProvider — vdab');
 
 try {
-  const vdabModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/vdab.mjs')).href);
+  const vdabModule = await import(pathToFileURL(coreScript('providers/vdab.mjs')).href);
   const vdab = vdabModule.default;
   const { parseVdabConfig, normalizeJob, extractDescription } = vdabModule;
 

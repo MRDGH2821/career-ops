@@ -22,8 +22,9 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { findMatches, livePdfIndex, parsePdfIndex, parseTrackerRows } from '../packages/core/find.mjs';
-import { applyManifestRow } from '../packages/core/generate-pdf.mjs';
+import { findMatches, livePdfIndex, parsePdfIndex, parseTrackerRows } from '@career-ops/core/find.mjs';
+import { applyManifestRow } from '@career-ops/core/generate-pdf.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -60,7 +61,7 @@ function workspace(index) {
 }
 
 function runSync(root, args) {
-  return spawnSync(process.execPath, [join(ROOT, 'packages/core/sync-pdf-flags.mjs'), ...args], {
+  return spawnSync(process.execPath, [coreScript('sync-pdf-flags.mjs'), ...args], {
     cwd: root,
     encoding: 'utf-8',
     timeout: 30000,

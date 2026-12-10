@@ -7,10 +7,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { toolRequired } from './required-tools.mjs';
-import { injectThemeStyle, readStyleTokens } from '../packages/core/theme-style.mjs';
+import { injectThemeStyle, readStyleTokens } from '@career-ops/core/theme-style.mjs';
+import { templatePath } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const TEMPLATE = join(ROOT, 'packages/core/templates', 'cv-template.zh-minimal.html');
+const TEMPLATE = templatePath('cv-template.zh-minimal.html');
 const FONT_SURFACES = [
   'body', '.header h1', '.contact-row', '.section-title', '.competency-tag',
   '.job-company', '.job li', '.project-title', '.edu-org', '.skill-category',

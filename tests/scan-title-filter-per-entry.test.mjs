@@ -2,7 +2,14 @@
 //
 // A tracked_companies / job_boards entry's own title_filter replaces the global
 // filter for that entry only, including global negatives.
-import { pass, fail, ROOT, NODE, rmSync } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  NODE,
+  rmSync,
+  coreScript,
+} from './helpers.mjs';
 import { mkdtempSync, writeFileSync, readFileSync, existsSync, mkdirSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -24,7 +31,7 @@ function runScan(portalsContent) {
     writeFileSync(pipeline, '# Pipeline\n\n');
     const portals = join(dir, 'portals.yml');
     writeFileSync(portals, portalsContent);
-    const stdout = execFileSync(NODE, [join(ROOT, 'packages/core/scan.mjs')], {
+    const stdout = execFileSync(NODE, [coreScript('scan.mjs')], {
       cwd: dir,
       env: {
         ...process.env,

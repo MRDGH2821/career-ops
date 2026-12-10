@@ -9,9 +9,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const doctor = readFileSync(join(ROOT, 'packages/core/doctor.mjs'), 'utf8');
+const doctor = readFileSync(coreScript('doctor.mjs'), 'utf8');
 const scripts = readFileSync(join(ROOT, 'docs/SCRIPTS.md'), 'utf8');
 
 const README_CLIS = ['claude', 'codex', 'opencode', 'qwen', 'agy', 'grok'];

@@ -11,9 +11,9 @@ import { test } from 'node:test';
 import assert from 'node:assert';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT } from './helpers.mjs';
+import { ROOT, coreScript } from './helpers.mjs';
 
-const { extractJdSkills, extractJdSkillsByClass } = await import(pathToFileURL(join(ROOT, 'packages/core/jd-skill-gap.mjs')).href);
+const { extractJdSkills, extractJdSkillsByClass } = await import(pathToFileURL(coreScript('jd-skill-gap.mjs')).href);
 
 const BULLETS = '\n- Excel\n- Revit\n- Tekla\n';
 const EXPECTED = ['Excel', 'Revit', 'Tekla'];

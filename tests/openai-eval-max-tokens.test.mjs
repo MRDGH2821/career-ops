@@ -20,7 +20,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import { pass, fail, NODE, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\nopenai-eval.mjs — caps the completion with max_tokens (CAREER_OPS_MAX_TOKENS)');
 
@@ -62,7 +62,7 @@ function run({ env = {}, url = base, preload = null } = {}) {
   const before = requests.length;
   const argv = [
     ...(preload ? ['--import', pathToFileURL(preload).href] : []),
-    join(ROOT, 'packages/core/openai-eval.mjs'),
+    coreScript('openai-eval.mjs'),
     '--url', url, '--model', 'test/model', '--no-save', 'Some job description text.',
   ];
   return new Promise((resolve) => {

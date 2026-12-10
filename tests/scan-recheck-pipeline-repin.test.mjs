@@ -19,7 +19,7 @@
 // URL has no scan-history row to have released it, so it stays pinned whatever
 // its checkbox says.
 import { pass, fail } from './helpers.mjs';
-import { collectSeenUrls, seenJobKey } from '../packages/core/scan.mjs';
+import { collectSeenUrls, seenJobKey } from '@career-ops/core/scan.mjs';
 
 const pin = (url) => seenJobKey(url);
 

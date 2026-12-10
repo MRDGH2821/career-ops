@@ -5,11 +5,11 @@
 // a real company. toEntry() drops those before a request is ever made.
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\nscan-ats-full — workday junk-tenant filter');
 
-const { SOURCES } = await import(pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href);
+const { SOURCES } = await import(pathToFileURL(coreScript('scan-ats-full.mjs')).href);
 
 // A junk-shaped tenant (instance-name lookalike) is dropped outright.
 {

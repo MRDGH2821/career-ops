@@ -1,13 +1,13 @@
 // Regression guards ensuring API providers handle numeric IDs, non-string
 // objects (e.g. { toString: null } / nested maps), and lone-surrogate IDs
 // without throwing TypeError/URIError or leaking "[object Object]".
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProviders — non-string field & numeric/surrogate ID guards');
 
-const load = (f) => import(pathToFileURL(join(ROOT, 'packages/core/providers', f)).href);
+const load = (f) => import(pathToFileURL(coreScript('providers', f)).href);
 const poisonObj = { toString: null, nested: 'x' };
 
 try {

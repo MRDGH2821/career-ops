@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { inviteEvidence } from '../packages/core/lib/invite-evidence.mjs';
-import { classifyReply } from '../packages/core/reply-matcher.mjs';
+import { inviteEvidence } from '@career-ops/core/lib/invite-evidence.mjs';
+import { classifyReply } from '@career-ops/core/reply-matcher.mjs';
 
 const REF = new Date('2026-11-01T09:00:00');
 

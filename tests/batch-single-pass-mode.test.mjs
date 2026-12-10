@@ -2,7 +2,16 @@
 // covering CLI flags (--mode match, --single-pass), multi-step bypass,
 // and condensed single-pass prompt generation.
 
-import { pass, fail, ROOT, getBash, toBashPath, linkNodeModules } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  getBash,
+  toBashPath,
+  linkNodeModules,
+  coreScript,
+  coreAsset,
+} from './helpers.mjs';
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -10,7 +19,7 @@ import { execFileSync } from 'node:child_process';
 import {
   PATHS, parseCliMode, loadContext,
   parseLegitimacy, processOffer,
-} from '../packages/core/batch-evaluate-gemini.mjs';
+} from '@career-ops/core/batch-evaluate-gemini.mjs';
 
 console.log('\nbatch-single-pass-mode.test.mjs — Single-Pass CV-Match Evaluation Mode');
 
@@ -295,7 +304,7 @@ LEGITIMACY: High Confidence
 
 // ── Test 4: batch/batch-runner.sh CLI flag parsing and prompt wiring ─────────
 try {
-  const runnerPath = join(ROOT, 'packages/core/batch', 'batch-runner.sh');
+  const runnerPath = coreAsset('batch', 'batch-runner.sh');
   const runnerSrc = readFileSync(runnerPath, 'utf-8');
 
   if (runnerSrc.includes('--mode MODE') && runnerSrc.includes('--single-pass')) {
@@ -311,7 +320,7 @@ try {
   }
 
   // Verify batch/batch-prompt-match.md exists on disk and is well-formed
-  const matchPromptFile = join(ROOT, 'packages/core/batch', 'batch-prompt-match.md');
+  const matchPromptFile = coreAsset('batch', 'batch-prompt-match.md');
   if (existsSync(matchPromptFile)) {
     pass('batch/batch-prompt-match.md template exists');
     const content = readFileSync(matchPromptFile, 'utf-8');
@@ -379,14 +388,14 @@ try {
     const binDir = join(dir, 'stub-bin');
     const capture = join(dir, 'captured-system-prompt.md');
     for (const d of [join(dir, 'batch'), join(dir, 'modes'), join(dir, 'config'), binDir]) mkdirSync(d, { recursive: true });
-    writeFileSync(join(dir, 'batch', 'batch-runner.sh'), readFileSync(join(ROOT, 'packages/core/batch', 'batch-runner.sh'), 'utf-8'), { mode: 0o755 });
+    writeFileSync(join(dir, 'batch', 'batch-runner.sh'), readFileSync(coreAsset('batch', 'batch-runner.sh'), 'utf-8'), { mode: 0o755 });
     writeFileSync(join(dir, 'batch', 'batch-prompt.md'), 'Full worker prompt fixture.\n');
     writeFileSync(join(dir, 'batch', 'batch-prompt-match.md'), 'Match worker prompt fixture.\n');
     writeFileSync(join(dir, 'batch', 'batch-input.tsv'), 'id\turl\tsource\tnotes\n1\thttps://example.com/one\tfixture\t-\n');
-    writeFileSync(join(dir, 'path-resolver.mjs'), readFileSync(join(ROOT, 'packages/core/path-resolver.mjs'), 'utf-8'));
-    writeFileSync(join(dir, 'profile-language.mjs'), readFileSync(join(ROOT, 'packages/core/profile-language.mjs'), 'utf-8'));
+    writeFileSync(join(dir, 'path-resolver.mjs'), readFileSync(coreScript('path-resolver.mjs'), 'utf-8'));
+    writeFileSync(join(dir, 'profile-language.mjs'), readFileSync(coreScript('profile-language.mjs'), 'utf-8'));
     mkdirSync(join(dir, 'lib'), { recursive: true });
-    writeFileSync(join(dir, 'lib', 'yaml-document.mjs'), readFileSync(join(ROOT, 'packages/core/lib', 'yaml-document.mjs'), 'utf-8'));
+    writeFileSync(join(dir, 'lib', 'yaml-document.mjs'), readFileSync(coreScript('lib', 'yaml-document.mjs'), 'utf-8'));
     const linkProblem = linkNodeModules(dir);
     if (linkProblem) throw new Error(linkProblem);
     writeFileSync(join(dir, 'reserve-report-num.mjs'), "if (!process.argv.includes('--release')) console.log('001');\n");

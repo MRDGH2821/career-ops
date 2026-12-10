@@ -1,7 +1,7 @@
 // tests/openrouter-sign-in-unreadable.test.mjs — a sign-in page reached by a
 // redirect is not a job description, so the runner must not evaluate it.
 import { pass, fail } from './helpers.mjs';
-import { unreadableJobPage } from '../packages/core/openrouter-runner.mjs';
+import { unreadableJobPage } from '@career-ops/core/openrouter-runner.mjs';
 
 console.log('\nopenrouter-runner — sign-in redirect is unreadable');
 

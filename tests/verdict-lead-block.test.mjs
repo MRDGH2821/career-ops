@@ -6,15 +6,24 @@
 import { readFileSync, existsSync, readdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, warn, ROOT } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  warn,
+  ROOT,
+  modesPath,
+  skillAsset,
+  coreScript,
+  webPath,
+} from './helpers.mjs';
 
 console.log('\nVerdict (lead) block across evaluation modes');
 
 function readFile(path) {
   const fullPath = path.startsWith('modes/')
-    ? join(ROOT, 'packages/skills', path)
+    ? skillAsset(path)
     : path.startsWith('batch/')
-      ? join(ROOT, 'packages/core', path)
+      ? coreScript(path)
       : join(ROOT, path);
   let content = readFileSync(fullPath, 'utf-8');
   if (content.trim().startsWith('..') && content.trim().split('\n').length === 1) {
@@ -49,8 +58,8 @@ const leadHeadings = (text) => {
 // reaches checkouts with no web/ at all, where a static import would fail the
 // whole file (#1675 / #1677). Only this check needs the parser, so only this
 // check is skipped; a parser missing under a present web/ is a move and fails.
-const WEB_REPORT_SECTIONS = join(ROOT, 'apps/web', 'src', 'lib', 'report-sections.mjs');
-if (!existsSync(join(ROOT, 'apps/web', 'src'))) {
+const WEB_REPORT_SECTIONS = webPath('src', 'lib', 'report-sections.mjs');
+if (!existsSync(webPath('src'))) {
   warn('web/ not present in this checkout, skipping the lead-heading parser check');
 } else if (!existsSync(WEB_REPORT_SECTIONS)) {
   fail('web/ exists but web/src/lib/report-sections.mjs is missing, so the lead-heading parser check cannot run (moved?)');
@@ -99,9 +108,9 @@ if (!existsSync(join(ROOT, 'apps/web', 'src'))) {
 // allowlist to maintain.
 {
   const modeFiles = ['modes/oferta.md'];
-  for (const d of readdirSync(join(ROOT, 'packages/skills/modes'), { withFileTypes: true })) {
+  for (const d of readdirSync(modesPath(), { withFileTypes: true })) {
     if (!d.isDirectory()) continue;
-    for (const f of readdirSync(join(ROOT, 'packages/skills/modes', d.name))) {
+    for (const f of readdirSync(modesPath(d.name))) {
       if (f.endsWith('.md')) modeFiles.push(`modes/${d.name}/${f}`);
     }
   }

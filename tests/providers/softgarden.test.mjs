@@ -1,11 +1,11 @@
 // tests/providers/softgarden.test.mjs — moved verbatim from test-all.mjs (#1440).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — softgarden (hosted jobs widget parser)');
 try {
-  const softgardenModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/softgarden.mjs')).href);
+  const softgardenModule = await import(pathToFileURL(coreScript('providers/softgarden.mjs')).href);
   const softgarden = softgardenModule.default;
   const { resolveWidgetUrl, parseSoftgardenDate, parseWidget } = softgardenModule;
 

@@ -5,11 +5,18 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, utimesSync, writeFil
 import { spawnSync } from 'child_process';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
 import {
   readThresholds, findLatestScan, daysBetween, searchArgs, countNewMergedPrs, judge, runCli,
   DEFAULTS, QUERY_LIMIT,
-} from '../packages/core/evidence-freshness.mjs';
+} from '@career-ops/core/evidence-freshness.mjs';
 
 console.log('\nevidence-freshness.mjs — stale GitHub evidence before an evaluation');
 
@@ -293,13 +300,13 @@ try {
 
     const bare = sandbox({ github: null });
     const env = { ...process.env, CAREER_OPS_ROOT: bare, CAREER_OPS_DATA_DIR: '', CAREER_OPS_PROFILE: '' };
-    const run = spawnSync(NODE, [join(ROOT, 'packages/core/evidence-freshness.mjs')], { cwd: ROOT, encoding: 'utf8', timeout: 30000, env });
+    const run = spawnSync(NODE, [coreScript('evidence-freshness.mjs')], { cwd: ROOT, encoding: 'utf8', timeout: 30000, env });
     let parsed = null;
     try { parsed = JSON.parse(run.stdout); } catch { /* checked below */ }
     check(run.status === 0 && parsed?.status === 'no-github', `CLI with no candidate.github -> exit 0, JSON on stdout (got ${run.status}: ${run.stdout.slice(0, 80)})`);
 
-    const help = spawnSync(NODE, [join(ROOT, 'packages/core/evidence-freshness.mjs'), '--help'], { cwd: ROOT, encoding: 'utf8', timeout: 30000, env });
-    const bogus = spawnSync(NODE, [join(ROOT, 'packages/core/evidence-freshness.mjs'), '--bogus'], { cwd: ROOT, encoding: 'utf8', timeout: 30000, env });
+    const help = spawnSync(NODE, [coreScript('evidence-freshness.mjs'), '--help'], { cwd: ROOT, encoding: 'utf8', timeout: 30000, env });
+    const bogus = spawnSync(NODE, [coreScript('evidence-freshness.mjs'), '--bogus'], { cwd: ROOT, encoding: 'utf8', timeout: 30000, env });
     check(help.status === 0 && /Usage:/.test(help.stdout) && bogus.status === 1, '--help prints usage; an unknown flag is a usage error');
   }
 

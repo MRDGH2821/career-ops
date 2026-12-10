@@ -12,7 +12,7 @@ import { createServer } from 'http';
 import { listenOnSafePort } from './helpers/listen-safe-port.mjs';
 import { execFile } from 'child_process';
 import { join } from 'path';
-import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import { pass, fail, NODE, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\nollama-eval.mjs — calls native /api/chat with options (temperature + num_ctx)');
 
@@ -39,7 +39,7 @@ const port = server.address().port;
 const done = new Promise((resolve) => {
   execFile(
     NODE,
-    [join(ROOT, 'packages/core/ollama-eval.mjs'), '--url', `http://127.0.0.1:${port}`, '--no-save', 'Some job description text.'],
+    [coreScript('ollama-eval.mjs'), '--url', `http://127.0.0.1:${port}`, '--no-save', 'Some job description text.'],
     // num_ctx follows OLLAMA_NUM_CTX since #3920. Pin it so this assertion tests the
     // request plumbing rather than whatever the developer's .env happens to set.
     { timeout: 30000, env: { ...process.env, OLLAMA_NUM_CTX: '32768' } },

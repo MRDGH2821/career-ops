@@ -36,8 +36,8 @@ import {
   resolveWorkday,
   partitionBlacklisted,
   emptyProbeProvesNothing,
-} from '../packages/core/discover-ats.mjs';
-import { parseBlacklist } from '../packages/core/scan.mjs';
+} from '@career-ops/core/discover-ats.mjs';
+import { parseBlacklist } from '@career-ops/core/scan.mjs';
 import * as yaml from 'js-yaml';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'fs';
 import { join, dirname } from 'path';

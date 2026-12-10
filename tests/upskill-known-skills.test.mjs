@@ -17,7 +17,7 @@
 // Keep this suite pure. Everything here is a string in / value out; nothing
 // reads user data, and the one filesystem assertion uses a path that is
 // guaranteed absent (readOptionalText's missing-file contract).
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { load as yamlLoad } from 'js-yaml';
@@ -25,7 +25,7 @@ import { load as yamlLoad } from 'js-yaml';
 console.log('\nupskill.mjs known-skills helpers (import-safe module)');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/upskill.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('upskill.mjs')).href);
   const {
     yamlValueText,
     stripMarkdownComments,

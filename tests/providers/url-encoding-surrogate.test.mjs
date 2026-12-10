@@ -6,14 +6,14 @@
 // drops just that posting on a null return.
 //
 // The helper itself is covered in _safe-url.test.mjs.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProviders — job-URL encoding tolerates a lone surrogate (drops the one posting, not the page)');
 
-const load = (f) => import(pathToFileURL(join(ROOT, 'packages/core/providers/' + f)).href);
+const load = (f) => import(`@career-ops/core/providers/${f}`);
 
 // A lone high surrogate: what encodeURIComponent rejects, and what a JSON
 // string can hold (JSON.parse('"\\uD800x"') keeps it).
@@ -529,7 +529,7 @@ try {
 // batch-aborting shape. `safeEncodeURIComponent` does not match — the token is
 // the bare builtin, lower-case `e`, with a word boundary before it.
 {
-  const dir = join(ROOT, 'packages/core/providers');
+  const dir = coreScript('providers');
   const SHARED_IMPORT = /\bfrom\s*['"]\.\/_safe-url\.mjs['"]/;
   const HELPER_USE = /\bsafeEncodeURIComponent\b/;
   const BARE_ON_URL_LINE = /\burl\s*[:=][^\n]*\bencodeURIComponent\s*\(/;

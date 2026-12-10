@@ -6,8 +6,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { normalizeWorkableJob, fetchJdViaKnownApi, JD_FETCHERS } from '../packages/core/browser-extract.mjs';
-import { JD_TEXT_API_ATS } from '../packages/core/liveness-api.mjs';
+import { normalizeWorkableJob, fetchJdViaKnownApi, JD_FETCHERS } from '@career-ops/core/browser-extract.mjs';
+import { JD_TEXT_API_ATS } from '@career-ops/core/liveness-api.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const FULL = 'https://apply.workable.com/fictional-employer/j/FIXTURE123/';

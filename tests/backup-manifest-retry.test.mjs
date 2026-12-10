@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import {
   MANIFEST_NAME, MANIFEST_RETRY_DELAYS_MS, describeFsError, isTransientWriteError, writeManifestWithRetry,
-} from '../packages/core/backup.mjs';
+} from '@career-ops/core/backup.mjs';
 
 const eDeadlk = () => Object.assign(
   new Error('Unknown system error -11: Unknown system error -11, open'),

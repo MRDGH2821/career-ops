@@ -20,6 +20,7 @@ import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -37,7 +38,7 @@ function build(payload) {
       skills: [{ category: 'Languages', items: ['Go', 'Rust'] }],
       ...payload,
     }));
-    execFileSync(process.execPath, [join(ROOT, 'packages/core/build-cv-html.mjs'), input, out], {
+    execFileSync(process.execPath, [coreScript('build-cv-html.mjs'), input, out], {
       cwd: ROOT,
       encoding: 'utf-8',
       maxBuffer: 10 * 1024 * 1024,

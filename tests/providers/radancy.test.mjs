@@ -1,11 +1,11 @@
 // tests/providers/radancy.test.mjs — Radancy (TalentBrew) SSR search-results parser.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — radancy (TalentBrew SSR search-results parser)');
 try {
-  const radancyModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/radancy.mjs')).href);
+  const radancyModule = await import(pathToFileURL(coreScript('providers/radancy.mjs')).href);
   const radancy = radancyModule.default;
   const { resolveListUrl: radListUrl, parseResults } = radancyModule;
 

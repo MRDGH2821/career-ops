@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { writeEvaluationArtifacts } from '../packages/core/persist-evaluation-report.mjs';
+import { writeEvaluationArtifacts } from '@career-ops/core/persist-evaluation-report.mjs';
 
 for (const field of ['dev', 'ino']) {
   test(`rollback preserves a replacement with a distinct exact ${field}`, () => {

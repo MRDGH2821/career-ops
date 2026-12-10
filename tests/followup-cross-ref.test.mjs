@@ -23,7 +23,7 @@
 // of the contract as the "cross-reference" group.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseAppliedDate, resolveAppliedDate } from '../packages/core/followup-cadence.mjs';
+import { parseAppliedDate, resolveAppliedDate } from '@career-ops/core/followup-cadence.mjs';
 
 // Dates that belong to ANOTHER row. `null` means "this note does not state when
 // this row was submitted", which both consumers degrade to a LABELLED fallback.

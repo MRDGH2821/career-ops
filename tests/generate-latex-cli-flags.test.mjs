@@ -15,9 +15,10 @@ import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'packages/core/generate-latex.mjs');
+const SCRIPT = coreScript('generate-latex.mjs');
 const VALID_FLAGS = ['--compile-only', '--help', '-h'];
 
 function runLatex(...args) {

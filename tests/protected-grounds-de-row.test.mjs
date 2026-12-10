@@ -1,7 +1,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import * as yaml from 'js-yaml';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, templatePath } from './helpers.mjs';
 
 // Germany (DE) row in templates/protected-grounds.yml (#2333, #6748). The
 // test-all header check covers only the commented candidate rows, so this
@@ -15,7 +15,7 @@ function check(label, ok, detail) {
   else fail(`${label}: ${detail}`);
 }
 
-const raw = readFileSync(join(ROOT, 'packages/core/templates', 'protected-grounds.yml'), 'utf8');
+const raw = readFileSync(templatePath('protected-grounds.yml'), 'utf8');
 const rows = yaml.load(raw)?.protected_grounds || [];
 const de = rows.find((r) => r?.jurisdiction === 'DE');
 

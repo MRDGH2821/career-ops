@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { browserLaunchOptions } from '../packages/core/lib/browser-launch.mjs';
+import { browserLaunchOptions } from '@career-ops/core/lib/browser-launch.mjs';
 import { toolRequired } from './required-tools.mjs';
 
 const canLaunch = await chromium.launch(browserLaunchOptions()).then(async browser => { await browser.close(); return true; }, () => false);
@@ -12,7 +12,7 @@ const canLaunch = await chromium.launch(browserLaunchOptions()).then(async brows
 test('a posting hidden by print CSS retains its title, employer, and description in the PDF', { skip: !toolRequired('browser') && !canLaunch && 'Chromium is not installed' }, async () => {
   const root = mkdtempSync(join(tmpdir(), 'posting-pdf-screen-'));
   process.env.CAREER_OPS_ROOT = root;
-  const { archiveUrl, postingPdfText } = await import('../packages/core/archive-posting.mjs');
+  const { archiveUrl, postingPdfText } = await import('@career-ops/core/archive-posting.mjs');
   const browser = await chromium.launch(browserLaunchOptions());
   const text = 'Backend Engineer at Acme. Build reliable payment services with the platform team. Requirements include software delivery, production operations, observability, and incident response.';
   const url = 'https://boards.greenhouse.io/acme/jobs/screen-fixture';

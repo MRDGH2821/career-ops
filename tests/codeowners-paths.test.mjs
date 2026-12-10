@@ -9,7 +9,7 @@
 // as if the trust root were covered. The skill router had the same gap from the
 // other side: all seven CLI skill directories symlink to
 // .agents/skills/career-ops/SKILL.md, a path no owner entry or label glob named.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, WEB_ROOT, pluginAsset } from './helpers.mjs';
 import assert from 'node:assert';
 import { existsSync, readFileSync, readdirSync, lstatSync, readlinkSync } from 'node:fs';
 import { join, dirname, basename, resolve, relative, sep } from 'node:path';
@@ -45,7 +45,7 @@ function matchesSomething(pattern) {
 // check has to tolerate the documented absence, the way the web-dependent
 // suites do (#1675, #3563, #3608, #4165, #4706). When web/ is present the
 // check stays strict, so a pattern that stops matching is still caught.
-const webInstalled = existsSync(join(ROOT, 'apps/web'));
+const webInstalled = existsSync(WEB_ROOT);
 const absentOptionalPath = (p) => p === '/apps/web/' && !webInstalled;
 
 ok('every CODEOWNERS pattern matches a path that exists', () => {
@@ -55,7 +55,7 @@ ok('every CODEOWNERS pattern matches a path that exists', () => {
 });
 
 ok('the plugin registry directory is owned, not the deleted single file', () => {
-  assert.ok(existsSync(join(ROOT, 'packages/plugins/plugins-registry')) && !existsSync(join(ROOT, 'plugins-registry.json')),
+  assert.ok(existsSync(pluginAsset('plugins-registry')) && !existsSync(join(ROOT, 'plugins-registry.json')),
     'the registry is the plugins-registry/ directory');
   assert.ok(patterns.includes('/packages/plugins/plugins-registry/'));
   assert.ok(!patterns.includes('/plugins-registry.json'));

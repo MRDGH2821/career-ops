@@ -25,7 +25,7 @@ import {
   localUserPaths,
   effectiveUserPaths,
   userLayerViolations,
-} from '../packages/core/update-system.mjs';
+} from '@career-ops/core/update-system.mjs';
 
 /** A throwaway root with an optional declaration file already written. */
 function makeRoot(contents) {

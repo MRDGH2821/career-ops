@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { applyPatches, buildManifest } from '../packages/core/lib/latex-content.mjs';
+import { applyPatches, buildManifest } from '@career-ops/core/lib/latex-content.mjs';
 
 test('rewriting an unbraced item preserves inline comments and line endings', () => {
   const tex = [

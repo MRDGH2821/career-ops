@@ -11,15 +11,16 @@ import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { loadCanonicalStates } from '../packages/core/tracker-utils.mjs';
+import { loadCanonicalStates } from '@career-ops/core/tracker-utils.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript, templatePath } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const NO_TRACKER = join(tmpdir(), 'career-ops-no-such-tracker.md');
 const NO_TRACKER_FOUND = /No tracker found/i;
 
 function runSetStatus(...args) {
-  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/set-status.mjs'), ...args], {
+  const r = spawnSync(process.execPath, [coreScript('set-status.mjs'), ...args], {
     cwd: ROOT,
     encoding: 'utf-8',
     timeout: 30_000,
@@ -30,7 +31,7 @@ function runSetStatus(...args) {
   return { ...r, all: `${r.stdout ?? ''}${r.stderr ?? ''}` };
 }
 
-const STATES = loadCanonicalStates(join(ROOT, 'packages/core/templates', 'states.yml'));
+const STATES = loadCanonicalStates(templatePath('states.yml'));
 
 test('--help exits 0 and prints the usage block', () => {
   const r = runSetStatus('--help');

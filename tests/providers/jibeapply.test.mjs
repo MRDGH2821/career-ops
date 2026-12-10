@@ -1,12 +1,12 @@
 // tests/providers/jibeapply.test.mjs — moved verbatim from test-all.mjs (#1440).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — jibeapply');
 
 try {
-  const jibeapplyModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/jibeapply.mjs')).href);
+  const jibeapplyModule = await import(pathToFileURL(coreScript('providers/jibeapply.mjs')).href);
   const jibeapply = jibeapplyModule.default;
   const { parseJibeapplyResponse } = jibeapplyModule;
 

@@ -11,7 +11,7 @@
 // read stated_priorities; this pins the same rule for red-flag.
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, modesPath } from './helpers.mjs';
 
 console.log('\ninterview-redflag: practice and mock sessions are not company evidence');
 
@@ -20,7 +20,7 @@ function check(label, ok, detail) {
   else fail(`${label}: ${detail}`);
 }
 
-const mode = readFileSync(join(ROOT, 'packages/skills/modes', 'interview-redflag.md'), 'utf8');
+const mode = readFileSync(modesPath('interview-redflag.md'), 'utf8');
 const section = (start, end) => {
   const a = mode.indexOf(start);
   const b = a >= 0 ? mode.indexOf(end, a + start.length) : -1;

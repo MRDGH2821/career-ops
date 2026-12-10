@@ -8,13 +8,13 @@
 // the shell. Every case below is offline: fetch and DNS are stubbed.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import * as awaitedModule from '../packages/core/lib/jd-page-fetch.mjs';
-import { pageClosureEvidence, jdFromPageHtml, fetchJdFromPage, capJdText, markCappedAtsText, isLinkedInHost, sameDocument, MIN_PAGE_JD_WORDS, TRUNCATION_NOTICE } from '../packages/core/lib/jd-page-fetch.mjs';
+import * as awaitedModule from '@career-ops/core/lib/jd-page-fetch.mjs';
+import { pageClosureEvidence, jdFromPageHtml, fetchJdFromPage, capJdText, markCappedAtsText, isLinkedInHost, sameDocument, MIN_PAGE_JD_WORDS, TRUNCATION_NOTICE } from '@career-ops/core/lib/jd-page-fetch.mjs';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { inProviderFetch } from '../packages/core/providers/_ip-guard.mjs';
-import { setHostResolver } from '../packages/core/liveness-browser.mjs';
+import { inProviderFetch } from '@career-ops/core/providers/_ip-guard.mjs';
+import { setHostResolver } from '@career-ops/core/liveness-browser.mjs';
 
 const sentence = 'You will design, build and operate production services that process customer data safely. ';
 const BODY = sentence.repeat(12); // ~170 words, well over the 80-word floor
@@ -579,7 +579,7 @@ test('named Latin-1 entities decode in visible text, case-sensitively', async ()
     const out = await fetchJdFromPage('https://careers.example.com/job/1');
     assert.ok(out);
   } finally { net.restore(); }
-  const { LATIN1_ENTITIES } = await import('../packages/core/lib/jd-parse.mjs');
+  const { LATIN1_ENTITIES } = await import('@career-ops/core/lib/jd-parse.mjs');
   assert.equal(LATIN1_ENTITIES.eacute, 'é');
   assert.equal(LATIN1_ENTITIES.Eacute, 'É');
   assert.equal(LATIN1_ENTITIES.uuml, 'ü');

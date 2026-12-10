@@ -5,13 +5,20 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFil
 import { spawnSync } from 'child_process';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
 import {
   collectCommits, searchAuthoredCommits, countAuthoredCommits, COMMIT_PAGE_PAUSE_MS,
   normalizeGithubUser, readPrivateAllowlist, cleanTitle, cvMention, buildEvidence,
   checkGh, collect, renderMarkdown, runCli, SEARCH_LIMIT, EXIT_GH_UNAVAILABLE, EXIT_GH_QUERY_FAILED,
   cleanReadme, MAX_README_LENGTH,
-} from '../packages/core/github-evidence.mjs';
+} from '@career-ops/core/github-evidence.mjs';
 
 console.log('\ngithub-evidence.mjs — authored-PR and commit evidence + cv.md claim check');
 
@@ -536,7 +543,7 @@ const legacyFiles = (root) => (existsSync(join(root, 'output')) ? readdirSync(jo
 }
 
 {
-  const script = join(ROOT, 'packages/core/github-evidence.mjs');
+  const script = coreScript('github-evidence.mjs');
   const help = spawnSync(NODE, [script, '--help'], { encoding: 'utf8', timeout: 30000 });
   check(help.status === 0 && help.stdout.includes('Usage:'), '--help prints usage and exits 0');
   const bogus = spawnSync(NODE, [script, '--bogus'], { encoding: 'utf8', timeout: 30000 });

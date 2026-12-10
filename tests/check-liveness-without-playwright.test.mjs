@@ -1,4 +1,4 @@
-import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import { pass, fail, NODE, ROOT, coreScript } from './helpers.mjs';
 import { spawnSync } from 'child_process';
 import { join } from 'path';
 
@@ -15,7 +15,7 @@ export async function resolve(specifier, context, next) {
 }\`));
 `);
 
-const run = (args) => spawnSync(NODE, ['--import', SIMULATE_PLAYWRIGHT_NOT_INSTALLED, join(ROOT, 'packages/core/check-liveness.mjs'), ...args], {
+const run = (args) => spawnSync(NODE, ['--import', SIMULATE_PLAYWRIGHT_NOT_INSTALLED, coreScript('check-liveness.mjs'), ...args], {
   encoding: 'utf-8',
   timeout: 30000,
 });

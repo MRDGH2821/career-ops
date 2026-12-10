@@ -1,13 +1,13 @@
 // tests/providers/adp-workforcenow.test.mjs
 import assert from 'node:assert/strict';
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — adp-workforcenow (ADP Workforce Now Recruitment)');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/adp-workforcenow.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/adp-workforcenow.mjs')).href);
   const adp = mod.default;
   const {
     parseListPage,

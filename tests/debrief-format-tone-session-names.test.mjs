@@ -17,7 +17,7 @@
 import { readFileSync, readdirSync, existsSync } from 'fs';
 import { join } from 'path';
 import * as yaml from 'js-yaml';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, modesPath } from './helpers.mjs';
 
 console.log('\nInterview modes: format/tone keys and session file names reach every translation (#6915, #6933)');
 
@@ -26,7 +26,7 @@ function check(label, ok, detail) {
   else fail(`${label}: ${detail}`);
 }
 
-const MODES = join(ROOT, 'packages/skills/modes');
+const MODES = modesPath();
 const dirs = [['en', join(MODES, 'interview')]];
 for (const entry of readdirSync(MODES, { withFileTypes: true })) {
   const dir = join(MODES, entry.name, 'interview');

@@ -11,9 +11,10 @@ import { chmodSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:f
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { coreScript, pluginAsset } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const CLI = join(ROOT, 'packages/core/plugins.mjs');
+const CLI = coreScript('plugins.mjs');
 
 // A tab in the indent. js-yaml 4 and 5 both reject it. A bare `: value`
 // parses on js-yaml 5, so it is not a portable broken fixture.
@@ -100,7 +101,7 @@ test('list exits 1 when config/ cannot be searched, instead of calling every plu
 test('scan still fail-opens a broken plugins file', async () => {
   const root = dataRoot(BROKEN);
   try {
-    const { loadPluginConfig } = await import(pathToFileURL(join(ROOT, 'packages/plugins', '_engine.mjs')).href);
+    const { loadPluginConfig } = await import(pathToFileURL(pluginAsset('_engine.mjs')).href);
     const cfg = await loadPluginConfig(root);
     assert.deepEqual(cfg, {});
   } finally {

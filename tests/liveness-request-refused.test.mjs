@@ -11,7 +11,7 @@
 // "a login/error page is **unconfirmed**, not closed".
 import { pass, fail } from './helpers.mjs';
 import assert from 'node:assert';
-import { classifyLiveness } from '../packages/core/liveness-core.mjs';
+import { classifyLiveness } from '@career-ops/core/liveness-core.mjs';
 
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 const URL = 'https://jobs.example.com/careers/jobs/4821';

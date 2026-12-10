@@ -11,8 +11,8 @@ import { execFileSync } from 'child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
-import { pass, fail, ROOT } from './helpers.mjs';
-import { localToday } from '../packages/core/lib/local-today.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
+import { localToday } from '@career-ops/core/lib/local-today.mjs';
 
 console.log('\nfollowup-cadence.mjs — apply date from status-log.tsv');
 
@@ -53,7 +53,7 @@ function run(script, args, dir) {
     CAREER_OPS_FOLLOWUPS_LOCK: join(dir, 'followups.lock'),
     CAREER_OPS_PROFILE: DEFAULT_CADENCE_PROFILE,
   };
-  return execFileSync(NODE, [join(ROOT, 'packages/core', script), ...args], { cwd: ROOT, env, encoding: 'utf-8', timeout: 30000 });
+  return execFileSync(NODE, [coreScript(script), ...args], { cwd: ROOT, env, encoding: 'utf-8', timeout: 30000 });
 }
 
 function entryAfterApplying(notes, appliedOn) {

@@ -1,4 +1,4 @@
-import { pass, fail, getBash } from './helpers.mjs';
+import { pass, fail, getBash, coreAsset } from './helpers.mjs';
 import { spawnSync } from 'node:child_process';
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { delimiter, dirname, join } from 'node:path';
@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = readFileSync(join(ROOT, 'packages/core/batch/batch-runner.sh'), 'utf-8');
+const SRC = readFileSync(coreAsset('batch/batch-runner.sh'), 'utf-8');
 
 function runFixtureBatch({ offers, parallel, workerSeconds = 0 }) {
   const dir = mkdtempSync(join(tmpdir(), 'batch-progress-'));

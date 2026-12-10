@@ -4,7 +4,7 @@
 // Like tests/batch-runner-cli-dispatch.test.mjs, this extracts the real
 // dispatch block and run_worker() from batch/batch-runner.sh and runs them
 // with a stub CLI on PATH, so the test cannot drift from the script.
-import { pass, fail, rmSync, getBash } from './helpers.mjs';
+import { pass, fail, rmSync, getBash, coreAsset } from './helpers.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { delimiter, dirname, join } from 'node:path';
@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = readFileSync(join(ROOT, 'packages/core/batch/batch-runner.sh'), 'utf-8').replace(/\r\n/g, '\n');
+const SRC = readFileSync(coreAsset('batch/batch-runner.sh'), 'utf-8').replace(/\r\n/g, '\n');
 
 console.log('\nbatch-runner.sh — --cli grok, worker time limit, closed stdin');
 
@@ -112,7 +112,7 @@ if (dispatchBlock && runWorker) {
   try {
     const batch = join(work, 'batch');
     mkdirSync(batch);
-    copyFileSync(join(ROOT, 'packages/core/batch/batch-runner.sh'), join(batch, 'batch-runner.sh'));
+    copyFileSync(coreAsset('batch/batch-runner.sh'), join(batch, 'batch-runner.sh'));
     writeFileSync(join(batch, 'batch-prompt.md'), 'Test prompt');
     writeFileSync(join(batch, 'batch-input.tsv'), 'id\turl\tsource\tnotes\n1\thttps://jobs.fabrikam.example/1\ttest\t\n');
     // The prerequisite check wants a CLI on PATH; a dry run never calls it.

@@ -1,5 +1,5 @@
 // tests/providers/getonbrd.test.mjs — moved verbatim from test-all.mjs (#1440).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -7,7 +7,7 @@ console.log('\nProvider — getonbrd');
 
 
 try {
-  const getonbrdModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/getonbrd.mjs')).href);
+  const getonbrdModule = await import(pathToFileURL(coreScript('providers/getonbrd.mjs')).href);
   const getonbrd = getonbrdModule.default;
 
   if (getonbrd.id === 'getonbrd') pass('getonbrd.id is "getonbrd"');

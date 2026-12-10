@@ -4,9 +4,9 @@ import {
   parseAmount,
   compensationCurrency,
   parseAnnualCompensation,
-} from '../packages/core/providers/_salary-text.mjs';
-import { parseHomerunSalary } from '../packages/core/providers/homerun.mjs';
-import { parseZohoSalary } from '../packages/core/providers/zoho-recruit.mjs';
+} from '@career-ops/core/providers/_salary-text.mjs';
+import { parseHomerunSalary } from '@career-ops/core/providers/homerun.mjs';
+import { parseZohoSalary } from '@career-ops/core/providers/zoho-recruit.mjs';
 
 test('compensationCurrency ignores non-ISO uppercase 3-letter labels and maps RMB to CNY', () => {
   assert.equal(compensationCurrency('OTE: €60,000 - €70,000 per year'), 'EUR');

@@ -2,13 +2,13 @@
 // country-code lookup (providers/_country.mjs). Names come from CLDR via
 // Node's ICU and can shift between versions, so assertions compare against
 // countryName() of the matching alpha-2 code rather than pinning spellings.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — _country ISO lookup');
 
-const { countryName, countryNameFromIso } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_country.mjs')).href);
+const { countryName, countryNameFromIso } = await import(pathToFileURL(coreScript('providers/_country.mjs')).href);
 
 if (countryName('GB') && countryName('gb') === countryName('GB')) pass('countryName() resolves alpha-2 case-insensitively');
 else fail(`countryName('GB') = ${JSON.stringify(countryName('GB'))}`);

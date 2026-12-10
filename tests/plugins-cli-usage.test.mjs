@@ -14,9 +14,10 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
-const CLI = join(ROOT, 'packages/core/plugins.mjs');
+const CLI = coreScript('plugins.mjs');
 const LOCAL_LINKEDIN = join(ROOT, 'plugins.local', 'linkedin-alerts');
 // plugins.mjs reads plugins from the checkout it runs from. The cases below
 // need linkedin-alerts absent there, and the fixture must never overwrite or

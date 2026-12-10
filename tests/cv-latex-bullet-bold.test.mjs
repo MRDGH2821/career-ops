@@ -11,7 +11,15 @@
 //
 // End-to-end through the real builder and the shipped template, because
 // build-cv-latex.mjs exports nothing.
-import { pass, fail, ROOT, NODE, run, lastRunFailure } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  NODE,
+  run,
+  lastRunFailure,
+  coreScript,
+} from './helpers.mjs';
 import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
@@ -80,7 +88,7 @@ try {
   const output = join(dir, 'bold.tex');
   writeFileSync(input, JSON.stringify(PAYLOAD));
 
-  if (run(NODE, [join(ROOT, 'packages/core/build-cv-latex.mjs'), input, output]) === null) {
+  if (run(NODE, [coreScript('build-cv-latex.mjs'), input, output]) === null) {
     const f = lastRunFailure();
     fail(`build-cv-latex.mjs crashed (exit ${f?.status}) - ${(f?.stderr || '').trim().split('\n').pop()}`);
   } else if (!existsSync(output)) {

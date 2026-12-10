@@ -14,13 +14,13 @@
 //   - pages 2+ come back as `{"success":true,"data":"<html>"}` from a POST.
 //
 // Fixture tenants are fictional (acme / exampleco).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — inrecruiting');
 
-const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers', 'inrecruiting.mjs')).href);
+const mod = await import(pathToFileURL(coreScript('providers', 'inrecruiting.mjs')).href);
 const provider = mod.default;
 
 const HOST = 'acme.intervieweb.it';

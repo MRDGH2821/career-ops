@@ -6,7 +6,7 @@
 // to search.jobvite.com?invalid=1 for every tenant, so those tests passed while
 // the provider returned nothing in production — the failure mode this file now
 // guards against.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -19,7 +19,7 @@ try {
     resolveConfiguredEid,
     extractEidFromBoard,
     parseJobviteXml,
-  } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/jobvite.mjs')).href);
+  } = await import(pathToFileURL(coreScript('providers/jobvite.mjs')).href);
 
   const eq = (label, actual, expected) => {
     if (actual === expected) pass(label);

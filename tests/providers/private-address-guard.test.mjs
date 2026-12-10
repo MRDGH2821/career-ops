@@ -21,9 +21,10 @@ import http from 'node:http';
 import dnsModule from 'node:dns';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { coreScript } from '../repo-paths.mjs';
 
 const ROOT = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
-const spec = (rel) => pathToFileURL(join(ROOT, 'packages/core', rel)).href;
+const spec = (rel) => pathToFileURL(coreScript(rel)).href;
 
 const { isBlockedAddress, blockedAddressError, providerFetchContext } = await import(spec('providers/_ip-guard.mjs'));
 const { fetchText } = await import(spec('providers/_http.mjs'));

@@ -10,10 +10,11 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listTemplates } from '../packages/core/cv-templates.mjs';
+import { listTemplates } from '@career-ops/core/cv-templates.mjs';
+import { templatePath } from './repo-paths.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const TEMPLATE_DIR = join(ROOT, 'packages/core/templates');
+const TEMPLATE_DIR = templatePath();
 const BASE_TEMPLATE = join(TEMPLATE_DIR, 'cv-template.html');
 
 // The same template set cv-title.test.mjs walks: every registered HTML CV

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildLocationFilter } from '../packages/core/scan.mjs';
+import { buildLocationFilter } from '@career-ops/core/scan.mjs';
 
 // A US always_allow token expands into USPS state names and codes (#3633), so
 // "Dublin, Ohio" survives a blocked "Dublin". The name "Georgia" is also a

@@ -11,9 +11,9 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Agent, fetch as undiciFetch } from 'undici';
 import { EventEmitter } from 'node:events';
-import { withConnectionScope, withAbortScope, currentConnectionScope } from '../../packages/core/providers/_connection-scope.mjs';
-import { fetchJson, makeHttpCtx } from '../../packages/core/providers/_http.mjs';
-import { ROOT } from '../helpers.mjs';
+import { withConnectionScope, withAbortScope, currentConnectionScope } from '@career-ops/core/providers/_connection-scope.mjs';
+import { fetchJson, makeHttpCtx } from '@career-ops/core/providers/_http.mjs';
+import { ROOT, coreScript } from '../helpers.mjs';
 import { describeSpawn } from '../helpers/describe-spawn.mjs';
 
 function derLen(n) {
@@ -170,7 +170,7 @@ test('withConnectionScope forwards top-level connectTimeout and fetchJson keeps 
 });
 
 test('createDirectConnect strips ALPNProtocols, omits IP SNI, handles http and timeouts', async () => {
-  const { createDirectConnect } = await import('../../packages/core/providers/_tls-connect.mjs');
+  const { createDirectConnect } = await import('@career-ops/core/providers/_tls-connect.mjs');
   const { cert, key } = createTestCert();
   const { server, seen } = createAlpnGateServer({ cert, key });
   const httpServer = http.createServer((_req, res) => {
@@ -303,7 +303,7 @@ test('unscoped native fetchJson uses no-ALPN tls.connect while preserving global
   try {
     const preload = join(dir, 'preload.mjs');
     writeFileSync(preload, 'globalThis.fetch = async () => new Response(\'{"stubbed":"preload"}\', { status: 200 });\n');
-    const httpUrl = pathToFileURL(join(ROOT, 'packages/core/providers/_http.mjs')).href;
+    const httpUrl = pathToFileURL(coreScript('providers/_http.mjs')).href;
     const preResult = spawnSync(
       process.execPath,
       ['--import', pathToFileURL(preload).href, '--input-type=module', '-e', `
@@ -324,8 +324,8 @@ test('unscoped native fetchJson uses no-ALPN tls.connect while preserving global
 
   // 3. Unstubbed native fetchJson (direct, inside withAbortScope, and under
   // CAREER_OPS_CONNECTION_SCOPE=0 with signal) routes through tls.connect WITHOUT ALPNProtocols.
-  const httpUrl = pathToFileURL(join(ROOT, 'packages/core/providers/_http.mjs')).href;
-  const scopeUrl = pathToFileURL(join(ROOT, 'packages/core/providers/_connection-scope.mjs')).href;
+  const httpUrl = pathToFileURL(coreScript('providers/_http.mjs')).href;
+  const scopeUrl = pathToFileURL(coreScript('providers/_connection-scope.mjs')).href;
   const nativeScript = `
     import assert from 'node:assert/strict';
     import dns from 'node:dns';

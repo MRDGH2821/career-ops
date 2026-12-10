@@ -5,7 +5,7 @@
 // Every fixture here is synthetic (acme/other/big.eightfold.ai). Nothing in
 // this file touches the network.
 
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -37,7 +37,7 @@ function mockCtx(pages) {
 }
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/eightfold.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/eightfold.mjs')).href);
   const ef = mod.default;
   const { resolveTenant, buildApiUrl, buildJobUrl, parseEightfoldResponse } = mod;
 
@@ -652,7 +652,7 @@ try {
   // partway. An entry may list search terms instead: one walk per query, the
   // results deduped by posting id, and the board reported as read by keyword.
   {
-    const { boardTruncation } = await import(pathToFileURL(join(ROOT, 'packages/core/lib/board-truncation.mjs')).href);
+    const { boardTruncation } = await import(pathToFileURL(coreScript('lib/board-truncation.mjs')).href);
     const { resolveSearch, buildPcsxUrl } = mod;
     const params = (c) => new URL(c.url).searchParams;
     const startOf = (c) => Number(params(c).get('start') || 0);

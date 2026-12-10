@@ -32,7 +32,7 @@ import { mkdtempSync, rmSync, readFileSync, existsSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
 import { promisify } from 'util';
-import { acquirePipelineLock } from '../packages/core/pipeline-lock.mjs';
+import { acquirePipelineLock } from '@career-ops/core/pipeline-lock.mjs';
 
 const execFileAsync = promisify(execFile);
 

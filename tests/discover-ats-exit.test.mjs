@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
@@ -33,7 +34,7 @@ ${preloadBody}`);
     delete env.CAREER_OPS_BLACKLIST;
     // With trusted proxy egress, the request would go through undici, past the stub.
     delete env.CAREER_OPS_TRUST_PROXY_EGRESS;
-    return spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, join(ROOT, 'packages/core/discover-ats.mjs'),
+    return spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, coreScript('discover-ats.mjs'),
       'Fictional Employer', '--vendors', 'gh'], { cwd: ROOT, encoding: 'utf8', timeout: 20000, env });
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }

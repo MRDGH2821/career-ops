@@ -1,14 +1,14 @@
 // tests/providers/successfactors-classic.test.mjs — SAP SuccessFactors "classic"
 // career sites (career<N>.successfactors.eu/career?company=<ID>, DWR remoting).
-import { pass, fail, ROOT, captureConsoleErrors } from '../helpers.mjs';
+import { pass, fail, ROOT, captureConsoleErrors, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — successfactors-classic (SAP classic career site, DWR)');
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/successfactors-classic.mjs')).href);
-  const rmk = (await import(pathToFileURL(join(ROOT, 'packages/core/providers/successfactors.mjs')).href)).default;
-  const { isOfferSeen, markOfferSeen } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/successfactors-classic.mjs')).href);
+  const rmk = (await import(pathToFileURL(coreScript('providers/successfactors.mjs')).href)).default;
+  const { isOfferSeen, markOfferSeen } = await import(pathToFileURL(coreScript('scan.mjs')).href);
   const sfc = mod.default;
   const { resolveConfig, parseDwr, dwrParams, dateParser, parseSearchReply } = mod;
 

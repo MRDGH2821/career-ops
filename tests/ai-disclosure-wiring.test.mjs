@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { load } from 'js-yaml';
-import { buildHtml } from '../packages/core/generate-cover-letter.mjs';
-import { validateProfile } from '../packages/core/validate-profile.mjs';
+import { buildHtml } from '@career-ops/core/generate-cover-letter.mjs';
+import { validateProfile } from '@career-ops/core/validate-profile.mjs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const profile = read('config/profile.example.yml');

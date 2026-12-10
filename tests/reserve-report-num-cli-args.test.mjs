@@ -11,9 +11,16 @@ import { mkdtempSync, existsSync, readdirSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { spawnSync } from 'child_process';
-import { pass, fail, rmSync, NODE, ROOT } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  NODE,
+  ROOT,
+  coreScript,
+} from './helpers.mjs';
 
-const CLI = join(ROOT, 'packages/core/reserve-report-num.mjs');
+const CLI = coreScript('reserve-report-num.mjs');
 
 function runIn(dir, args) {
   return spawnSync(NODE, [CLI, ...args], {

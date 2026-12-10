@@ -1,12 +1,12 @@
 // tests/providers/justjoin.test.mjs — moved verbatim from test-all.mjs (#1440).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — justjoin');
 
 try {
-  const justjoinModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/justjoin.mjs')).href);
+  const justjoinModule = await import(pathToFileURL(coreScript('providers/justjoin.mjs')).href);
   const jj = justjoinModule.default;
   const { parseJustJoinResponse } = justjoinModule;
 

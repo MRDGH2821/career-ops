@@ -13,7 +13,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
-import { newFactWarnings } from '../packages/core/verify-cv-facts.mjs';
+import { newFactWarnings } from '@career-ops/core/verify-cv-facts.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const CAPTURE = pathToFileURL(join(ROOT, 'tests', 'fixtures', 'cover-pdf-capture-register.mjs')).href;
@@ -38,7 +39,7 @@ function letter(fields, { cv = 'Jane Doe builds systems.\n', facts, inputs } = {
     const capture = join(dir, 'printed.html');
     const run = spawnSync(process.execPath, [
       '--import', CAPTURE,
-      join(ROOT, 'packages/core/generate-cover-letter.mjs'),
+      coreScript('generate-cover-letter.mjs'),
       '--payload', join(dir, 'payload.json'),
     ], {
       cwd: dir,

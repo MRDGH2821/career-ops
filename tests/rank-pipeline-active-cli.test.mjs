@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { ROOT } from './helpers.mjs';
+import { ROOT, coreScript } from './helpers.mjs';
 import { envWithPathFirst, writeFakeCli } from './helpers/fake-cli.mjs';
 
 test('CAREER_OPS_CLI picks the ranking CLI when several are installed', () => {
@@ -24,7 +24,7 @@ test('CAREER_OPS_CLI picks the ranking CLI when several are installed', () => {
       CAREER_OPS_RANK_CLI: '',
       RANK_CALL: join(root, 'call.txt'),
     });
-    execFileSync(process.execPath, [join(ROOT, 'packages/core/rank-pipeline.mjs'), '--dry-run'], { env, cwd: root });
+    execFileSync(process.execPath, [coreScript('rank-pipeline.mjs'), '--dry-run'], { env, cwd: root });
     assert.equal(readFileSync(env.RANK_CALL, 'utf8'), 'opencode run');
   } finally {
     rmSync(root, { recursive: true, force: true });

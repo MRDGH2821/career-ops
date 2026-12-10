@@ -1,12 +1,12 @@
 // tests/providers/epam.test.mjs — epam provider contract (careers.epam.com JSON search API).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — epam');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/epam.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/epam.mjs')).href);
   const provider = mod.default;
   const { parseCountries, countryIds, buildSearchUrl, parseSearchPage, resolveMaxPages } = mod;
 
@@ -48,8 +48,8 @@ try {
   if (provider.detect === undefined) pass('epam omits detect(): reachable only by an explicit provider: epam');
   else fail('epam must not define detect() (a branded domain is never matched by URL)');
   {
-    const { loadProviders, resolveProvider } = await import(pathToFileURL(join(ROOT, 'packages/core/providers', '_registry.mjs')).href);
-    const providers = await loadProviders(join(ROOT, 'packages/core/providers'));
+    const { loadProviders, resolveProvider } = await import(pathToFileURL(coreScript('providers', '_registry.mjs')).href);
+    const providers = await loadProviders(coreScript('providers'));
     const url = 'https://careers.epam.com/en/jobs/germany';
     const viaUrl = resolveProvider({ name: 'Acme', careers_url: url, scan_method: 'websearch' }, providers);
     const viaId = resolveProvider({ name: 'Acme', careers_url: url, provider: 'epam' }, providers);
@@ -330,7 +330,7 @@ try {
 
   // The same posting reached at a second URL is one listing (listingIdentity dedup).
   {
-    const { isOfferSeen, markOfferSeen } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+    const { isOfferSeen, markOfferSeen } = await import(pathToFileURL(coreScript('scan.mjs')).href);
     const [first] = parseSearchPage(page([row(1)]));
     const moved = { ...first, url: 'https://careers.epam.com/ua/vacancy/role-1-blt0000test1_en' };
     const seen = new Set();

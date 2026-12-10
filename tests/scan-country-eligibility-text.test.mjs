@@ -7,7 +7,7 @@
 // content_filter does not. This runs scan.mjs against a fixture board that
 // feeds the real provider parser, and checks what reached the pipeline and
 // the counters the run printed.
-import { pass, fail, ROOT, NODE } from './helpers.mjs';
+import { pass, fail, ROOT, NODE, coreScript } from './helpers.mjs';
 import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync, mkdirSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -17,7 +17,7 @@ import { pathToFileURL } from 'url';
 console.log('\nscan.mjs — country eligibility reads eligibilityText (#6747)');
 
 const { buildCountryEligibilityFilter, countryEligibilityText } =
-  await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+  await import(pathToFileURL(coreScript('scan.mjs')).href);
 
 // ── countryEligibilityText ──────────────────────────────────────────
 {
@@ -96,7 +96,7 @@ ${countryFilter ? COUNTRY_FILTER : ''}tracked_companies:
 `);
     const childEnv = { ...process.env };
     for (const name of SCANNER_PATH_VARS) delete childEnv[name];
-    const stdout = execFileSync(NODE, [join(ROOT, 'packages/core/scan.mjs')], {
+    const stdout = execFileSync(NODE, [coreScript('scan.mjs')], {
       cwd: dir,
       env: { ...childEnv, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals },
       encoding: 'utf-8',

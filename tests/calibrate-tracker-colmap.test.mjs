@@ -23,7 +23,7 @@
  * Run: node tests/calibrate-tracker-colmap.test.mjs
  */
 
-import { loadTrackerRows } from '../packages/core/calibrate.mjs';
+import { loadTrackerRows } from '@career-ops/core/calibrate.mjs';
 import { writeFileSync, mkdtempSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';

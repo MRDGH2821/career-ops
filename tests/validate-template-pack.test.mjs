@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { validatePack } from '../packages/core/validate-template-pack.mjs';
+import { validatePack } from '@career-ops/core/validate-template-pack.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 

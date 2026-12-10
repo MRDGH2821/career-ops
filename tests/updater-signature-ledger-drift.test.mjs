@@ -29,8 +29,8 @@
 import { mkdtempSync, mkdirSync, writeFileSync, appendFileSync, readFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join, dirname } from 'path';
-import { pass, fail, rmSync, ROOT } from './helpers.mjs';
-import { gitIn, systemTreeDiffers, extractArrayFromSource } from '../packages/core/update-system.mjs';
+import { pass, fail, rmSync, ROOT, coreScript } from './helpers.mjs';
+import { gitIn, systemTreeDiffers, extractArrayFromSource } from '@career-ops/core/update-system.mjs';
 
 const SIGNATURES = 'SIGNATURES.md';
 // A second real system file, used as the control: whatever the manifest says
@@ -39,7 +39,7 @@ const CONTROL = 'MANIFESTO.md';
 const USER_PATH = 'data/applications.md';
 
 const realSystemPaths = extractArrayFromSource(
-  readFileSync(join(ROOT, 'packages/core/lib', 'update-manifest.mjs'), 'utf-8'),
+  readFileSync(coreScript('lib', 'update-manifest.mjs'), 'utf-8'),
   'SYSTEM_PATHS',
 );
 

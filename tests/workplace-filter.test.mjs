@@ -4,10 +4,10 @@
  * Run: node test-all.mjs --only workplace-filter
  */
 
-import { buildWorkplaceFilter } from '../packages/core/scan.mjs';
-import { normalizeWorkplaceType, workplaceField } from '../packages/core/providers/_workplace-type.mjs';
-import { validatePortalsConfig, portalTopLevelTypos } from '../packages/core/validate-portals.mjs';
-import ashby from '../packages/core/providers/ashby.mjs';
+import { buildWorkplaceFilter } from '@career-ops/core/scan.mjs';
+import { normalizeWorkplaceType, workplaceField } from '@career-ops/core/providers/_workplace-type.mjs';
+import { validatePortalsConfig, portalTopLevelTypos } from '@career-ops/core/validate-portals.mjs';
+import ashby from '@career-ops/core/providers/ashby.mjs';
 import { pass, fail } from './helpers.mjs';
 
 console.log('\nworkplace filter + workplaceType normalization');

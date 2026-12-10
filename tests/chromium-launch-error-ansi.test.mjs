@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classifyChromiumLaunchError } from '../packages/core/lib/chromium-launch-error.mjs';
+import { classifyChromiumLaunchError } from '@career-ops/core/lib/chromium-launch-error.mjs';
 
 test('ANSI-wrapped launch failure reports a clean detail without the launch prefix', () => {
   const message = '\u001b[2mbrowserType.launch: Timeout 180000ms exceeded.\u001b[22m\nCall log:';

@@ -15,7 +15,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseBatchArgs, parseCliMode, pendingOfferIndices } from '../packages/core/batch-evaluate-gemini.mjs';
+import { parseBatchArgs, parseCliMode, pendingOfferIndices } from '@career-ops/core/batch-evaluate-gemini.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const work = mkdtempSync(join(tmpdir(), 'co-batch-flags-'));
@@ -44,7 +45,7 @@ test('no flags keep the defaults', () => {
 });
 
 function run(args) {
-  return spawnSync(process.execPath, [join(ROOT, 'packages/core/batch-evaluate-gemini.mjs'), ...args], {
+  return spawnSync(process.execPath, [coreScript('batch-evaluate-gemini.mjs'), ...args], {
     cwd: work, encoding: 'utf-8', timeout: 30_000,
     env: { PATH: process.env.PATH, HOME: work, CAREER_OPS_ROOT: work, GEMINI_API_KEY: '' },
   });

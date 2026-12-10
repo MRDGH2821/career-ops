@@ -29,8 +29,8 @@ import {
   isScanFatal,
   TopDevChallengeError,
   TopDevRenderError,
-} from '../packages/core/scan-topdev.mjs';
-import { PORTAL_TOP_LEVEL_KEYS, portalTopLevelTypos } from '../packages/core/validate-portals.mjs';
+} from '@career-ops/core/scan-topdev.mjs';
+import { PORTAL_TOP_LEVEL_KEYS, portalTopLevelTypos } from '@career-ops/core/validate-portals.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const NOW = Date.UTC(2026, 10, 10, 12, 0, 0); // 2026-11-10T12:00:00Z

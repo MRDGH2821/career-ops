@@ -2,11 +2,11 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 
 console.log('\nProvider — icims');
 
-const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/icims.mjs')).href);
+const mod = await import(pathToFileURL(coreScript('providers/icims.mjs')).href);
 const icims = mod.default;
 const { parseIcimsSearchPage } = mod;
 

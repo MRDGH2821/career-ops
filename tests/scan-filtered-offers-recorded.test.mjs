@@ -18,12 +18,12 @@
 // are thresholds they edit: a row written under the old threshold must not
 // suppress the same posting under the new one. Recording a drop in order to
 // make it permanent would be worse than not recording it.
-import { pass, fail, ROOT, NODE } from './helpers.mjs';
+import { pass, fail, ROOT, NODE, coreScript } from './helpers.mjs';
 import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync, mkdirSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { execFileSync } from 'child_process';
-import { collectSeenUrls, collectSeenCompanyRoles, unrecordedOffers, shouldDedupScanHistoryRow } from '../packages/core/scan.mjs';
+import { collectSeenUrls, collectSeenCompanyRoles, unrecordedOffers, shouldDedupScanHistoryRow } from '@career-ops/core/scan.mjs';
 
 console.log('\nscan.mjs — title-, location- and age-filtered offers are recorded in scan-history.tsv');
 
@@ -71,7 +71,7 @@ function makeLane(portalsYaml = PORTALS) {
 function runScan(dir, portals, args = []) {
   const childEnv = { ...process.env };
   for (const name of SCANNER_PATH_VARS) delete childEnv[name];
-  return execFileSync(NODE, [join(ROOT, 'packages/core/scan.mjs'), ...args], {
+  return execFileSync(NODE, [coreScript('scan.mjs'), ...args], {
     cwd: dir,
     env: { ...childEnv, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals },
     encoding: 'utf-8',

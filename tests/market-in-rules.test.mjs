@@ -23,9 +23,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { modesPath } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const IN = join(ROOT, 'packages/skills/modes', 'in');
+const IN = modesPath('in');
 const read = (name) => readFileSync(join(IN, name), 'utf-8').replace(/\r\n/g, '\n');
 const shared = read('_shared.md');
 

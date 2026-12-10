@@ -1,13 +1,13 @@
 // tests/providers/solidjobs.test.mjs — moved verbatim from test-all.mjs (#1440).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { boardTruncation } from '../../packages/core/lib/board-truncation.mjs';
+import { boardTruncation } from '@career-ops/core/lib/board-truncation.mjs';
 
 console.log('\nProvider — solidjobs');
 
 try {
-  const sj = (await import(pathToFileURL(join(ROOT, 'packages/core/providers/solidjobs.mjs')).href)).default;
+  const sj = (await import(pathToFileURL(coreScript('providers/solidjobs.mjs')).href)).default;
 
   if (sj.id === 'solidjobs') pass('solidjobs.id is "solidjobs"');
   else fail(`solidjobs.id is ${JSON.stringify(sj.id)}`);

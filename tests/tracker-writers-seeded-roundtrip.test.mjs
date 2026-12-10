@@ -28,17 +28,17 @@
 // merge-tracker runs in-process through its exported mergeTracker(); the
 // set-status cases spawn the real CLI with CAREER_OPS_TRACKER pointing at the
 // sandbox, as tests/set-status.test.mjs does.
-import { pass, fail, ROOT, NODE } from './helpers.mjs';
+import { pass, fail, ROOT, NODE, coreScript } from './helpers.mjs';
 import { execFileSync } from 'node:child_process';
 import {
   mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, renameSync, rmSync,
 } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { mergeTracker } from '../packages/core/merge-tracker.mjs';
-import { resolveColumns, parseTrackerRow } from '../packages/core/tracker-parse.mjs';
-import { normalizeUrl } from '../packages/core/url-key.mjs';
-import { cell } from '../packages/core/tracker-utils.mjs';
+import { mergeTracker } from '@career-ops/core/merge-tracker.mjs';
+import { resolveColumns, parseTrackerRow } from '@career-ops/core/tracker-parse.mjs';
+import { normalizeUrl } from '@career-ops/core/url-key.mjs';
+import { cell } from '@career-ops/core/tracker-utils.mjs';
 
 console.log('\ntracker writers — seeded round-trip invariants');
 
@@ -265,7 +265,7 @@ function check(cond, label, failures) {
 
 function runSetStatus(sandbox, args) {
   try {
-    const stdout = execFileSync(NODE, [join(ROOT, 'packages/core/set-status.mjs'), ...args], {
+    const stdout = execFileSync(NODE, [coreScript('set-status.mjs'), ...args], {
       cwd: ROOT, encoding: 'utf-8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'],
       // set-status also resolves its data root and claims a session-activity
       // sentinel; point both into the sandbox so the real checkout is untouched.

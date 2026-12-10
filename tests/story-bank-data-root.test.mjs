@@ -33,7 +33,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
-import { trackedFiles } from '../packages/core/lib/mjs-files.mjs';
+import { trackedFiles } from '@career-ops/core/lib/mjs-files.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -67,7 +68,7 @@ const cleanup = (f) => {
 };
 
 function run(script, args, f) {
-  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core', script), ...args], {
+  const r = spawnSync(process.execPath, [coreScript(script), ...args], {
     cwd: f.decoyCwd, encoding: 'utf-8', timeout: 60_000,
     env: { ...process.env, CAREER_OPS_ROOT: f.dataRoot, CAREER_OPS_DATA_DIR: '' },
   });
@@ -140,7 +141,7 @@ test('--story-bank and --cv still override', () => {
     writeFileSync(join(other, 'sb.md'), STORY_BANK);
     writeFileSync(join(other, 'cv.md'), CV);
     const r = spawnSync(process.execPath, [
-      join(ROOT, 'packages/core/story-provenance-check.mjs'), '--summary',
+      coreScript('story-provenance-check.mjs'), '--summary',
       '--story-bank', join(other, 'sb.md'), '--cv', join(other, 'cv.md'),
     ], {
       cwd: f.decoyCwd, encoding: 'utf-8', timeout: 60_000,

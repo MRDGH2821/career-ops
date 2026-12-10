@@ -36,7 +36,7 @@ const before = process.env.CAREER_OPS_TRACKER_DB;
 // something did. Otherwise a FAILING run of this test leaves behind exactly the
 // stray database the change is meant to prevent — and only ever removes what it
 // created itself, never a real index that was already on disk.
-const { getCareerOpsRoot, resolveTrackerPath } = await import('../packages/core/path-resolver.mjs');
+const { getCareerOpsRoot, resolveTrackerPath } = await import('@career-ops/core/path-resolver.mjs');
 const mdPath = resolveTrackerPath(getCareerOpsRoot());
 const fallbackDb = mdPath.endsWith('.md') ? mdPath.slice(0, -3) + '.db' : mdPath + '.db';
 const fallbackExisted = existsSync(fallbackDb);

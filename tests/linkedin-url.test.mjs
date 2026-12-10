@@ -9,10 +9,10 @@
 
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { pass, fail, ROOT } from './helpers.mjs';
-import { linkedInJobId, linkedInPathJobId, linkedInGuestUrl, linkedInCanonicalKey } from '../packages/core/lib/linkedin-url.mjs';
-import { resolveAtsApi } from '../packages/core/liveness-api.mjs';
-import { aggregatorPostingId, canonicalJobKey } from '../packages/core/url-key.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
+import { linkedInJobId, linkedInPathJobId, linkedInGuestUrl, linkedInCanonicalKey } from '@career-ops/core/lib/linkedin-url.mjs';
+import { resolveAtsApi } from '@career-ops/core/liveness-api.mjs';
+import { aggregatorPostingId, canonicalJobKey } from '@career-ops/core/url-key.mjs';
 
 console.log('\nlib/linkedin-url.mjs — LinkedIn job-URL parser');
 
@@ -136,10 +136,10 @@ check('two title years are not one LinkedIn job',
 
 // -- 6. loadable outside Node, and shipped by the updater --------------------
 // A browser bundle has to be able to load this file, so it must import nothing.
-const src = readFileSync(join(ROOT, 'packages/core/lib', 'linkedin-url.mjs'), 'utf-8');
+const src = readFileSync(coreScript('lib', 'linkedin-url.mjs'), 'utf-8');
 check('the module has no imports', !/^\s*import\b|\bimport\s*\(|\brequire\s*\(/m.test(src));
 
 // liveness-api.mjs is a SYSTEM_PATHS file: an upgraded install whose updater
 // had no entry for this module would check out a liveness-api that cannot load.
-const manifestSrc = readFileSync(join(ROOT, 'packages/core/lib', 'update-manifest.mjs'), 'utf-8');
+const manifestSrc = readFileSync(coreScript('lib', 'update-manifest.mjs'), 'utf-8');
 check('the updater ships lib/linkedin-url.mjs', manifestSrc.includes("'packages/core/lib/linkedin-url.mjs'"));

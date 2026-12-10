@@ -13,7 +13,14 @@
 // shows its warning level as before; a missing file keeps the no-session row.
 import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
-import { pass, fail, ROOT } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  SKILLS_ROOT,
+  CORE_ROOT,
+  modesPath,
+} from './helpers.mjs';
 
 console.log('\ninterview-redflag: an unverified red-flag file is not evaluated in the Risk Summary (#6763)');
 
@@ -23,8 +30,8 @@ function check(label, ok, detail) {
 }
 
 const read = (...p) => {
-  const base = p[0] === 'modes' ? join(ROOT, 'packages/skills')
-    : p[0] === 'batch' ? join(ROOT, 'packages/core')
+  const base = p[0] === 'modes' ? SKILLS_ROOT
+    : p[0] === 'batch' ? CORE_ROOT
     : ROOT;
   return readFileSync(join(base, ...p), 'utf8');
 };
@@ -87,9 +94,9 @@ const consumers = [
 // Every evaluation mode that cross-references the red-flag file must be in the list above,
 // so a locale that adds the Interview red flags row later fails here until it is covered.
 const referencing = ['packages/skills/modes/oferta.md', 'packages/core/batch/batch-prompt.md'];
-for (const dir of readdirSync(join(ROOT, 'packages/skills/modes'), { withFileTypes: true })) {
+for (const dir of readdirSync(modesPath(), { withFileTypes: true })) {
   if (!dir.isDirectory()) continue;
-  for (const f of readdirSync(join(ROOT, 'packages/skills/modes', dir.name))) {
+  for (const f of readdirSync(modesPath(dir.name))) {
     if (f.endsWith('.md') && read('modes', dir.name, f).includes('-redflags.md')) referencing.push(`packages/skills/modes/${dir.name}/${f}`);
   }
 }

@@ -9,9 +9,9 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { extractCellUrl } from '../packages/core/tracker-parse.mjs';
-import { syncTrackerPdfFlags } from '../packages/core/sync-pdf-flags.mjs';
-import { backupFileAtomically } from '../packages/core/tracker-utils.mjs';
+import { extractCellUrl } from '@career-ops/core/tracker-parse.mjs';
+import { syncTrackerPdfFlags } from '@career-ops/core/sync-pdf-flags.mjs';
+import { backupFileAtomically } from '@career-ops/core/tracker-utils.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MERGE = join(HERE, '..', 'packages/core/merge-tracker.mjs');
