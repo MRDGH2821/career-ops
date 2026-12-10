@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { resolveHimalayasPosting, classifyHimalayasPosting, retrieveHimalayasPosting } from '../packages/core/himalayas-posting.mjs';
+import { resolveHimalayasPosting, classifyHimalayasPosting, retrieveHimalayasPosting } from '@career-ops/core/himalayas-posting.mjs';
 
 // Public API field/status shapes verified 2026-11-04 against the official docs
 // and single-job endpoint. All company, role text and IDs below are fictional.

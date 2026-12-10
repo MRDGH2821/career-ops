@@ -5,7 +5,8 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { recordedGetFetch, knownJdInput, KNOWN_JD_REQUEST_LIMIT, validateArchiveSourcePacket, validateArchiveSourceBinding } from '../packages/core/read-known-jd.mjs';
+import { recordedGetFetch, knownJdInput, KNOWN_JD_REQUEST_LIMIT, validateArchiveSourcePacket, validateArchiveSourceBinding } from '@career-ops/core/read-known-jd.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const ORIGINAL = 'https://jobs.ashbyhq.com/fictional/11111111-1111-4111-8111-111111111111';
@@ -78,7 +79,7 @@ function fixture(t, { status = 200, description = JD, isListed = true, url = ORI
   const json = payload ?? { jobs: [{ id: ORIGINAL.split('/').at(-1), title: 'Fictional Product Manager', descriptionPlain: description, location: 'Fictional location', workplaceType: 'Remote', employmentType: 'FullTime', isListed }] };
   fs.writeFileSync(preload, FETCH_FIXTURE);
   fs.writeFileSync(path.join(root, 'fetch-config.json'), JSON.stringify({ calls, parses, status, json }));
-  const run = (args = ['--request', '-'], input = JSON.stringify({ url }), script = path.join(ROOT, 'packages/core/read-known-jd.mjs')) => spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, script, ...args], { cwd: root, input, encoding: 'utf8', env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: root } });
+  const run = (args = ['--request', '-'], input = JSON.stringify({ url }), script = coreScript('read-known-jd.mjs')) => spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, script, ...args], { cwd: root, input, encoding: 'utf8', env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: root } });
   const requests = () => fs.existsSync(calls) ? fs.readFileSync(calls, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse) : [];
   const bodyParses = () => fs.existsSync(parses) ? fs.readFileSync(parses, 'utf8').trim().split('\n').filter(Boolean).length : 0;
   return { root, run, requests, bodyParses };
@@ -128,7 +129,7 @@ test('request bound is checked before JSON parse; help/import never reads input 
   }
   assert.equal(f.run(['--help', '--unexpected']).status, 2);
   const before = globalThis.fetch;
-  await import(pathToFileURL(path.join(ROOT, 'packages/core/read-known-jd.mjs')).href + '?import-safe');
+  await import(pathToFileURL(coreScript('read-known-jd.mjs')).href + '?import-safe');
   assert.equal(globalThis.fetch, before);
   assert.deepEqual(f.requests(), []);
 });
@@ -171,7 +172,7 @@ function publisherFixture(t, { href = APPLY, location = DESTINATION, originalSta
   fs.writeFileSync(preload, FETCH_FIXTURE);
   fs.writeFileSync(path.join(root, 'fetch-config.json'), JSON.stringify({ calls, bodies, publisher: PUBLISHER, apply: APPLY, api: API,
     html, location, originalStatus, applyStatus, apiStatus, json: board }));
-  const run = () => spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, path.join(ROOT, 'packages/core/read-known-jd.mjs'), '--request', '-'],
+  const run = () => spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, coreScript('read-known-jd.mjs'), '--request', '-'],
     { cwd: root, input: JSON.stringify({ url: PUBLISHER }), encoding: 'utf8', env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: root } });
   const lines = file => fs.existsSync(file) ? fs.readFileSync(file,'utf8').trim().split('\n').filter(Boolean) : [];
   return { run, requests: () => lines(calls).map(JSON.parse), bodies: () => lines(bodies) };
@@ -230,7 +231,7 @@ test('only actual structured closure blocks reuse; JD wording cannot invent list
 });
 
 test('fixed synchronous loader is import-safe and exposes pure validators without CLI/global changes', t => {
-  const f=fixture(t);const run=spawnSync(process.execPath,['-e',`const before=globalThis.fetch;const m=require(${JSON.stringify(path.join(ROOT, 'packages/core/read-known-jd.mjs'))});if(globalThis.fetch!==before||typeof m.validateArchiveSourcePacket!=='function'||typeof m.validateArchiveSourceBinding!=='function')throw new Error('import contract changed');console.log('import-safe');`],
+  const f=fixture(t);const run=spawnSync(process.execPath,['-e',`const before=globalThis.fetch;const m=require(${JSON.stringify(coreScript('read-known-jd.mjs'))});if(globalThis.fetch!==before||typeof m.validateArchiveSourcePacket!=='function'||typeof m.validateArchiveSourceBinding!=='function')throw new Error('import contract changed');console.log('import-safe');`],
     {cwd:f.root,input:'not JSON',encoding:'utf8',env:{...process.env,CAREER_OPS_ROOT:f.root,CAREER_OPS_DATA_DIR:f.root}});
   assert.equal(run.status,0,run.stderr);assert.equal(run.stdout.trim(),'import-safe');assert.deepEqual(f.requests(),[]);
 });

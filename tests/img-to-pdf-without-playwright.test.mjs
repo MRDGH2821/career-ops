@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import { pass, fail, NODE, ROOT, coreScript } from './helpers.mjs';
 
 // A static `import` of playwright runs before argv is parsed, so --help and a
 // missing image pay to load the browser package and crash when it is absent.
@@ -20,7 +20,7 @@ export async function resolve(specifier, context, next) {
 `);
 
 function run(args) {
-  return spawnSync(NODE, ['--import', SIMULATE_PLAYWRIGHT_NOT_INSTALLED, join(ROOT, 'packages/core/img-to-pdf.mjs'), ...args], {
+  return spawnSync(NODE, ['--import', SIMULATE_PLAYWRIGHT_NOT_INSTALLED, coreScript('img-to-pdf.mjs'), ...args], {
     encoding: 'utf-8',
     timeout: 20000,
     env: { ...process.env, FORCE_COLOR: '0' },

@@ -14,11 +14,11 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ROOT, rmSync } from './helpers.mjs';
-import { resolveColumns, parseTrackerRow, trackerRowIdentity } from '../packages/core/tracker-parse.mjs';
+import { ROOT, rmSync, coreScript } from './helpers.mjs';
+import { resolveColumns, parseTrackerRow, trackerRowIdentity } from '@career-ops/core/tracker-parse.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
-const SCRIPT = join(ROOT, 'packages/core/set-status.mjs');
+const SCRIPT = coreScript('set-status.mjs');
 const HEADER = [
   '# Applications',
   '',

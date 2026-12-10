@@ -63,7 +63,11 @@ export function createRunnerSandbox(prefix) {
   try {
     copyWithImports('tests/test-all.mjs');
     copyWithImports('tests/run-discovered-child.mjs');
+    copyWithImports('tests/repo-paths.mjs');
     linkRepoPackage(sandbox, 'js-yaml');
+    linkRepoPackage(sandbox, '@career-ops/core');
+    linkRepoPackage(sandbox, '@career-ops/skills');
+    linkRepoPackage(sandbox, '@career-ops/plugins');
   } catch (err) {
     rmSync(sandbox, { recursive: true, force: true });
     throw err;

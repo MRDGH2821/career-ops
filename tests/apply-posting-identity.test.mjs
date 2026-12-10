@@ -15,7 +15,7 @@
 // those two names, which no translation changes, so that is how these checks
 // find the rule in every language. A rename in apply.md breaks them here rather
 // than leaving nineteen pointers at a heading that no longer exists.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, modesPath } from './helpers.mjs';
 import assert from 'node:assert';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -224,9 +224,9 @@ for (const [file, headings] of Object.entries(generationSteps)) {
 }
 
 // ── Every translation points at it ──────────────────────────────────────────
-const modeFiles = readdirSync(join(ROOT, 'packages/skills/modes'), { withFileTypes: true })
+const modeFiles = readdirSync(modesPath(), { withFileTypes: true })
   .filter(e => e.isDirectory())
-  .flatMap(e => readdirSync(join(ROOT, 'packages/skills/modes', e.name)).filter(f => f.endsWith('.md')).map(f => `modes/${e.name}/${f}`))
+  .flatMap(e => readdirSync(modesPath(e.name)).filter(f => f.endsWith('.md')).map(f => `modes/${e.name}/${f}`))
   .sort();
 // The "[X] → [Y]" role prompt is the part of the apply mode no translation
 // changes (the order of the two varies), the same marker

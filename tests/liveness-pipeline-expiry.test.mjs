@@ -5,7 +5,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pendingPipelineUrls, planPendingExpiry } from '../packages/core/liveness-core.mjs';
+import { pendingPipelineUrls, planPendingExpiry } from '@career-ops/core/liveness-core.mjs';
 
 const PIPELINE = [
   '# Pipeline',

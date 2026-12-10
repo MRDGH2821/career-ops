@@ -32,7 +32,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpath
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { rmSync } from './helpers.mjs';
+import { rmSync, coreScript } from './helpers.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const TZ = 'Pacific/Kiritimati';
@@ -65,7 +65,7 @@ test('agent-inbox add stamps the local date and time, not UTC', () => {
     const preload = join(dir, 'freeze.mjs');
     writeFileSync(preload, FREEZE);
     const inbox = join(dir, 'agent-inbox.md');
-    const r = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, join(ROOT, 'packages/core/agent-inbox.mjs'), 'add', 'evaluate https://acme.example/jobs/42'], {
+    const r = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, coreScript('agent-inbox.mjs'), 'add', 'evaluate https://acme.example/jobs/42'], {
       cwd: dir, encoding: 'utf-8', timeout: 30000,
       env: { ...process.env, TZ, CAREER_OPS_INBOX: inbox },
     });
@@ -94,7 +94,7 @@ test('apify JD frontmatter dates the capture with the local day, not UTC', async
       }
       throw new Error(`unexpected request in test: ${u}`);
     };
-    const { default: apify } = await import('../packages/plugins/apify/index.mjs');
+    const { default: apify } = await import('@career-ops/plugins/apify/index.mjs');
     process.env.TZ = TZ;
     const frozen = new RealDate(INSTANT).getTime();
     globalThis.Date = class extends RealDate {
@@ -218,7 +218,7 @@ test('discover-new-companies dates its YAML banner with the local day, not UTC',
     writeFileSync(hist, `url\tfirst_seen\tportal\ttitle\tcompany\tstatus\tlocation\n${rows.join('\n')}\n`);
     writeFileSync(join(dir, 'portals.yml'), '{}\n');
     const r = runPinned(dir, {
-      script: join(ROOT, 'packages/core/discover-new-companies.mjs'),
+      script: coreScript('discover-new-companies.mjs'),
       env: { CAREER_OPS_SCAN_HISTORY: hist, CAREER_OPS_PORTALS: join(dir, 'portals.yml'), CAREER_OPS_BLACKLIST: join(dir, 'blacklist.md') },
     });
     assert.equal(r.status, 0, r.stderr);

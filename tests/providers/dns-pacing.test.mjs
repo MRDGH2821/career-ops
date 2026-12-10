@@ -1,6 +1,6 @@
 // tests/providers/dns-pacing.test.mjs — token-bucket pacing for providers/_dns-cache.mjs.
 // Fake clock + manual timer: no real waiting, no network, deterministic ordering.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -8,7 +8,7 @@ console.log('\nProvider — DNS lookup pacing');
 
 try {
   const { createTokenBucket, createCachedLookup, lookupsPerMinFromEnv } = await import(
-    pathToFileURL(join(ROOT, 'packages/core/providers/_dns-cache.mjs')).href
+    pathToFileURL(coreScript('providers/_dns-cache.mjs')).href
   );
 
   /**

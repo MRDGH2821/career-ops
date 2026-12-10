@@ -17,7 +17,7 @@
 // Auto-discovered by test-all.mjs (tests/**/*.test.mjs) and imported in-process
 // alongside every other suite, so it must NEVER exit the process itself — only
 // pass()/fail() from ./helpers.mjs.
-import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import { pass, fail, NODE, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { spawnSync } from 'child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'fs';
@@ -31,7 +31,7 @@ const sandbox = mkdtempSync(join(tmpdir(), 'co-upskill-input-'));
 
 /** Run the targeted CLI against one path. @returns {{code:number, stdout:string, stderr:string}} */
 function runTargeted(path) {
-  const res = spawnSync(NODE, [join(ROOT, 'packages/core/upskill.mjs'), '--url-text', path], {
+  const res = spawnSync(NODE, [coreScript('upskill.mjs'), '--url-text', path], {
     cwd: ROOT, encoding: 'utf-8', timeout: 60000, stdio: ['pipe', 'pipe', 'pipe'],
   });
   return { code: res.status, stdout: res.stdout || '', stderr: res.stderr || '' };

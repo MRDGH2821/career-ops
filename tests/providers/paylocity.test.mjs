@@ -1,5 +1,5 @@
 // tests/providers/paylocity.test.mjs — providers/paylocity.mjs (board page with inline window.pageData).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -45,7 +45,7 @@ const SAMPLE = {
 };
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/paylocity.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/paylocity.mjs')).href);
   const paylocity = mod.default;
   const { parsePaylocityBoard, resolveBoardUrl, boardUrl } = mod;
 

@@ -4,7 +4,7 @@
 // same-origin endpoints the published page calls itself, `loadPageChunk` and
 // (for a database) `queryCollection` — see the header comment in
 // providers/notion.mjs for both shapes.
-import { pass, fail, ROOT, captureConsoleErrors } from '../helpers.mjs';
+import { pass, fail, ROOT, captureConsoleErrors, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -79,7 +79,7 @@ function dbRows(blockIds = [id(11), id(12), id(13)]) {
 }
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/notion.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/notion.mjs')).href);
   const notion = mod.default;
   const { resolvePage, unwrapRecord, parsePageChunk, parseCollectionRows } = mod;
 

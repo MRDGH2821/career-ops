@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
-import { ROOT } from './helpers.mjs';
+import { ROOT, coreScript } from './helpers.mjs';
 
 const applied = '| 7 | 2026-10-01 | Example Corp | Platform Engineer | 4.0/5 | Applied | ✅ | [9](reports/018-example.md) | sent |';
 const evaluated = '| 9 | 2026-10-02 | Example Corp | Platform Engineer | 4.5/5 | Evaluated | ❌ | [9](reports/009-example.md) | newer |';
@@ -19,7 +19,7 @@ function deduplicate(...rows) {
       '|---|---|---|---|---|---|---|---|---|',
       ...rows, '',
     ].join('\n'));
-    execFileSync(process.execPath, [join(ROOT, 'packages/core/dedup-tracker.mjs')], {
+    execFileSync(process.execPath, [coreScript('dedup-tracker.mjs')], {
       cwd: workspace,
       env: { ...process.env, CAREER_OPS_ROOT: workspace, CAREER_OPS_TRACKER: tracker },
       encoding: 'utf8', timeout: 30_000,

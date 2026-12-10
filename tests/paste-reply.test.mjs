@@ -27,11 +27,11 @@ import { join } from 'path';
 import { tmpdir } from 'os';
 import { pathToFileURL } from 'url';
 
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\npaste-reply.mjs — manual reply input without Gmail');
 const NODE = process.execPath;
-const CLI = join(ROOT, 'packages/core/paste-reply.mjs');
+const CLI = coreScript('paste-reply.mjs');
 
 function check(name, cond, detail = '') {
   if (cond) pass(name);

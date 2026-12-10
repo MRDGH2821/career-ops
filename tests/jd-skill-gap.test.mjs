@@ -23,6 +23,7 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -50,7 +51,7 @@ const cleanup = (f) => {
 };
 
 function run(f, args = ['--summary']) {
-  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/jd-skill-gap.mjs'), join(f.dataRoot, 'jd.md'), ...args], {
+  const r = spawnSync(process.execPath, [coreScript('jd-skill-gap.mjs'), join(f.dataRoot, 'jd.md'), ...args], {
     cwd: f.decoyCwd, encoding: 'utf-8', timeout: 60_000,
     env: { ...process.env, CAREER_OPS_ROOT: f.dataRoot, CAREER_OPS_DATA_DIR: '' },
   });

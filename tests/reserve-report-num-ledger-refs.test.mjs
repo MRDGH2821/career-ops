@@ -13,7 +13,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'fs'
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { spawnSync } from 'child_process';
-import { reserveReportNumbers, releaseReportNumbers } from '../packages/core/reserve-report-num.mjs';
+import { reserveReportNumbers, releaseReportNumbers } from '@career-ops/core/reserve-report-num.mjs';
 import { pass, fail, NODE, ROOT } from './helpers.mjs';
 
 // The allocator and the spawned writers honor these ahead of the scratch root,

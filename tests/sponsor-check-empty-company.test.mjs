@@ -13,8 +13,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { REGISTER_FIXTURE } from '../packages/core/sponsor-check.mjs';
+import { REGISTER_FIXTURE } from '@career-ops/core/sponsor-check.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const root = mkdtempSync(join(tmpdir(), 'sponsor-check-empty-company-'));
@@ -28,7 +29,7 @@ function run(...args) {
   const env = { ...process.env };
   for (const key of Object.keys(env)) if (key.toUpperCase().startsWith('CAREER_OPS_')) delete env[key];
   env.CAREER_OPS_ROOT = root;
-  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/sponsor-check.mjs'), ...args], { cwd: root, encoding: 'utf-8', env, timeout: 60_000 });
+  const r = spawnSync(process.execPath, [coreScript('sponsor-check.mjs'), ...args], { cwd: root, encoding: 'utf-8', env, timeout: 60_000 });
   assert.equal(r.error, undefined, describeSpawn(r));
   return r;
 }

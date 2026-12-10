@@ -13,7 +13,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { checkLivenessViaApi } from '../packages/core/liveness-api.mjs';
+import { checkLivenessViaApi } from '@career-ops/core/liveness-api.mjs';
 
 const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/himalayas-job.json', import.meta.url), 'utf8'));
 const POSTING = fixture.job.applicationLink;

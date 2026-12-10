@@ -1,12 +1,12 @@
 // tests/providers/google.test.mjs — google provider contract.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — google');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/google.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/google.mjs')).href);
   const provider = mod.default;
   const { resolveMaxPages } = mod;
   const PAGE_SIZE = 20; // must match providers/google.mjs

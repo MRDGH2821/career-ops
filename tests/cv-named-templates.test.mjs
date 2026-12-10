@@ -21,9 +21,9 @@ import { readFileSync, mkdtempSync, writeFileSync } from 'fs';
 import { execFileSync } from 'child_process';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { pass, fail, ROOT, NODE } from './helpers.mjs';
-import { listTemplates, resolveTemplate, validateTemplate, DEFAULT_TEMPLATES_DIR } from '../packages/core/cv-templates.mjs';
-import { stripEmptySections } from '../packages/core/cv-sections-core.mjs';
+import { pass, fail, ROOT, NODE, templatePath } from './helpers.mjs';
+import { listTemplates, resolveTemplate, validateTemplate, DEFAULT_TEMPLATES_DIR } from '@career-ops/core/cv-templates.mjs';
+import { stripEmptySections } from '@career-ops/core/cv-sections-core.mjs';
 
 console.log('\nNamed CV templates (compact / executive / jake / leadership / modern)');
 
@@ -78,7 +78,7 @@ const input = join(dir, 'payload.json');
 writeFileSync(input, JSON.stringify(PAYLOAD));
 
 for (const { name, displayName } of NAMED) {
-  const file = join(ROOT, 'packages/core/templates', `cv-template.${name}.html`);
+  const file = templatePath(`cv-template.${name}.html`);
 
   // --- Discovery + placeholder contract ------------------------------------
   const entry = listed.find((item) => item.name === name);

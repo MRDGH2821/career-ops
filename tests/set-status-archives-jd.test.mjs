@@ -20,8 +20,9 @@ import { copyFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSy
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SCRATCH_PREFIX } from '../packages/core/lib/scratch-dirs.mjs';
+import { SCRATCH_PREFIX } from '@career-ops/core/lib/scratch-dirs.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { CORE_ROOT, coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const HEADER = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes | URL |';
@@ -39,7 +40,7 @@ function sandbox({ status = 'Evaluated', url = 'https://boards.greenhouse.io/acm
   return dir;
 }
 
-function setStatus(dir, args, { codeRoot = join(ROOT, 'packages/core'), env = {} } = {}) {
+function setStatus(dir, args, { codeRoot = CORE_ROOT, env = {} } = {}) {
   const r = spawnSync(process.execPath, [join(codeRoot, 'set-status.mjs'), ...args], {
     cwd: ROOT,
     encoding: 'utf-8',
@@ -66,7 +67,7 @@ function fakeArchiveCodeRoot() {
     'tracker-aliases.json', 'lib/dir-lock.mjs', 'lib/rename-retry.mjs', 'lib/lock-path.mjs', 'lib/run-bounded.mjs', 'lib/status-hooks.mjs',
     'lib/yaml-document.mjs', 'funnel-velocity.mjs', 'stats.mjs', 'followup-cadence.mjs', 'funnel-stages.mjs',
     'lib/scan-history-columns.mjs', 'lib/tsv-formula-escape.mjs',
-  ]) copyFileSync(join(ROOT, 'packages/core', file), join(codeRoot, file));
+  ]) copyFileSync(coreScript(file), join(codeRoot, file));
   writeFileSync(join(codeRoot, 'archive-posting.mjs'), [
     "import { writeFileSync } from 'node:fs';",
     "import { join } from 'node:path';",

@@ -15,10 +15,17 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import * as yaml from 'js-yaml';
-import { pass, fail, warn, ROOT } from './helpers.mjs';
-import { buildTitleFilter } from '../packages/core/scan.mjs';
-import { compileKeyword, foldAccents } from '../packages/core/title-keywords.mjs';
-import { findTitleFilterConflicts, representativeTitle } from '../packages/core/lib/title-filter-conflicts.mjs';
+import {
+  pass,
+  fail,
+  warn,
+  ROOT,
+  templatePath,
+  coreScript,
+} from './helpers.mjs';
+import { buildTitleFilter } from '@career-ops/core/scan.mjs';
+import { compileKeyword, foldAccents } from '@career-ops/core/title-keywords.mjs';
+import { findTitleFilterConflicts, representativeTitle } from '@career-ops/core/lib/title-filter-conflicts.mjs';
 
 console.log('\ntitle_filter conflicts — a positive the negatives veto');
 
@@ -27,7 +34,7 @@ console.log('\ntitle_filter conflicts — a positive the negatives veto');
 // over an install whose updater has no entry for lib/title-filter-conflicts.mjs
 // -- and the install is left with a doctor that cannot load. Same shape as the
 // check tests/jd-archive-wiring.test.mjs makes for check-jd-archive.mjs.
-const manifestSrc = readFileSync(join(ROOT, 'packages/core/lib', 'update-manifest.mjs'), 'utf-8');
+const manifestSrc = readFileSync(coreScript('lib', 'update-manifest.mjs'), 'utf-8');
 const systemBlock = (manifestSrc.match(/SYSTEM_PATHS\s*=\s*\[([\s\S]*?)\]/) || [, ''])[1];
 if (systemBlock.includes("'packages/core/lib/title-filter-conflicts.mjs'")) {
   pass('lib/title-filter-conflicts.mjs is in SYSTEM_PATHS (shipped + updatable)');
@@ -36,7 +43,7 @@ if (systemBlock.includes("'packages/core/lib/title-filter-conflicts.mjs'")) {
 }
 
 // ── the shipped example is coherent ─────────────────────────────────
-const cfg = yaml.load(readFileSync(join(ROOT, 'packages/core/templates/portals.example.yml'), 'utf-8'));
+const cfg = yaml.load(readFileSync(templatePath('portals.example.yml'), 'utf-8'));
 const shipped = findTitleFilterConflicts(cfg.title_filter);
 if (shipped.conflicts.length === 0) {
   pass('the shipped example has no positive that its own negatives veto');
@@ -210,7 +217,7 @@ if (
 // deleted, so drive the real CLI and assert the key it emits. spawnSync keeps
 // this honest: it is the doctor a user actually runs, not a re-import.
 function doctorOn(dir, { json = true, env = {} } = {}) {
-  const args = [join(ROOT, 'packages/core/doctor.mjs'), '--target', dir];
+  const args = [coreScript('doctor.mjs'), '--target', dir];
   if (json) args.push('--json');
   const res = spawnSync(process.execPath, args, {
     cwd: dir,

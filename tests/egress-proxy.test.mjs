@@ -20,7 +20,7 @@ import {
   isPrivateUseName,
   startEgressProxy,
   egressLaunchOptions,
-} from '../packages/core/lib/egress-proxy.mjs';
+} from '@career-ops/core/lib/egress-proxy.mjs';
 
 console.log('\nlib/egress-proxy.mjs — the browser egress filter');
 

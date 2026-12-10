@@ -25,7 +25,8 @@ import {
   SCRIPT_INVENTORY,
   WORKFLOW_FAMILIES,
 } from '../apps/cli/src/workflow-inventory.mjs';
-import { NODE_ENGINES } from '../packages/core/lib/node-floor.mjs';
+import { NODE_ENGINES } from '@career-ops/core/lib/node-floor.mjs';
+import { coreScript, pluginAsset, skillAsset } from './repo-paths.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
@@ -221,7 +222,7 @@ describe('Issue #16 release verification: install, update/rollback, cross-platfo
   });
 
   it('AC2: checkout-local update-system protects web UI, plugin state, .env, and user data across apply and rollback', () => {
-    const updateSystem = readFileSync(join(ROOT, 'packages', 'core', 'update-system.mjs'), 'utf8');
+    const updateSystem = readFileSync(coreScript('update-system.mjs'), 'utf8');
     for (const protectedPath of [
       "'.career-ops-web/'",
       "'.env'",
@@ -294,9 +295,9 @@ describe('Issue #16 release verification: install, update/rollback, cross-platfo
   it('AC4: package versions, engines, publishConfig, release-please config, and npm ownership docs are release-ready', () => {
     const rootPkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
     const cliPkg = JSON.parse(readFileSync(join(CLI_PKG_DIR, 'package.json'), 'utf8'));
-    const corePkg = JSON.parse(readFileSync(join(ROOT, 'packages', 'core', 'package.json'), 'utf8'));
-    const skillsPkg = JSON.parse(readFileSync(join(ROOT, 'packages', 'skills', 'package.json'), 'utf8'));
-    const pluginsPkg = JSON.parse(readFileSync(join(ROOT, 'packages', 'plugins', 'package.json'), 'utf8'));
+    const corePkg = JSON.parse(readFileSync(coreScript('package.json'), 'utf8'));
+    const skillsPkg = JSON.parse(readFileSync(skillAsset('package.json'), 'utf8'));
+    const pluginsPkg = JSON.parse(readFileSync(pluginAsset('package.json'), 'utf8'));
     const webPkg = JSON.parse(readFileSync(join(ROOT, 'apps', 'web', 'package.json'), 'utf8'));
     const rpConfig = JSON.parse(readFileSync(join(ROOT, 'release-please-config.json'), 'utf8'));
     const rpManifest = JSON.parse(readFileSync(join(ROOT, '.release-please-manifest.json'), 'utf8'));

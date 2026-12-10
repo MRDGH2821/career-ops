@@ -7,13 +7,20 @@
 // typo like `--limit 1O` and a bare `--limit` all became Infinity: a sweep of
 // every company in every ATS directory, while the user believed they had
 // capped it at a handful.
-import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
 import assert from 'node:assert';
 import { mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { parseArgs } from '../packages/core/scan-ats-full.mjs';
+import { parseArgs } from '@career-ops/core/scan-ats-full.mjs';
 
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 
@@ -31,7 +38,7 @@ const root = mkdtempSync(join(tmpdir(), 'ats-full-limit-'));
 try {
   for (const args of [['--limit', 'abc'], ['--limit', '0'], ['--limit', '-5'], ['--limit', '1O'], ['--limit', '2.5'], ['--limit=x'], ['--limit'], ['--limit', INFINITE], ['--limit', UNSAFE]]) {
     ok(`${args.join(' ').slice(0, 40)} is refused`, () => {
-      const r = spawnSync(NODE, [join(ROOT, 'packages/core/scan-ats-full.mjs'), ...args], {
+      const r = spawnSync(NODE, [coreScript('scan-ats-full.mjs'), ...args], {
         cwd: root, encoding: 'utf-8', timeout: 30000,
         env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: '' },
       });
@@ -43,7 +50,7 @@ try {
   // depended on how each was spelled, not on the order typed.
   for (const args of [['--limit=10000', '--limit', '1'], ['--limit', '1', '--limit=10000'], ['--limit', '5', '--limit', '5']]) {
     ok(`${args.join(' ')} is refused`, () => {
-      const r = spawnSync(NODE, [join(ROOT, 'packages/core/scan-ats-full.mjs'), ...args], {
+      const r = spawnSync(NODE, [coreScript('scan-ats-full.mjs'), ...args], {
         cwd: root, encoding: 'utf-8', timeout: 30000,
         env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: '' },
       });

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isRealDate } from '../packages/core/lib/output-names.mjs';
+import { isRealDate } from '@career-ops/core/lib/output-names.mjs';
 
 test('isRealDate accepts real dates whose year is below 100', () => {
   assert.equal(isRealDate('0001-01-01'), true);

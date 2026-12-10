@@ -13,7 +13,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT } from './helpers.mjs';
+import { ROOT, modesPath } from './helpers.mjs';
 
 const REQUIRED = [
   '#1742',
@@ -36,9 +36,9 @@ const REQUIRED = [
   'scan.extractor',
 ];
 
-const english = readFileSync(join(ROOT, 'packages/skills/modes', 'auto-pipeline.md'), 'utf8');
+const english = readFileSync(modesPath('auto-pipeline.md'), 'utf8');
 
-const localized = readdirSync(join(ROOT, 'packages/skills/modes'), { withFileTypes: true })
+const localized = readdirSync(modesPath(), { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => join('packages/skills/modes', entry.name, 'auto-pipeline.md'))
   .filter((path) => existsSync(join(ROOT, path)))

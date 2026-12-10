@@ -14,7 +14,7 @@ import { pass, fail, run, formatRunFailure, NODE, ROOT } from './helpers.mjs';
 import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { companiesMatchIgnoringCorporateForm } from '../packages/core/tracker-utils.mjs';
+import { companiesMatchIgnoringCorporateForm } from '@career-ops/core/tracker-utils.mjs';
 
 console.log('\ndedup-tracker.mjs — corporate-form suffix twins (#4421 defect 4)');
 

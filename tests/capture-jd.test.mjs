@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { spawn, spawnSync } from 'node:child_process';
-import { atomicWrite, captureJd, captureName, commitCapture, deriveLabels, appendPendingRow, urlAlreadyPresent, today } from '../packages/core/capture-jd.mjs';
-import { captureIdentity, findCaptureForUrl } from '../packages/core/jd-capture.mjs';
-import { ensureToken, createServer, startEvaluation, isLoopbackHost } from '../packages/core/capture-server.mjs';
+import { atomicWrite, captureJd, captureName, commitCapture, deriveLabels, appendPendingRow, urlAlreadyPresent, today } from '@career-ops/core/capture-jd.mjs';
+import { captureIdentity, findCaptureForUrl } from '@career-ops/core/jd-capture.mjs';
+import { ensureToken, createServer, startEvaluation, isLoopbackHost } from '@career-ops/core/capture-server.mjs';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 import { listenOnSafePort } from './helpers/listen-safe-port.mjs';
 

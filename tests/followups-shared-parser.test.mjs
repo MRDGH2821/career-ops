@@ -4,11 +4,11 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { ROOT, NODE } from './helpers.mjs';
+import { ROOT, NODE, coreScript } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
-const REPLY_WATCH = join(ROOT, 'packages/core/reply-watch.mjs');
-const CONTACT_EXTRACT = join(ROOT, 'packages/core/contact-extract.mjs');
+const REPLY_WATCH = coreScript('reply-watch.mjs');
+const CONTACT_EXTRACT = coreScript('contact-extract.mjs');
 
 const HEADER = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |\n|---|---|---|---|---|---|---|---|---|';
 const TRACKER_ROW = '| 42 | 2026-06-01 | Acme Corp | Backend Engineer | 4.0/5 | Applied | ❌ | - | |';

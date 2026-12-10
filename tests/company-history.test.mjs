@@ -29,7 +29,7 @@ import {
   buildCompanyCards,
   getCompanyCard,
   renderSummary,
-} from '../packages/core/company-history.mjs';
+} from '@career-ops/core/company-history.mjs';
 import { writeFileSync, mkdirSync, mkdtempSync, rmSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';

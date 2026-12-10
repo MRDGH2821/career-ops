@@ -14,7 +14,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listTree } from '../packages/core/lib/walk-tree.mjs';
+import { listTree } from '@career-ops/core/lib/walk-tree.mjs';
+import { modesPath } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -25,7 +26,7 @@ function bareReportPlaceholders(src) {
 }
 
 test('mode files never pass a report id as a bare set-status selector', () => {
-  const offenders = listTree(join(ROOT, 'packages/skills/modes'), { match: /\.md$/ })
+  const offenders = listTree(modesPath(), { match: /\.md$/ })
     .filter((path) => bareReportPlaceholders(readFileSync(path, 'utf-8')).length > 0)
     .map((path) => relative(ROOT, path));
   assert.deepEqual(offenders, []);
@@ -38,7 +39,7 @@ test('AGENTS.md and docs/SCRIPTS.md never document a report id as the bare selec
 });
 
 test('the scan sees the apply-mode calls it guards', () => {
-  const src = readFileSync(join(ROOT, 'packages/skills/modes', 'apply.md'), 'utf-8');
+  const src = readFileSync(modesPath('apply.md'), 'utf-8');
   assert.deepEqual([...src.matchAll(CALL)].map((m) => m[1]), ['--report', '--report']);
 });
 

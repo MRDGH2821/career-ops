@@ -1,10 +1,10 @@
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — jazzhr');
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/jazzhr.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/jazzhr.mjs')).href);
   const provider = mod.default;
   const board = 'https://exampleco.applytojob.com/apply';
 

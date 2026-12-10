@@ -5,12 +5,12 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, utimesSync } from 'node:
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\nscan-ats-full — join.com directory source');
 
-const { SOURCES, loadCompanyList, withIdCache } = await import(pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href);
-const { default: joinProvider, parseCompanySitemap } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/join.mjs')).href);
+const { SOURCES, loadCompanyList, withIdCache } = await import(pathToFileURL(coreScript('scan-ats-full.mjs')).href);
+const { default: joinProvider, parseCompanySitemap } = await import(pathToFileURL(coreScript('providers/join.mjs')).href);
 
 // The SOURCES entry.
 {

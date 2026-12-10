@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { addMonthsUTC, checkFreshness, parsePositiveInt } from '../packages/core/check-table-freshness.mjs';
+import { addMonthsUTC, checkFreshness, parsePositiveInt } from '@career-ops/core/check-table-freshness.mjs';
 
 test('the freshness threshold rejects imprecise month counts', () => {
   assert.equal(parsePositiveInt('9007199254740993'), null);

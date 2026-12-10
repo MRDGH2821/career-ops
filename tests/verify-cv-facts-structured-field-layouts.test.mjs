@@ -13,9 +13,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const { structuredFieldClaims } = await import(pathToFileURL(join(ROOT, 'packages/core/verify-cv-facts.mjs')).href);
+const { structuredFieldClaims } = await import(pathToFileURL(coreScript('verify-cv-facts.mjs')).href);
 
 const kinds = (html) => structuredFieldClaims(html).map((c) => `${c.kind}:${c.value}`);
 

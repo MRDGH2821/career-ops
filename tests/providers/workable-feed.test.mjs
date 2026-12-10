@@ -3,14 +3,14 @@
 // scan wants.
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 
 console.log('\nProvider — workable XML job feed');
 
 const {
   loadWorkableFeed, readFeedField: readField, feedCountryName: countryName, createFeedJobSplitter: createJobSplitter, feedRowToWidgetRow,
   WORKABLE_FEED_URL, WORKABLE_FEED_TIMEOUT_MS: FEED_TIMEOUT_MS, WORKABLE_FEED_MAX_BYTES: FEED_MAX_BYTES,
-} = await import(pathToFileURL(join(ROOT, 'packages/core/providers/workable.mjs')).href);
+} = await import(pathToFileURL(coreScript('providers/workable.mjs')).href);
 
 const check = (ok, label, detail) => (ok ? pass(label) : fail(detail ? `${label} — ${detail}` : label));
 const cdata = (v) => `<![CDATA[${v}]]>`;

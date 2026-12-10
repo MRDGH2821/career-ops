@@ -10,7 +10,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT, describeSpawn } from './helpers.mjs';
+import { ROOT, describeSpawn, coreScript } from './helpers.mjs';
 
 function trackerRoot(t) {
   const root = mkdtempSync(join(tmpdir(), 'tracker-query-suffix-'));
@@ -29,7 +29,7 @@ function trackerRoot(t) {
 function query(root, company) {
   const env = { ...process.env };
   for (const name of Object.keys(env)) if (name.toUpperCase().startsWith('CAREER_OPS_')) delete env[name];
-  return spawnSync(process.execPath, [join(ROOT, 'packages/core/tracker.mjs'), 'query', '--json', '--company', company], {
+  return spawnSync(process.execPath, [coreScript('tracker.mjs'), 'query', '--json', '--company', company], {
     env: { ...env, CAREER_OPS_ROOT: root },
     encoding: 'utf8',
     timeout: 20000,

@@ -25,7 +25,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
-import { linkNodeModules } from './helpers.mjs';
+import { linkNodeModules, coreScript } from './helpers.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -61,7 +61,7 @@ let dataRoot = null;
 
 before(() => {
   checkout = mkdtempSync(join(tmpdir(), 'plugins-remove-checkout-'));
-  for (const file of importClosure(join(ROOT, 'packages/core/plugins.mjs'))) {
+  for (const file of importClosure(coreScript('plugins.mjs'))) {
     const rel = relative(ROOT, file);
     if (rel.startsWith('..')) continue; // never escape the fixture by copy
     const dest = join(checkout, rel);

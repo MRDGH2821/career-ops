@@ -83,19 +83,56 @@ import { join, dirname, basename, relative, delimiter } from 'path';
 import { tmpdir, availableParallelism } from 'os';
 import { fileURLToPath, pathToFileURL } from 'url';
 import * as yaml from 'js-yaml';
-import { pass, fail, failIn, failureList, warn, stripJsComments, run, runRejects, runAcrossUtcDay, runAcrossLocalDay, lastRunFailure, describeRunEnd, formatRunFailure, fileExists, finish, results, absorbResults, importSuiteContained, linkNodeModules, ROOT, CORE_ROOT, SKILLS_ROOT, PLUGINS_ROOT, QUICK, NODE, DEFAULT_SCRIPT_TIMEOUT_MS, nodeTestBudgetMs, getBash, toBashPath, hermeticGitEnv, pinSandboxDataRoot, exitOnInterrupt, ownRootEnv } from './helpers.mjs';
-import { flagValue, hasFlag } from '../packages/core/lib/cli-flags.mjs';
+import {
+  pass,
+  fail,
+  failIn,
+  failureList,
+  warn,
+  stripJsComments,
+  run,
+  runRejects,
+  runAcrossUtcDay,
+  runAcrossLocalDay,
+  lastRunFailure,
+  describeRunEnd,
+  formatRunFailure,
+  fileExists,
+  finish,
+  results,
+  absorbResults,
+  importSuiteContained,
+  linkNodeModules,
+  ROOT,
+  CORE_ROOT,
+  SKILLS_ROOT,
+  PLUGINS_ROOT,
+  QUICK,
+  NODE,
+  DEFAULT_SCRIPT_TIMEOUT_MS,
+  nodeTestBudgetMs,
+  getBash,
+  toBashPath,
+  hermeticGitEnv,
+  pinSandboxDataRoot,
+  exitOnInterrupt,
+  ownRootEnv,
+  dashboardPath,
+  DASHBOARD_ROOT,
+  webPath,
+} from './helpers.mjs';
+import { flagValue, hasFlag } from '@career-ops/core/lib/cli-flags.mjs';
 import { REQUIRED_TOOL_ENV, declaresTool } from './required-tools.mjs';
-import { collectMjsFiles } from '../packages/core/lib/mjs-files.mjs';
-import { checkSyntax, NODE_CHECK_TIMEOUT_MS } from '../packages/core/lib/syntax-check.mjs';
-import { walkTree, listTree } from '../packages/core/lib/walk-tree.mjs';
+import { collectMjsFiles } from '@career-ops/core/lib/mjs-files.mjs';
+import { checkSyntax, NODE_CHECK_TIMEOUT_MS } from '@career-ops/core/lib/syntax-check.mjs';
+import { walkTree, listTree } from '@career-ops/core/lib/walk-tree.mjs';
 import { FROZEN_EVALUATION_MODES, KNOWN_EVALUATION_MODES, discoverEvaluationModes, readModeText, structuralGaps } from './evaluation-mode-parity-helpers.mjs';
-import { childFailureExcerpt } from '../packages/core/lib/failure-excerpt.mjs';
-import { SCRATCH_PREFIX, markScratchOwner, sweepScratchDirs } from '../packages/core/lib/scratch-dirs.mjs';
+import { childFailureExcerpt } from '@career-ops/core/lib/failure-excerpt.mjs';
+import { SCRATCH_PREFIX, markScratchOwner, sweepScratchDirs } from '@career-ops/core/lib/scratch-dirs.mjs';
 import { MARKER_FILE } from './data-root-guard.mjs';
-import { getCareerOpsRoot } from '../packages/core/path-resolver.mjs';
-import { holdTestQueue } from '../packages/core/lib/test-queue.mjs';
-import { nodeFloor } from '../packages/core/lib/node-floor.mjs';
+import { getCareerOpsRoot } from '@career-ops/core/path-resolver.mjs';
+import { holdTestQueue } from '@career-ops/core/lib/test-queue.mjs';
+import { nodeFloor } from '@career-ops/core/lib/node-floor.mjs';
 import { parseShard, pickShard, runsInlineSections } from './shard.mjs';
 
 /**
@@ -2480,7 +2517,7 @@ if (!QUICK) {
       try { mkdirSync(goEnv.GOCACHE, { recursive: true }); } catch (e) {}
     }
     const goBuild = run('go', ['build', '-o', outPath, '.'], {
-      cwd: join(ROOT, 'apps/dashboard'),
+      cwd: DASHBOARD_ROOT,
       env: goEnv,
       stdio: ['pipe', 'pipe', 'pipe'],
       timeout: 60000,
@@ -4376,7 +4413,7 @@ if (
   //    row carries as_of, so a legitimate 4th+ row never breaks this test,
   //    but a missing seed or a row without as_of still fails it.
   try {
-    const freshnessMod = await import('../packages/core/check-table-freshness.mjs');
+    const freshnessMod = await import('@career-ops/core/check-table-freshness.mjs');
     const asdDoc = yaml.load(asdPath && existsSync(asdPath) ? readFileSync(asdPath, 'utf-8') : '');
     const rows = freshnessMod.extractRows(asdDoc || {});
     const discoveredKeys = new Set(rows.map((r) => r.row?.jurisdiction));
@@ -7669,9 +7706,10 @@ console.log('\n12b. Skill entrypoint bootstrap (npx / old releases)');
   // every relative import/export form and ignore bare/package specifiers.
   try {
     const updater = await import(pathToFileURL(join(CORE_ROOT, 'update-system.mjs')).href);
+    const relPkgSpec = ['..', 'packages', 'core', 'lib', 'helper.mjs'].join('/');
     const sample = [
       "import { a } from './scaffolder/bin/skill-entrypoints.mjs';",
-      'import b from "../packages/core/lib/helper.mjs";',
+      `import b from "${relPkgSpec}";`,
       "export { c } from './sibling.mjs';",
       "import './side-effect.mjs';",
       "import { readFileSync } from 'node:fs';",
@@ -7679,7 +7717,7 @@ console.log('\n12b. Skill entrypoint bootstrap (npx / old releases)');
     ].join('\n');
     const specs = updater.relativeImportSpecifiers(sample).sort();
     const expected = [
-      '../packages/core/lib/helper.mjs',
+      relPkgSpec,
       './scaffolder/bin/skill-entrypoints.mjs',
       './sibling.mjs',
       './side-effect.mjs',
@@ -13063,7 +13101,7 @@ try {
     for (const a of st.aliases) known.add(String(a).toLowerCase());
   }
 
-  const goPath = join(ROOT, 'apps/dashboard', 'internal', 'data', 'career.go');
+  const goPath = dashboardPath('internal', 'data', 'career.go');
   if (!existsSync(goPath)) {
     pass('dashboard/internal/data/career.go absent — Go status guard skipped');
   } else {
@@ -17249,7 +17287,7 @@ try {
   // the form edit this assertion.
   const mergeSrc = readFileSync(join(CORE_ROOT, 'merge-tracker.mjs'), 'utf-8');
   const parseSrc = readFileSync(join(CORE_ROOT, 'tracker-parse.mjs'), 'utf-8');
-  const goCareerSrc = readFileSync(join(ROOT, 'apps/dashboard', 'internal', 'data', 'career.go'), 'utf-8');
+  const goCareerSrc = readFileSync(dashboardPath('internal', 'data', 'career.go'), 'utf-8');
   const historySeedsSrc = readFileSync(join(CORE_ROOT, 'history-ats-seeds.mjs'), 'utf-8');
   const urlCellReaders = [
     ["tracker-parse.mjs exports the shared extractor", /export function extractCellUrl\(/.test(parseSrc)],
@@ -17293,9 +17331,9 @@ try {
   // href extractCellUrl returns. A reader that keeps the `[label](href)` text
   // treats the row as having no URL anywhere `new URL()` is applied to the
   // cell. The TSV `url` field stays a raw URL. This check is the tracker cell.
-  if (existsSync(join(ROOT, 'apps/web', 'src', 'lib', 'tracker-table.mjs'))) {
+  if (existsSync(webPath('src', 'lib', 'tracker-table.mjs'))) {
     const { extractCellUrl } = await import(pathToFileURL(join(CORE_ROOT, 'tracker-parse.mjs')).href);
-    const { parseApplications } = await import(pathToFileURL(join(ROOT, 'apps/web', 'src', 'lib', 'tracker-table.mjs')).href);
+    const { parseApplications } = await import(pathToFileURL(webPath('src', 'lib', 'tracker-table.mjs')).href);
     const href = 'https://jobs.example.com/Engineer_(Remote)';
     const cells = [`[workday](${href})`, href, '—'];
     const lines = cells.map((cell, i) =>
@@ -17393,7 +17431,7 @@ try {
     // The shape that must never pass is a literal table that is INCOMPLETE.
     // That is the only one that fails silently: a state missing from the
     // fallback reads exactly like a state the product does not have.
-    const aclPath = join(ROOT, 'apps/web', 'src', 'lib', 'core', 'states.ts');
+    const aclPath = webPath('src', 'lib', 'core', 'states.ts');
     if (existsSync(aclPath)) {
       const aclSrc = readFileSync(aclPath, 'utf-8');
       const literal = aclSrc.match(/const FALLBACK[^=]*=\s*\[([\s\S]*?)\n\];/)?.[1];
@@ -17423,7 +17461,7 @@ try {
     // The assistant preamble also enumerates the states in PROSE (the setStatus
     // list + the filterPipeline tab enum). Those drift the same way — the AI
     // couldn't offer to set/filter by Hired — so check them too (#2249).
-    const assistantPath = join(ROOT, 'apps/web', 'src', 'lib', 'assistant-preamble.mjs');
+    const assistantPath = webPath('src', 'lib', 'assistant-preamble.mjs');
     if (existsSync(assistantPath)) {
       const src = readFileSync(assistantPath, 'utf-8');
       const proseChecks = [
@@ -17515,7 +17553,7 @@ try {
     } else {
       fail(`the empty-tracker error was lost, so callers that branch on result.error now fall through (#4005): ${JSON.stringify(emptyEmitted)}`);
     }
-    const webFollowups = join(ROOT, 'apps/web', 'src', 'lib', 'followups.ts');
+    const webFollowups = webPath('src', 'lib', 'followups.ts');
     if (existsSync(webFollowups)) {
       const webSrc = readFileSync(webFollowups, 'utf-8');
       if (!/export const CADENCE_DEFAULTS/.test(webSrc)) {
@@ -17536,7 +17574,7 @@ try {
     const corePrereqBlock = readFileSync(join(CORE_ROOT, 'doctor.mjs'), 'utf-8')
       .match(/const USER_LAYER_PREREQS = \[([\s\S]*?)\n\];/)?.[1] ?? '';
     const corePrereqs = [...corePrereqBlock.matchAll(/path:\s*'([^']+)'/g)].map((m) => m[1]);
-    const webDoctorPath = join(ROOT, 'apps/web', 'src', 'lib', 'career-ops.ts');
+    const webDoctorPath = webPath('src', 'lib', 'career-ops.ts');
     if (corePrereqs.length > 0 && existsSync(webDoctorPath)) {
       const webPrereqBlock = readFileSync(webDoctorPath, 'utf-8')
         .match(/const prereqs[^=]*=\s*\[([\s\S]*?)\n\s*\];/)?.[1] ?? '';
@@ -17672,7 +17710,7 @@ try {
   }
 
   // 55.5 cross-check: the web parser still speaks the same column names
-  const webParserPath = join(ROOT, 'apps/web', 'src', 'lib', 'career-ops.ts');
+  const webParserPath = webPath('src', 'lib', 'career-ops.ts');
   if (existsSync(webParserPath)) {
     const webSrc = readFileSync(webParserPath, 'utf-8');
     const ESSENTIAL_COLS = ['Company', 'Role', 'Score', 'Status'];
@@ -17701,8 +17739,8 @@ try {
   // In the REQUIRED suite on purpose: web-ci.yml is informative-only, so asserting
   // this only there would gate nothing. Importing is safe — these are
   // dependency-free ESM modules and the root suite runs on Node >= 22.13.
-  const webLib = join(ROOT, 'apps/web', 'src', 'lib');
-  const runRoutePath = join(ROOT, 'apps/web', 'src', 'app', 'api', 'run', 'route.ts');
+  const webLib = webPath('src', 'lib');
+  const runRoutePath = webPath('src', 'app', 'api', 'run', 'route.ts');
   if (!existsSync(webLib)) {
     // Expected for a data-only install: web/ is in no SYSTEM_PATHS entry.
     warn('web/ not present in this checkout — skipping the pdf write-scope freeze (#2185)');
@@ -17750,7 +17788,7 @@ try {
       // next, and this section previously covered 4 of the 6 files present.
       let webUnits = [];
       try {
-        const webLibRoot = join(ROOT, 'apps/web', 'tests', 'lib');
+        const webLibRoot = webPath('tests', 'lib');
         // listTree rather than a recursive readdir: a checkout under
         // web/tests/lib holds another tree's suites, and the parity walk below
         // skips those the same way (#3762), so the gate must not run them. A
@@ -17770,7 +17808,7 @@ try {
       // One budget for the run() timeout and the message that reports it.
       const WEB_UNIT_BUDGET_MS = 180000;
       if (webUnits.length === 0) {
-        if (existsSync(join(ROOT, 'apps/web', 'tests', 'lib'))) {
+        if (existsSync(webPath('tests', 'lib'))) {
           fail('web/tests/lib contains no *.test.mjs — the #2185 unit suites are not being gated');
         }
       } else if (run(NODE, ['--experimental-strip-types', '--test', ...webUnits], { timeout: WEB_UNIT_BUDGET_MS }) !== null) {
@@ -17803,7 +17841,7 @@ try {
       // measurements of the same fact, diverging in silence. Discovered on both
       // sides, so this cannot rot into a stale list of its own.
       try {
-        const webTestsRoot = join(ROOT, 'apps/web', 'tests');
+        const webTestsRoot = webPath('tests');
         if (existsSync(webTestsRoot)) {
           const gated = new Set(webUnits.map((f) => join(ROOT, f)));
           const ungated = listTree(webTestsRoot, { match: /\.test\.mjs$/ })
@@ -18015,8 +18053,8 @@ try {
   // Expected values are DERIVED from the core, never hand-written: a hand-written
   // expectation would freeze today's answer and stop tracking the source.
   const corpusPath = join(ROOT, 'tests', 'fixtures', 'company-key-corpus.json');
-  const mirrorPath = join(ROOT, 'apps/web', 'src', 'lib', 'core', 'normalize-text-key.mjs');
-  if (!existsSync(join(ROOT, 'apps/web', 'src'))) {
+  const mirrorPath = webPath('src', 'lib', 'core', 'normalize-text-key.mjs');
+  if (!existsSync(webPath('src'))) {
     warn('web/ not present in this checkout — skipping the company-key parity freeze (#2666)');
   } else if (!existsSync(corpusPath) || !existsSync(mirrorPath)) {
     // web/ IS here, so a missing file is a move, not an absence. Failing rather
@@ -18118,11 +18156,11 @@ try {
   // slugs, a regex boundary class — all legitimate), and a check that shouts at
   // correct code gets silenced. Here the same expression would be the bug.
   const keySurfaces = [
-    { file: join(ROOT, 'apps/web', 'src', 'app', 'api', 'whats-new', 'route.ts'), needs: 'getNormalizeTextKey', how: 'derive from the live core' },
-    { file: join(ROOT, 'apps/web', 'src', 'components', 'explore', 'explorer-view.tsx'), needs: 'normalize-text-key', how: 'import the shared mirror (client cannot reach the core)' },
-    { file: join(ROOT, 'apps/web', 'src', 'app', 'actions', 'registry.ts'), needs: 'normalize-text-key', how: 'import the shared mirror' },
+    { file: webPath('src', 'app', 'api', 'whats-new', 'route.ts'), needs: 'getNormalizeTextKey', how: 'derive from the live core' },
+    { file: webPath('src', 'components', 'explore', 'explorer-view.tsx'), needs: 'normalize-text-key', how: 'import the shared mirror (client cannot reach the core)' },
+    { file: webPath('src', 'app', 'actions', 'registry.ts'), needs: 'normalize-text-key', how: 'import the shared mirror' },
   ];
-  if (existsSync(join(ROOT, 'apps/web', 'src'))) {
+  if (existsSync(webPath('src'))) {
     for (const { file, needs, how } of keySurfaces) {
       const name = file.slice(ROOT.length + 1);
       if (!existsSync(file)) { fail(`${name} is missing — the #2666 key-source freeze cannot verify (moved?)`); continue; }

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canonicalize, extractSkills } from '../packages/core/skill-extract.mjs';
-import { classifySkillGaps, extractJdSkills, extractJdSkillsByClass } from '../packages/core/jd-skill-gap.mjs';
-import { analyzeCoverage, cvTermsNotInJd, keywordsFromJdText } from '../packages/core/keyword-match.mjs';
+import { canonicalize, extractSkills } from '@career-ops/core/skill-extract.mjs';
+import { classifySkillGaps, extractJdSkills, extractJdSkillsByClass } from '@career-ops/core/jd-skill-gap.mjs';
+import { analyzeCoverage, cvTermsNotInJd, keywordsFromJdText } from '@career-ops/core/keyword-match.mjs';
 
 test('jd-skill-gap extracts .NET, CI/CD, gRPC, k8s, and n8n whole without slicing symbols', () => {
   const jd = '## Requirements\n- Experience with .NET Core, CI/CD, gRPC, k8s, and n8n workflows\n';

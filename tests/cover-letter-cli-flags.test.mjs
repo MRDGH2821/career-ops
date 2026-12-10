@@ -18,8 +18,9 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpath
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { parseCoverArgs, DEFAULT_COVER_MAX_PAGES } from '../packages/core/generate-cover-letter.mjs';
-import { enforcePageBudget } from '../packages/core/generate-pdf.mjs';
+import { parseCoverArgs, DEFAULT_COVER_MAX_PAGES } from '@career-ops/core/generate-cover-letter.mjs';
+import { enforcePageBudget } from '@career-ops/core/generate-pdf.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CAPTURE_REGISTER = fileURLToPath(new URL('./fixtures/cover-pdf-capture-register.mjs', import.meta.url));
@@ -110,7 +111,7 @@ function runCover(flags, extraEnv = {}) {
   }));
   const res = spawnSync(process.execPath, [
     '--import', pathToFileURL(CAPTURE_REGISTER).href,
-    join(ROOT, 'packages/core/generate-cover-letter.mjs'),
+    coreScript('generate-cover-letter.mjs'),
     '--payload', payloadPath,
     ...flags,
   ], {

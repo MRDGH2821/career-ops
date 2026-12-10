@@ -5,18 +5,25 @@
 // followup-cadence's normalizeStatus() stripped a date only after a space, so
 // `Applied 2026-01-02` was read and `Applied (2026-01-02)` was not. That row
 // got no follow-ups, and stats.mjs counted it as "Unknown".
-import { pass, fail, rmSync, ROOT } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  coreScript,
+  templatePath,
+} from './helpers.mjs';
 import assert from 'node:assert';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { loadCanonicalStates } from '../packages/core/tracker-utils.mjs';
-import { normalizeStatus, analyzeFromContent } from '../packages/core/followup-cadence.mjs';
-import { computeTrackerStats } from '../packages/core/stats.mjs';
+import { loadCanonicalStates } from '@career-ops/core/tracker-utils.mjs';
+import { normalizeStatus, analyzeFromContent } from '@career-ops/core/followup-cadence.mjs';
+import { computeTrackerStats } from '@career-ops/core/stats.mjs';
 
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
-const STATES = loadCanonicalStates(join(ROOT, 'packages/core/templates', 'states.yml'));
+const STATES = loadCanonicalStates(templatePath('states.yml'));
 
 const dated = (s) => [`${s} 2026-01-02`, `${s} (2026-01-02)`, `${s} - 2026-01-02`, `${s} – 2026-01-02`,
   `${s} — 2026-01-02`, `${s}, 2026-01-02`, `${s}: 2026-01-02`, `${s} / 2026-01-02`, `${s} on 2026-01-02`,
@@ -77,7 +84,7 @@ ok('followup-seed accepts a dated Applied row without --force', () => {
   const file = join(dir, 'applications.md');
   try {
     writeFileSync(file, tracker('Applied (2026-01-02)'));
-    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/followup-seed.mjs'), '1', '--dry-run', '--json'], {
+    const r = spawnSync(process.execPath, [coreScript('followup-seed.mjs'), '1', '--dry-run', '--json'], {
       encoding: 'utf-8',
       env: {
         ...process.env,

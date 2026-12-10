@@ -9,12 +9,12 @@
 // Run:  node --test tests/bom-readers.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseOutcomeJournal } from '../packages/core/calibrate.mjs';
-import { computeRunStats } from '../packages/core/stats.mjs';
-import { hasPendingSection, parsePending } from '../packages/core/sync-batch-input.mjs';
-import { pendingPipelineUrls } from '../packages/core/liveness-core.mjs';
-import { readHistory } from '../packages/core/filter-audit.mjs';
-import { scanHistoryDataLines } from '../packages/core/lib/scan-history-columns.mjs';
+import { parseOutcomeJournal } from '@career-ops/core/calibrate.mjs';
+import { computeRunStats } from '@career-ops/core/stats.mjs';
+import { hasPendingSection, parsePending } from '@career-ops/core/sync-batch-input.mjs';
+import { pendingPipelineUrls } from '@career-ops/core/liveness-core.mjs';
+import { readHistory } from '@career-ops/core/filter-audit.mjs';
+import { scanHistoryDataLines } from '@career-ops/core/lib/scan-history-columns.mjs';
 
 const BOM = '\uFEFF';
 

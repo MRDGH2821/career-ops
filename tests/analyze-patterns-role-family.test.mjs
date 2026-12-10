@@ -7,9 +7,10 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'packages/core/analyze-patterns.mjs');
+const SCRIPT = coreScript('analyze-patterns.mjs');
 const { buildRoleFamilyInterviewRate, roleFamilyOf } =
   await import(pathToFileURL(SCRIPT).href);
 

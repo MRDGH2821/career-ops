@@ -6,7 +6,7 @@
 // its public feed or API on 2026-11-10: Himalayas `employmentType`, We Work
 // Remotely `<type>`, Remotive `job_type`, Ashby `employmentType`, Lever
 // `categories.commitment`.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -18,7 +18,7 @@ const {
   employmentTypeField,
   isEmploymentType,
   parseEmploymentTypeFilterConfig,
-} = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_employment-type.mjs')).href);
+} = await import(pathToFileURL(coreScript('providers/_employment-type.mjs')).href);
 
 const check = (label, cases) => {
   const wrong = cases.filter(([raw, want]) => normalizeEmploymentType(raw) !== want);

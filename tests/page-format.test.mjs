@@ -25,8 +25,15 @@ import { copyFileSync, existsSync, mkdtempSync, mkdirSync, realpathSync, rmSync,
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, NODE, linkRepoPackage } from './helpers.mjs';
-import { injectPrintPageCss } from '../packages/core/generate-pdf.mjs';
+import {
+  ROOT,
+  NODE,
+  linkRepoPackage,
+  coreScript,
+  webPath,
+  templatePath,
+} from './helpers.mjs';
+import { injectPrintPageCss } from '@career-ops/core/generate-pdf.mjs';
 import {
   DEFAULT_PAGE_FORMAT,
   PAGE_CSS_SIZE,
@@ -34,7 +41,7 @@ import {
   PAGE_WIDTHS,
   normalizePageFormat,
   resolvePageFormat,
-} from '../packages/core/lib/page-format.mjs';
+} from '@career-ops/core/lib/page-format.mjs';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
 // Every workspace and cover sandbox this file makes, removed once its tests
@@ -135,7 +142,7 @@ test('the web agrees with the CLI about the sheet', async (t) => {
   // wiring it to this module means loading it at runtime, so it stays out of
   // scope here. The two agree today and nothing says they still will, which is
   // the drift this file exists to stop, one boundary out. It costs three lines.
-  const webOwner = join(ROOT, 'apps/web', 'src', 'lib', 'page-formats.mjs');
+  const webOwner = webPath('src', 'lib', 'page-formats.mjs');
   if (!existsSync(webOwner)) return t.skip('this checkout carries no web/');
   const web = await import(pathToFileURL(webOwner).href);
   assert.equal(web.DEFAULT_PAGE_FORMAT, DEFAULT_PAGE_FORMAT);
@@ -158,7 +165,7 @@ test('injectPrintPageCss: the flagless sheet comes from the profile', () => {
     const dir = workspace(declared);
     const probe = join(dir, 'probe.mjs');
     writeFileSync(probe, [
-      `import { injectPrintPageCss } from ${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/generate-pdf.mjs')).href)};`,
+      `import { injectPrintPageCss } from ${JSON.stringify(pathToFileURL(coreScript('generate-pdf.mjs')).href)};`,
       "process.stdout.write(injectPrintPageCss('<html><head></head><body></body></html>'));",
       '',
     ].join('\n'));
@@ -178,7 +185,7 @@ test('build-cv-html: a payload with no page_format takes the profile width', () 
   const payloadPath = join(dir, 'payload.json');
   writeFileSync(payloadPath, JSON.stringify(PAYLOAD));
   const out = join(dir, 'output', 'cv.html');
-  const res = spawnSync(NODE, [join(ROOT, 'packages/core/build-cv-html.mjs'), payloadPath, out], {
+  const res = spawnSync(NODE, [coreScript('build-cv-html.mjs'), payloadPath, out], {
     env: workspaceEnv(dir),
     encoding: 'utf-8',
   });
@@ -197,7 +204,7 @@ test('build-cv-html: a payload stating its own page_format outranks the profile'
   const payloadPath = join(dir, 'payload.json');
   writeFileSync(payloadPath, JSON.stringify({ ...PAYLOAD, page_format: 'letter' }));
   const out = join(dir, 'output', 'cv.html');
-  const res = spawnSync(NODE, [join(ROOT, 'packages/core/build-cv-html.mjs'), payloadPath, out], {
+  const res = spawnSync(NODE, [coreScript('build-cv-html.mjs'), payloadPath, out], {
     env: workspaceEnv(dir),
     encoding: 'utf-8',
   });
@@ -212,7 +219,7 @@ test('generate-pdf: the flagless CLI takes the profile format', () => {
   // the old hardcoded `format = 'a4'` and prove nothing.
   for (const declared of ['letter', 'a4']) {
     const dir = workspace(declared);
-    const res = spawnSync(NODE, [join(ROOT, 'packages/core/generate-pdf.mjs'), join(dir, 'absent.html'), join(dir, 'output', 'cv.pdf')], {
+    const res = spawnSync(NODE, [coreScript('generate-pdf.mjs'), join(dir, 'absent.html'), join(dir, 'output', 'cv.pdf')], {
       env: workspaceEnv(dir),
       encoding: 'utf-8',
     });
@@ -222,7 +229,7 @@ test('generate-pdf: the flagless CLI takes the profile format', () => {
 
 test('generate-pdf: an explicit --format still outranks the profile', () => {
   const dir = workspace('a4');
-  const res = spawnSync(NODE, [join(ROOT, 'packages/core/generate-pdf.mjs'), join(dir, 'absent.html'), join(dir, 'output', 'cv.pdf'), '--format=letter'], {
+  const res = spawnSync(NODE, [coreScript('generate-pdf.mjs'), join(dir, 'absent.html'), join(dir, 'output', 'cv.pdf'), '--format=letter'], {
     env: workspaceEnv(dir),
     encoding: 'utf-8',
   });
@@ -231,7 +238,7 @@ test('generate-pdf: an explicit --format still outranks the profile', () => {
 
 test('generate-pdf: an unrecognized --format is still a hard error', () => {
   const dir = workspace(null);
-  const res = spawnSync(NODE, [join(ROOT, 'packages/core/generate-pdf.mjs'), join(dir, 'absent.html'), join(dir, 'output', 'cv.pdf'), '--format=legal'], {
+  const res = spawnSync(NODE, [coreScript('generate-pdf.mjs'), join(dir, 'absent.html'), join(dir, 'output', 'cv.pdf'), '--format=legal'], {
     env: workspaceEnv(dir),
     encoding: 'utf-8',
   });
@@ -259,30 +266,30 @@ function coverSandbox() {
   mkdirSync(join(dir, 'templates'), { recursive: true });
   mkdirSync(join(dir, 'output'), { recursive: true });
   for (const f of ['generate-cover-letter.mjs', 'verify-cv-facts.mjs', 'cv-templates.mjs', 'path-resolver.mjs']) {
-    copyFileSync(join(ROOT, 'packages/core', f), join(dir, f));
+    copyFileSync(coreScript(f), join(dir, f));
   }
-  copyFileSync(join(ROOT, 'packages/core/lib', 'is-main-module.mjs'), join(dir, 'lib', 'is-main-module.mjs'));
-  copyFileSync(join(ROOT, 'packages/core/lib', 'cv-markdown.mjs'), join(dir, 'lib', 'cv-markdown.mjs'));
-  copyFileSync(join(ROOT, 'packages/core/lib', 'yaml-document.mjs'), join(dir, 'lib', 'yaml-document.mjs'));
+  copyFileSync(coreScript('lib', 'is-main-module.mjs'), join(dir, 'lib', 'is-main-module.mjs'));
+  copyFileSync(coreScript('lib', 'cv-markdown.mjs'), join(dir, 'lib', 'cv-markdown.mjs'));
+  copyFileSync(coreScript('lib', 'yaml-document.mjs'), join(dir, 'lib', 'yaml-document.mjs'));
   // cv-templates.mjs decodes HTML entities when it reads a template's meta
   // block, so the sandbox needs this too. Without it the copied script dies at
   // module load with ERR_MODULE_NOT_FOUND and the format assertion below never
   // runs. The module imports only the entity table, which is copied next.
-  copyFileSync(join(ROOT, 'packages/core/providers', '_html-entities.mjs'), join(dir, 'providers', '_html-entities.mjs'));
-  copyFileSync(join(ROOT, 'packages/core/providers', '_html-entity-table.mjs'), join(dir, 'providers', '_html-entity-table.mjs'));
+  copyFileSync(coreScript('providers', '_html-entities.mjs'), join(dir, 'providers', '_html-entities.mjs'));
+  copyFileSync(coreScript('providers', '_html-entity-table.mjs'), join(dir, 'providers', '_html-entity-table.mjs'));
   // Same reason: cv-templates.mjs reads the template manifest block and the
   // section vocabulary from here, so the sandbox dies at module load without it.
-  copyFileSync(join(ROOT, 'packages/core/lib', 'template-manifest.mjs'), join(dir, 'lib', 'template-manifest.mjs'));
+  copyFileSync(coreScript('lib', 'template-manifest.mjs'), join(dir, 'lib', 'template-manifest.mjs'));
   // The resolver is here so a cover letter that starts calling it fails on the
   // assertion below and not on a missing module. Resolving early is the quiet
   // form of this bug: it reads no profile path, so every letter gets the
   // project default while its CV keeps the user's configured size.
-  copyFileSync(join(ROOT, 'packages/core/lib', 'output-names.mjs'), join(dir, 'lib', 'output-names.mjs'));
-  copyFileSync(join(ROOT, 'packages/core/lib', 'page-format.mjs'), join(dir, 'lib', 'page-format.mjs'));
+  copyFileSync(coreScript('lib', 'output-names.mjs'), join(dir, 'lib', 'output-names.mjs'));
+  copyFileSync(coreScript('lib', 'page-format.mjs'), join(dir, 'lib', 'page-format.mjs'));
   // lib/cv-section-aliases.mjs holds the section-title table generate-pdf.mjs imports.
-  copyFileSync(join(ROOT, 'packages/core/lib', 'cv-section-aliases.mjs'), join(dir, 'lib', 'cv-section-aliases.mjs'));
+  copyFileSync(coreScript('lib', 'cv-section-aliases.mjs'), join(dir, 'lib', 'cv-section-aliases.mjs'));
   copyFileSync(
-    join(ROOT, 'packages/core/templates', 'cover-letter-template.html'),
+    templatePath('cover-letter-template.html'),
     join(dir, 'templates', 'cover-letter-template.html'),
   );
   // cv-templates.mjs imports js-yaml, which resolves by walking up from the
@@ -335,7 +342,7 @@ test('generate-cover-letter: the sheet is the renderer\'s to choose', () => {
 test('no renderer keeps a page-size fallback of its own', () => {
   const offenders = [];
   for (const file of ['generate-pdf.mjs', 'generate-cover-letter.mjs', 'build-cv-html.mjs']) {
-    const src = readFileSync(join(ROOT, 'packages/core', file), 'utf-8');
+    const src = readFileSync(coreScript(file), 'utf-8');
     for (const [i, line] of src.split('\n').entries()) {
       if (line.trimStart().startsWith('*') || line.trimStart().startsWith('//')) continue;
       if (/(=|\?\?|\|\|)\s*(['"])(a4|letter)\2/i.test(line) || /PAGE_WIDTHS\.(a4|letter)/.test(line)) {

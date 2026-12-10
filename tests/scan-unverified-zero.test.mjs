@@ -5,8 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { makeHttpCtx } from '../packages/core/providers/_http.mjs';
-import { computeConsecutiveFailures, emptyTargetStatus } from '../packages/core/scan.mjs';
+import { makeHttpCtx } from '@career-ops/core/providers/_http.mjs';
+import { computeConsecutiveFailures, emptyTargetStatus } from '@career-ops/core/scan.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 function observedContext() {

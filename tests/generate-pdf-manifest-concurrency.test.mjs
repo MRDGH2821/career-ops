@@ -24,9 +24,10 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, realpathSy
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const GENERATE_PDF_URL = pathToFileURL(join(ROOT, 'packages/core/generate-pdf.mjs')).href;
+const GENERATE_PDF_URL = pathToFileURL(coreScript('generate-pdf.mjs')).href;
 
 const WORKERS = 8;
 const SEED_ROWS = 20_000;

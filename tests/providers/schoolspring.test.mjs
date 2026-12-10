@@ -3,14 +3,14 @@
 // ceiling, so this covers detect() host gating, the response parser, and the
 // pagination contract (own ceiling, max_pages, ctx.maxPages probe cap, fail-loud
 // on a transient failure that retry cannot clear).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — schoolspring');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/schoolspring.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/schoolspring.mjs')).href);
   const schoolspring = mod.default;
   const { parseSchoolSpringPage } = mod;
 

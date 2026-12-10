@@ -20,8 +20,8 @@ import { readFileSync, mkdirSync, existsSync, rmSync, mkdtempSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
 import { pass, fail, ROOT } from './helpers.mjs';
-import { isMkdirContention, isRmContention, rmLockArtifactSync } from '../packages/core/lib/dir-lock.mjs';
-import { trackedFiles } from '../packages/core/lib/mjs-files.mjs';
+import { isMkdirContention, isRmContention, rmLockArtifactSync } from '@career-ops/core/lib/dir-lock.mjs';
+import { trackedFiles } from '@career-ops/core/lib/mjs-files.mjs';
 
 console.log('\n🔒 lock artifacts: rm contention is contention, not death (#2777)');
 

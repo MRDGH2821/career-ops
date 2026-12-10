@@ -12,11 +12,11 @@
 
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, modesPath } from './helpers.mjs';
 
 console.log('\nexpand mode: GitHub repo list is paged, fork-free and rate-aware');
 
-const flat = readFileSync(join(ROOT, 'packages/skills/modes/expand.md'), 'utf-8').replace(/\s+/g, ' ');
+const flat = readFileSync(modesPath('expand.md'), 'utf-8').replace(/\s+/g, ' ');
 const has = (probe) => flat.includes(probe.replace(/\s+/g, ' '));
 const ok = (name, condition, why) => (condition ? pass(name) : fail(`${name} — ${why}`));
 

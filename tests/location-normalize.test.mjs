@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeLocation } from '../packages/core/lib/location-normalize.mjs';
-import { buildLocationFilter, formatPipelineOffer, formatScanHistoryRow } from '../packages/core/scan.mjs';
-import { parseScanHistoryLine } from '../packages/core/lib/scan-history-columns.mjs';
+import { normalizeLocation } from '@career-ops/core/lib/location-normalize.mjs';
+import { buildLocationFilter, formatPipelineOffer, formatScanHistoryRow } from '@career-ops/core/scan.mjs';
+import { parseScanHistoryLine } from '@career-ops/core/lib/scan-history-columns.mjs';
 
 const loc = (raw) => normalizeLocation(raw).location;
 

@@ -21,7 +21,15 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpat
 import { spawnSync } from 'child_process';
 import { tmpdir } from 'os';
 import { dirname, join, relative, resolve } from 'path';
-import { pass, fail, NODE, ROOT, rmSync, linkNodeModules } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  NODE,
+  ROOT,
+  rmSync,
+  linkNodeModules,
+  coreScript,
+} from './helpers.mjs';
 
 console.log('\n🧪 Testing doctor with dependencies not installed...');
 
@@ -31,7 +39,7 @@ console.log('\n🧪 Testing doctor with dependencies not installed...');
 // name files that do not exist and are skipped.
 function doctorClosure() {
   const files = new Set(['package.json']);
-  const queue = [join(ROOT, 'packages/core/doctor.mjs')];
+  const queue = [coreScript('doctor.mjs')];
   while (queue.length) {
     const file = queue.pop();
     const rel = relative(ROOT, file);

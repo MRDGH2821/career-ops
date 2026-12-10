@@ -7,7 +7,14 @@
 // Applied passed followup-seed an explicit path derived from the tracker's
 // directory instead, and an explicit path beats the environment. So with the
 // override set, the pin was written to a file the cadence never reads.
-import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
 import assert from 'node:assert';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -32,7 +39,7 @@ function applyRowOne(withOverride) {
     ].join('\n'));
     const override = join(dir, 'elsewhere', 'follow-ups.md');
     const { CAREER_OPS_FOLLOWUPS: _unset, ...env } = process.env;
-    const r = spawnSync(NODE, [join(ROOT, 'packages/core/set-status.mjs'), '1', 'Applied'], {
+    const r = spawnSync(NODE, [coreScript('set-status.mjs'), '1', 'Applied'], {
       cwd: dir, encoding: 'utf-8', timeout: 30000,
       env: { ...env, CAREER_OPS_ROOT: dir, CAREER_OPS_TRACKER: tracker, CAREER_OPS_DATA_DIR: '', ...(withOverride ? { CAREER_OPS_FOLLOWUPS: override } : {}) },
     });

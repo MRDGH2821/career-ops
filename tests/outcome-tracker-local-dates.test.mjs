@@ -32,6 +32,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -71,7 +72,7 @@ globalThis.Date = class extends RealDate {
 }
 
 function runFrozen(dir, scriptRel, args, dataRoot) {
-  const r = spawnSync(process.execPath, ['--import', freezeFile(dir), join(ROOT, 'packages/core', scriptRel), ...args], {
+  const r = spawnSync(process.execPath, ['--import', freezeFile(dir), coreScript(scriptRel), ...args], {
     cwd: dataRoot, encoding: 'utf-8', timeout: 60_000,
     env: {
       ...process.env,

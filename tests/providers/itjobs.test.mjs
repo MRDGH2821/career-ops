@@ -1,6 +1,6 @@
 // tests/providers/itjobs.test.mjs — provider-contract tests for the ITJobs
 // (itjobs.pt) board-wide RSS provider (providers/itjobs.mjs).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -54,7 +54,7 @@ const SAMPLE = feed([
 ]);
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/itjobs.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/itjobs.mjs')).href);
   const itjobs = mod.default;
   const { parseItjobsFeed, parseFields } = mod;
 

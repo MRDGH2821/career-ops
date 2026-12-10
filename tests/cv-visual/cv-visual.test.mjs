@@ -4,8 +4,8 @@ import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
-import { listTemplates, DEFAULT_TEMPLATES_DIR } from '../../packages/core/cv-templates.mjs';
-import { injectPrintPageCss } from '../../packages/core/generate-pdf.mjs';
+import { listTemplates, DEFAULT_TEMPLATES_DIR } from '@career-ops/core/cv-templates.mjs';
+import { injectPrintPageCss } from '@career-ops/core/generate-pdf.mjs';
 import { fixtures } from './fixtures.mjs';
 import { collectDomLayout, parsePdfLayout, inspectPdfLayout, missingAtsWords } from './layout.mjs';
 

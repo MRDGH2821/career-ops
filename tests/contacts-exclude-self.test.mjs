@@ -5,13 +5,13 @@
 // written to establish that a reply was NOT received — and that was read as a repliable human.
 // The row then advertises a contact that cannot be written to, which is worse than reporting none:
 // it makes an un-chaseable row look actionable in the follow-up dashboard.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nextractContacts — exclude the candidate\'s own addresses (#3281)');
 try {
-  const { extractContacts, loadSelfIdentities } = await import(pathToFileURL(join(ROOT, 'packages/core/followup-cadence.mjs')).href);
+  const { extractContacts, loadSelfIdentities } = await import(pathToFileURL(coreScript('followup-cadence.mjs')).href);
   const self = new Set(['me@work.example']);
 
   const mine = extractContacts('searched both accounts (personal + me@work.example) for this thread', self);

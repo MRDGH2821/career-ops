@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pass, fail } from './helpers.mjs';
-import { openProviderIdCache } from '../packages/core/provider-id-cache.mjs';
+import { openProviderIdCache } from '@career-ops/core/provider-id-cache.mjs';
 
 console.log('\nProvider id cache (ctx.idCache store)');
 const dir = mkdtempSync(join(tmpdir(), 'career-ops-provider-ids-'));

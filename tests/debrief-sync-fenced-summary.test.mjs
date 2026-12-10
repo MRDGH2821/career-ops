@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { loadYaml } from '../packages/core/lib/yaml-document.mjs';
+import { loadYaml } from '@career-ops/core/lib/yaml-document.mjs';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
 const SCRIPT = fileURLToPath(new URL('../packages/core/debrief-sync.mjs', import.meta.url));

@@ -10,9 +10,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const BATCH_URL = pathToFileURL(join(ROOT, 'packages/core/batch-evaluate-gemini.mjs')).href;
+const BATCH_URL = pathToFileURL(coreScript('batch-evaluate-gemini.mjs')).href;
 const IS_WINDOWS = process.platform === 'win32';
 const ORIGINAL = [
   '# Pipeline',

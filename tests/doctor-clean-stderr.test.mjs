@@ -25,11 +25,12 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
 function doctor(cwd, target) {
-  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/doctor.mjs'), '--json', '--target', target], {
+  const r = spawnSync(process.execPath, [coreScript('doctor.mjs'), '--json', '--target', target], {
     cwd, encoding: 'utf-8', timeout: 60_000,
     env: { ...process.env, CAREER_OPS_ROOT: target, CAREER_OPS_DATA_DIR: '' },
   });

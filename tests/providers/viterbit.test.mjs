@@ -1,6 +1,6 @@
 // tests/providers/viterbit.test.mjs — careers sites hosted on Viterbit, reached
 // with an explicit `provider: viterbit` on the employer's own domain.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -34,7 +34,7 @@ const page = (cards) => `<!DOCTYPE html><html><body>
 </body></html>`;
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/viterbit.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/viterbit.mjs')).href);
   const provider = mod.default;
   const { parseViterbitBoard, parsePostedAt, resolveViterbitOrigin } = mod;
 

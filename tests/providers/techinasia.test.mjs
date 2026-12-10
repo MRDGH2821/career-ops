@@ -4,14 +4,14 @@
 // provider is built around (a shared external link across several postings, and
 // shortener links), and the Algolia request wiring are all asserted against
 // canned payloads in the shapes observed live on 2026-09-23 (300 live postings).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — techinasia');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/techinasia.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/techinasia.mjs')).href);
   const techinasia = mod.default;
   const { findAppAssetPath, parseAlgoliaCredentials, resolveTechInAsiaUrl, normalizeTechInAsiaJob } = mod;
 

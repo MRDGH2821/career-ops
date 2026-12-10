@@ -18,9 +18,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const { legacyLockLooksLive } = await import(pathToFileURL(join(ROOT, 'packages/core/update-system.mjs')).href);
+const { legacyLockLooksLive } = await import(pathToFileURL(coreScript('update-system.mjs')).href);
 
 const NOW = Date.UTC(2026, 10, 19, 12, 0, 0);
 const at = (msAgo) => new Date(NOW - msAgo).toISOString();

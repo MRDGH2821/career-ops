@@ -19,7 +19,7 @@
 
 import { pass, fail, ROOT } from './helpers.mjs';
 import { FROZEN_EVALUATION_MODES, discoverEvaluationModes, readModeText } from './evaluation-mode-parity-helpers.mjs';
-import { hasEmbeddedJdArchive } from '../packages/core/check-jd-archive.mjs';
+import { hasEmbeddedJdArchive } from '@career-ops/core/check-jd-archive.mjs';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 

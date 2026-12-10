@@ -51,11 +51,11 @@
 import { readFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { pass, fail } from './helpers.mjs';
-import { trustsEnvTargetRef } from '../packages/core/update-system.mjs';
+import { pass, fail, coreScript } from './helpers.mjs';
+import { trustsEnvTargetRef } from '@career-ops/core/update-system.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const UPDATE_SYSTEM_SRC = readFileSync(join(__dirname, '..', 'packages/core/update-system.mjs'), 'utf-8');
+const UPDATE_SYSTEM_SRC = readFileSync(coreScript('update-system.mjs'), 'utf-8');
 
 console.log('\n🧪 Testing that CAREER_OPS_UPDATE_REEXEC=1 alone cannot bypass channel resolution...');
 

@@ -11,7 +11,14 @@
 // `Applied YYYY-MM-DD` marker followup-cadence prefers, the req ids the
 // sibling-req guard reads back, and set-status --note text. The tracker is
 // gitignored and no backup is written.
-import { pass, fail, rmSync, NODE, ROOT } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  NODE,
+  ROOT,
+  coreScript,
+} from './helpers.mjs';
 import assert from 'node:assert';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -31,7 +38,7 @@ function merge(header, rows, additions) {
     mkdirSync(adds, { recursive: true });
     writeFileSync(tracker, ['# Applications Tracker', '', header, '|---|---|---|---|---|---|---|---|---|', ...rows, ''].join('\n'));
     for (const [name, line] of Object.entries(additions)) writeFileSync(join(adds, name), `${TSV_HEADER}\n${line}\n`);
-    const r = spawnSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs')], {
+    const r = spawnSync(NODE, [coreScript('merge-tracker.mjs')], {
       encoding: 'utf-8', timeout: 30000,
       env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: adds, CAREER_OPS_BATCH_STATE: join(work, 'no-batch-state.tsv') },
     });

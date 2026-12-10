@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { join as joinPath } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import provider, { resolveShop, parseShopPage, parseSearchResponse, buildLocation } from '../../packages/core/providers/talents-connect.mjs';
+import provider, { resolveShop, parseShopPage, parseSearchResponse, buildLocation } from '@career-ops/core/providers/talents-connect.mjs';
 import { ROOT } from '../helpers.mjs';
 
 const SITE = 'https://karriere.acme.example';

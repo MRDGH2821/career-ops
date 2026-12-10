@@ -16,7 +16,14 @@
 // and codebase root are the same directory. These checks therefore run the modules
 // with a data root configured, and additionally scan for the pattern itself so a
 // new consumer of states.yml cannot reintroduce the leak.
-import { pass, fail, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  NODE,
+  CORE_ROOT,
+  coreScript,
+} from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { mkdirSync, mkdtempSync, rmSync, readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
@@ -69,7 +76,7 @@ try {
   //    files ARE user data that happens to live under modes/.
   const USER_FILES_IN_MODES = /^_(profile|custom|brief)\.md$/;
   const offenders = [];
-  const coreDir = join(ROOT, 'packages/core');
+  const coreDir = CORE_ROOT;
   for (const file of readdirSync(coreDir).filter(f => f.endsWith('.mjs'))) {
     const src = readFileSync(join(coreDir, file), 'utf-8');
     const dataVars = [...src.matchAll(/const\s+(\w+)\s*=\s*getCareerOpsRoot\(\)/g)].map(m => m[1]);
@@ -91,7 +98,7 @@ try {
 
   // 4. A genuinely unreadable states.yml must be loud, not a silent empty list —
   //    the property that made the original path bug invisible.
-  const src = readFileSync(join(ROOT, 'packages/core/normalize-statuses.mjs'), 'utf-8');
+  const src = readFileSync(coreScript('normalize-statuses.mjs'), 'utf-8');
   /console\.error\(/.test(src.slice(src.indexOf('function canonicalStates'), src.indexOf('function normalizeStatus')))
     ? pass('normalize-statuses reports an unreadable states.yml on stderr instead of degrading silently')
     : fail('normalize-statuses swallows a states.yml load failure with no diagnostic (#3500)');

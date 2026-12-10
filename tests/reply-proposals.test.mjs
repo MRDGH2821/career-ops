@@ -11,14 +11,14 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readReplyProposals } from '../packages/core/lib/reply-proposals.mjs';
-import { resolveColumns, parseTrackerRow } from '../packages/core/tracker-parse.mjs';
-import { loadCanonicalStates } from '../packages/core/tracker-utils.mjs';
-import { linkNodeModules } from './helpers.mjs';
+import { readReplyProposals } from '@career-ops/core/lib/reply-proposals.mjs';
+import { resolveColumns, parseTrackerRow } from '@career-ops/core/tracker-parse.mjs';
+import { loadCanonicalStates } from '@career-ops/core/tracker-utils.mjs';
+import { linkNodeModules, templatePath } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const STATES = loadCanonicalStates(join(ROOT, 'packages/core/templates', 'states.yml'));
+const STATES = loadCanonicalStates(templatePath('states.yml'));
 const HEADER = '# Applications\n\n| # | Date | Company | Role | Score | Status | PDF | Report | Notes |\n|---|---|---|---|---|---|---|---|---|\n';
 const ROWS = [
   { num: 7, date: '2026-09-01', company: 'Example Labs', role: 'Backend Engineer', report: '[12](../reports/012-example.md)' },

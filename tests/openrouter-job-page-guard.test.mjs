@@ -9,8 +9,8 @@
 // redirect by hand after checking it.
 import { pass, fail } from './helpers.mjs';
 import { readFileSync } from 'node:fs';
-import { setHostResolver } from '../packages/core/liveness-browser.mjs';
-import { assertSafeRemoteUrl } from '../packages/core/openrouter-runner.mjs';
+import { setHostResolver } from '@career-ops/core/liveness-browser.mjs';
+import { assertSafeRemoteUrl } from '@career-ops/core/openrouter-runner.mjs';
 
 console.log('\nopenrouter-runner.mjs — job-page fetch guard');
 

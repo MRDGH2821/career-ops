@@ -12,15 +12,16 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, readdi
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { openTrackerTransaction, trackerLockDirFor, canonicalizeTrackerPath } from '../packages/core/tracker-utils.mjs';
-import { parseStatusLog } from '../packages/core/funnel-velocity.mjs';
-import { loadCanonicalStates } from '../packages/core/tracker-utils.mjs';
-import { daysBetween, isoMinusDays, noteTag, classifyRows } from '../packages/core/close-stale.mjs';
-import { loadClosedNoResponse } from '../packages/core/calibrate.mjs';
+import { openTrackerTransaction, trackerLockDirFor, canonicalizeTrackerPath } from '@career-ops/core/tracker-utils.mjs';
+import { parseStatusLog } from '@career-ops/core/funnel-velocity.mjs';
+import { loadCanonicalStates } from '@career-ops/core/tracker-utils.mjs';
+import { daysBetween, isoMinusDays, noteTag, classifyRows } from '@career-ops/core/close-stale.mjs';
+import { loadClosedNoResponse } from '@career-ops/core/calibrate.mjs';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
+import { coreScript, templatePath } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'packages/core/close-stale.mjs');
+const SCRIPT = coreScript('close-stale.mjs');
 const TODAY = '2026-10-24';
 // With --days 60 and TODAY above: 2026-08-25 is exactly 60 days old (kept),
 // 2026-08-24 is 61 days old (closed).
@@ -449,7 +450,7 @@ test('day math is independent of the host timezone', () => {
 });
 
 test('close-stale is a member of the status-log source set and kept out of day-math', () => {
-  const states = loadCanonicalStates(join(ROOT, 'packages/core/templates', 'states.yml'));
+  const states = loadCanonicalStates(templatePath('states.yml'));
   const { observations, unknownSources, unparseable } = parseStatusLog(`1\t${TODAY}\tApplied\tDiscarded\tclose-stale\t60d\n`, states);
   assert.deepEqual(unknownSources, []);
   assert.deepEqual(unparseable, []);
@@ -463,7 +464,7 @@ test('calibrate counts a closed row as no_response and a reopened one as in flig
     const closed = run(root, ['--confirm']);
     assert.equal(closed.status, 0, describeSpawn(closed));
     const env = { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: '', CAREER_OPS_DATA_DIR: '' };
-    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/calibrate.mjs'), '--json', '--min-band-n', '1'], { encoding: 'utf-8', env });
+    const r = spawnSync(process.execPath, [coreScript('calibrate.mjs'), '--json', '--min-band-n', '1'], { encoding: 'utf-8', env });
     assert.equal(r.status, 0, describeSpawn(r));
     const result = JSON.parse(r.stdout);
     assert.equal(result.resolved, 1);
@@ -484,7 +485,7 @@ test('calibrate reads close-stale lines beside the tracker, after an undo, past 
       `3\t${TODAY}\tApplied\tDiscarded\tclose-stale\t60d`,
       '',
     ].join('\n'));
-    const states = loadCanonicalStates(join(ROOT, 'packages/core/templates', 'states.yml'));
+    const states = loadCanonicalStates(templatePath('states.yml'));
     const rows = [{ num: 1 }, { num: 2 }, { num: 3 }, { num: 3 }];
     assert.deepEqual(loadClosedNoResponse(join(dir, 'applications.md'), rows, states), new Map([[1, 'discarded'], [2, 'discarded']]));
   } finally {
@@ -493,7 +494,7 @@ test('calibrate reads close-stale lines beside the tracker, after an undo, past 
 });
 
 test('classifyRows is pure: the same input classifies the same way', () => {
-  const states = loadCanonicalStates(join(ROOT, 'packages/core/templates', 'states.yml'));
+  const states = loadCanonicalStates(templatePath('states.yml'));
   const md = trackerText([row(1, OLD, 'Old Co', 'Applied'), row(2, OLD, 'Done Co', 'Rejected')]);
   const a = classifyRows(md, { today: TODAY, days: 60, states });
   const b = classifyRows(md, { today: TODAY, days: 60, states });

@@ -1,5 +1,5 @@
 // tests/providers/pinpoint.test.mjs — moved verbatim from test-all.mjs (#1440).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -7,7 +7,7 @@ console.log('\nProvider — pinpoint');
 
 
 try {
-  const pinpointModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/pinpoint.mjs')).href);
+  const pinpointModule = await import(pathToFileURL(coreScript('providers/pinpoint.mjs')).href);
   const pinpoint = pinpointModule.default;
   const { parsePinpointResponse } = pinpointModule;
 

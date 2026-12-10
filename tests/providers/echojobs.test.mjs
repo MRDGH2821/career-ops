@@ -1,12 +1,12 @@
 // tests/providers/echojobs.test.mjs — the retired EchoJobs provider shim (#2976).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — echojobs');
 
 try {
-  const echojobs = (await import(pathToFileURL(join(ROOT, 'packages/core/providers/echojobs.mjs')).href)).default;
+  const echojobs = (await import(pathToFileURL(coreScript('providers/echojobs.mjs')).href)).default;
 
   if (echojobs.id === 'echojobs') pass('echojobs.id is "echojobs"');
   else fail(`echojobs.id is ${JSON.stringify(echojobs.id)}`);

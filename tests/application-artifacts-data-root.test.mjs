@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, existsSync, cpSync, rmSync } fro
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT, pass, fail } from './helpers.mjs';
+import { ROOT, pass, fail, coreScript } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 const root = mkdtempSync(join(tmpdir(), 'career-ops-artifact-root-'));
 const data = join(root, 'data-root'), cwd = join(root, 'caller'), explicit = join(root, 'explicit'), code = join(root, 'code');
@@ -14,29 +14,29 @@ function check(label, fn) { try { fn(); pass(label); } catch (e) { fail(`${label
 const run = (script, env, extra = []) => spawnSync(process.execPath, [script, ...args, ...extra], { cwd, env: { ...process.env, CAREER_OPS_ROOT: '', CAREER_OPS_DATA_DIR: '', ...env }, encoding: 'utf8' });
 try {
   for (const variable of ['CAREER_OPS_ROOT', 'CAREER_OPS_DATA_DIR']) {
-    const r = run(join(ROOT, 'packages/core/application-artifacts.mjs'), { [variable]: data });
+    const r = run(coreScript('application-artifacts.mjs'), { [variable]: data });
     check(variable + ' selects the default output directory', () => {
       assert.equal(r.status, 0, describeSpawn(r));
       assert.equal(JSON.parse(r.stdout).root, join(data, 'output', '042-fictional-engineer'));
       assert.equal(existsSync(join(cwd, 'output')), false);
     });
   }
-  const override = run(join(ROOT, 'packages/core/application-artifacts.mjs'), { CAREER_OPS_ROOT: data }, ['--root', explicit]);
+  const override = run(coreScript('application-artifacts.mjs'), { CAREER_OPS_ROOT: data }, ['--root', explicit]);
   check('explicit CLI output root remains authoritative', () => {
     assert.equal(override.status, 0, describeSpawn(override));
     assert.equal(JSON.parse(override.stdout).root, join(explicit, '042-fictional-engineer'));
   });
   // Marker tests use a copy; never overwrite the real checkout's marker.
-  cpSync(join(ROOT, 'packages/core/application-artifacts.mjs'), join(code, 'application-artifacts.mjs'));
-  cpSync(join(ROOT, 'packages/core/path-resolver.mjs'), join(code, 'path-resolver.mjs'));
-  cpSync(join(ROOT, 'packages/core/lib'), join(code, 'lib'), { recursive: true });
+  cpSync(coreScript('application-artifacts.mjs'), join(code, 'application-artifacts.mjs'));
+  cpSync(coreScript('path-resolver.mjs'), join(code, 'path-resolver.mjs'));
+  cpSync(coreScript('lib'), join(code, 'lib'), { recursive: true });
   writeFileSync(join(code, '.career-ops-data'), data);
   const marker = run(join(code, 'application-artifacts.mjs'), {});
   check('the data marker controls defaults independently of cwd', () => {
     assert.equal(marker.status, 0, describeSpawn(marker));
     assert.equal(JSON.parse(marker.stdout).root, join(data, 'output', '042-fictional-engineer'));
   });
-  const { applicationArtifactPaths } = await import('../packages/core/application-artifacts.mjs');
+  const { applicationArtifactPaths } = await import('@career-ops/core/application-artifacts.mjs');
   check('explicit function root remains authoritative', () => {
     assert.equal(applicationArtifactPaths({ reportNum: 42, company: 'Fictional', role: 'Engineer', root: explicit }).root, join(explicit, '042-fictional-engineer'));
   });

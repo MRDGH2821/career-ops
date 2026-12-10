@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { closeDateForUrl, closeDatesByUrl, closesAtIso } from '../packages/core/lib/posting-close.mjs';
-import { SCAN_HISTORY_COLUMNS } from '../packages/core/lib/scan-history-columns.mjs';
+import { closeDateForUrl, closeDatesByUrl, closesAtIso } from '@career-ops/core/lib/posting-close.mjs';
+import { SCAN_HISTORY_COLUMNS } from '@career-ops/core/lib/scan-history-columns.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 

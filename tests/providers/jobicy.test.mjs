@@ -1,6 +1,6 @@
 // tests/providers/jobicy.test.mjs — parser and single-page fetch cases moved
 // from test-all.mjs (#1440); cursor walk and geo/industry/tag filters added.
-import { pass, fail, ROOT, captureConsoleErrors } from '../helpers.mjs';
+import { pass, fail, ROOT, captureConsoleErrors, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -43,7 +43,7 @@ function pagedCtx(pages, extra = {}) {
 }
 
 try {
-  const jobicyModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/jobicy.mjs')).href);
+  const jobicyModule = await import(pathToFileURL(coreScript('providers/jobicy.mjs')).href);
   const jobicy = jobicyModule.default;
   const { parseJobicyResponse, jobicyFilters, buildJobicyUrl, resolveMaxPages } = jobicyModule;
 

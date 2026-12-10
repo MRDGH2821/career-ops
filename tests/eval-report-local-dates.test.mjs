@@ -34,6 +34,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSyn
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -69,7 +70,7 @@ globalThis.Date = class extends RealDate {
 `);
     const driver = join(work, 'driver.mjs');
     writeFileSync(driver, `
-const { processOffer, PATHS } = await import(${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/batch-evaluate-gemini.mjs')).href)});
+const { processOffer, PATHS } = await import(${JSON.stringify(pathToFileURL(coreScript('batch-evaluate-gemini.mjs')).href)});
 PATHS.reports = ${JSON.stringify(reportsDir)};
 PATHS.trackerAdditions = ${JSON.stringify(additionsDir)};
 const mockBrowser = { newPage: async () => ({

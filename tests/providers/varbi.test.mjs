@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { pass, fail } from '../helpers.mjs';
-import varbi, { parseVarbiFeed } from '../../packages/core/providers/varbi.mjs';
+import varbi, { parseVarbiFeed } from '@career-ops/core/providers/varbi.mjs';
 
 console.log('\nProvider — varbi');
 

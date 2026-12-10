@@ -20,7 +20,7 @@ import {
   unminedHints,
   findUnmined,
   runUnmined,
-} from '../packages/core/verify-portals.mjs';
+} from '@career-ops/core/verify-portals.mjs';
 
 const CFG = {
   title_filter: {

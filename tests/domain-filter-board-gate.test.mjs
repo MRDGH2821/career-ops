@@ -19,13 +19,13 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\nscan-ats-full — domain_filter board gate');
 
-const { barePrefixDomainKeywords, buildDomainFilter, buildTitleFilter } = await import(pathToFileURL(join(ROOT, 'packages/core/title-keywords.mjs')).href);
-const { boardInDomain, boardGateDecision, retryGateDecision } = await import(pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href);
-const { WORKDAY_TRUNCATED_REASON } = await import(pathToFileURL(join(ROOT, 'packages/core/providers', 'workday.mjs')).href);
+const { barePrefixDomainKeywords, buildDomainFilter, buildTitleFilter } = await import(pathToFileURL(coreScript('title-keywords.mjs')).href);
+const { boardInDomain, boardGateDecision, retryGateDecision } = await import(pathToFileURL(coreScript('scan-ats-full.mjs')).href);
+const { WORKDAY_TRUNCATED_REASON } = await import(pathToFileURL(coreScript('providers', 'workday.mjs')).href);
 
 const check = (cond, msg) => (cond ? pass(msg) : fail(msg));
 
@@ -240,7 +240,7 @@ check(!buildDomainFilter(['word:rwa'])('Software RWAs Team'), 'an explicit `word
 // three orderings the feature's claims rest on, not the code that implements
 // them.
 {
-  const src = readFileSync(join(ROOT, 'packages/core/scan-ats-full.mjs'), 'utf8');
+  const src = readFileSync(coreScript('scan-ats-full.mjs'), 'utf8');
   const sweep = src.slice(src.indexOf('restorePendingRetries('), src.indexOf('Second chance for boards'));
   const at = needle => sweep.indexOf(needle);
 
@@ -309,7 +309,7 @@ check(!buildDomainFilter(['word:rwa'])('Software RWAs Team'), 'an explicit `word
 
 // ── The SIGTERM partial result reports the gate too ─────────────────
 {
-  const src = readFileSync(join(ROOT, 'packages/core/scan-ats-full.mjs'), 'utf-8');
+  const src = readFileSync(coreScript('scan-ats-full.mjs'), 'utf-8');
   const partial = src.slice(src.indexOf("process.on('SIGTERM'"), src.indexOf('const snapshotCounters'));
   check(['domainFilterActive: Boolean(domainFilter)', 'domainGatedBoards,', 'domainGatedPostings,'].every((f) => partial.includes(f)),
     'the stoppedEarly JSON carries domainFilterActive and both gate counters');

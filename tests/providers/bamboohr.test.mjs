@@ -1,12 +1,12 @@
 // tests/providers/bamboohr.test.mjs — moved verbatim from test-all.mjs (#1440).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — bamboohr');
 
 try {
-  const bamboohrModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/bamboohr.mjs')).href);
+  const bamboohrModule = await import(pathToFileURL(coreScript('providers/bamboohr.mjs')).href);
   const bamboohr = bamboohrModule.default;
   const { parseBambooHRResponse } = bamboohrModule;
 
@@ -119,7 +119,7 @@ try {
     if (bothPlaces?.location === 'Toronto, Ontario') pass('parseBambooHRResponse keeps the office when atsLocation names another place');
     else fail(`office + atsLocation location was ${JSON.stringify(bothPlaces?.location)}, expected "Toronto, Ontario"`);
 
-    const { buildLocationFilter } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+    const { buildLocationFilter } = await import(pathToFileURL(coreScript('scan.mjs')).href);
     if (!buildLocationFilter({ block: ['Canada'] })(remote?.location, remote?.url, remote?.title, remote)) {
       pass('location_filter block: [Canada] drops a remote opening whose place is in Canada');
     } else {
@@ -310,7 +310,7 @@ try {
   // strong ATS-native identity, next to the tenant subdomain.
   {
     const { bamboohrListingIdentity } = bamboohrModule;
-    const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+    const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(coreScript('scan.mjs')).href);
 
     const [stringId, numberId] = parseBambooHRResponse(sample, 'Acme', 'https://acme.bamboohr.com');
     const identity = stringId?.listingIdentity;

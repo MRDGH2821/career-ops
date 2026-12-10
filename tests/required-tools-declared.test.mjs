@@ -11,7 +11,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { spawnSync } from 'child_process';
 import { pass, fail, ROOT, NODE, stripJsComments } from './helpers.mjs';
-import { listTree } from '../packages/core/lib/walk-tree.mjs';
+import { listTree } from '@career-ops/core/lib/walk-tree.mjs';
 import { REQUIRED_TOOL_ENV, declaresTool } from './required-tools.mjs';
 
 console.log('\nrequired tools — browser suites are selected by --needs browser (#5758)');

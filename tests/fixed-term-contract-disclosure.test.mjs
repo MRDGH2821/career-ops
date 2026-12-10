@@ -1,12 +1,12 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
-import { pass, fail } from './helpers.mjs';
+import { pass, fail, modesPath, coreAsset } from './helpers.mjs';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
-const oferta = readFileSync(join(ROOT, 'packages/skills/modes', 'oferta.md'), 'utf8');
-const apply = readFileSync(join(ROOT, 'packages/skills/modes', 'apply.md'), 'utf8');
-const batch = readFileSync(join(ROOT, 'packages/core/batch', 'batch-prompt.md'), 'utf8');
+const oferta = readFileSync(modesPath('oferta.md'), 'utf8');
+const apply = readFileSync(modesPath('apply.md'), 'utf8');
+const batch = readFileSync(coreAsset('batch', 'batch-prompt.md'), 'utf8');
 
 console.log('\nFixed-term contract disclosure (#4534)');
 
@@ -15,7 +15,7 @@ function check(label, condition, detail) {
   else fail(`${label}: ${detail}`);
 }
 
-const signal = readFileSync(join(ROOT, 'packages/skills/modes', 'oferta-signals', '16-fixed-term-contract-disclosure.md'), 'utf8');
+const signal = readFileSync(modesPath('oferta-signals', '16-fixed-term-contract-disclosure.md'), 'utf8');
 check('oferta indexes Signal 16 and its file', oferta.includes('**16. Fixed-Term Contract Disclosure**. Read `modes/oferta-signals/16-fixed-term-contract-disclosure.md`'), 'missing Signal 16 index line');
 check('oferta defines standalone Signal 16', Boolean(signal), 'missing Signal 16 section');
 check(

@@ -2,7 +2,7 @@
  * tests/salary-gap-third-party.test.mjs — `third-party` advertised source (#5741).
  * Run: node test-all.mjs --only salary-gap-third-party
  */
-import { parseObservations, fold } from '../packages/core/salary-gap.mjs';
+import { parseObservations, fold } from '@career-ops/core/salary-gap.mjs';
 import { spawnSync } from 'child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';

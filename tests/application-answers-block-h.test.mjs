@@ -26,7 +26,7 @@
 // Anti-vacuity: the fixture is asserted to produce entries before any claim
 // about what it excluded, otherwise every exclusion assertion passes trivially.
 
-import { pass, fail, run, ROOT } from './helpers.mjs';
+import { pass, fail, run, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { mkdtempSync, writeFileSync, rmSync } from 'fs';
@@ -38,7 +38,7 @@ try {
   const {
     formatApplicationAnswersSection,
     parseDraftAnswersBlockH,
-  } = await import(pathToFileURL(join(ROOT, 'packages/core/application-answers.mjs')).href);
+  } = await import(pathToFileURL(coreScript('application-answers.mjs')).href);
 
   // Every over-read trap in one fixture: the parenthetical, an answer carrying
   // bold mid-sentence, a multi-line answer, the closing rule, and a following

@@ -10,11 +10,11 @@
 
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\nverify-portals — probe redirects are followed one checked hop at a time');
 
-const { probeSlug } = await import(pathToFileURL(join(ROOT, 'packages/core/verify-portals.mjs')).href);
+const { probeSlug } = await import(pathToFileURL(coreScript('verify-portals.mjs')).href);
 
 const OLD = 'https://boards-api.greenhouse.io/v1/boards/old-slug/jobs';
 const NEW = 'https://boards-api.greenhouse.io/v1/boards/new-slug/jobs';

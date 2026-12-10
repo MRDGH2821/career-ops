@@ -38,9 +38,9 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { walkTree, listTree, isNestedCheckout } from '../packages/core/lib/walk-tree.mjs';
-import { SCRATCH_PREFIX } from '../packages/core/lib/scratch-dirs.mjs';
-import { collectMjsFiles } from '../packages/core/lib/mjs-files.mjs';
+import { walkTree, listTree, isNestedCheckout } from '@career-ops/core/lib/walk-tree.mjs';
+import { SCRATCH_PREFIX } from '@career-ops/core/lib/scratch-dirs.mjs';
+import { collectMjsFiles } from '@career-ops/core/lib/mjs-files.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 

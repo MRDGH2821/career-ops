@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { replaceNextPin, clearNextPin } from '../packages/core/followup-seed.mjs';
+import { replaceNextPin, clearNextPin } from '@career-ops/core/followup-seed.mjs';
 
 const HEAD = ['# Follow-up History', '', '| # | Date | Company | Role | Channel | Contact | Notes |', '|---|------|---------|------|---------|---------|-------|'];
 

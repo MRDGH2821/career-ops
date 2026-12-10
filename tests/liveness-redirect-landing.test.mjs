@@ -2,7 +2,7 @@
 // a generic careers landing page is expired when the page never names the role,
 // and stays uncertain when it does (a migrated posting keeps its title).
 import { pass, fail } from './helpers.mjs';
-import { classifyLiveness } from '../packages/core/liveness-core.mjs';
+import { classifyLiveness } from '@career-ops/core/liveness-core.mjs';
 
 console.log('\nliveness-core — redirect to a generic landing page');
 

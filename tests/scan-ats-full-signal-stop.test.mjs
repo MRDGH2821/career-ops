@@ -8,9 +8,10 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir, platform } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { coreAsset, coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCAN = join(ROOT, 'packages/core/scan-ats-full.mjs');
+const SCAN = coreScript('scan-ats-full.mjs');
 const FIRST = 'https://jobs.example/sandbox-co-0/jobs/1';
 
 function env(dir) {
@@ -35,7 +36,7 @@ function sandbox() {
   // is still running when the signal arrives.
   writeFileSync(preload, `
 import { appendFileSync } from 'node:fs';
-import provider from ${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/providers', 'greenhouse.mjs')).href)};
+import provider from ${JSON.stringify(pathToFileURL(coreScript('providers', 'greenhouse.mjs')).href)};
 provider.fetchListing = undefined;
 provider.fetch = async (entry) => {
   appendFileSync(${JSON.stringify(fetched)}, entry.name + '\\n');
@@ -93,8 +94,8 @@ test('SIGTERM during a --seeds pass keeps the matches that pass already found', 
     const preload = join(dir, 'preload.mjs');
     writeFileSync(preload, `
 import { appendFileSync } from 'node:fs';
-import provider from ${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/providers', 'greenhouse.mjs')).href)};
-import { SEED_SOURCES } from ${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/seeds', 'vc-portfolios.mjs')).href)};
+import provider from ${JSON.stringify(pathToFileURL(coreScript('providers', 'greenhouse.mjs')).href)};
+import { SEED_SOURCES } from ${JSON.stringify(pathToFileURL(coreAsset('seeds', 'vc-portfolios.mjs')).href)};
 SEED_SOURCES.yc.fetch = async () => Array.from({ length: 6 }, (_, i) => ({ name: 'Seed Co ' + i, slug: 'seed-co-' + i, url: '', source: 'test' }));
 provider.fetch = async (entry) => {
   appendFileSync(${JSON.stringify(fetched)}, entry.name + '\\n');

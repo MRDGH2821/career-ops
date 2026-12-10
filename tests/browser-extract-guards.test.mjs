@@ -15,7 +15,7 @@ import {
   normalizeJd,
   normalizeListing,
   parseArgs,
-} from '../packages/core/browser-extract.mjs';
+} from '@career-ops/core/browser-extract.mjs';
 
 test('normalizeListing returns empty jobs when max is 0 or negative', () => {
   const anchors = [{ href: 'https://example.com/jobs/1', label: 'Senior Backend Engineer' }];

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractTechMentions, extractBlockerType } from '../packages/core/analyze-patterns.mjs';
+import { extractTechMentions, extractBlockerType } from '@career-ops/core/analyze-patterns.mjs';
 
 const blocker = (description) => extractBlockerType({ description, severity: 'hard stop' });
 

@@ -11,6 +11,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -40,7 +41,7 @@ function sandbox() {
 }
 
 function spawn(sb, args) {
-  return spawnSync(process.execPath, [join(ROOT, 'packages/core/tracker.mjs'), ...args], {
+  return spawnSync(process.execPath, [coreScript('tracker.mjs'), ...args], {
     cwd: sb.dir,
     encoding: 'utf-8',
     timeout: 60_000,

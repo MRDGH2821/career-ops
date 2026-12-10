@@ -17,7 +17,14 @@
 // Offline: stub providers, and the local-parser stand-in only counts its calls.
 // The last check runs a real scan.mjs in a sandbox over a parser fixture that
 // always fails, and counts how many times the scanner executed it.
-import { pass, fail, ROOT, NODE, rmSync } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  NODE,
+  rmSync,
+  coreScript,
+} from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
@@ -130,7 +137,7 @@ ${withField ? '    provider: local-parser\n' : ''}    parser:
       const env = { ...process.env };
       for (const name of Object.keys(env)) if (name.toUpperCase().startsWith('CAREER_OPS_')) delete env[name];
       try {
-        execFileSync(NODE, [join(ROOT, 'packages/core/scan.mjs')], {
+        execFileSync(NODE, [coreScript('scan.mjs')], {
           cwd: dir,
           env: { ...env, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals, CO_TEST_PARSER_MARKER: marker },
           encoding: 'utf-8',

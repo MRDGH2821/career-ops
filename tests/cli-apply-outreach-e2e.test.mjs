@@ -12,10 +12,10 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { ROOT } from './helpers.mjs';
+import { ROOT, CORE_ROOT, cliPath } from './helpers.mjs';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
-const BIN_PATH = resolve(ROOT, 'apps', 'cli', 'bin', 'career-ops.mjs');
+const BIN_PATH = cliPath('bin', 'career-ops.mjs');
 
 function runBin(args, { cwd, env }) {
   return spawnSync(process.execPath, [BIN_PATH, ...args], {
@@ -287,7 +287,7 @@ test('e2e: executes apply, email, proposal, outreach, and gambit with mock agent
       assert.equal(probe.cwd, ws);
       assert.equal(probe.root, ws);
       assert.equal(probe.dataDir, ws);
-      assert.equal(probe.runtimeDir, join(ROOT, 'packages', 'core'));
+      assert.equal(probe.runtimeDir, CORE_ROOT);
     }
   } finally {
     rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });

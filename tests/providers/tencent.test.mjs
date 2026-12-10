@@ -1,14 +1,14 @@
 // tests/providers/tencent.test.mjs — Tencent careers provider (careers.tencent.com
 // public JSON API). Added with the provider in the same PR; follows the
 // discovered-test layout from #1440.
-import { pass, fail, ROOT, captureConsoleErrors } from '../helpers.mjs';
+import { pass, fail, ROOT, captureConsoleErrors, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — tencent (careers.tencent.com JSON API)');
 try {
-  const tencent = (await import(pathToFileURL(join(ROOT, 'packages/core/providers/tencent.mjs')).href)).default;
-  const { parseTencentResponse } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/tencent.mjs')).href);
+  const tencent = (await import(pathToFileURL(coreScript('providers/tencent.mjs')).href)).default;
+  const { parseTencentResponse } = await import(pathToFileURL(coreScript('providers/tencent.mjs')).href);
 
   if (tencent.id === 'tencent') pass('tencent.id is "tencent"');
   else fail(`tencent.id is ${JSON.stringify(tencent.id)}`);

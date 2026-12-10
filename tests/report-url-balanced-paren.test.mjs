@@ -13,8 +13,16 @@ import { execFileSync } from 'child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { pass, fail, ROOT, NODE, rmSync, isolatedBatchStatePath } from './helpers.mjs';
-import { unwrapReportUrlToken } from '../packages/core/tracker-parse.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  NODE,
+  rmSync,
+  isolatedBatchStatePath,
+  coreScript,
+} from './helpers.mjs';
+import { unwrapReportUrlToken } from '@career-ops/core/tracker-parse.mjs';
 
 console.log('\nReport URL token unwrap (balanced parentheses)');
 
@@ -70,7 +78,7 @@ for (const [input, expected] of cases) {
       CAREER_OPS_BATCH_STATE: isolatedBatchStatePath(join(work, 'adds')),
       CAREER_OPS_PDF_INDEX: join(work, 'data/pdf-index.tsv'),
     };
-    const merge = () => execFileSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs'), '--allow-headerless'], { cwd: ROOT, encoding: 'utf8', env, timeout: 30000 });
+    const merge = () => execFileSync(NODE, [coreScript('merge-tracker.mjs'), '--allow-headerless'], { cwd: ROOT, encoding: 'utf8', env, timeout: 30000 });
 
     // First evaluation: no url field, so the key comes from the report header.
     writeFileSync(

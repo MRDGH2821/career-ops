@@ -6,14 +6,14 @@
 // (Indirect coverage elsewhere: tests/providers/ats-ssrf-hardening.test.mjs
 // asserts the redirect:'error' guard per instance; liveness tests cover URL
 // resolution. This file tests the provider module contract itself.)
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — lever');
 
 try {
-  const leverModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/lever.mjs')).href);
+  const leverModule = await import(pathToFileURL(coreScript('providers/lever.mjs')).href);
   const lever = leverModule.default;
 
   if (lever.id === 'lever') pass('lever.id is "lever"');

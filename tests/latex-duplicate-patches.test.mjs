@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { pass, fail } from './helpers.mjs';
-import { applyPatches, buildManifest } from '../packages/core/lib/latex-content.mjs';
+import { applyPatches, buildManifest } from '@career-ops/core/lib/latex-content.mjs';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
 const sourceText = String.raw`\documentclass{article}

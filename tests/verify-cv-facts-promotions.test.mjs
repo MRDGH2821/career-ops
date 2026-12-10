@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { structuredAssociationClaims } from '../packages/core/verify-cv-facts.mjs';
+import { structuredAssociationClaims } from '@career-ops/core/verify-cv-facts.mjs';
 
 const source = `## Experience
 ### Acme

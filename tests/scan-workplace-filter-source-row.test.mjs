@@ -17,6 +17,7 @@ import { tmpdir } from 'os';
 import { join, dirname } from 'path';
 import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SCANNER_PATH_VARS = [
@@ -53,7 +54,7 @@ ${filterBlock}tracked_companies:
 `);
     const childEnv = { ...process.env };
     for (const name of SCANNER_PATH_VARS) delete childEnv[name];
-    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/scan.mjs')], {
+    const r = spawnSync(process.execPath, [coreScript('scan.mjs')], {
       cwd: dir,
       env: { ...childEnv, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals },
       encoding: 'utf-8',

@@ -13,7 +13,15 @@
 // the first release. These checks read the tables themselves, in every
 // language, by the tool name in the first cell (the one part no translation
 // changes).
-import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  NODE,
+  modesPath,
+  coreScript,
+} from './helpers.mjs';
 import assert from 'node:assert';
 import { readFileSync, readdirSync, existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -24,8 +32,8 @@ import { describeSpawn } from './helpers/describe-spawn.mjs';
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 const read = (rel) => readFileSync(join(ROOT, rel.startsWith('modes/') ? join('packages/skills', rel) : rel), 'utf-8');
 
-const sharedFiles = ['modes/_shared.md', ...readdirSync(join(ROOT, 'packages/skills/modes'), { withFileTypes: true })
-  .filter(e => e.isDirectory() && existsSync(join(ROOT, 'packages/skills/modes', e.name, '_shared.md')))
+const sharedFiles = ['modes/_shared.md', ...readdirSync(modesPath(), { withFileTypes: true })
+  .filter(e => e.isDirectory() && existsSync(modesPath(e.name, '_shared.md')))
   .map(e => `modes/${e.name}/_shared.md`)].sort();
 
 /** The Tools-table row for one tool: `| Write | … |` or `| **Write** | … |`. */
@@ -114,9 +122,9 @@ ok('the other English steps name the writer instead of the tracker file', () => 
 // that an agent could only make by hand. The `[X]`/`[Y]` prompt is the part no
 // translation changes, so it is how the step is found in every language.
 const modeFiles = [
-  ...readdirSync(join(ROOT, 'packages/skills/modes')).filter(f => f.endsWith('.md')).map(f => `modes/${f}`),
-  ...readdirSync(join(ROOT, 'packages/skills/modes'), { withFileTypes: true }).filter(e => e.isDirectory()).flatMap(e =>
-    readdirSync(join(ROOT, 'packages/skills/modes', e.name)).filter(f => f.endsWith('.md')).map(f => `modes/${e.name}/${f}`)),
+  ...readdirSync(modesPath()).filter(f => f.endsWith('.md')).map(f => `modes/${f}`),
+  ...readdirSync(modesPath(), { withFileTypes: true }).filter(e => e.isDirectory()).flatMap(e =>
+    readdirSync(modesPath(e.name)).filter(f => f.endsWith('.md')).map(f => `modes/${e.name}/${f}`)),
 ].sort();
 const isRolePrompt = (l) => l.includes('[X]') && l.includes('[Y]') && /^\s*-\s/.test(l);
 
@@ -184,7 +192,7 @@ function mergeOnto(status, tsvRow, fn, company = 'Acme') {
       `num\tdate\tcompany\trole\tstatus\tscore\tpdf\treport\tnotes\n${tsvRow}\n`);
     // The fixture's own batch-state: the default is the checkout's, whose
     // failed rows would decide whether this TSV merges.
-    const r = spawnSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs')], { encoding: 'utf-8',
+    const r = spawnSync(NODE, [coreScript('merge-tracker.mjs')], { encoding: 'utf-8',
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_BATCH_STATE: join(dir, 'batch', 'batch-state.tsv') } });
     assert.equal(r.status, 0, describeSpawn(r, `merge-tracker exited ${r.status}`));
     const rows = readFileSync(join(dir, 'data', 'applications.md'), 'utf-8').split('\n').filter(l => /^\|\s*\d+\s*\|/.test(l));

@@ -6,7 +6,7 @@
 // showed a Norwegian report's advertised pay as "—" and the scanner's salary
 // filter could not read it.
 import { pass, fail } from './helpers.mjs';
-import { parseAmount } from '../packages/core/providers/_salary-text.mjs';
+import { parseAmount } from '@career-ops/core/providers/_salary-text.mjs';
 
 console.log('\n_salary-text — Norwegian salary spellings');
 

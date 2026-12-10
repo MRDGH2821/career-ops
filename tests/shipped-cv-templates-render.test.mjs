@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listTemplates, DEFAULT_TEMPLATES_DIR } from '../packages/core/cv-templates.mjs';
+import { listTemplates, DEFAULT_TEMPLATES_DIR } from '@career-ops/core/cv-templates.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const dir = mkdtempSync(join(tmpdir(), 'cv-shipped-templates-'));

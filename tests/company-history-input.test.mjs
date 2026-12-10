@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ROOT, NODE } from './helpers.mjs';
+import { ROOT, NODE, coreScript } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const HOSTILE = 'Acme $(touch pwned) `touch pwned2` "Quoted" \'single\' ; Labs';
@@ -35,7 +35,7 @@ function run(root, args) {
   // environment names are case-insensitive on Windows.
   for (const key of Object.keys(env)) if (key.toUpperCase().startsWith('CAREER_OPS_')) delete env[key];
   env.CAREER_OPS_ROOT = root;
-  return spawnSync(NODE, [join(ROOT, 'packages/core/company-history.mjs'), ...args], { cwd: root, env, encoding: 'utf-8', timeout: 30000 });
+  return spawnSync(NODE, [coreScript('company-history.mjs'), ...args], { cwd: root, env, encoding: 'utf-8', timeout: 30000 });
 }
 
 function inputFile(root, content) {

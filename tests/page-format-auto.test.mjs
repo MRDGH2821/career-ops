@@ -13,7 +13,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, NODE } from './helpers.mjs';
+import { ROOT, NODE, coreScript } from './helpers.mjs';
 import { toolRequired } from './required-tools.mjs';
 import {
   LETTER_COUNTRIES,
@@ -21,7 +21,7 @@ import {
   pageFormatForCountry,
   readProfilePageSetting,
   resolvePageFormat,
-} from '../packages/core/lib/page-format.mjs';
+} from '@career-ops/core/lib/page-format.mjs';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
 // Every workspace this file makes, removed once its tests have run, failed
@@ -146,7 +146,7 @@ test('injectPrintPageCss: auto picks the sheet from the country', () => {
     const dir = workspace('auto');
     const probe = join(dir, 'probe.mjs');
     writeFileSync(probe, [
-      `import { injectPrintPageCss } from ${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/generate-pdf.mjs')).href)};`,
+      `import { injectPrintPageCss } from ${JSON.stringify(pathToFileURL(coreScript('generate-pdf.mjs')).href)};`,
       `process.stdout.write(injectPrintPageCss('<html><head></head><body></body></html>', undefined, ${JSON.stringify(country)}));`,
       '',
     ].join('\n'));
@@ -160,7 +160,7 @@ test('build-cv-html: country is a known payload key, not a typo to warn about', 
   const dir = workspace('auto');
   const payloadPath = join(dir, 'payload.json');
   writeFileSync(payloadPath, JSON.stringify({ ...PAYLOAD, country: 'DE' }));
-  const res = spawnSync(NODE, [join(ROOT, 'packages/core/build-cv-html.mjs'), payloadPath, join(dir, 'output', 'cv.html')], {
+  const res = spawnSync(NODE, [coreScript('build-cv-html.mjs'), payloadPath, join(dir, 'output', 'cv.html')], {
     env: workspaceEnv(dir), encoding: 'utf-8',
   });
   assert.equal(res.status, 0, describeSpawn(res));
@@ -171,7 +171,7 @@ function buildHtml(dir, payload) {
   const payloadPath = join(dir, 'payload.json');
   writeFileSync(payloadPath, JSON.stringify(payload));
   const out = join(dir, 'output', 'cv.html');
-  const res = spawnSync(NODE, [join(ROOT, 'packages/core/build-cv-html.mjs'), payloadPath, out], {
+  const res = spawnSync(NODE, [coreScript('build-cv-html.mjs'), payloadPath, out], {
     env: workspaceEnv(dir), encoding: 'utf-8',
   });
   assert.equal(res.status, 0, describeSpawn(res));
@@ -194,7 +194,7 @@ test('build-cv-html: a payload country is ignored when the profile states a shee
 });
 
 function runPdf(dir, ...flags) {
-  return spawnSync(NODE, [join(ROOT, 'packages/core/generate-pdf.mjs'), join(dir, 'absent.html'), join(dir, 'output', 'cv.pdf'), ...flags], {
+  return spawnSync(NODE, [coreScript('generate-pdf.mjs'), join(dir, 'absent.html'), join(dir, 'output', 'cv.pdf'), ...flags], {
     env: workspaceEnv(dir), encoding: 'utf-8',
   });
 }
@@ -235,7 +235,7 @@ test('renderHtmlToPdf: auto records the sheet the country calls for', () => {
     const dir = workspace('auto');
     const probe = join(dir, 'probe.mjs');
     writeFileSync(probe, `
-      import { renderHtmlToPdf } from ${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/generate-pdf.mjs')).href)};
+      import { renderHtmlToPdf } from ${JSON.stringify(pathToFileURL(coreScript('generate-pdf.mjs')).href)};
       const stub = async () => ({
         async newPage() {
           return {
@@ -279,14 +279,14 @@ function mediaBox(pdfPath) {
 
 function runBatch(dir, entries) {
   writeFileSync(join(dir, 'manifest.json'), JSON.stringify(entries));
-  return spawnSync(NODE, [join(ROOT, 'packages/core/generate-pdf.mjs'), `--batch=${join(dir, 'manifest.json')}`], {
+  return spawnSync(NODE, [coreScript('generate-pdf.mjs'), `--batch=${join(dir, 'manifest.json')}`], {
     env: workspaceEnv(dir), encoding: 'utf-8',
   });
 }
 
 function runBatchWithFlags(dir, entries, ...flags) {
   writeFileSync(join(dir, 'manifest.json'), JSON.stringify(entries));
-  return spawnSync(NODE, [join(ROOT, 'packages/core/generate-pdf.mjs'), `--batch=${join(dir, 'manifest.json')}`, ...flags], {
+  return spawnSync(NODE, [coreScript('generate-pdf.mjs'), `--batch=${join(dir, 'manifest.json')}`, ...flags], {
     env: workspaceEnv(dir), encoding: 'utf-8',
   });
 }
@@ -329,7 +329,7 @@ test('generate-cover-letter: the payload country steers auto, and --country outr
     writeFileSync(payloadPath, JSON.stringify({
       candidate: { name: 'A Candidate' }, letter, country: payloadCountry, output_path: `output/cover-${i}.pdf`,
     }));
-    const res = spawnSync(NODE, [join(ROOT, 'packages/core/generate-cover-letter.mjs'), '--payload', payloadPath, ...flag], {
+    const res = spawnSync(NODE, [coreScript('generate-cover-letter.mjs'), '--payload', payloadPath, ...flag], {
       env: workspaceEnv(dir), encoding: 'utf-8',
     });
     assert.equal(res.status, 0, res.stderr + res.stdout);
@@ -351,7 +351,7 @@ function runCover(flags) {
     letter: { role_title: 'Head of Marketing', opening: 'Opening line.', profile_intro: 'Profile intro.', company: 'Example Corp', city: 'Berlin', date: 'September 8, 2026' },
     country: 'DE', output_path: 'output/cover.pdf',
   }));
-  return spawnSync(NODE, [join(ROOT, 'packages/core/generate-cover-letter.mjs'), '--payload', payloadPath, ...flags], {
+  return spawnSync(NODE, [coreScript('generate-cover-letter.mjs'), '--payload', payloadPath, ...flags], {
     env: workspaceEnv(dir), encoding: 'utf-8',
   });
 }
@@ -386,7 +386,7 @@ test('generate-pdf --batch: a global --country covers an entry with none, and an
 });
 
 test('generate-pdf: the usage text names --country', () => {
-  const res = spawnSync(NODE, [join(ROOT, 'packages/core/generate-pdf.mjs')], { env: workspaceEnv(workspace(null)), encoding: 'utf-8' });
+  const res = spawnSync(NODE, [coreScript('generate-pdf.mjs')], { env: workspaceEnv(workspace(null)), encoding: 'utf-8' });
   assert.match(res.stderr, /--country=XX/);
   assert.match(res.stderr, /country\?/);
 });

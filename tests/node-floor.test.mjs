@@ -14,7 +14,7 @@
 import { existsSync, readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { pass, fail, ROOT } from './helpers.mjs';
-import { nodeFloor, NODE_MIN, NODE_MIN_23, NODE_ENGINES } from '../packages/core/lib/node-floor.mjs';
+import { nodeFloor, NODE_MIN, NODE_MIN_23, NODE_ENGINES } from '@career-ops/core/lib/node-floor.mjs';
 
 console.log('\n🔎 Node floor (one number, every restatement in step)');
 

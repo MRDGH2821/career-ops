@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const HEAD = ['# Applications Tracker', '', '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |', '|---|------|---------|------|-------|--------|-----|--------|-------|'];
@@ -26,7 +27,7 @@ function run(script, tracker, extraEnv = {}, extraFiles = {}) {
     }
     const env = { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_TRACKER: apps };
     for (const [k, v] of Object.entries(extraEnv)) env[k] = join(dir, v);
-    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core', script)], { cwd: dir, encoding: 'utf-8', timeout: 60_000, env });
+    const r = spawnSync(process.execPath, [coreScript(script)], { cwd: dir, encoding: 'utf-8', timeout: 60_000, env });
     assert.equal(r.status, 0, describeSpawn(r, `${script} exited ${r.status}\n\n`));
     return readFileSync(apps, 'utf-8');
   } finally {

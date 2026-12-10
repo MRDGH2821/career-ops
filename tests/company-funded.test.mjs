@@ -1,12 +1,12 @@
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { localToday } from '../packages/core/lib/local-today.mjs';
+import { localToday } from '@career-ops/core/lib/local-today.mjs';
 
 console.log('\nUtility - company-funded');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/company-funded.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('company-funded.mjs')).href);
 
   const cases = [
     ['Prime Intellect raises $130M Series A', 'Prime Intellect'],

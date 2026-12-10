@@ -1,11 +1,11 @@
 // tests/providers/personio-identity.test.mjs — a Personio posting's listingIdentity: its tenant and its numeric id.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — personio listingIdentity');
 
-const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/personio.mjs')).href);
+const mod = await import(pathToFileURL(coreScript('providers/personio.mjs')).href);
 const personio = mod.default;
 const { parsePersonioXml, parsePersonioHtml, personioListingIdentity } = mod;
 const check = (label, got, want) => (JSON.stringify(got) === JSON.stringify(want) ? pass(label) : fail(`${label}: ${JSON.stringify(got)}`));

@@ -43,7 +43,17 @@ import {
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { getBash, rmSync, ROOT, toBashPath } from './helpers.mjs';
+import {
+  getBash,
+  rmSync,
+  ROOT,
+  toBashPath,
+  coreScript,
+  WEB_ROOT,
+  modesPath,
+  coreAsset,
+  templatePath,
+} from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const TRACKER_HEADER = [
@@ -158,7 +168,7 @@ function sentSystemPrompt(base, dataRoot, args) {
   const capture = join(base, `request-${args[0]}.json`);
   const cwd = join(base, 'decoy-cwd');
   mkdirSync(cwd, { recursive: true });
-  const r = spawnSync(process.execPath, ['--import', pathToFileURL(stub).href, join(ROOT, 'packages/core/openrouter-runner.mjs'), ...args], {
+  const r = spawnSync(process.execPath, ['--import', pathToFileURL(stub).href, coreScript('openrouter-runner.mjs'), ...args], {
     cwd, encoding: 'utf8', timeout: 60_000, stdio: ['ignore', 'pipe', 'pipe'],
     // A pinned model skips the free-model listing, the runner's other request.
     // The batch state is the fixture's: the allocator reads the checkout's by
@@ -178,10 +188,10 @@ function sentSystemPrompt(base, dataRoot, args) {
   return request.messages[0].content[0].text;
 }
 
-const systemMode = (name) => readFileSync(join(ROOT, 'packages/skills/modes', name), 'utf8');
+const systemMode = (name) => readFileSync(modesPath(name), 'utf8');
 // The runner drops the tool sections from the mode text it sends (#5809), so
 // compare against the checkout's file as the runner sends it.
-const { stripToolInstructions } = await import(pathToFileURL(join(ROOT, 'packages/core/openrouter-runner.mjs')).href);
+const { stripToolInstructions } = await import(pathToFileURL(coreScript('openrouter-runner.mjs')).href);
 const sentMode = (name) => stripToolInstructions(systemMode(name));
 
 test('openrouter-runner evaluate: system modes come from the checkout, user files from the data root', () => {
@@ -224,13 +234,13 @@ test('openrouter-runner apply: modes/apply.md comes from the checkout', () => {
 
 // ── batch/batch-runner.sh ───────────────────────────────────────────────────
 
-const RUNNER_SRC = readFileSync(join(ROOT, 'packages/core/batch', 'batch-runner.sh'), 'utf8').replace(/\r\n/g, '\n');
+const RUNNER_SRC = readFileSync(coreAsset('batch', 'batch-runner.sh'), 'utf8').replace(/\r\n/g, '\n');
 
 // Runs a real root-level script from this checkout, so the fixture exercises the
 // allocator and the merge the runner is supposed to agree with.
 const realScriptShim = (name) => [
   "import { spawnSync } from 'node:child_process';",
-  `const r = spawnSync(process.execPath, [${JSON.stringify(join(ROOT, 'packages/core', name))}, ...process.argv.slice(2)], { stdio: 'inherit' });`,
+  `const r = spawnSync(process.execPath, [${JSON.stringify(coreScript(name))}, ...process.argv.slice(2)], { stdio: 'inherit' });`,
   'process.exitCode = r.status ?? 1;',
   '',
 ].join('\n');
@@ -274,7 +284,7 @@ function makeCheckout(base, { realTools }) {
   chmodSync(join(dir, 'batch', 'batch-runner.sh'), 0o755);
   writeFileSync(join(dir, 'batch', 'batch-prompt.md'), 'Fixture worker prompt.\n\nReport: reports/{{REPORT_NUM}}-{company-slug}-{{DATE}}.md\nTracker: batch/tracker-additions/{{ID}}.tsv\n');
   writeFileSync(join(dir, 'batch', 'batch-input.tsv'), 'id\turl\tsource\tnotes\n1\thttps://example.com/one\tfixture\t-\n');
-  copyFileSync(join(ROOT, 'packages/core/path-resolver.mjs'), join(dir, 'path-resolver.mjs'));
+  copyFileSync(coreScript('path-resolver.mjs'), join(dir, 'path-resolver.mjs'));
 
   if (realTools) {
     for (const name of ['reserve-report-num.mjs', 'merge-tracker.mjs']) writeFileSync(join(dir, name), realScriptShim(name));
@@ -428,7 +438,7 @@ function makeWebDataRoot(base) {
 function webProbe(name, dataRoot, base, extraEnv = {}) {
   const out = join(base, `probe-${name}.json`);
   const r = spawnSync(process.execPath, ['--no-warnings', '--experimental-strip-types', WEB_PROBE, name], {
-    cwd: join(ROOT, 'apps/web'), encoding: 'utf8', timeout: 60_000, stdio: ['ignore', 'pipe', 'pipe'],
+    cwd: WEB_ROOT, encoding: 'utf8', timeout: 60_000, stdio: ['ignore', 'pipe', 'pipe'],
     env: splitEnv({
       CAREER_OPS_ROOT: dataRoot,
       // Unset, so each module finds the checkout as `next start` does: the
@@ -474,7 +484,7 @@ test('web lib/core/text-key.ts: loads normalizeTextKey from the checkout\'s trac
 
 test('web lib/core/states.ts: reads templates/states.yml from the checkout', async () => {
   const { load } = await import('js-yaml');
-  const shipped = load(readFileSync(join(ROOT, 'packages/core/templates', 'states.yml'), 'utf8')).states;
+  const shipped = load(readFileSync(templatePath('states.yml'), 'utf8')).states;
   withWebDataRoot((dataRoot, base) => {
     const { states } = webProbe('states', dataRoot, base);
     assert.deepEqual(states.map((s) => [s.label, s.aliases]), shipped.map((s) => [s.label, s.aliases ?? []]),
@@ -491,7 +501,7 @@ test('web app/api/cv/ingest/route.ts: never reads modes/cv-ingest.md from the da
     assert.ok(!result.spawned.includes(DECOY_MODE), 'the prompt carries the data root\'s decoy modes/cv-ingest.md');
     // The checkout ships no modes/cv-ingest.md yet, so the route uses its inline
     // prompt. Once one ships, the prompt must carry it.
-    const shipped = join(ROOT, 'packages/skills/modes', 'cv-ingest.md');
+    const shipped = modesPath('cv-ingest.md');
     if (existsSync(shipped)) {
       assert.ok(result.spawned.includes(readFileSync(shipped, 'utf8')), 'the prompt is missing the checkout\'s modes/cv-ingest.md');
     }

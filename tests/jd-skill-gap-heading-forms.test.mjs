@@ -15,9 +15,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT } from './helpers.mjs';
+import { ROOT, coreScript } from './helpers.mjs';
 
-const { extractJdSkills } = await import(pathToFileURL(join(ROOT, 'packages/core/jd-skill-gap.mjs')).href);
+const { extractJdSkills } = await import(pathToFileURL(coreScript('jd-skill-gap.mjs')).href);
 
 // Every case below shares this bullet list; the presence/absence of these
 // three names IS the measurement — a passing extraction returns exactly them.
@@ -147,7 +147,7 @@ test('a parenthesised note after a qualified heading adds no skills', () => {
 });
 
 test('bolded preferred headings remain optional after classifying requirements', async () => {
-  const { extractJdSkillsByClass } = await import(pathToFileURL(join(ROOT, 'packages/core/jd-skill-gap.mjs')).href);
+  const { extractJdSkillsByClass } = await import(pathToFileURL(coreScript('jd-skill-gap.mjs')).href);
   for (const heading of ['**Preferred**', '__Nice to have__', '**加分條件**']) {
     const result = extractJdSkillsByClass(`**What We Are Looking For**\n- Python\n${heading}\n- Kubernetes\n**Benefits**\n- Terraform\n`);
     assert.deepEqual(result.required, ['Python'], heading);
@@ -158,7 +158,7 @@ test('bolded preferred headings remain optional after classifying requirements',
 for (const newline of ['\n', '\r\n']) {
   for (const prose of ['Plus Rust experience.', 'Preferred experience with Rust.', 'Nice to have Rust experience.']) {
     test((newline === '\n' ? 'LF' : 'CRLF') + ': optional prose preserves the required block: ' + prose, async () => {
-      const { extractJdSkillsByClass } = await import(pathToFileURL(join(ROOT, 'packages/core/jd-skill-gap.mjs')).href);
+      const { extractJdSkillsByClass } = await import(pathToFileURL(coreScript('jd-skill-gap.mjs')).href);
       const jd = ['Requirements:', '- Python', prose, '- Docker'].join(newline);
       assert.deepEqual(extractJdSkills(jd), ['Python', 'Rust', 'Docker']);
       const split = extractJdSkillsByClass(jd);

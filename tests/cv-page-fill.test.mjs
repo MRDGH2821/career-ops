@@ -5,11 +5,11 @@
 
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, toolUnavailable, ROOT } from './helpers.mjs';
+import { pass, fail, toolUnavailable, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\ngenerate-pdf.mjs — page fill of a one-page CV');
 
-const { measurePageFill, pageFillWarning, MIN_PAGE_FILL } = await import(pathToFileURL(join(ROOT, 'packages/core/generate-pdf.mjs')).href);
+const { measurePageFill, pageFillWarning, MIN_PAGE_FILL } = await import(pathToFileURL(coreScript('generate-pdf.mjs')).href);
 
 // Pure parts first: they need no browser.
 const expectWarning = [

@@ -9,7 +9,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { renderLint, atsLint } from '../packages/core/cv-templates.mjs';
+import { renderLint, atsLint } from '@career-ops/core/cv-templates.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 const dir = mkdtempSync(join(tmpdir(), 'render-lint-'));

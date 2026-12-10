@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'nod
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { NODE, ROOT } from './helpers.mjs';
+import { NODE, ROOT, coreScript } from './helpers.mjs';
 
 const TRACKER = '# Applications Tracker\n\n'
   + '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |\n'
@@ -33,7 +33,7 @@ function fixture(t, requested, ledger) {
     writeFileSync(path, ledger.contents);
     if (ledger.override) env.CAREER_OPS_FOLLOWUPS = path;
   }
-  const result = spawnSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs')], {
+  const result = spawnSync(NODE, [coreScript('merge-tracker.mjs')], {
     env, encoding: 'utf8', timeout: 30_000,
   });
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);

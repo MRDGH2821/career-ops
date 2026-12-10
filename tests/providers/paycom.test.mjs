@@ -1,14 +1,14 @@
 // tests/providers/paycom.test.mjs
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 
 console.log('\nProvider — paycom');
 
-const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/paycom.mjs')).href);
+const mod = await import(pathToFileURL(coreScript('providers/paycom.mjs')).href);
 const paycom = mod.default;
 const { parsePaycom, extractPaycomSession, resolvePaycomClientKey } = mod;
-const { isOfferSeen, markOfferSeen } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+const { isOfferSeen, markOfferSeen } = await import(pathToFileURL(coreScript('scan.mjs')).href);
 
 const KEY = '0123456789ABCDEF0123456789ABCDEF';
 const CAREERS = `https://www.paycomonline.net/v4/ats/web.php/portal/${KEY}/career-page`;

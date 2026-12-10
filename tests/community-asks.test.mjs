@@ -7,14 +7,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFile, spawnSync } from 'node:child_process';
 import { promisify } from 'node:util';
-import { ROOT, NODE } from './helpers.mjs';
+import { ROOT, NODE, coreScript } from './helpers.mjs';
 import {
   askOutput, askText, countReports, decideAsk, unattendedReason,
   STAR_ART, STAR_URL, MANIFESTO_URL, MANIFESTO_MIN_REPORTS, MANIFESTO_MIN_DAYS_AFTER_STAR, VETERAN_MIN_REPORTS,
-} from '../packages/core/community-asks.mjs';
-import { SYSTEM_PATHS } from '../packages/core/lib/update-manifest.mjs';
+} from '@career-ops/core/community-asks.mjs';
+import { SYSTEM_PATHS } from '@career-ops/core/lib/update-manifest.mjs';
 
-const SCRIPT = join(ROOT, 'packages/core/community-asks.mjs');
+const SCRIPT = coreScript('community-asks.mjs');
 const execFileAsync = promisify(execFile);
 const DAY = 86_400_000;
 const T0 = new Date('2026-11-01T10:00:00Z');

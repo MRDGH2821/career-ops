@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseStatusLogStages, recoverFunnelStages } from '../packages/core/funnel-stages.mjs';
+import { parseStatusLogStages, recoverFunnelStages } from '@career-ops/core/funnel-stages.mjs';
 
 test('consecutive retractions keep every retracted stage out of the funnel', () => {
   const ledger = parseStatusLogStages([

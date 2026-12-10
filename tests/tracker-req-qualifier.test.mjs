@@ -7,7 +7,7 @@
 // guard for that row: two distinct postings with near-identical titles can then
 // fuzzy-match into one tracker row with nothing reporting it.
 import { pass, fail } from './helpers.mjs';
-import { extractReqNumber } from '../packages/core/tracker-parse.mjs';
+import { extractReqNumber } from '@career-ops/core/tracker-parse.mjs';
 
 console.log('\ntracker-parse — req id behind an id-parameter name');
 

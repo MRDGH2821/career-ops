@@ -3,14 +3,14 @@
 // the vacancy HTML, so there is no pagination; the cases here are detect() host
 // gating, the parser against a fixture in the real (backslash-escaped) shape, and
 // the fetch() guards (redirect:'error', slug check before any request).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — applitrack');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/applitrack.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/applitrack.mjs')).href);
   const applitrack = mod.default;
   const { parseApplitrackOutput } = mod;
 

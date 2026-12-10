@@ -2,7 +2,7 @@
 // Remotely parser over a feed whose items state a full-time, contract and
 // part-time <type>, and one that states none, so the scan sees exactly the Job
 // objects the provider builds (`employmentType` set from <type>, or absent).
-import { parseWwrFeed } from '../../packages/core/providers/weworkremotely.mjs';
+import { parseWwrFeed } from '@career-ops/core/providers/weworkremotely.mjs';
 
 const item = (slug, type) => [
   '<item>',

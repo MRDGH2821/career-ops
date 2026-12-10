@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const TRACKER = [
@@ -26,7 +27,7 @@ function run(script, args) {
     mkdirSync(join(dataRoot, 'data'), { recursive: true });
     const apps = join(dataRoot, 'data', 'applications.md');
     writeFileSync(apps, TRACKER);
-    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core', script), ...args], {
+    const r = spawnSync(process.execPath, [coreScript(script), ...args], {
       cwd: ROOT,
       encoding: 'utf-8',
       timeout: 60_000,

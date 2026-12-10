@@ -2,7 +2,14 @@
 // still collapsed one company and title to whichever posting arrived first,
 // so a later allowed city never reached the pipeline, and a city already
 // stored as added kept blocking it on the next run.
-import { pass, fail, ROOT, NODE, rmSync } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  NODE,
+  rmSync,
+  coreScript,
+} from './helpers.mjs';
 import { mkdtempSync, writeFileSync, readFileSync, existsSync, mkdirSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -45,7 +52,7 @@ function runScan(dir, portalsPath) {
   for (const key of Object.keys(env)) {
     if (key.startsWith('CAREER_OPS_') && key !== 'CAREER_OPS_ROOT' && key !== 'CAREER_OPS_PORTALS') delete env[key];
   }
-  execFileSync(NODE, [join(ROOT, 'packages/core/scan.mjs'), '--quiet'], {
+  execFileSync(NODE, [coreScript('scan.mjs'), '--quiet'], {
     cwd: ROOT,
     env,
     encoding: 'utf8',

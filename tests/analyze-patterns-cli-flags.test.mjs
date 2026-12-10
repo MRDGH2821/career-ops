@@ -8,9 +8,10 @@ import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'packages/core/analyze-patterns.mjs');
+const SCRIPT = coreScript('analyze-patterns.mjs');
 const VALID_FLAGS = [
   '--min-threshold',
   '--min-vendor-n',

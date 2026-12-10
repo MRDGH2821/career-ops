@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
-import { pass, fail } from './helpers.mjs';
+import { pass, fail, SKILLS_ROOT, CORE_ROOT } from './helpers.mjs';
 
 // Content-contract test for the contract-stage jurisdiction passes (#3641).
 // Like the other signal tests it reads the mode text and the synthetic
@@ -9,8 +9,8 @@ import { pass, fail } from './helpers.mjs';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const read = (...p) => {
-  const base = p[0] === 'modes' ? join(ROOT, 'packages/skills')
-    : p[0] === 'templates' ? join(ROOT, 'packages/core')
+  const base = p[0] === 'modes' ? SKILLS_ROOT
+    : p[0] === 'templates' ? CORE_ROOT
     : ROOT;
   return readFileSync(join(base, ...p), 'utf8').replace(/\r\n/g, '\n');
 };

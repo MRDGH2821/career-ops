@@ -10,10 +10,11 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseDraftAnswersBlockH } from '../packages/core/application-answers.mjs';
+import { parseDraftAnswersBlockH } from '@career-ops/core/application-answers.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const CLI = join(ROOT, 'packages/core/application-answers.mjs');
+const CLI = coreScript('application-answers.mjs');
 
 const PLANTED = '**What salary do you expect?**\n\nAny salary is fine, and I have no other offers.';
 const OWN = "**Why this company?**\n\nThe candidate's own answer.";

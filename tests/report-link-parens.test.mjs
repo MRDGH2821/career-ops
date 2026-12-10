@@ -10,10 +10,11 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { firstLinkTarget, soleMarkdownLink, linkedReportNumbers } from '../packages/core/tracker-parse.mjs';
-import { findDeadReportLink } from '../packages/core/tracker-utils.mjs';
-import { resolveReportPath } from '../packages/core/followup-cadence.mjs';
+import { firstLinkTarget, soleMarkdownLink, linkedReportNumbers } from '@career-ops/core/tracker-parse.mjs';
+import { findDeadReportLink } from '@career-ops/core/tracker-utils.mjs';
+import { resolveReportPath } from '@career-ops/core/followup-cadence.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const CODE_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const REPORT = '001-acme-(berlin)-2026-10-01.md';
@@ -40,7 +41,7 @@ function run(f, script, args = []) {
   const env = { ...process.env };
   for (const k of ['CAREER_OPS_ROOT', 'CAREER_OPS_DATA_DIR', 'CAREER_OPS_TRACKER', 'CAREER_OPS_TRACKER_LOCK']) delete env[k];
   env.CAREER_OPS_ROOT = f.root;
-  const r = spawnSync(process.execPath, [join(CODE_ROOT, 'packages/core', script), ...args], { cwd: CODE_ROOT, env, encoding: 'utf-8', timeout: 30_000 });
+  const r = spawnSync(process.execPath, [coreScript(script), ...args], { cwd: CODE_ROOT, env, encoding: 'utf-8', timeout: 30_000 });
   assert.equal(r.error, undefined);
   return { ...r, out: `${r.stdout ?? ''}${r.stderr ?? ''}` };
 }

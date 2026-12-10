@@ -19,7 +19,7 @@
 // with `cwd: ROOT` — the one directory where the bug cannot appear. So this suite
 // sets cwd explicitly, and asserts on behavior (a real sync from a temp dir)
 // rather than on the shape of the source.
-import { pass, fail, ROOT, NODE } from './helpers.mjs';
+import { pass, fail, ROOT, NODE, coreScript } from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { mkdtempSync, rmSync, writeFileSync, existsSync } from 'fs';
 import { join } from 'path';
@@ -54,7 +54,7 @@ function trackerFromElsewhere(...args) {
   try {
     return {
       ok: true,
-      out: execFileSync(NODE, [join(ROOT, 'packages/core/tracker.mjs'), ...args], {
+      out: execFileSync(NODE, [coreScript('tracker.mjs'), ...args], {
         cwd: work,                       // the point of this suite
         encoding: 'utf-8',
         timeout: 30000,

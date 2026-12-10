@@ -11,7 +11,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ROOT, NODE } from './helpers.mjs';
+import { ROOT, NODE, coreScript } from './helpers.mjs';
 
 function withRoot(fn) {
   const root = mkdtempSync(join(tmpdir(), 'jd-terms-top-'));
@@ -25,7 +25,7 @@ function withRoot(fn) {
     // Only the temp root: an inherited CAREER_OPS_* setting (CAREER_OPS_PORTALS,
     // CAREER_OPS_TRACKER, ...) would point the script at the developer's own files.
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('CAREER_OPS_')));
-    const run = (...args) => spawnSync(NODE, [join(ROOT, 'packages/core/interview-jd-terms.mjs'), ...args], {
+    const run = (...args) => spawnSync(NODE, [coreScript('interview-jd-terms.mjs'), ...args], {
       encoding: 'utf-8', timeout: 30000, env: { ...env, CAREER_OPS_ROOT: root },
     });
     return fn(run);

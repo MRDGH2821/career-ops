@@ -2,7 +2,7 @@
 // All responses are fictional fixtures; fetchJson never makes a network request.
 import assert from 'node:assert/strict';
 import { pass, fail } from '../helpers.mjs';
-import provider from '../../packages/core/providers/smartrecruiters.mjs';
+import provider from '@career-ops/core/providers/smartrecruiters.mjs';
 
 const entry = { name: 'Example Labs', careers_url: 'https://careers.smartrecruiters.com/ExampleLabs42' };
 const good = { id: '111', name: 'Research Engineer' };

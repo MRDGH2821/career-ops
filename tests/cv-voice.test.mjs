@@ -5,7 +5,8 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { candidateOwnWords, voiceDashWarning, voiceIssues, voiceTellMessage } from '../packages/core/cv-voice.mjs';
+import { candidateOwnWords, voiceDashWarning, voiceIssues, voiceTellMessage } from '@career-ops/core/cv-voice.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -151,7 +152,7 @@ test('generate-latex blocks a stock verb and still blocks an invented metric', (
     writeFileSync(join(root, 'cv.md'), SOURCE);
     const tex = (bullet) => `\\documentclass{article}\n\\begin{document}\n\\resumeItem{${bullet}}\n\\end{document}\n`;
     writeFileSync(join(root, 'output', 'stock.tex'), tex('Spearheaded the weekly release train for the payments app'));
-    const stock = spawnSync(process.execPath, [join(ROOT, 'packages/core/generate-latex.mjs'), 'output/stock.tex', '--compile-only'], {
+    const stock = spawnSync(process.execPath, [coreScript('generate-latex.mjs'), 'output/stock.tex', '--compile-only'], {
       cwd: root,
       encoding: 'utf-8',
       timeout: 30_000,
@@ -163,7 +164,7 @@ test('generate-latex blocks a stock verb and still blocks an invented metric', (
     assert.equal(stockReport.compiled, false);
 
     writeFileSync(join(root, 'output', 'number.tex'), tex('Cut deploy time by 40\\% with the same checklist'));
-    const number = spawnSync(process.execPath, [join(ROOT, 'packages/core/generate-latex.mjs'), 'output/number.tex', '--compile-only'], {
+    const number = spawnSync(process.execPath, [coreScript('generate-latex.mjs'), 'output/number.tex', '--compile-only'], {
       cwd: root,
       encoding: 'utf-8',
       timeout: 30_000,
@@ -186,7 +187,7 @@ test('a dash the candidate wrote still counts when --source is a separate tex fi
     writeFileSync(join(root, 'cv.md'), `${SOURCE}\n- ${line}\n`);
     writeFileSync(join(root, 'sources', 'own.tex'), '\\documentclass{article}\n\\begin{document}\nKept my own notes.\n\\end{document}\n');
     writeFileSync(join(root, 'output', 'copied.tex'), `\\documentclass{article}\n\\begin{document}\n\\resumeItem{${line}}\n\\end{document}\n`);
-    const run = spawnSync(process.execPath, [join(ROOT, 'packages/core/generate-latex.mjs'), 'output/copied.tex', '--compile-only', '--source', 'sources/own.tex'], {
+    const run = spawnSync(process.execPath, [coreScript('generate-latex.mjs'), 'output/copied.tex', '--compile-only', '--source', 'sources/own.tex'], {
       cwd: root,
       encoding: 'utf-8',
       timeout: 30_000,
@@ -284,7 +285,7 @@ test('generate-latex warns on a long dash and does not block the build', () => {
     mkdirSync(join(root, 'output'));
     writeFileSync(join(root, 'cv.md'), SOURCE);
     writeFileSync(join(root, 'output', 'dash.tex'), `\\documentclass{article}\n\\begin{document}\nRan the weekly release train \u2013 the Tuesday one\n\\end{document}\n`);
-    const run = spawnSync(process.execPath, [join(ROOT, 'packages/core/generate-latex.mjs'), 'output/dash.tex', '--compile-only'], {
+    const run = spawnSync(process.execPath, [coreScript('generate-latex.mjs'), 'output/dash.tex', '--compile-only'], {
       cwd: root,
       encoding: 'utf-8',
       timeout: 30_000,
@@ -311,7 +312,7 @@ test('generate-latex allows a stock verb the candidate listed in cv-facts', () =
       warn_phrases: [],
     }));
     writeFileSync(join(root, 'output', 'own.tex'), '\\documentclass{article}\n\\begin{document}\n\\resumeItem{Spearheaded the weekly release train for the payments app}\n\\end{document}\n');
-    const run = spawnSync(process.execPath, [join(ROOT, 'packages/core/generate-latex.mjs'), 'output/own.tex', '--compile-only'], {
+    const run = spawnSync(process.execPath, [coreScript('generate-latex.mjs'), 'output/own.tex', '--compile-only'], {
       cwd: root,
       encoding: 'utf-8',
       timeout: 30_000,
@@ -333,7 +334,7 @@ test('generate-latex checks wording against cv.md, not article-digest.md', () =>
     writeFileSync(join(root, 'cv.md'), SOURCE);
     writeFileSync(join(root, 'article-digest.md'), '# Notes\n\n- Spearheaded the weekly release train for the payments app\n');
     writeFileSync(join(root, 'output', 'digest.tex'), '\\documentclass{article}\n\\begin{document}\n\\resumeItem{Spearheaded the weekly release train for the payments app}\n\\end{document}\n');
-    const run = spawnSync(process.execPath, [join(ROOT, 'packages/core/generate-latex.mjs'), 'output/digest.tex', '--compile-only'], {
+    const run = spawnSync(process.execPath, [coreScript('generate-latex.mjs'), 'output/digest.tex', '--compile-only'], {
       cwd: root,
       encoding: 'utf-8',
       timeout: 30_000,

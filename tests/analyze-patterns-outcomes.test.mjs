@@ -8,7 +8,7 @@
 // and right readings look similar; they diverge once a real pile of unanswered
 // applications accumulates, which is exactly when someone reads the number to
 // decide where to aim next.
-import { pass, fail, ROOT, NODE } from './helpers.mjs';
+import { pass, fail, ROOT, NODE, coreScript } from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
@@ -18,7 +18,7 @@ import { pathToFileURL } from 'url';
 console.log('\nanalyze-patterns — outcome classification & conversion denominators');
 
 const { classifyOutcome, newOutcomeCounts, withOutcomeRates, OUTCOME_BUCKETS, bestDecidedSegment, worstDecidedSegment, scoreThresholdFrom } =
-  await import(pathToFileURL(join(ROOT, 'packages/core/analyze-patterns.mjs')).href);
+  await import(pathToFileURL(coreScript('analyze-patterns.mjs')).href);
 
 // --- classifyOutcome ---------------------------------------------------------
 
@@ -198,7 +198,7 @@ let result = null;
 let summary = '';
 let gated = null;
 try {
-  const run = (...flags) => execFileSync(NODE, [join(ROOT, 'packages/core/analyze-patterns.mjs'), ...flags], {
+  const run = (...flags) => execFileSync(NODE, [coreScript('analyze-patterns.mjs'), ...flags], {
     encoding: 'utf-8',
     timeout: 60000,
     env: { ...process.env, CAREER_OPS_ROOT: work },

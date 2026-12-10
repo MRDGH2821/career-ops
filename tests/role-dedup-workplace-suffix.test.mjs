@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeRoleForDedup } from '../packages/core/scan.mjs';
+import { normalizeRoleForDedup } from '@career-ops/core/scan.mjs';
 
 test('dotted country tags and workplace suffixes match the bare title', () => {
   const bare = normalizeRoleForDedup('Software Engineer');

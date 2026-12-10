@@ -19,7 +19,14 @@ import { execFileSync } from 'child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { pass, fail, ROOT, NODE, rmSync } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  NODE,
+  rmSync,
+  coreScript,
+} from './helpers.mjs';
 
 console.log('\nverify-pipeline — Check 15 reports a nameless enabled entry instead of counting it as resolved');
 
@@ -51,7 +58,7 @@ try {
   const runVp = (portalsFile) => {
     const env = { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_REPORTS: reports, CAREER_OPS_PORTALS: portalsFile };
     try {
-      return execFileSync(NODE, [join(ROOT, 'packages/core/verify-pipeline.mjs')], { cwd: ROOT, env, encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'], timeout: 60_000 });
+      return execFileSync(NODE, [coreScript('verify-pipeline.mjs')], { cwd: ROOT, env, encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'], timeout: 60_000 });
     } catch (err) {
       return typeof err.stdout === 'string' ? err.stdout : '';
     }

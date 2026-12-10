@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const HEADER = '# Applications Tracker\n\n| # | Date | Company | Role | Score | Status | PDF | Report | Notes |\n|---|------|---------|------|-------|--------|-----|--------|-------|\n';
@@ -30,7 +31,7 @@ test('a tab-layout tracker normalizes in place and keeps its layout', () => {
     const pipeRow = '| 3 | 2026-01-05 | PipeCo | Engineer | 4/5 | applied | ❌ | — | seed |';
     writeFileSync(apps, HEADER + tabRow + '\n' + pipeRow + '\n');
 
-    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/normalize-statuses.mjs')], {
+    const r = spawnSync(process.execPath, [coreScript('normalize-statuses.mjs')], {
       cwd: ROOT,
       encoding: 'utf-8',
       timeout: 60_000,

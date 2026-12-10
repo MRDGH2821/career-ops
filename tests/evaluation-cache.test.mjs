@@ -6,8 +6,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dump as yamlDump, load as yamlLoad } from 'js-yaml';
-import { rmSync } from './helpers.mjs';
-import { extractJobFacts, invalidateJobFacts, lookupJobFacts } from '../packages/core/evaluation-cache.mjs';
+import { rmSync, coreScript } from './helpers.mjs';
+import { extractJobFacts, invalidateJobFacts, lookupJobFacts } from '@career-ops/core/evaluation-cache.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -345,7 +345,7 @@ test('report symlinks cannot read or mutate files outside the reports directory'
 });
 
 function runCli(...args) {
-  const result = spawnSync(process.execPath, [join(ROOT, 'packages/core/evaluation-cache.mjs'), ...args], {
+  const result = spawnSync(process.execPath, [coreScript('evaluation-cache.mjs'), ...args], {
     cwd: ROOT, encoding: 'utf8', timeout: 10_000,
   });
   assert.equal(result.error, undefined);

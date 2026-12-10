@@ -11,7 +11,14 @@ import { execFileSync } from "child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
-import { pass, fail, ROOT, NODE, rmSync } from "./helpers.mjs";
+import {
+  pass,
+  fail,
+  ROOT,
+  NODE,
+  rmSync,
+  coreScript,
+} from "./helpers.mjs";
 
 console.log(
   "\nverify-pipeline — Check 2 keeps rows with different posting URLs apart",
@@ -63,7 +70,7 @@ try {
     delete env.CAREER_OPS_JDS;
     delete env.CAREER_OPS_PORTALS;
     try {
-      const out = execFileSync(NODE, [join(ROOT, "packages/core/verify-pipeline.mjs")], {
+      const out = execFileSync(NODE, [coreScript("verify-pipeline.mjs")], {
         cwd: ROOT,
         env,
         encoding: "utf-8",

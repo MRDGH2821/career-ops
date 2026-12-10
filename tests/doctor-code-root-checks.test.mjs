@@ -19,7 +19,15 @@
 // already pins that it keeps checking the targeted directory. Here the split
 // is the ambient one a real installation hits — CAREER_OPS_ROOT set, no
 // --target — so codeRoot must fall back to doctor.mjs's own directory.
-import { pass, fail, NODE, ROOT, rmSync, sealProcessGitEnv } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  NODE,
+  ROOT,
+  rmSync,
+  sealProcessGitEnv,
+  coreScript,
+} from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { mkdtempSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
@@ -30,7 +38,7 @@ sealProcessGitEnv();
 
 console.log('\ndoctor.mjs — code-root checks stay on the code checkout under a split root (#3867)');
 
-const DOCTOR = join(ROOT, 'packages/core/doctor.mjs');
+const DOCTOR = coreScript('doctor.mjs');
 
 function git(cwd, ...args) {
   execFileSync('git', args, { cwd, stdio: 'ignore' });

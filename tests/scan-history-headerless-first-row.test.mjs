@@ -5,7 +5,7 @@
 // The reader used to skip line 0 unconditionally, so on such a file the oldest
 // row was read as a header and dropped, and that URL was never pinned.
 import { pass, fail } from './helpers.mjs';
-import { collectSeenUrls, seenJobKey } from '../packages/core/scan.mjs';
+import { collectSeenUrls, seenJobKey } from '@career-ops/core/scan.mjs';
 
 console.log('\nscan.mjs — collectSeenUrls keeps the first row of a headerless scan-history.tsv');
 

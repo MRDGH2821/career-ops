@@ -23,7 +23,7 @@
  */
 
 import { pass, fail, ROOT } from './helpers.mjs';
-import { rejectUserLayerPaths, manifestProbes } from '../packages/core/update-system.mjs';
+import { rejectUserLayerPaths, manifestProbes } from '@career-ops/core/update-system.mjs';
 
 // A stand-in for effectiveUserPaths() covering both declaration forms: a
 // trailing `/` is a directory, anything else is an exact file path.

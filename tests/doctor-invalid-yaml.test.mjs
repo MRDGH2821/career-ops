@@ -6,7 +6,8 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { walkTree } from '../packages/core/lib/walk-tree.mjs';
+import { walkTree } from '@career-ops/core/lib/walk-tree.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const YAML_PATHS = ['config/profile.yml', 'portals.yml'];
@@ -65,7 +66,7 @@ function runDoctor(root, { json = true, target = root, cwd = root, env = {}, ext
   const inheritedEnv = Object.fromEntries(
     Object.entries(process.env).filter(([key]) => !key.startsWith('CAREER_OPS_')),
   );
-  const result = spawnSync(process.execPath, [join(ROOT, 'packages/core/doctor.mjs'), '--cli', 'codex',
+  const result = spawnSync(process.execPath, [coreScript('doctor.mjs'), '--cli', 'codex',
     ...(json ? ['--json'] : []), ...(target ? ['--target', target] : []), ...extra], {
     cwd, encoding: 'utf8', timeout: 60_000,
     env: {

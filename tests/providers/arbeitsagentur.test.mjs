@@ -2,7 +2,7 @@
 // Fixtures follow the search response shape: the response list is
 // `ergebnisliste`, and a posting carries `referenznummer` /
 // `stellenangebotsTitel` / `firma` / `stellenlokationen[]`.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -21,7 +21,7 @@ const v6 = (referenznummer, stellenangebotsTitel, ort, extra = {}) => ({
 const page = (...jobs) => ({ ergebnisliste: jobs });
 
 try {
-  const arbeitsagenturModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/arbeitsagentur.mjs')).href);
+  const arbeitsagenturModule = await import(pathToFileURL(coreScript('providers/arbeitsagentur.mjs')).href);
   const aa = arbeitsagenturModule.default;
   const { parseArbeitsagenturConfig, buildLocation, normalizeJob } = arbeitsagenturModule;
 

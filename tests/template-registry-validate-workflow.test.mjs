@@ -20,7 +20,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { load } from 'js-yaml';
-import { ROOT } from './helpers.mjs';
+import { ROOT, coreScript } from './helpers.mjs';
 
 const text = readFileSync(join(ROOT, '.github/workflows/template-registry-validate.yml'), 'utf8');
 const wf = load(text);
@@ -149,7 +149,7 @@ test('pins every action to a full commit SHA', () => {
 
 // ── 2. The validator behaves as the workflow assumes ─────────────────────
 
-const VALIDATOR = join(ROOT, 'packages/core/validate-template-registry.mjs');
+const VALIDATOR = coreScript('validate-template-registry.mjs');
 function prCheckout(files = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'co-tpl-pr-'));
   dirs.push(dir);

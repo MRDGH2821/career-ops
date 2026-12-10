@@ -8,7 +8,7 @@
 // regression in the `document.title` read inside readDom() would still pass
 // there. This reads a real page. It needs headless Chromium and is skipped with
 // a warning when Chromium cannot launch, as browser-extract-unavailable is.
-import { pass, fail, toolUnavailable, ROOT } from './helpers.mjs';
+import { pass, fail, toolUnavailable, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -16,7 +16,7 @@ console.log('\nbrowser-extract.mjs — readDom() reads the document title as wel
 
 let browser;
 try {
-  const { readDom, challengeFailure } = await import(pathToFileURL(join(ROOT, 'packages/core/browser-extract.mjs')).href);
+  const { readDom, challengeFailure } = await import(pathToFileURL(coreScript('browser-extract.mjs')).href);
   const { chromium } = await import('playwright');
   try {
     browser = await chromium.launch({ headless: true });

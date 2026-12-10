@@ -8,7 +8,14 @@
 // pointing at a data root whose .env holds one setting the runner acts on
 // before any network request: an invalid value it rejects by name, or an API
 // key whose absence it reports.
-import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -38,7 +45,7 @@ function runner(script, { rootEnv, cwdEnv, args = () => [] } = {}) {
     if (cwdEnv !== undefined) writeFileSync(join(cwd, '.env'), cwdEnv);
     const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !OWNED.test(k)));
     env.CAREER_OPS_ROOT = root;
-    const r = spawnSync(NODE, [join(ROOT, 'packages/core', script), ...args(root)], {
+    const r = spawnSync(NODE, [coreScript(script), ...args(root)], {
       cwd, env, encoding: 'utf8', input: '', timeout: 60000,
     });
     return { status: r.status, out: `${r.stdout ?? ''}${r.stderr ?? ''}` };

@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { buildHtml, replaceBalancedTokens } from '../packages/core/generate-cover-letter.mjs';
+import { buildHtml, replaceBalancedTokens } from '@career-ops/core/generate-cover-letter.mjs';
 
 const writeTemplate = (body) => {
   const dir = mkdtempSync(join(tmpdir(), 'cover-placeholder-'));

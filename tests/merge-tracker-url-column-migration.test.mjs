@@ -5,11 +5,11 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isolatedBatchStatePath } from './helpers.mjs';
+import { isolatedBatchStatePath, coreScript } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const MERGE = join(ROOT, 'packages/core/merge-tracker.mjs');
+const MERGE = coreScript('merge-tracker.mjs');
 const LEGACY_HEADER = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |';
 const LEGACY_SEPARATOR = '|---|------|---------|------|-------|--------|-----|--------|-------|';
 

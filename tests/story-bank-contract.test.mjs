@@ -29,14 +29,15 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
-import { splitStoryBlocks, isValidStory, parseStories, getField, STORY_FIELDS } from '../packages/core/lib/story-bank.mjs';
-import { parseStories as matchStarParseStories } from '../packages/core/match-star.mjs';
-import { parseStoryBlocks, classifyStoryBank, malformedEntries } from '../packages/core/story-provenance-check.mjs';
-import { analyze } from '../packages/core/negotiation-roi.mjs';
+import { splitStoryBlocks, isValidStory, parseStories, getField, STORY_FIELDS } from '@career-ops/core/lib/story-bank.mjs';
+import { parseStories as matchStarParseStories } from '@career-ops/core/match-star.mjs';
+import { parseStoryBlocks, classifyStoryBank, malformedEntries } from '@career-ops/core/story-provenance-check.mjs';
+import { analyze } from '@career-ops/core/negotiation-roi.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript, skillAsset, templatePath } from './repo-paths.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const TEMPLATE = readFileSync(join(ROOT, 'packages/core/templates', 'story-bank.template.md'), 'utf-8');
+const TEMPLATE = readFileSync(templatePath('story-bank.template.md'), 'utf-8');
 
 // ── Fixtures ──────────────────────────────────────────────────────────
 
@@ -345,7 +346,7 @@ test('npm run star names unreadable table rows instead of "no stories"', () => {
     writeFileSync(join(dir, 'interview-prep', 'story-bank.md'), FIXTURES['table rows only']);
     // match-star reads the bank from the data root, not the cwd (#3985), so
     // point the data root at the fixture rather than relying on where it runs.
-    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/match-star.mjs'), '--list'], {
+    const r = spawnSync(process.execPath, [coreScript('match-star.mjs'), '--list'], {
       cwd: dir,
       encoding: 'utf-8',
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '' },
@@ -361,8 +362,8 @@ test('npm run star names unreadable table rows instead of "no stories"', () => {
 // ── 4. The English modes teach the contract ───────────────────────────
 
 const read = (p) => {
-  const target = p.startsWith('modes/') ? join(ROOT, 'packages/skills', p)
-    : (p.startsWith('batch/') || p.startsWith('templates/') || p.startsWith('lib/')) ? join(ROOT, 'packages/core', p)
+  const target = p.startsWith('modes/') ? skillAsset(p)
+    : (p.startsWith('batch/') || p.startsWith('templates/') || p.startsWith('lib/')) ? coreScript(p)
     : join(ROOT, p);
   return readFileSync(target, 'utf-8');
 };

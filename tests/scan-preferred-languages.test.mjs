@@ -16,7 +16,7 @@ import {
   resolvePreferredLanguages,
   preferredLanguageRanker,
   orderByPreferredLanguage,
-} from '../packages/core/scan.mjs';
+} from '@career-ops/core/scan.mjs';
 
 console.log('\nScan — preferred posting languages');
 

@@ -1,12 +1,12 @@
 // A title match must not turn a rejection into Evaluated or delete that row.
-import { pass, fail, rmSync, ROOT } from './helpers.mjs';
+import { pass, fail, rmSync, ROOT, coreScript } from './helpers.mjs';
 import assert from 'node:assert';
 import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 
-const DEDUP = join(ROOT, 'packages/core/dedup-tracker.mjs');
+const DEDUP = coreScript('dedup-tracker.mjs');
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 
 const HEADER = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes | URL |';

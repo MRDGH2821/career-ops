@@ -17,9 +17,9 @@ import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { CORE_ROOT } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const CORE_ROOT = join(ROOT, 'packages', 'core');
 
 // `env` overrides entries of the inherited environment; pass CAREER_OPS_ROOT
 // here for any script that reads the tracker, so the child never touches the

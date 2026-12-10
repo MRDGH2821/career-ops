@@ -2,13 +2,13 @@
 // sites (providers/bizneo.mjs). Fixtures are modelled on the boards measured on
 // 2026-11-18 (anonymised): one `<a class="job-card">` per posting with the title
 // in `div.title` and the place and work model as `<span>`s of `div.details`.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — bizneo');
 
-const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/bizneo.mjs')).href);
+const mod = await import(pathToFileURL(coreScript('providers/bizneo.mjs')).href);
 const bizneo = mod.default;
 const { parseListingPage } = mod;
 

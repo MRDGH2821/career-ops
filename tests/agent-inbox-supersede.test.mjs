@@ -17,12 +17,12 @@ import { execFileSync, spawn } from 'child_process';
 import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
-import { pass, fail, ROOT } from './helpers.mjs';
-import { acquirePipelineLock } from '../packages/core/pipeline-lock.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
+import { acquirePipelineLock } from '@career-ops/core/pipeline-lock.mjs';
 
 console.log('\nagent-inbox.mjs: add --supersede');
 const NODE = process.execPath;
-const CLI = join(ROOT, 'packages/core/agent-inbox.mjs');
+const CLI = coreScript('agent-inbox.mjs');
 
 function check(name, cond, detail = '') {
   if (cond) pass(name);

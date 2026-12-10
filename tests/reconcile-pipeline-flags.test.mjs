@@ -13,9 +13,10 @@ import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'packages/core/reconcile-pipeline.mjs');
+const SCRIPT = coreScript('reconcile-pipeline.mjs');
 
 function runReconcile(...args) {
   const result = spawnSync(process.execPath, [SCRIPT, ...args], {

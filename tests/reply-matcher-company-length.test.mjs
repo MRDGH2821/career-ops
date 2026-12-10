@@ -13,7 +13,7 @@
 // it, and -- separately -- every short-name behaviour the fix must NOT weaken.
 
 import { readFileSync } from 'fs';
-import { checkCompanyMatch } from '../packages/core/reply-matcher.mjs';
+import { checkCompanyMatch } from '@career-ops/core/reply-matcher.mjs';
 import { pass, fail } from './helpers.mjs';
 
 console.log('\nreply-matcher — company length counts word material, not just letters');

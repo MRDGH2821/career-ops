@@ -28,6 +28,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf-8');
@@ -100,7 +101,7 @@ test('a TSV written where AGENTS.md says merges under a configured data root', (
       'num\tdate\tcompany\trole\tstatus\tscore\tpdf\treport\tnotes\n' +
       '901\t2026-10-16\tExample Co\tEngineer\tEvaluated\t4.0/5\t❌\t—\tsynthetic\n');
 
-    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/merge-tracker.mjs')], {
+    const r = spawnSync(process.execPath, [coreScript('merge-tracker.mjs')], {
       cwd: ROOT, encoding: 'utf-8', timeout: 60_000,
       env: {
         ...process.env,

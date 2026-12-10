@@ -5,7 +5,7 @@
 // are skipped with a warning when it cannot launch (the test job installs with
 // --ignore-scripts), and fail under `test-all.mjs --needs browser`, which the
 // tool-suites CI job runs.
-import { pass, fail, toolUnavailable, ROOT } from './helpers.mjs';
+import { pass, fail, toolUnavailable, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -13,7 +13,7 @@ console.log('\nbrowser-extract.mjs (unavailable posting vs unrendered page)');
 
 let browser;
 try {
-  const { jdFailure, normalizeJd, readDom } = await import(pathToFileURL(join(ROOT, 'packages/core/browser-extract.mjs')).href);
+  const { jdFailure, normalizeJd, readDom } = await import(pathToFileURL(coreScript('browser-extract.mjs')).href);
 
   const longJd = 'Responsibilities include analysing product data. '.repeat(10);
 

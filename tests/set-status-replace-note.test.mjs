@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import { pass, fail, NODE, ROOT, coreScript } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const dir = mkdtempSync(join(tmpdir(), 'replace-note-'));
@@ -12,7 +12,7 @@ function reset(note, status = 'Applied') {
   writeFileSync(tracker, `| # | Date | Company | Role | Score | Status | PDF | Report | Notes |\n|---|---|---|---|---|---|---|---|---|\n| 1 | 2026-09-01 | Example | Engineer | 4/5 | ${status} | — | — | ${note} |\n`);
 }
 function run(args, state = 'Applied') {
-  const r = spawnSync(NODE, [join(ROOT, 'packages/core/set-status.mjs'), '--row', '1', state, '--json', ...args], {
+  const r = spawnSync(NODE, [coreScript('set-status.mjs'), '--row', '1', state, '--json', ...args], {
     encoding: 'utf8', env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: dir, CAREER_OPS_TRACKER: tracker },
   });
   return { ...r, data: JSON.parse(r.stdout) };

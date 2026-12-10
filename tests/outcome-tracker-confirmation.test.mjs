@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { ROOT, pass, fail } from './helpers.mjs';
+import { ROOT, pass, fail, coreScript } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 const root = mkdtempSync(join(tmpdir(), 'career-ops-outcome-commit-'));
 mkdirSync(join(root, 'data'), { recursive: true });
@@ -14,10 +14,10 @@ const initial = '| # | Date | Company | Role | Score | Status | PDF | Report | N
 writeFileSync(tracker, initial);
 writeFileSync(join(root, 'cv.md'), '# Fictional master CV\n');
 const env = { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: tracker, CAREER_OPS_TRACKER_LOCK_TIMEOUT_MS: '100', CAREER_OPS_TRACKER_LOCK_RETRY_MS: '10' };
-const run = (nodeArgs = [], flags = []) => spawnSync(process.execPath, [...nodeArgs, join(ROOT, 'packages/core/outcome.mjs'), '1', 'hired', '--json', ...flags], { env, encoding: 'utf8' });
+const run = (nodeArgs = [], flags = []) => spawnSync(process.execPath, [...nodeArgs, coreScript('outcome.mjs'), '1', 'hired', '--json', ...flags], { env, encoding: 'utf8' });
 function check(label, fn) { try { fn(); pass(label); } catch (e) { fail(`${label}: ${e.message}`); process.exitCode = 1; } }
 
-const { acquireTrackerLock, canonicalizeTrackerPath, trackerLockDirFor } = await import('../packages/core/tracker-utils.mjs');
+const { acquireTrackerLock, canonicalizeTrackerPath, trackerLockDirFor } = await import('@career-ops/core/tracker-utils.mjs');
 const dir = join(root, 'data', 'outcomes', '1_fictional_engineer');
 mkdirSync(dir, { recursive: true });
 const journal = join(dir, 'outcome.md');

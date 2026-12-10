@@ -1,11 +1,11 @@
 // tests/providers/hecklerkoch.test.mjs — SSR Stellenangebote parser.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — hecklerkoch (SSR Stellenangebote parser)');
 try {
-  const hkModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/hecklerkoch.mjs')).href);
+  const hkModule = await import(pathToFileURL(coreScript('providers/hecklerkoch.mjs')).href);
   const hk = hkModule.default;
   const { resolveListUrl: hkListUrl, parseListing } = hkModule;
 

@@ -8,11 +8,12 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { coreScript, templatePath } from './repo-paths.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 function doctorJson(target) {
-  return JSON.parse(execFileSync(process.execPath, [join(ROOT, 'packages/core/doctor.mjs'), '--json', '--target', target], {
+  return JSON.parse(execFileSync(process.execPath, [coreScript('doctor.mjs'), '--json', '--target', target], {
     cwd: target, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'pipe'],
   }));
 }
@@ -37,7 +38,7 @@ test('a user template that no longer resolves is a doctor warning naming the fil
 test('a healthy user template adds no warning', () => {
   // A copy of the shipped base template: the realistic healthy case, whatever
   // slots the shipped set keeps today.
-  const dir = target({ 'cv-template.fine.html': readFileSync(join(ROOT, 'packages/core/templates', 'cv-template.html'), 'utf-8') });
+  const dir = target({ 'cv-template.fine.html': readFileSync(templatePath('cv-template.html'), 'utf-8') });
 
   const out = doctorJson(dir);
 

@@ -6,16 +6,16 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
-import { ROOT } from './helpers.mjs';
-import { machineSummarySection, machineSummaryStart } from '../packages/core/lib/machine-summary-section.mjs';
-import { reportToObservation } from '../packages/core/salary-gap.mjs';
-import { parseMachineSummary } from '../packages/core/analyze-patterns.mjs';
-import { extractJobFacts } from '../packages/core/evaluation-cache.mjs';
+import { ROOT, webPath, coreScript } from './helpers.mjs';
+import { machineSummarySection, machineSummaryStart } from '@career-ops/core/lib/machine-summary-section.mjs';
+import { reportToObservation } from '@career-ops/core/salary-gap.mjs';
+import { parseMachineSummary } from '@career-ops/core/analyze-patterns.mjs';
+import { extractJobFacts } from '@career-ops/core/evaluation-cache.mjs';
 
 // A core-only checkout has no web/, so its readers load only when it is there (#3269).
-const WEB = existsSync(join(ROOT, 'apps/web', 'src'));
+const WEB = existsSync(webPath('src'));
 const NO_WEB = !WEB && 'web/ is not present in this checkout';
-const web = (file) => import(pathToFileURL(join(ROOT, 'apps/web', 'src', 'lib', file)).href);
+const web = (file) => import(pathToFileURL(webPath('src', 'lib', file)).href);
 const { readMachineSummary } = WEB ? await web('machine-summary.mjs') : {};
 const { parseReportMeta } = WEB ? await web('report-persist.mjs') : {};
 
@@ -33,8 +33,8 @@ const LAYOUTS = {
 };
 
 test('the web app carries a byte-identical copy of the helper', { skip: NO_WEB }, () => {
-  assert.equal(readFileSync(join(ROOT, 'apps/web/src/lib/machine-summary-section.mjs'), 'utf8'),
-    readFileSync(join(ROOT, 'packages/core/lib/machine-summary-section.mjs'), 'utf8'));
+  assert.equal(readFileSync(webPath('src/lib/machine-summary-section.mjs'), 'utf8'),
+    readFileSync(coreScript('lib/machine-summary-section.mjs'), 'utf8'));
 });
 
 for (const [name, report] of Object.entries(LAYOUTS)) {

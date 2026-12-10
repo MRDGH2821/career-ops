@@ -21,16 +21,17 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { modesPath } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 // The market table moved from AGENTS.md to modes/_markets.md (#6693); AGENTS.md
 // points there when a JD's language suggests a market set.
-const MARKETS = readFileSync(join(ROOT, 'packages/skills/modes', '_markets.md'), 'utf-8');
+const MARKETS = readFileSync(modesPath('_markets.md'), 'utf-8');
 
 /** Market mode sets on disk: a modes/ subdirectory carrying _shared.md. */
 function shippedSets() {
-  return readdirSync(join(ROOT, 'packages/skills/modes'), { withFileTypes: true })
-    .filter((e) => e.isDirectory() && existsSync(join(ROOT, 'packages/skills/modes', e.name, '_shared.md')))
+  return readdirSync(modesPath(), { withFileTypes: true })
+    .filter((e) => e.isDirectory() && existsSync(modesPath(e.name, '_shared.md')))
     .map((e) => e.name)
     .sort();
 }

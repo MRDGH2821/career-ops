@@ -11,8 +11,8 @@
  * Run: node test-all.mjs --only context-budget
  */
 
-import { pass, fail, ROOT } from './helpers.mjs';
-import { estimateTokens, compressSharedContext, buildBudgetedPrompt, SECTION_PRIORITY } from '../packages/core/lib/context-budget.mjs';
+import { pass, fail, ROOT, modesPath } from './helpers.mjs';
+import { estimateTokens, compressSharedContext, buildBudgetedPrompt, SECTION_PRIORITY } from '@career-ops/core/lib/context-budget.mjs';
 import { readFileSync, existsSync } from 'fs';
 import { join } from 'path';
 
@@ -261,7 +261,7 @@ console.log('\n--- 11. P0 heading integrity guard ---');
 // trimmed with nobody noticing. This test enforces that every P0 heading key
 // in SECTION_PRIORITY is actually present as a ## heading in _shared.md.
 
-const sharedPath = join(ROOT, 'packages/skills/modes', '_shared.md');
+const sharedPath = modesPath('_shared.md');
 
 if (!existsSync(sharedPath)) {
   console.log('  SKIP: modes/_shared.md not found (expected in CI without checkout)');

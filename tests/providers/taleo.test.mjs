@@ -1,10 +1,10 @@
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — taleo');
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/taleo.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/taleo.mjs')).href);
   const provider = mod.default;
   if (provider.id === 'taleo') pass('taleo.id is "taleo"'); else fail('wrong provider id');
   const url = 'https://example.taleo.net/careersection/demo/jobsearch.ftl?lang=en';

@@ -6,11 +6,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
-import { atomicWriteFile, isIgnorableDirectoryFsyncError } from '../packages/core/scan.mjs';
+import { atomicWriteFile, isIgnorableDirectoryFsyncError } from '@career-ops/core/scan.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SCAN = join(ROOT, 'packages/core/scan.mjs');
+const SCAN = coreScript('scan.mjs');
 
 function workspace(portals) {
   const root = mkdtempSync(join(tmpdir(), 'career-ops-scan-receipt-'));

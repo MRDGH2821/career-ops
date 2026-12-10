@@ -1,14 +1,14 @@
 // tests/providers/4dayweek.test.mjs — renamed from fourdayweek.test.mjs to match
 // the provider id, so `--only providers/4dayweek` discovers it (#1657).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — 4dayweek');
 
 try {
-  const fdwModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/4dayweek.mjs')).href);
-  const { resolveProvider } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_registry.mjs')).href);
+  const fdwModule = await import(pathToFileURL(coreScript('providers/4dayweek.mjs')).href);
+  const { resolveProvider } = await import(pathToFileURL(coreScript('providers/_registry.mjs')).href);
   const fourdayweek = fdwModule.default;
   const { normalize4dwJob } = fdwModule;
 

@@ -1,5 +1,5 @@
 import { pass, fail } from './helpers.mjs';
-import { buildBudgetedPrompt, DEFAULT_MAX_TOKENS, DEFAULT_SAFETY_MARGIN } from '../packages/core/lib/context-budget.mjs';
+import { buildBudgetedPrompt, DEFAULT_MAX_TOKENS, DEFAULT_SAFETY_MARGIN } from '@career-ops/core/lib/context-budget.mjs';
 
 const cases = [["MiniMax-M4", 1000000], ["MiniMax-M3.1-Flash", 1000000], ["MiniMax-M3", 1000000], ["MiniMax-M2.7", 204800]];
 for (const [modelName, contextWindow] of cases) {

@@ -15,8 +15,8 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { tmpdir } from 'os';
 import { execFileSync } from 'child_process';
-import { parseTrackerRow, resolveColumns, trackerRowIdentity } from '../packages/core/tracker-parse.mjs';
-import { matchInvite, normalizeCompanyName, companySimilarity, extractCompany, extractInterviewer, extractDate, extractInterviewDate, formatInviteNote, extractReqId, extractPlatform, isAIInterviewerPlatform, classifyEmail, analyzeInvite, applyStatusUpdate, applyRejectionStatus, applyInviteStatus, selectApplyTarget } from '../packages/core/invite-match.mjs';
+import { parseTrackerRow, resolveColumns, trackerRowIdentity } from '@career-ops/core/tracker-parse.mjs';
+import { matchInvite, normalizeCompanyName, companySimilarity, extractCompany, extractInterviewer, extractDate, extractInterviewDate, formatInviteNote, extractReqId, extractPlatform, isAIInterviewerPlatform, classifyEmail, analyzeInvite, applyStatusUpdate, applyRejectionStatus, applyInviteStatus, selectApplyTarget } from '@career-ops/core/invite-match.mjs';
 import { pass, fail } from './helpers.mjs';
 
 console.log('\ninvite-match.mjs — interview invite matching');

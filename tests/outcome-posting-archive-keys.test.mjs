@@ -17,7 +17,14 @@
 // archive-posting.mjs would launch Chromium, so a preload wraps
 // child_process.execFileSync: calls to it are recorded and fail fast, and
 // every other call (set-status) runs for real.
-import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
 import assert from 'node:assert';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -56,7 +63,7 @@ function outcome(rows, captures, num) {
       'syncBuiltinESMExports();',
       '',
     ].join('\n'));
-    const r = spawnSync(NODE, ['--import', pathToFileURL(preload).href, join(ROOT, 'packages/core/outcome.mjs'), String(num), 'rejected', '--json'], {
+    const r = spawnSync(NODE, ['--import', pathToFileURL(preload).href, coreScript('outcome.mjs'), String(num), 'rejected', '--json'], {
       cwd: root, encoding: 'utf-8', timeout: 60000,
       env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: tracker, CAREER_OPS_DATA_DIR: '', ARCHIVE_CALLS: calls },
     });
@@ -109,7 +116,7 @@ ok('with no capture, the posting is archived from the URL column, keyed by repor
 // the same slug: outcome.mjs's own slugify() turned such a name into 'unknown',
 // which no capture carries, so the posting was never found, and every run asked
 // archive-posting for it again.
-const { captureSlug } = await import(pathToFileURL(join(ROOT, 'packages/core/jd-capture.mjs')).href);
+const { captureSlug } = await import(pathToFileURL(coreScript('jd-capture.mjs')).href);
 for (const [company, role] of [['株式会社アクメ', 'エンジニア'], ['Яндекс', 'Инженер']]) {
   ok(`a capture for ${company} is found under the slug archive-posting wrote`, () => {
     const name = `014-2026-10-01_${captureSlug(company)}_${captureSlug(role)}_0123456789abcdef.pdf`;

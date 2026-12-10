@@ -23,7 +23,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { loadProviders } from '../packages/core/providers/_registry.mjs';
+import { loadProviders } from '@career-ops/core/providers/_registry.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -42,7 +43,7 @@ async function importUnderDataRoot(dataRoot) {
   delete process.env.CAREER_OPS_DATA_DIR;
   delete process.env.CAREER_OPS_PORTALS;
   try {
-    const url = `${pathToFileURL(join(ROOT, 'packages/core/audit-portals.mjs')).href}?data-root=${encodeURIComponent(dataRoot)}`;
+    const url = `${pathToFileURL(coreScript('audit-portals.mjs')).href}?data-root=${encodeURIComponent(dataRoot)}`;
     return await import(url);
   } finally {
     for (const [name, value] of [
@@ -72,7 +73,7 @@ test('the provider registry is loaded from the checkout under an external data r
   try {
     const mod = await importUnderDataRoot(dataRoot);
 
-    assert.equal(mod.PROVIDERS_DIR, join(ROOT, 'packages/core/providers'), 'PROVIDERS_DIR must point at the checkout copy of providers/');
+    assert.equal(mod.PROVIDERS_DIR, coreScript('providers'), 'PROVIDERS_DIR must point at the checkout copy of providers/');
     assert.ok(!mod.PROVIDERS_DIR.startsWith(dataRoot), `PROVIDERS_DIR followed the data root: ${mod.PROVIDERS_DIR}`);
 
     const providers = await loadProviders(mod.PROVIDERS_DIR);

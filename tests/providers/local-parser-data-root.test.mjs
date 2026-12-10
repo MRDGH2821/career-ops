@@ -5,11 +5,18 @@ import { mkdirSync, mkdtempSync, realpathSync, symlinkSync, writeFileSync } from
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { fail, pass, pinSandboxDataRoot, rmSync, ROOT } from '../helpers.mjs';
+import {
+  fail,
+  pass,
+  pinSandboxDataRoot,
+  rmSync,
+  ROOT,
+  coreScript,
+} from '../helpers.mjs';
 
 console.log('\nProvider — local-parser in the data root\'s local/ folder');
 
-const localParser = (await import(pathToFileURL(join(ROOT, 'packages/core/providers/local-parser.mjs')).href)).default;
+const localParser = (await import(pathToFileURL(coreScript('providers/local-parser.mjs')).href)).default;
 
 // Prints its own path and cwd as the job title, so a test can see which file
 // ran and where.

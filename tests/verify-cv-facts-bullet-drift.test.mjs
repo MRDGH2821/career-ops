@@ -1,8 +1,8 @@
 // #1411: a rendered bullet that keeps its source's keywords but changes what
 // the candidate did ("Used Kafka" -> "Led a Kafka migration") is anchored to
 // its source bullet and blocked unless every edit is an allowed one.
-import { pass, fail, NODE, ROOT } from './helpers.mjs';
-import { assertFacts, bulletDriftClaims, driftClaimAdvice, printAdvisoryFacts, verifyFacts } from '../packages/core/verify-cv-facts.mjs';
+import { pass, fail, NODE, ROOT, coreScript } from './helpers.mjs';
+import { assertFacts, bulletDriftClaims, driftClaimAdvice, printAdvisoryFacts, verifyFacts } from '@career-ops/core/verify-cv-facts.mjs';
 import { spawnSync } from 'child_process';
 import { mkdtempSync, writeFileSync, rmSync } from 'fs';
 import { join } from 'path';
@@ -366,7 +366,7 @@ try {
     /"used -> led"/.test(driftClaimAdvice({ added: ['led'], sourceLine: 'Billing: Used Kafka for event ingestion' })), null);
 
   writeFileSync(html, ul('Spearheaded the 2024 repricing analysis'));
-  const cli = spawnSync(NODE, [join(ROOT, 'packages/core/verify-cv-facts.mjs'), html, '--source', source, '--config', config], { encoding: 'utf-8' });
+  const cli = spawnSync(NODE, [coreScript('verify-cv-facts.mjs'), html, '--source', source, '--config', config], { encoding: 'utf-8' });
   check('CLI exits 1 and prints the drift advice',
     cli.status === 1 && /drift: spearheaded the 2024 repricing analysis/.test(cli.stderr)
       && /source: Supported the pricing team/.test(cli.stderr) && /allow_swaps/.test(cli.stderr), cli.stderr);

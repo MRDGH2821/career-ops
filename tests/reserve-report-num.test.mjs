@@ -9,8 +9,8 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readdirSync, existsSync 
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { spawnSync } from 'child_process';
-import { reserveReportNumbers, releaseReportNumbers } from '../packages/core/reserve-report-num.mjs';
-import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import { reserveReportNumbers, releaseReportNumbers } from '@career-ops/core/reserve-report-num.mjs';
+import { pass, fail, NODE, ROOT, coreScript } from './helpers.mjs';
 
 // Reserve one slot in a scratch root and report which number it got. Released
 // afterwards so the assertion reflects the occupancy scan, not leftover state.
@@ -82,7 +82,7 @@ for (const c of cases) {
 for (const flag of ['--help', '-h']) {
   const dir = mkdtempSync(join(tmpdir(), 'rrn-help-'));
   try {
-    const result = spawnSync(NODE, [join(ROOT, 'packages/core/reserve-report-num.mjs'), flag], {
+    const result = spawnSync(NODE, [coreScript('reserve-report-num.mjs'), flag], {
       cwd: dir,
       encoding: 'utf-8',
       timeout: 15000,

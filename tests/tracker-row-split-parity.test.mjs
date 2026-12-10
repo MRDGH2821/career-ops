@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { splitTrackerCells } from '../packages/core/tracker-parse.mjs';
+import { splitTrackerCells } from '@career-ops/core/tracker-parse.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const PARITY_FIXTURE = join(ROOT, 'test-fixtures', 'tracker-row-split-parity.json');

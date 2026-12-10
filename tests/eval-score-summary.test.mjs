@@ -16,7 +16,8 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSyn
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { parseScoreSummary } from '../packages/core/lib/tracker-addition.mjs';
+import { parseScoreSummary } from '@career-ops/core/lib/tracker-addition.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const sandboxes = [];
@@ -112,7 +113,7 @@ function evaluate(script, reply) {
   mkdirSync(join(dir, 'reports'), { recursive: true });
   const args = script === 'openai-eval.mjs' ? ['--url', 'http://localhost:1234/v1'] : [];
   const r = spawnSync(process.execPath, [
-    '--import', pathToFileURL(hook(dir)).href, join(ROOT, 'packages/core', script), ...args,
+    '--import', pathToFileURL(hook(dir)).href, coreScript(script), ...args,
     'Fictional job description for a Senior Data Analyst at Marrowfield Grocers.',
   ], {
     cwd: dir, encoding: 'utf-8', timeout: 60_000,

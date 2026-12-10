@@ -9,9 +9,17 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
-import { listTree } from '../packages/core/lib/walk-tree.mjs';
-import { detectColumns } from '../packages/core/tracker-parse.mjs';
-import { pass, fail, NODE, ROOT, rmSync } from './helpers.mjs';
+import { listTree } from '@career-ops/core/lib/walk-tree.mjs';
+import { detectColumns } from '@career-ops/core/tracker-parse.mjs';
+import {
+  pass,
+  fail,
+  NODE,
+  ROOT,
+  rmSync,
+  modesPath,
+  coreScript,
+} from './helpers.mjs';
 
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 
@@ -22,10 +30,10 @@ const isTrackerHeader = (line) => {
   return cells[0] === '#' && cells.length >= 8 && cells.includes('pdf');
 };
 
-const shipped = listTree(join(ROOT, 'packages/skills/modes'), { match: /\.md$/ })
+const shipped = listTree(modesPath(), { match: /\.md$/ })
   .flatMap((path) => readFileSync(path, 'utf8').split('\n')
     .filter(isTrackerHeader)
-    .map((header) => ({ mode: relative(join(ROOT, 'packages/skills/modes'), path).split(sep).join('/'), header })));
+    .map((header) => ({ mode: relative(modesPath(), path).split(sep).join('/'), header })));
 
 ok('the census finds the shipped tracker headers', () => {
   const modes = new Set(shipped.map((entry) => entry.mode));
@@ -66,9 +74,9 @@ for (const mode of ['fr/offre.md', 'it/annuncio.md', 'tr/tracker.md']) {
   const { header } = shipped.find((entry) => entry.mode === mode);
   ok(`${mode}: stats and set-status read a tracker with this header`, () => {
     withTracker(header, ({ root, env }) => {
-      const stats = JSON.parse(execFileSync(NODE, [join(ROOT, 'packages/core/stats.mjs')], { encoding: 'utf8', env, cwd: root }));
+      const stats = JSON.parse(execFileSync(NODE, [coreScript('stats.mjs')], { encoding: 'utf8', env, cwd: root }));
       assert.equal(stats.tracker.total, 1);
-      const set = spawnSync(NODE, [join(ROOT, 'packages/core/set-status.mjs'), '1', 'Applied'], { encoding: 'utf8', env, cwd: root });
+      const set = spawnSync(NODE, [coreScript('set-status.mjs'), '1', 'Applied'], { encoding: 'utf8', env, cwd: root });
       assert.equal(set.status, 0, set.stderr || set.stdout);
       assert.match(readFileSync(join(root, 'data', 'applications.md'), 'utf8'), /\| Applied \|/);
     });

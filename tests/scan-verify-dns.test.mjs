@@ -11,8 +11,8 @@
 // injected, so nothing leaves the machine.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { verifyOffers } from '../packages/core/scan.mjs';
-import { setHostResolver } from '../packages/core/liveness-browser.mjs';
+import { verifyOffers } from '@career-ops/core/scan.mjs';
+import { setHostResolver } from '@career-ops/core/liveness-browser.mjs';
 
 const ANSWERS = {
   'outage.example': [],

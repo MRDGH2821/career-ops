@@ -4,14 +4,14 @@
 // boards-api JSON shape, and the guard chain running before any request.
 // (Indirect coverage elsewhere: liveness tests exercise Greenhouse URL
 // resolution; this file tests the provider module itself.)
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — greenhouse');
 
 try {
-  const greenhouseModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/greenhouse.mjs')).href);
+  const greenhouseModule = await import(pathToFileURL(coreScript('providers/greenhouse.mjs')).href);
   const greenhouse = greenhouseModule.default;
   const { isWorkModelOnly, officesUrlFor, buildOfficeMap, extractSortedOfficeNames, contentToText } = greenhouseModule;
 

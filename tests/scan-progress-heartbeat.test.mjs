@@ -1,6 +1,13 @@
 // scan.mjs prints a timestamped progress line on stderr every 25 sources, and
 // after the last one, so a long --quiet or --json run is visibly alive.
-import { pass, fail, ROOT, NODE, rmSync } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  NODE,
+  rmSync,
+  coreScript,
+} from './helpers.mjs';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -8,7 +15,7 @@ import { join } from 'node:path';
 
 console.log('\nscan: stderr progress line');
 
-const SCAN = join(ROOT, 'packages/core/scan.mjs');
+const SCAN = coreScript('scan.mjs');
 const PARSER = join(ROOT, 'tests', 'fixtures', 'noc-board.mjs');
 
 function scan(companyCount, flags) {

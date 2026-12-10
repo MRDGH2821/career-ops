@@ -31,7 +31,7 @@ import { readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { load } from 'js-yaml';
 import { ROOT } from './helpers.mjs';
-import { trackedFiles } from '../packages/core/lib/mjs-files.mjs';
+import { trackedFiles } from '@career-ops/core/lib/mjs-files.mjs';
 
 const PINNED = /^[\w.-]+\/[\w./-]+@[0-9a-f]{40}$/;
 

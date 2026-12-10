@@ -4,6 +4,10 @@
   "description": "AI coding-agent skill modes and market overlays for career-ops",
   "type": "module",
   "private": true,
+  "exports": {
+    "./package.json": "./package.json",
+    "./*": "./*"
+  },
   "engines": {
     "node": "^22.13.0 || >=23.4.0"
   },

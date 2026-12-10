@@ -1,12 +1,12 @@
 // tests/providers/prevueaps.test.mjs
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — prevueaps');
 
 try {
-  const prevueapsModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/prevueaps.mjs')).href);
+  const prevueapsModule = await import(pathToFileURL(coreScript('providers/prevueaps.mjs')).href);
   const prevueaps = prevueapsModule.default;
   const { parsePrevueapsResponse, extractDomainId } = prevueapsModule;
 

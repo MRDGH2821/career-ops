@@ -8,7 +8,7 @@ import { pass, fail } from './helpers.mjs';
 import { existsSync, mkdtempSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { claimUpdateLock, releaseUpdateLock } from '../packages/core/update-system.mjs';
+import { claimUpdateLock, releaseUpdateLock } from '@career-ops/core/update-system.mjs';
 
 console.log('\nUpdate lock — the claim is atomic');
 

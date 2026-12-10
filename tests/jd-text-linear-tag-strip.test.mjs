@@ -21,11 +21,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { normalizeJdText } from '../packages/core/fingerprint-core.mjs';
-import { htmlToText as keywordMatchText } from '../packages/core/keyword-match.mjs';
-import { decodeHtml } from '../packages/core/scan-local-lib.mjs';
-import { flattenHtml } from '../packages/core/harvest-buildlist.mjs';
-import { htmlToText as apifyText } from '../packages/plugins/apify/index.mjs';
+import { normalizeJdText } from '@career-ops/core/fingerprint-core.mjs';
+import { htmlToText as keywordMatchText } from '@career-ops/core/keyword-match.mjs';
+import { decodeHtml } from '@career-ops/core/scan-local-lib.mjs';
+import { flattenHtml } from '@career-ops/core/harvest-buildlist.mjs';
+import { htmlToText as apifyText } from '@career-ops/plugins/apify/index.mjs';
+import { coreScript, pluginAsset } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const FILES = [
@@ -43,7 +44,7 @@ const STRIPPERS = [
 test('no generic tag strip in these files has the quadratic <[^>]*> or <[^>]+> shape', () => {
   const offenders = [];
   for (const file of FILES) {
-    const target = file.startsWith('plugins/') ? join(ROOT, 'packages', file) : join(ROOT, 'packages/core', file);
+    const target = file.startsWith('plugins/') ? pluginAsset(file.slice('plugins/'.length)) : coreScript(file);
     readFileSync(target, 'utf8').split('\n').forEach((line, i) => {
       if (line.trimStart().startsWith('//') || line.trimStart().startsWith('*')) return;
       if (/<\[\^>\][*+]>/.test(line)) offenders.push(`${file}:${i + 1}: ${line.trim().slice(0, 120)}`);

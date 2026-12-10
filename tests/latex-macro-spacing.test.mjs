@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildManifest } from '../packages/core/lib/latex-content.mjs';
+import { buildManifest } from '@career-ops/core/lib/latex-content.mjs';
 
 test('resume bullet macros accept whitespace before their argument', () => {
   const tex = String.raw`\begin{document}

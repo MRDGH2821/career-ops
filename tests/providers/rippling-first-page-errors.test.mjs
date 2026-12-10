@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { pass, fail, results } from '../helpers.mjs';
-import rippling from '../../packages/core/providers/rippling.mjs';
+import rippling from '@career-ops/core/providers/rippling.mjs';
 
 const entry = { name: 'Fixture', careers_url: 'https://ats.rippling.com/fixture/jobs' };
 

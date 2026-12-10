@@ -22,7 +22,7 @@
 // to test: this file now pins that (a) the fix is in place, and (b) a URL
 // carrying every sed/regex metacharacter that used to matter cannot reach or
 // disturb the resolved system prompt at all.
-import { pass, fail, rmSync, getBash } from './helpers.mjs';
+import { pass, fail, rmSync, getBash, coreAsset } from './helpers.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -30,7 +30,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = readFileSync(join(ROOT, 'packages/core/batch/batch-runner.sh'), 'utf-8').replace(/\r\n/g, '\n');
+const SRC = readFileSync(coreAsset('batch/batch-runner.sh'), 'utf-8').replace(/\r\n/g, '\n');
 
 console.log('\nbatch-runner.sh: offer URL never enters the {{URL}} sed substitution');
 

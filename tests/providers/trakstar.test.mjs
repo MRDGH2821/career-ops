@@ -1,14 +1,14 @@
 // tests/providers/trakstar.test.mjs — Trakstar Hire Frontend API (formerly Recruiterbox).
-import { pass, fail, ROOT, captureConsoleErrors } from '../helpers.mjs';
+import { pass, fail, ROOT, captureConsoleErrors, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — trakstar (Trakstar Hire openings API)');
 
-const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/trakstar.mjs')).href);
+const mod = await import(pathToFileURL(coreScript('providers/trakstar.mjs')).href);
 const trakstar = mod.default;
 const { parseTrakstarPage, jobLocation } = mod;
-const { loadProviders, resolveProvider } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_registry.mjs')).href);
+const { loadProviders, resolveProvider } = await import(pathToFileURL(coreScript('providers/_registry.mjs')).href);
 
 const CLIENT = 'acme';
 const BOARD = `https://${CLIENT}.hire.trakstar.com`;
@@ -56,7 +56,7 @@ for (const [entry, label] of rejectCases) {
 
 const realError = console.error;
 console.error = () => {};
-const providers = await loadProviders(join(ROOT, 'packages/core/providers'));
+const providers = await loadProviders(coreScript('providers'));
 console.error = realError;
 const routed = resolveProvider({ name: 'Acme', careers_url: BOARD }, providers);
 if (routed?.provider?.id === 'trakstar') pass('the registry routes a hire.trakstar.com URL to trakstar');

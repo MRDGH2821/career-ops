@@ -1,5 +1,5 @@
 // tests/providers/mycareersfuture.test.mjs
-import { pass, fail, ROOT, rmSync } from '../helpers.mjs';
+import { pass, fail, ROOT, rmSync, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'fs';
@@ -8,7 +8,7 @@ import { tmpdir } from 'os';
 console.log('\nProvider — mycareersfuture');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/mycareersfuture.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/mycareersfuture.mjs')).href);
   const mycareersfuture = mod.default;
   const { parseConfig, cleanUrl, normalizeJob } = mod;
 

@@ -28,20 +28,20 @@
 // other deliberate difference: core resolves it against the cwd, the web against
 // the root it passes.
 
-import { pass, fail, ROOT } from './helpers.mjs';
-import { getProfilePath as coreGetProfilePath } from '../packages/core/path-resolver.mjs';
+import { pass, fail, ROOT, WEB_ROOT, webPath } from './helpers.mjs';
+import { getProfilePath as coreGetProfilePath } from '@career-ops/core/path-resolver.mjs';
 import { existsSync } from 'fs';
 import { join, resolve } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nprofile path — web mirror contract');
 
-const MIRROR = join(ROOT, 'apps/web', 'src', 'lib', 'core', 'profile-path.mjs');
+const MIRROR = webPath('src', 'lib', 'core', 'profile-path.mjs');
 
 // web/ is not in update-system.mjs's SYSTEM_PATHS, so an install may have no web/
 // at all; that absence is real and skipped. A web/ with the mirror missing is a
 // move, and a skip there is how a parity guard quietly stops guarding.
-if (!existsSync(join(ROOT, 'apps/web'))) {
+if (!existsSync(WEB_ROOT)) {
   pass('profile path parity skipped: no web/ in this checkout');
 } else if (!existsSync(MIRROR)) {
   fail('web/src/lib/core/profile-path.mjs is missing; the web has no profile.yml path resolver to check');
@@ -70,7 +70,7 @@ if (!existsSync(join(ROOT, 'apps/web'))) {
 
 console.log('\nprofile path — web mirror against the core helper');
 
-if (!existsSync(join(ROOT, 'apps/web'))) {
+if (!existsSync(WEB_ROOT)) {
   pass('core comparison skipped: no web/ in this checkout');
 } else if (!existsSync(MIRROR)) {
   fail('web profile-path mirror is missing; nothing to compare with the core helper');
@@ -174,7 +174,7 @@ for (const [line, want] of probes) {
   else fail(`scan misclassifies (want ${want}): ${line}`);
 }
 
-if (existsSync(join(ROOT, 'apps/web', 'src'))) {
+if (existsSync(webPath('src'))) {
   const { execFileSync } = await import('child_process');
   const { readFileSync } = await import('fs');
   let tracked = [];

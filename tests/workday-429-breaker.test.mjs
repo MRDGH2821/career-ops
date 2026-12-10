@@ -7,7 +7,7 @@ import workday, {
   resetWorkdayRetryBudgets,
   WORKDAY_BREAKER_HOSTS,
   workdayBreakerOpen,
-} from '../packages/core/providers/workday.mjs';
+} from '@career-ops/core/providers/workday.mjs';
 
 const entry = (host) => ({
   name: host,

@@ -11,6 +11,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -20,7 +21,7 @@ for (const [script, verdict] of [
 ]) {
   test(`${script} answers --help and -h with its usage, without running the check`, () => {
     for (const flag of ['--help', '-h']) {
-      const r = spawnSync(process.execPath, [join(ROOT, 'packages/core', script), flag], { cwd: tmpdir(), encoding: 'utf8', timeout: 30_000 });
+      const r = spawnSync(process.execPath, [coreScript(script), flag], { cwd: tmpdir(), encoding: 'utf8', timeout: 30_000 });
       assert.equal(r.status, 0, `${flag}: ${r.stderr}`);
       assert.match(r.stdout, new RegExp(`^Usage: node ${script.replace('.', '\\.')}`), flag);
       assert.doesNotMatch(`${r.stdout}${r.stderr}`, verdict, `${flag} must not run the check`);

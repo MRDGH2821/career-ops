@@ -17,7 +17,7 @@ import { spawnSync } from 'child_process';
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join, relative, sep } from 'path';
-import { parseTrackerRow, resolveColumns, trackerRowIdentity } from '../packages/core/tracker-parse.mjs';
+import { parseTrackerRow, resolveColumns, trackerRowIdentity } from '@career-ops/core/tracker-parse.mjs';
 
 console.log('\nweb → core argv contract');
 

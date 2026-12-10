@@ -19,7 +19,7 @@
 // file under test. A path that follows the cwd picks the decoy; one that follows
 // the data root picks the real file. If the two directories were the same, this
 // suite could not tell them apart — which is precisely how the drift survived.
-import { pass, fail, ROOT, NODE } from './helpers.mjs';
+import { pass, fail, ROOT, NODE, coreScript } from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync, existsSync, readFileSync } from 'fs';
 import { join } from 'path';
@@ -43,8 +43,8 @@ function inChild(snippet) {
   }).trim();
 }
 
-const scanUrl = JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
-const atsUrl = JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href);
+const scanUrl = JSON.stringify(pathToFileURL(coreScript('scan.mjs')).href);
+const atsUrl = JSON.stringify(pathToFileURL(coreScript('scan-ats-full.mjs')).href);
 
 const blacklistRow = (company) =>
   `| Company | Since | Scope | Reason |\n|---|---|---|---|\n| ${company} | 2026-01-01 | company | fixture |\n`;
@@ -107,7 +107,7 @@ try {
   // 5. scan-interamt.mjs must not scan the internet just because it was
   //    imported. It called main() unguarded, so importing it drove a live
   //    browser scan and appended the results to the user's pipeline.
-  const interamtSrc = readFileSync(join(ROOT, 'packages/core/scan-interamt.mjs'), 'utf-8');
+  const interamtSrc = readFileSync(coreScript('scan-interamt.mjs'), 'utf-8');
   /isMainModule\(import\.meta\.url\)/.test(interamtSrc)
     ? pass('scan-interamt.mjs runs its scan behind a main guard, like its siblings')
     : fail('scan-interamt.mjs calls main() at module scope — importing it starts a live scan (#3510)');
@@ -116,7 +116,7 @@ try {
   //    checks above cover today's constants; this covers the next one added.
   const offenders = [];
   for (const file of ['scan.mjs', 'scan-ats-full.mjs', 'scan-interamt.mjs', 'scan-hn.mjs']) {
-    const src = readFileSync(join(ROOT, 'packages/core', file), 'utf-8');
+    const src = readFileSync(coreScript(file), 'utf-8');
     for (const m of src.matchAll(/^(?:export )?const\s+(\w+)\s*=\s*'((?:data|output)\/[^']*|portals\.yml)'/gm)) {
       offenders.push(`${file}: ${m[1]} = '${m[2]}'`);
     }

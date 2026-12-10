@@ -32,7 +32,7 @@
 // a false red resolved by registering the script in test-all.mjs.
 import { readFileSync } from 'fs';
 import { basename, join, relative, sep } from 'path';
-import { trackedFiles } from '../packages/core/lib/mjs-files.mjs';
+import { trackedFiles } from '@career-ops/core/lib/mjs-files.mjs';
 import { pass, fail, ROOT } from './helpers.mjs';
 
 console.log('\ntest-all.mjs — every --self-test is run by something');

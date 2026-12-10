@@ -18,7 +18,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\nDead-board memory — a later-page failure is not a miss');
 
@@ -127,7 +127,7 @@ try {
   pass('a failure with no status at all creates no record');
 
   // ── the sweep hands over the error, not a status picked off it ──
-  const sweep = readFileSync(join(ROOT, 'packages/core/scan-ats-full.mjs'), 'utf-8');
+  const sweep = readFileSync(coreScript('scan-ats-full.mjs'), 'utf-8');
   // [^;\n]* rather than [^)]*: one of the two calls has boardKey(entry) inside.
   const byStatus = [...sweep.matchAll(/recordBoardResult\([^;\n]*\berr\??\.status[^;\n]*\)/g)].map((m) => m[0]);
   const byError = [...sweep.matchAll(/recordBoardFailure\(\s*deadBoards\s*,[^;\n]*\berr\s*\)/g)].length;

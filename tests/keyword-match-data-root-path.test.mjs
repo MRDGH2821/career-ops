@@ -10,7 +10,14 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pass, fail, NODE, ROOT, rmSync } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  NODE,
+  ROOT,
+  rmSync,
+  coreScript,
+} from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 console.log('\nkeyword-match: relative paths under the data root');
@@ -67,7 +74,7 @@ writeFileSync(join(staleDir, 'reports', '002-only-in-cwd-2026-01-01.md'), [
   '',
 ].join('\n'));
 
-const run = (args, cwd = workDir) => spawnSync(NODE, [join(ROOT, 'packages/core/keyword-match.mjs'), ...args], {
+const run = (args, cwd = workDir) => spawnSync(NODE, [coreScript('keyword-match.mjs'), ...args], {
   encoding: 'utf-8',
   cwd,
   env: { ...process.env, CAREER_OPS_ROOT: dataRoot },

@@ -18,7 +18,14 @@ import { mkdtempSync, readFileSync, writeFileSync, existsSync } from 'fs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { tmpdir } from 'os';
-import { pass, fail, ROOT, NODE, rmSync } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  NODE,
+  rmSync,
+  coreScript,
+} from './helpers.mjs';
 
 // pathToFileURL, not a bare absolute path: on Windows "C:\\..." is not a valid
 // URL scheme and dynamic import rejects it. Windows is one of the three CI
@@ -312,14 +319,14 @@ console.log('\n🧪 Testing migrate-scan-runs (#4423)...');
     const before = [GEN14.join('\t'), rowFor(GEN14, 1)].join('\n') + '\n';
     writeFileSync(file, before, 'utf-8');
 
-    const dry = spawnSync(NODE, [join(ROOT, 'packages/core/migrate-scan-runs.mjs'), '--file', file], { encoding: 'utf-8' });
+    const dry = spawnSync(NODE, [coreScript('migrate-scan-runs.mjs'), '--file', file], { encoding: 'utf-8' });
     if (dry.status === 0 && readFileSync(file, 'utf-8') === before && !existsSync(`${file}.bak`)) {
       pass('CLI dry run is the default: it reports, writes nothing, and leaves no .bak');
     } else {
       fail(`dry run wrote to disk: status=${dry.status}\n${dry.stdout}${dry.stderr}`);
     }
 
-    const applied = spawnSync(NODE, [join(ROOT, 'packages/core/migrate-scan-runs.mjs'), '--file', file, '--apply'], { encoding: 'utf-8' });
+    const applied = spawnSync(NODE, [coreScript('migrate-scan-runs.mjs'), '--file', file, '--apply'], { encoding: 'utf-8' });
     const nowText = readFileSync(file, 'utf-8');
     if (applied.status === 0 && nowText.split('\n')[0] === CURRENT.join('\t')) {
       pass('CLI --apply migrates the file in place');

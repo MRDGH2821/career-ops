@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pluginAsset } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const CLI = join(ROOT, 'packages/plugins/h1b-sponsor/check.mjs');
+const CLI = pluginAsset('h1b-sponsor/check.mjs');
 
 function run(...args) {
   const env = { ...process.env };

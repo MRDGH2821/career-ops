@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { prescore, extractJdComp, scoreComp, profileFloor, resolveThreshold, DEFAULT_THRESHOLD, discardLogLine } from '../packages/core/prescore.mjs';
+import { prescore, extractJdComp, scoreComp, profileFloor, resolveThreshold, DEFAULT_THRESHOLD, discardLogLine } from '@career-ops/core/prescore.mjs';
 
 const profile = { target_roles: { primary: ['Backend Developer'] }, pipeline: { prescore: { enabled: true } }, compensation: { currency: 'USD', minimum: '$120k' } };
 const required = '## Requirements\n- Python\n- Docker\n- Kubernetes\n';

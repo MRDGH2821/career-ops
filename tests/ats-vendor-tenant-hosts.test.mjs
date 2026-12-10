@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { atsVendorOf } from '../packages/core/ats-vendor.mjs';
+import { atsVendorOf } from '@career-ops/core/ats-vendor.mjs';
 
 const cases = [
   ['https://secure.collage.co/careers/acme', 'collage'],

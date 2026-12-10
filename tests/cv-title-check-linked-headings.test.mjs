@@ -10,10 +10,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT } from './helpers.mjs';
+import { ROOT, coreScript } from './helpers.mjs';
 
 const { parseCvExperience, parseTailoredExperience, checkTitles } = await import(
-  pathToFileURL(join(ROOT, 'packages/core/cv-title-check.mjs')).href
+  pathToFileURL(coreScript('cv-title-check.mjs')).href
 );
 
 const CV = [

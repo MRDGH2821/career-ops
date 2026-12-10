@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseSoftgardenDate } from '../packages/core/providers/softgarden.mjs';
-import { parseCsbDate } from '../packages/core/providers/successfactors.mjs';
+import { parseSoftgardenDate } from '@career-ops/core/providers/softgarden.mjs';
+import { parseCsbDate } from '@career-ops/core/providers/successfactors.mjs';
 
 test('softgarden rejects a day past the end of the month', () => {
   assert.equal(parseSoftgardenDate('02/31/2026'), undefined);

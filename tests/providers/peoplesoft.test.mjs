@@ -2,14 +2,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 
 console.log('\nProvider — peoplesoft (PeopleSoft Fluid Candidate Gateway)');
 
-const { makeHttpCtx } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_http.mjs')).href);
+const { makeHttpCtx } = await import(pathToFileURL(coreScript('providers/_http.mjs')).href);
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/peoplesoft.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/peoplesoft.mjs')).href);
   const peoplesoft = mod.default;
   const {
     resolveConfig,

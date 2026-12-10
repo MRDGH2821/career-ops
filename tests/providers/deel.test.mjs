@@ -3,7 +3,7 @@
 // rides in the RSC flight payload, and each description is a `$<hex>` reference to a
 // length-prefixed text row. The parser must fail CLOSED on a missing container (a
 // silent zero would look like an empty board) while a present-and-empty one is [].
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -49,7 +49,7 @@ function boardStream(postings, texts = { 1: 'a' }) {
 }
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/deel.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/deel.mjs')).href);
   const deel = mod.default;
   const { parseDeelBoard, readFlightStream, readTextRows } = mod;
 

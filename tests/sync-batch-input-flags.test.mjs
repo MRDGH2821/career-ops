@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const OVERRIDES = ['CAREER_OPS_DATA_DIR', 'CAREER_OPS_TRACKER', 'CAREER_OPS_PIPELINE', 'CAREER_OPS_SCAN_HISTORY', 'CAREER_OPS_PORTALS', 'CAREER_OPS_PROFILE', 'CAREER_OPS_FOLLOWUPS', 'CAREER_OPS_REPORTS', 'CAREER_OPS_CV', 'CAREER_OPS_JDS', 'CAREER_OPS_ADDITIONS'];
@@ -20,7 +21,7 @@ function withPipeline(fn) {
     writeFileSync(pipeline, '# Pipeline\n\n## Pending\n\n- [ ] https://jobs.example.com/acme/1 | Acme | Engineer\n');
     const env = { ...process.env, CAREER_OPS_ROOT: root };
     for (const key of OVERRIDES) env[key] = '';
-    const run = (...args) => spawnSync(process.execPath, [join(ROOT, 'packages/core/sync-batch-input.mjs'), ...args], { cwd: root, encoding: 'utf8', timeout: 30000, env });
+    const run = (...args) => spawnSync(process.execPath, [coreScript('sync-batch-input.mjs'), ...args], { cwd: root, encoding: 'utf8', timeout: 30000, env });
     fn({ root, pipeline, run });
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -87,7 +88,7 @@ test('dropped aggregator rows are reported before the empty-result exits', () =>
   try {
     const env = { ...process.env, CAREER_OPS_ROOT: root };
     for (const key of OVERRIDES) env[key] = '';
-    const run = (...args) => spawnSync(process.execPath, [join(ROOT, 'packages/core/sync-batch-input.mjs'), '--dry-run', ...args], { cwd: root, encoding: 'utf8', timeout: 30000, env });
+    const run = (...args) => spawnSync(process.execPath, [coreScript('sync-batch-input.mjs'), '--dry-run', ...args], { cwd: root, encoding: 'utf8', timeout: 30000, env });
     const empty = join(root, 'empty.tsv');
     writeFileSync(empty, '');
     const only = join(root, 'only.md');

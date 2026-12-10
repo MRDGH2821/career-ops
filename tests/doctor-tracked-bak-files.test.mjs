@@ -6,7 +6,15 @@
 // untracks a path git already has, so the update looks like it silently did
 // nothing (career-ops#2881) with no signal pointing at .bak. This pins the
 // doctor check that surfaces it instead of letting it stay silent.
-import { pass, fail, NODE, ROOT, rmSync, sealProcessGitEnv } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  NODE,
+  ROOT,
+  rmSync,
+  sealProcessGitEnv,
+  coreScript,
+} from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { mkdtempSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
@@ -17,7 +25,7 @@ sealProcessGitEnv();
 
 console.log('\ndoctor.mjs — tracked .bak files');
 
-const DOCTOR = join(ROOT, 'packages/core/doctor.mjs');
+const DOCTOR = coreScript('doctor.mjs');
 
 function runDoctor(cwd) {
   try {

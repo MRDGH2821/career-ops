@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { pass, fail, results } from '../helpers.mjs';
-import comeet, { parseComeetResponse } from '../../packages/core/providers/comeet.mjs';
+import comeet, { parseComeetResponse } from '@career-ops/core/providers/comeet.mjs';
 
 const hosted = 'https://www.comeet.com/jobs/fixture/engineer/AB.123';
 

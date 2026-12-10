@@ -11,7 +11,14 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
 import { spawnSync } from 'child_process';
-import { pass, fail, rmSync, NODE, ROOT } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  NODE,
+  ROOT,
+  coreScript,
+} from './helpers.mjs';
 
 console.log('\nmerge-tracker.mjs — a reused failed report number is explained, not just refused (#4505)');
 
@@ -45,7 +52,7 @@ function merge(stateRows) {
     writeFileSync(join(adds, '404-acme.tsv'), ADDITION);
     writeFileSync(state, [STATE_HEADER, ...stateRows, ''].join('\n'));
     // The skip is a console.warn, so it lands on stderr even when the run exits 0.
-    const r = spawnSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs')], {
+    const r = spawnSync(NODE, [coreScript('merge-tracker.mjs')], {
       encoding: 'utf-8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'],
       env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: adds, CAREER_OPS_BATCH_STATE: state },
     });

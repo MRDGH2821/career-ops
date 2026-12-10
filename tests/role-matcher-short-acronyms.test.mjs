@@ -12,7 +12,7 @@
 // The acronym is read from the raw title and only when it is written in
 // capitals inside a title that is not itself all capitals. Titles that differ
 // by an acronym on one side only, or that state the same acronym, still match.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -20,7 +20,7 @@ console.log('\nrole-matcher.mjs — a short acronym on each side keeps titles ap
 
 try {
   const { roleFuzzyMatch, extractShortAcronyms } = await import(
-    pathToFileURL(join(ROOT, 'packages/core/role-matcher.mjs')).href
+    pathToFileURL(coreScript('role-matcher.mjs')).href
   );
 
   const same = (label, a, b) => {

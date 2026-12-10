@@ -1,7 +1,7 @@
 // tests/backup-allow-synced-contacts.test.mjs — backup.mjs: --allow-synced-contacts
 // is the separate acknowledgement that lets --include-contacts write into a
 // synced folder. Without it the refusal stands.
-import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import { pass, fail, NODE, ROOT, coreScript } from './helpers.mjs';
 import { spawnSync } from 'child_process';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 console.log('\nbackup.mjs — --allow-synced-contacts');
 const tmp = realpathSync(mkdtempSync(join(tmpdir(), 'co-backup-allow-')));
 try {
-  const b = await import(pathToFileURL(join(ROOT, 'packages/core/backup.mjs')).href);
+  const b = await import(pathToFileURL(coreScript('backup.mjs')).href);
   const root = join(tmp, 'root');
   mkdirSync(join(root, 'data'), { recursive: true });
   writeFileSync(join(root, 'cv.md'), 'cv');

@@ -2,7 +2,7 @@
 // Text hidden this way stayed in the cleaned posting the evaluation reads.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { guard } from '../packages/core/posting-guard.mjs';
+import { guard } from '@career-ops/core/posting-guard.mjs';
 
 const hiddenReason = (style) => {
   const { clean, findings } = guard(`<p>Visible.</p><div style="${style}">PAYLOAD</div>`, 'html');

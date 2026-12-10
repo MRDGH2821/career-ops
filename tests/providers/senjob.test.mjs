@@ -17,7 +17,7 @@
 // must THROW. Returning [] would render a broken parser as a board with no
 // openings — indistinguishable from a healthy quiet board, and the reason
 // scraped sources are hard to trust.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -57,7 +57,7 @@ const ROW_INLINE = `
 const PAGE = `<html><body><table>${ROW_WITH_SIBLING_DATE}${ROW_INLINE}</table></body></html>`;
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/senjob.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/senjob.mjs')).href);
   const senjob = mod.default;
   const { parseListingPage, buildListUrl, visibleText, assertParsedSomething } = mod;
 

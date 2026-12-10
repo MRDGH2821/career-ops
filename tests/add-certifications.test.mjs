@@ -10,11 +10,12 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { coreScript, modesPath } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
 test('modes/add.md maps certifications to Certifications (create if absent)', () => {
-  const md = readFileSync(join(ROOT, 'packages/skills/modes', 'add.md'), 'utf-8');
+  const md = readFileSync(modesPath('add.md'), 'utf-8');
   assert.match(md, /\| a certification \/ credential \| `Certifications` \(create if absent\) \|/);
   assert.match(md, /## Publications` or `## Certifications`/);
 });
@@ -34,7 +35,7 @@ test('add-entry.mjs creates ## Certifications and deduplicates on re-run', () =>
     }));
 
     const env = { ...process.env, CAREER_OPS_CV: cvPath };
-    const first = spawnSync(process.execPath, [join(ROOT, 'packages/core/add-entry.mjs'), payloadPath], { env, encoding: 'utf-8' });
+    const first = spawnSync(process.execPath, [coreScript('add-entry.mjs'), payloadPath], { env, encoding: 'utf-8' });
     assert.equal(first.status, 0, first.stderr);
     assert.equal(JSON.parse(first.stdout).cv.status, 'added');
 
@@ -42,7 +43,7 @@ test('add-entry.mjs creates ## Certifications and deduplicates on re-run', () =>
     assert.match(updated, /^## Certifications$/m);
     assert.match(updated, /AWS Certified Machine Learning - Specialty/);
 
-    const second = spawnSync(process.execPath, [join(ROOT, 'packages/core/add-entry.mjs'), payloadPath], { env, encoding: 'utf-8' });
+    const second = spawnSync(process.execPath, [coreScript('add-entry.mjs'), payloadPath], { env, encoding: 'utf-8' });
     assert.equal(second.status, 0, second.stderr);
     assert.equal(JSON.parse(second.stdout).cv.status, 'duplicate');
   } finally {

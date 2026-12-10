@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildManifest } from '../packages/core/lib/latex-content.mjs';
+import { buildManifest } from '@career-ops/core/lib/latex-content.mjs';
 
 test('a commented document start does not expose preamble macro arguments as CV bullets', () => {
   const tex = String.raw`% Example: \begin{document}

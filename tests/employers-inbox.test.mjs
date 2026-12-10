@@ -16,15 +16,15 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT, copyEmployerRegistry, employerRegistryToday, unlistedEmployerBoard } from './helpers.mjs';
+import { ROOT, copyEmployerRegistry, employerRegistryToday, unlistedEmployerBoard, coreAsset } from './helpers.mjs';
 
 import {
   DEFAULT_REGION, DEFAULT_WORKDAY_HOST, INBOX_DIR, INBOX_LINE_KEYS, INBOX_MAX_LINES,
   inboxCareersUrl, inboxLineToRow, parseInboxName,
-} from '../packages/core/seeds/employers-inbox.mjs';
-import { ROW_KEYS, inboxLineProblems, renderStepSummary, validateRegistry } from '../packages/core/seeds/employers-validate.mjs';
+} from '@career-ops/core/seeds/employers-inbox.mjs';
+import { ROW_KEYS, inboxLineProblems, renderStepSummary, validateRegistry } from '@career-ops/core/seeds/employers-validate.mjs';
 
-const VALIDATOR = join(ROOT, 'packages/core/seeds', 'employers-validate.mjs');
+const VALIDATOR = coreAsset('seeds', 'employers-validate.mjs');
 const { GITHUB_ACTIONS: _ga, GITHUB_STEP_SUMMARY: _gss, ...PLAIN_ENV } = process.env;
 const run = (cwd, args = [], env = {}) => spawnSync(process.execPath, [VALIDATOR, ...args], { cwd, encoding: 'utf8', env: { ...PLAIN_ENV, ...env } });
 

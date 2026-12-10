@@ -27,6 +27,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -58,7 +59,7 @@ function emptyButValid() {
 function exitCodes(dir) {
   const out = {};
   for (const script of ANALYSIS_SCRIPTS) {
-    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core', script), '--summary'], {
+    const r = spawnSync(process.execPath, [coreScript(script), '--summary'], {
       cwd: dir, encoding: 'utf-8', timeout: 60_000,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '' },
     });
@@ -109,7 +110,7 @@ test('a real failure still exits non-zero', () => {
     mkdirSync(join(dir, 'data'), { recursive: true });
     // A directory where the tracker file belongs: unreadable, not empty.
     mkdirSync(join(dir, 'data', 'applications.md'), { recursive: true });
-    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/analyze-patterns.mjs'), '--summary'], {
+    const r = spawnSync(process.execPath, [coreScript('analyze-patterns.mjs'), '--summary'], {
       cwd: dir, encoding: 'utf-8', timeout: 60_000,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '' },
     });

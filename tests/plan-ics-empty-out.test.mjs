@@ -11,7 +11,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ROOT, NODE } from './helpers.mjs';
+import { ROOT, NODE, coreScript } from './helpers.mjs';
 
 const PLAN = {
   company: 'Northwind Grocers',
@@ -24,7 +24,7 @@ function withDir(fn) {
   try {
     const planPath = join(dir, 'plan.json');
     writeFileSync(planPath, JSON.stringify(PLAN));
-    const run = (...args) => spawnSync(NODE, [join(ROOT, 'packages/core/plan-ics.mjs'), planPath, '--tz', 'UTC', ...args], {
+    const run = (...args) => spawnSync(NODE, [coreScript('plan-ics.mjs'), planPath, '--tz', 'UTC', ...args], {
       cwd: dir, encoding: 'utf-8', timeout: 30000, env: { ...process.env, CAREER_OPS_ROOT: dir },
     });
     return fn(run, dir);

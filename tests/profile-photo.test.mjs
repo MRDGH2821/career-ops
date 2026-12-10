@@ -6,9 +6,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
+import { templatePath } from './repo-paths.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const TEMPLATE = join(ROOT, 'packages/core/templates', 'cv-template.html');
+const TEMPLATE = templatePath('cv-template.html');
 const ONE_PIXEL_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
 
 function payload(photo = '', photo_style = 'rounded') {
@@ -172,7 +173,7 @@ test('http(s) photo URLs do not need the profile (#5094)', () => {
 
 test('square photo styles enforce equal dimensions in both templates', () => {
   for (const name of ['cv-template.html', 'resume-template.html']) {
-    const html = readFileSync(join(ROOT, 'packages/core/templates', name), 'utf8');
+    const html = readFileSync(templatePath(name), 'utf8');
     assert.match(html, /\.cv-photo--square\s*\{[^}]*aspect-ratio:\s*1;[^}]*height:\s*80px;/s);
   }
 });

@@ -4,7 +4,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 
 console.log('\nProvider — applicantpro');
 
@@ -13,7 +13,7 @@ const ORIGIN = 'https://acme-example.applicantpro.com';
 const listJson = () => JSON.parse(fixture('applicantpro-core-jobs.json'));
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/applicantpro.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/applicantpro.mjs')).href);
   const provider = mod.default;
 
   if (provider.id === 'applicantpro') pass('applicantpro.id is "applicantpro"');

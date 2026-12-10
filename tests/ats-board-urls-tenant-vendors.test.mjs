@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { atsBoardUrlOf } from '../packages/core/history-ats-seeds.mjs';
+import { atsBoardUrlOf } from '@career-ops/core/history-ats-seeds.mjs';
 
 const cases = [
   ['https://acme.inhire.app/vagas/abc-123', 'https://acme.inhire.app'],

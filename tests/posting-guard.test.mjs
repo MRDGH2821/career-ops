@@ -14,9 +14,10 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const { guard, main } = await import(pathToFileURL(join(ROOT, 'packages/core/posting-guard.mjs')).href);
+const { guard, main } = await import(pathToFileURL(coreScript('posting-guard.mjs')).href);
 
 test('plain posting text is clean and untouched', () => {
   const jd = 'Senior Backend Engineer\n\nWe use Java and Spring Boot.\nRemote, EU.';

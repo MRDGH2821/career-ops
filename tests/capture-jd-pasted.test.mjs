@@ -18,7 +18,7 @@ import {
   pastedCaptureName,
   pastedIdentity,
   validatePastedText,
-} from '../packages/core/capture-jd.mjs';
+} from '@career-ops/core/capture-jd.mjs';
 // The web Inbox reader, so the row is checked against the parser that will
 // actually show it. Loaded with import() behind a guard: a core-only checkout
 // has no web/ (#3269), and there that one check is skipped, not crashed.

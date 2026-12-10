@@ -15,7 +15,14 @@
 // outcome-archive-local-dates.test.mjs documents): no instant puts them on the
 // same calendar day, so a UTC-derived day fails one of the two runs at any
 // hour, with no frozen clock.
-import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
 import assert from 'node:assert';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -57,7 +64,7 @@ try {
   /** Run the CLI in `tz`; return its JSON and the local day(s) the run spanned. */
   const runIn = (tz) => {
     const before = dayIn(tz);
-    const out = execFileSync(NODE, [join(ROOT, 'packages/core/rejection-latency.mjs'), '--file', interviews, '--tracker', tracker], {
+    const out = execFileSync(NODE, [coreScript('rejection-latency.mjs'), '--file', interviews, '--tracker', tracker], {
       encoding: 'utf-8', env: { ...process.env, TZ: tz },
     });
     const after = dayIn(tz);

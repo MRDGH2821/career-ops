@@ -23,9 +23,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const CLI = join(ROOT, 'packages/core/agent-inbox.mjs');
+const CLI = coreScript('agent-inbox.mjs');
 const RULE = 'data/agent-inbox.md';
 const LINK_TYPE = process.platform === 'win32' ? 'junction' : 'dir';
 
@@ -64,7 +65,7 @@ function codeRoot(dir, gitignore) {
       if (existsSync(target)) stack.push(target);
     }
   }
-  for (const file of [...seen, join(ROOT, 'package.json'), join(ROOT, 'packages/core/tracker-aliases.json')]) {
+  for (const file of [...seen, join(ROOT, 'package.json'), coreScript('tracker-aliases.json')]) {
     const dest = join(dir, file.slice(ROOT.length + 1));
     mkdirSync(dirname(dest), { recursive: true });
     writeFileSync(dest, readFileSync(file));

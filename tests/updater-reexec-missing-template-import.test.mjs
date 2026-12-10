@@ -15,13 +15,13 @@ import { copyFileSync, mkdtempSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, rmSync, ROOT } from './helpers.mjs';
+import { pass, fail, rmSync, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\n🧪 Testing the target updater against an old client\'s short re-exec checkout...');
 
 const root = mkdtempSync(join(tmpdir(), 'reexec-target-'));
 try {
-  copyFileSync(join(ROOT, 'packages/core/update-system.mjs'), join(root, 'update-system.mjs'));
+  copyFileSync(coreScript('update-system.mjs'), join(root, 'update-system.mjs'));
   writeFileSync(join(root, 'cv-templates.mjs'),
     "import { parseMeta } from './lib/not-checked-out-yet.mjs';\nexport { parseMeta };\n");
   const profilePath = join(root, 'profile.yml');

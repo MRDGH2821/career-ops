@@ -7,13 +7,14 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const dir = mkdtempSync(join(tmpdir(), 'co-portal-unknown-key-'));
 
 function run(file) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('CAREER_OPS_')));
-  return spawnSync(process.execPath, [join(ROOT, 'packages/core/validate-portals.mjs'), '--file', file], {
+  return spawnSync(process.execPath, [coreScript('validate-portals.mjs'), '--file', file], {
     cwd: ROOT,
     encoding: 'utf-8',
     timeout: 30_000,

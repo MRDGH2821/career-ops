@@ -14,7 +14,14 @@ import { execFileSync } from 'child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { pass, fail, ROOT, NODE, rmSync } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  NODE,
+  rmSync,
+  coreScript,
+} from './helpers.mjs';
 
 console.log('\nverify-pipeline — Check 16 fails on a control byte already written into a tracker cell');
 
@@ -37,7 +44,7 @@ try {
   const runVp = () => {
     const env = { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_REPORTS: reports, CAREER_OPS_PORTALS: join(tmp, 'no-portals.yml') };
     try {
-      const stdout = execFileSync(NODE, [join(ROOT, 'packages/core/verify-pipeline.mjs')], { cwd: ROOT, env, encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'], timeout: 60_000 });
+      const stdout = execFileSync(NODE, [coreScript('verify-pipeline.mjs')], { cwd: ROOT, env, encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'], timeout: 60_000 });
       return { stdout, status: 0 };
     } catch (err) {
       return { stdout: typeof err.stdout === 'string' ? err.stdout : '', status: err.status ?? 1 };

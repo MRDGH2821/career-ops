@@ -1,14 +1,14 @@
 // tests/providers/adp-myjobs.test.mjs
 // ADP Recruiting Management "myjobs" career sites (myjobs.adp.com/{site}/cx/...).
 import assert from 'node:assert/strict';
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — adp-myjobs (ADP Recruiting Management myjobs)');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/adp-myjobs.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/adp-myjobs.mjs')).href);
   const adp = mod.default;
   const { parseListPage, extractLocation, buildPostingUrl, resolveSite } = mod;
 

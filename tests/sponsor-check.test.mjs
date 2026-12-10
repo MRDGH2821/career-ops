@@ -56,10 +56,10 @@ import {
   readCacheMeta,
   refreshCache,
   resolveRegisterColumns,
-} from '../packages/core/sponsor-check.mjs';
+} from '@career-ops/core/sponsor-check.mjs';
+import { ROOT, coreScript } from './repo-paths.mjs';
 
-const CODE_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(CODE_ROOT, 'packages/core', 'sponsor-check.mjs');
+const SCRIPT = coreScript('sponsor-check.mjs');
 
 const index = buildRegisterIndex(parseRegister(REGISTER_FIXTURE).organisations);
 
@@ -623,7 +623,7 @@ function run(dir, args) {
   delete env.CAREER_OPS_DATA_DIR;
   delete env.CAREER_OPS_TRACKER;
   const r = spawnSync(process.execPath, [SCRIPT, ...args], {
-    cwd: CODE_ROOT, env, encoding: 'utf-8', timeout: 60_000,
+    cwd: ROOT, env, encoding: 'utf-8', timeout: 60_000,
   });
   return { ...r, all: `${r.stdout ?? ''}${r.stderr ?? ''}` };
 }

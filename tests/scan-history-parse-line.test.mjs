@@ -1,7 +1,7 @@
 import { pass, fail } from './helpers.mjs';
 import assert from 'node:assert';
-import { parseScanHistoryLine, SCAN_HISTORY_COLUMNS } from '../packages/core/lib/scan-history-columns.mjs';
-import { unescapeFormulaCell } from '../packages/core/lib/tsv-formula-escape.mjs';
+import { parseScanHistoryLine, SCAN_HISTORY_COLUMNS } from '@career-ops/core/lib/scan-history-columns.mjs';
+import { unescapeFormulaCell } from '@career-ops/core/lib/tsv-formula-escape.mjs';
 
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 

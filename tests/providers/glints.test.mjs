@@ -1,5 +1,5 @@
 // tests/providers/glints.test.mjs — moved verbatim from test-all.mjs (#1440).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -7,7 +7,7 @@ console.log('\nProvider — glints');
 
 
 try {
-  const glintsModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/glints.mjs')).href);
+  const glintsModule = await import(pathToFileURL(coreScript('providers/glints.mjs')).href);
   const glints = glintsModule.default;
   const { parseGlintsItem } = glintsModule;
 

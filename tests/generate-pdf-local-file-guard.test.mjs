@@ -12,7 +12,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, realpathSync, rmSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { pdfRequestAllowed, injectRenderCsp, RENDER_CSP } from '../packages/core/generate-pdf.mjs';
+import { pdfRequestAllowed, injectRenderCsp, RENDER_CSP } from '@career-ops/core/generate-pdf.mjs';
 
 console.log('\ngenerate-pdf.mjs — local files the CV page may load');
 

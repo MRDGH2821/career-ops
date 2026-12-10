@@ -23,7 +23,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { verifyFacts, diagnoseCoverage, metricClaims } from '../packages/core/verify-cv-facts.mjs';
+import { verifyFacts, diagnoseCoverage, metricClaims } from '@career-ops/core/verify-cv-facts.mjs';
 
 // No sources and no config: this asks what the gate SEES, not what it allows.
 const BARE = { sourcePaths: [], configPath: 'config/__no_such_config__.json' };

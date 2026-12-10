@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { applyPatches, buildManifest } from '../packages/core/lib/latex-content.mjs';
+import { applyPatches, buildManifest } from '@career-ops/core/lib/latex-content.mjs';
 
 test('replacing labeled item text preserves the optional labels', () => {
   const tex = String.raw`\usepackage{tabularx}

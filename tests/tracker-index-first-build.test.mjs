@@ -20,8 +20,8 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { openDb, runTracker } from '../packages/core/tracker.mjs';
-import { canonicalizeTrackerPath } from '../packages/core/tracker-utils.mjs';
+import { openDb, runTracker } from '@career-ops/core/tracker.mjs';
+import { canonicalizeTrackerPath } from '@career-ops/core/tracker-utils.mjs';
 import { rmSync } from './helpers.mjs';
 
 const HAS_SQLITE = await import('node:sqlite').then(() => true, () => false);

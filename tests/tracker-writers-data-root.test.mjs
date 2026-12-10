@@ -35,6 +35,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -60,7 +61,7 @@ const cleanup = (f) => {
 };
 
 function run(script, args, f) {
-  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core', script), ...args], {
+  const r = spawnSync(process.execPath, [coreScript(script), ...args], {
     cwd: f.decoyCwd, encoding: 'utf-8', timeout: 60_000,
     // CAREER_OPS_TRACKER is cleared too, and that is not belt-and-braces.
     // path-resolver.mjs ranks it ABOVE the resolved root, so on a machine where

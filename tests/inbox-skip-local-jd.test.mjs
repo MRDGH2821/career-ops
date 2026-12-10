@@ -7,8 +7,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { applyInboxSkip, inboxRowTarget, jdReference, jobUrlFromRest, setInboxSkip } from '../packages/core/lib/inbox-skip.mjs';
-import { withPipelineLock } from '../packages/core/pipeline-lock.mjs';
+import { applyInboxSkip, inboxRowTarget, jdReference, jobUrlFromRest, setInboxSkip } from '@career-ops/core/lib/inbox-skip.mjs';
+import { withPipelineLock } from '@career-ops/core/pipeline-lock.mjs';
 
 const REF = 'local:jds/2026-11-20_acme_platform-engineer_0123456789abcdef.md';
 const OTHER = 'local:jds/2026-11-20_acme_platform-engineer_fedcba9876543210.md';

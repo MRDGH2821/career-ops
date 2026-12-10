@@ -33,6 +33,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -43,7 +44,7 @@ function resolvedPaths(dataRoot, cwd, { via = 'CAREER_OPS_ROOT' } = {}) {
   // imports dotenv, which prints a banner to stdout that itself contains '{',
   // so indexOf('{') parses the banner and reports confident nonsense.
   const script = `
-    const { PATHS } = await import(${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/batch-evaluate-gemini.mjs')).href)});
+    const { PATHS } = await import(${JSON.stringify(pathToFileURL(coreScript('batch-evaluate-gemini.mjs')).href)});
     process.stdout.write('<<<PATHS>>>' + JSON.stringify(PATHS) + '<<<END>>>');
   `;
   const r = spawnSync(process.execPath, ['--input-type=module', '-e', script], {

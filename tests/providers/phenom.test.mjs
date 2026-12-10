@@ -1,11 +1,11 @@
 // tests/providers/phenom.test.mjs — Phenom People CareerConnect widgets API.
-import { pass, fail, ROOT, captureConsoleErrors } from '../helpers.mjs';
+import { pass, fail, ROOT, captureConsoleErrors, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — phenom (Phenom People CareerConnect widgets API)');
 try {
-  const phenomModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/phenom.mjs')).href);
+  const phenomModule = await import(pathToFileURL(coreScript('providers/phenom.mjs')).href);
   const phenom = phenomModule.default;
   const { resolveConfig: phConfig, slugify, parsePhenomDate, jobLocation, parseRefineSearch } = phenomModule;
 

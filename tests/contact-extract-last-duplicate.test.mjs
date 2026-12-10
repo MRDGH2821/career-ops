@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { appendContact } from '../packages/core/contact-extract.mjs';
-import { parseContacts, buildVcf } from '../packages/core/contacts.mjs';
+import { appendContact } from '@career-ops/core/contact-extract.mjs';
+import { parseContacts, buildVcf } from '@career-ops/core/contacts.mjs';
 import { pass, fail, rmSync } from './helpers.mjs';
 
 for (const name of ['Jane Doe', 'JANE DOE']) {

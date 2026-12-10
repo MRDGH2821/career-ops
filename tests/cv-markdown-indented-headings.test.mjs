@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { findExperienceSections, headingText, parseCompanyHeading } from '../packages/core/lib/cv-markdown.mjs';
+import { findExperienceSections, headingText, parseCompanyHeading } from '@career-ops/core/lib/cv-markdown.mjs';
 
 test('CV experience sections and company headings allow up to three leading spaces', () => {
   const entry = ['### Acme — Remote', '**Senior Engineer**', '2020 – 2024'];

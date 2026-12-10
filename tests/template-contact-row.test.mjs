@@ -38,7 +38,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listTemplates, DEFAULT_TEMPLATES_DIR } from '../packages/core/cv-templates.mjs';
+import { listTemplates, DEFAULT_TEMPLATES_DIR } from '@career-ops/core/cv-templates.mjs';
+import { templatePath } from './repo-paths.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -55,7 +56,7 @@ function contactRowTemplates() {
   const found = listTemplates('cv', { dir: DEFAULT_TEMPLATES_DIR })
     .filter((t) => t.format === 'html')
     .map((t) => t.path);
-  found.push(join(ROOT, 'packages/core/templates', 'resume-template.html'));
+  found.push(templatePath('resume-template.html'));
   return found
     .map((path) => ({ path, rel: relative(ROOT, path).replace(/\\/g, '/'), src: readFileSync(path, 'utf-8') }))
     .filter((t) => t.src.includes('class="contact-row"'));
@@ -164,7 +165,7 @@ test('the builder emits contact items with no separator elements', () => {
       skills: [{ category: 'Sample Skills', items: ['Tool A'] }],
     }));
     execFileSync(process.execPath, ['packages/core/build-cv-html.mjs', payload, html,
-      join(ROOT, 'packages/core/templates', 'cv-template.html')], { cwd: ROOT, stdio: 'pipe' });
+      templatePath('cv-template.html')], { cwd: ROOT, stdio: 'pipe' });
 
     const row = readFileSync(html, 'utf-8').match(/<div class="contact-row">([\s\S]*?)<\/div>/);
     assert.ok(row, 'builder emitted no .contact-row');

@@ -11,7 +11,15 @@
 // It reads source, because no run on a full checkout can show what a checkout
 // without web/ would do. It covers module loads, the shape all three took; a
 // suite that READS a web/ file (#4165) is not checked here.
-import { pass, fail, ROOT, walkFiles } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  walkFiles,
+  coreScript,
+  WEB_ROOT,
+  webPath,
+} from './helpers.mjs';
 import { readFileSync } from 'fs';
 import { join, relative, sep } from 'path';
 
@@ -19,7 +27,7 @@ console.log('\nweb/ import guard — modules under tests/ check web/ exists befo
 
 // A path into web/: join() or resolve() with a 'web' segment, or a string that
 // starts at web/ or ../web/.
-const WEB_PATH = /\b(?:join|resolve)\s*\([^)]*['"](?:apps\/)?web['"]|['"`](?:\.\.\/)*(?:apps\/)?web\//;
+const WEB_PATH = /\b(?:join|resolve)\s*\([^)]*['"](?:apps\/)?web['"]|['"`](?:\.\.\/)*(?:apps\/)?web\/|\bwebPath\s*\(|\bWEB_ROOT\b/;
 
 // An import statement links before the module's first line runs, so no check
 // can skip it.
@@ -55,7 +63,7 @@ function inspectWebImports(src) {
   const names = new Set();
   const isWeb = (expr) => WEB_PATH.test(expr) || [...names].some((n) => new RegExp(`\\b${n}\\b`).test(expr));
   const bindings = [...code.matchAll(/\b(?:const|let|var)\s+(\w+)\s*=\s*([^;\n]+)/g)]
-    .filter(([, , rhs]) => /^(?:(?:join|resolve|pathToFileURL|new\s+URL)\s*\(|['"`])/.test(rhs));
+    .filter(([, , rhs]) => /^(?:(?:join|resolve|webPath|pathToFileURL|new\s+URL)\s*\(|WEB_ROOT\b|['"`])/.test(rhs));
   for (let grew = true; grew;) {
     grew = false;
     for (const [, name, rhs] of bindings) {
@@ -80,39 +88,39 @@ function inspectWebImports(src) {
 const SHAPES = [
   // [shape, loads from web/, flagged, source]
   ['title-fit before this fix', true, true,
-    "try { const m = await import(pathToFileURL(join(ROOT, 'apps/web', 'src', 'lib', 'title-fit.mjs')).href); } catch (e) { fail(e.message); }"],
+    "try { const m = await import(pathToFileURL(webPath('src', 'lib', 'title-fit.mjs')).href); } catch (e) { fail(e.message); }"],
   ['a static import, as before #3166', true, true,
     "import { profileTargetKeywords as web } from '../apps/web/src/lib/profile-keywords.mjs';"],
   ['a relative import(), as before #1677', true, true,
     "const { loadHeaderAliases } = await import('../apps/web/src/lib/tracker-table.mjs');"],
   ['the house shape, through a chain of names', true, false, [
-    "const WEB = join(ROOT, 'apps/web');",
+    "const WEB = WEB_ROOT;",
     "const MOD = join(WEB, 'src', 'lib', 'x.mjs');",
     "if (!existsSync(join(WEB, 'src'))) warn('skip');",
     "else if (!existsSync(MOD)) fail('moved?');",
     'else await import(pathToFileURL(MOD).href);',
   ].join('\n')],
   ["page-format's node:test skip", true, false, [
-    "const webOwner = join(ROOT, 'apps/web', 'src', 'lib', 'page-formats.mjs');",
+    "const webOwner = webPath('src', 'lib', 'page-formats.mjs');",
     "if (!existsSync(webOwner)) return t.skip('no web/');",
     'const web = await import(pathToFileURL(webOwner).href);',
   ].join('\n')],
   ['a check after the import', true, true, [
-    "const m = await import(pathToFileURL(join(ROOT, 'apps/web', 'x.mjs')).href);",
-    "if (!existsSync(join(ROOT, 'apps/web'))) warn('skip');",
+    "const m = await import(pathToFileURL(webPath('x.mjs')).href);",
+    "if (!existsSync(WEB_ROOT)) warn('skip');",
   ].join('\n')],
   ['a check on another path', true, true,
-    "if (existsSync(join(ROOT, 'cv.md'))) await import(pathToFileURL(join(ROOT, 'apps/web', 'x.mjs')).href);"],
+    "if (existsSync(join(ROOT, 'cv.md'))) await import(pathToFileURL(webPath('x.mjs')).href);"],
   ['a check whose answer is dropped', true, true, [
-    "existsSync(join(ROOT, 'apps/web'));",
-    "await import(pathToFileURL(join(ROOT, 'apps/web', 'x.mjs')).href);",
+    "existsSync(WEB_ROOT);",
+    "await import(pathToFileURL(webPath('x.mjs')).href);",
   ].join('\n')],
   ['an import quoted in a comment', false, false, [
-    "// await import(pathToFileURL(join(ROOT, 'apps/web', 'x.mjs')).href) crashed here once",
+    "// await import(pathToFileURL(webPath('x.mjs')).href) crashed here once",
     'const ok = true;',
   ].join('\n')],
   ['a core module', false, false,
-    "const { scan } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);"],
+    "const { scan } = await import(pathToFileURL(coreScript('scan.mjs')).href);"],
 ];
 const misread = SHAPES.filter(([, loads, flagged, src]) => {
   const got = inspectWebImports(src);
@@ -142,6 +150,6 @@ if (loaders.length === 0) {
   pass(`all ${loaders.length} modules under tests/ that load from web/ check it exists first (${loaders.join(', ')})`);
 } else {
   for (const p of problems) {
-    fail(`${p} — a checkout without web/ crashes here (#3269); guard it with existsSync(join(ROOT, 'apps/web', 'src')) as tests/profile-keywords-parity.test.mjs does`);
+    fail(`${p} — a checkout without web/ crashes here (#3269); guard it with existsSync(webPath('src')) as tests/profile-keywords-parity.test.mjs does`);
   }
 }

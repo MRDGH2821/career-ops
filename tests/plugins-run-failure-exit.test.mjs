@@ -5,7 +5,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, write
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { linkNodeModules } from './helpers.mjs';
+import { linkNodeModules, coreScript } from './helpers.mjs';
 
 // A plugin run that throws was reported as "0 found, 0 new" and exit 0.
 // An agent treating that as an empty inbox never sees the bad setting.
@@ -42,7 +42,7 @@ const DATA_FILES = ['package.json', 'packages/core/tracker-aliases.json'];
 
 function disposableCheckout() {
   const checkout = mkdtempSync(join(tmpdir(), 'plugin-run-fail-checkout-'));
-  for (const file of importClosure(join(ROOT, 'packages/core/plugins.mjs'))) {
+  for (const file of importClosure(coreScript('plugins.mjs'))) {
     const rel = relative(ROOT, file);
     if (rel.startsWith('..')) continue;
     const dest = join(checkout, rel);

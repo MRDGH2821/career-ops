@@ -2,9 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const { parseAtsSlug, verifyCompanies } = await import(pathToFileURL(join(ROOT, 'packages/core/verify-portals.mjs')).href);
+const { parseAtsSlug, verifyCompanies } = await import(pathToFileURL(coreScript('verify-portals.mjs')).href);
 
 test('parseAtsSlug extracts the real board slug from Greenhouse embed URLs', () => {
   for (const url of [

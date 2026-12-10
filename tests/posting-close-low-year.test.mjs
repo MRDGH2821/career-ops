@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { closesAtIso } from '../packages/core/lib/posting-close.mjs';
+import { closesAtIso } from '@career-ops/core/lib/posting-close.mjs';
 
 test('closesAtIso keeps a close day whose year is below 100', () => {
   assert.equal(closesAtIso('0099-12-31T23:00:00Z'), '0099-12-31');

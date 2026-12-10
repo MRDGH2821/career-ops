@@ -4,7 +4,7 @@ import { EventEmitter } from 'node:events';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { startPdfServer, requestPdfRender } from '../packages/core/lib/pdf-server.mjs';
+import { startPdfServer, requestPdfRender } from '@career-ops/core/lib/pdf-server.mjs';
 
 for (const duringRender of [false, true]) {
   test(`shared PDF painter recovers after Chromium disconnects ${duringRender ? 'during a render' : 'between renders'}`, async () => {

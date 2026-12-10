@@ -19,7 +19,14 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from 
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NODE, ROOT, rmSync as rmSyncWin, isolatedBatchStatePath, ownRootEnv } from './helpers.mjs';
+import {
+  NODE,
+  ROOT,
+  rmSync as rmSyncWin,
+  isolatedBatchStatePath,
+  ownRootEnv,
+  coreScript,
+} from './helpers.mjs';
 
 const TRACKER = [
   '# Applications Tracker',
@@ -52,7 +59,7 @@ function mergeOne(content, extraArgs = []) {
     mkdirSync(adds, { recursive: true });
     writeFileSync(tracker, TRACKER);
     writeFileSync(join(adds, 'a.tsv'), content);
-    const res = spawnSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs'), ...extraArgs], {
+    const res = spawnSync(NODE, [coreScript('merge-tracker.mjs'), ...extraArgs], {
       encoding: 'utf-8',
       timeout: 30000,
       stdio: ['ignore', 'pipe', 'pipe'],

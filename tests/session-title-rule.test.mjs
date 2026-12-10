@@ -16,7 +16,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { fail, pass, ROOT } from './helpers.mjs';
-import { knownKeysFromExample, EXAMPLE_PATH } from '../packages/core/validate-profile.mjs';
+import { knownKeysFromExample, EXAMPLE_PATH } from '@career-ops/core/validate-profile.mjs';
 
 console.log('\nRouter session-title rule (#5303)');
 

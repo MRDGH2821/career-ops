@@ -1,14 +1,14 @@
 // tests/providers/keka.test.mjs — Keka careers (embedjobs) provider.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — keka (Keka careers embedjobs feed)');
 
-const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/keka.mjs')).href);
+const mod = await import(pathToFileURL(coreScript('providers/keka.mjs')).href);
 const keka = mod.default;
 const { parseKekaResponse, extractIdentifier, jobLocation, resolveOrigin } = mod;
-const { loadProviders, resolveProvider } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_registry.mjs')).href);
+const { loadProviders, resolveProvider } = await import(pathToFileURL(coreScript('providers/_registry.mjs')).href);
 
 const UUID = '0a1b2c3d-1111-4222-8333-444455556666';
 const ORIGIN = 'https://acme.keka.com';
@@ -60,7 +60,7 @@ else fail('resolveOrigin() did not fall through to careers_url');
 // The registry routes a tenant URL to this provider.
 const realError = console.error;
 console.error = () => {};
-const providers = await loadProviders(join(ROOT, 'packages/core/providers'));
+const providers = await loadProviders(coreScript('providers'));
 console.error = realError;
 const routed = resolveProvider({ name: 'Acme', careers_url: 'https://acme.keka.com/careers' }, providers);
 if (routed?.provider?.id === 'keka') pass('the registry routes a <tenant>.keka.com URL to keka');

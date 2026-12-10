@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -33,7 +34,7 @@ function run(body, template, partials = {}) {
   try {
     const input = join(dir, 'p.json');
     const out = join(dir, 'out.html');
-    const args = [join(ROOT, 'packages/core/build-cv-html.mjs'), input, out];
+    const args = [coreScript('build-cv-html.mjs'), input, out];
     writeFileSync(input, JSON.stringify(body));
     if (template != null) {
       const tpl = join(dir, 'template.html');

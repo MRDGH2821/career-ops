@@ -9,7 +9,7 @@
 // null for the suffix and ₹ shapes, so an Indian report's advertised pay went
 // into prescore and salary-gap either wrong by 100,000x or as "—".
 import { pass, fail } from './helpers.mjs';
-import { parseAmount, compensationPeriod, compensationCurrency } from '../packages/core/providers/_salary-text.mjs';
+import { parseAmount, compensationPeriod, compensationCurrency } from '@career-ops/core/providers/_salary-text.mjs';
 
 console.log('\n_salary-text — Indian notation, "a year" and "p.a." suffixes');
 

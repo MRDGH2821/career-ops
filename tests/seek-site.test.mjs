@@ -6,7 +6,7 @@ import {
   resolveSeekSite,
   scanSeekSearch,
   SEEK_SITES,
-} from '../packages/core/scan-seek.mjs';
+} from '@career-ops/core/scan-seek.mjs';
 
 console.log('\nSEEK site support (NZ + AU)');
 

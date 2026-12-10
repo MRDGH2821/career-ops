@@ -18,7 +18,7 @@
 // titles also stated a level. The vocabulary disagreement is the signal, so the
 // guard now applies whether or not a level is present. Titles whose only
 // difference is baseline vocabulary, or a plural, still match as before.
-import { pass, fail, ROOT, rmSync } from './helpers.mjs';
+import { pass, fail, ROOT, rmSync, coreScript } from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
@@ -28,7 +28,7 @@ import { pathToFileURL } from 'url';
 console.log('\nrole-matcher.mjs — a unique content word on each side keeps siblings apart');
 
 try {
-  const { roleFuzzyMatch } = await import(pathToFileURL(join(ROOT, 'packages/core/role-matcher.mjs')).href);
+  const { roleFuzzyMatch } = await import(pathToFileURL(coreScript('role-matcher.mjs')).href);
 
   const same = (label, a, b) => {
     if (roleFuzzyMatch(a, b) && roleFuzzyMatch(b, a)) pass(label);
@@ -101,7 +101,7 @@ try {
       '',
     ].join('\n'));
 
-    execFileSync(process.execPath, [join(ROOT, 'packages/core/merge-tracker.mjs')], {
+    execFileSync(process.execPath, [coreScript('merge-tracker.mjs')], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
       env: {
@@ -134,7 +134,7 @@ try {
 console.log('\nrole-matcher.mjs — senioritiesAgree compares the seniority words of two titles');
 
 try {
-  const { senioritiesAgree } = await import(pathToFileURL(join(ROOT, 'packages/core/role-matcher.mjs')).href);
+  const { senioritiesAgree } = await import(pathToFileURL(coreScript('role-matcher.mjs')).href);
   if (typeof senioritiesAgree !== 'function') throw new Error('role-matcher.mjs does not export senioritiesAgree');
   const cases = [
     ['Technical Account Manager', 'Technical Account Manager', true, 'no seniority on either title'],

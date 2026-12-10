@@ -17,7 +17,7 @@
 // #3407), so its re-run paragraph is checked for Step 1d and `## Q` only.
 import { readFileSync, readdirSync, existsSync } from 'fs';
 import { join } from 'path';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, modesPath } from './helpers.mjs';
 
 console.log('\nDebrief re-run order reaches every translation (#7035)');
 
@@ -26,7 +26,7 @@ function check(label, ok, detail) {
   else fail(`${label}: ${detail}`);
 }
 
-const MODES = join(ROOT, 'packages/skills/modes');
+const MODES = modesPath();
 const locales = [];
 for (const entry of readdirSync(MODES, { withFileTypes: true })) {
   const file = join(MODES, entry.name, 'interview', 'debrief.md');

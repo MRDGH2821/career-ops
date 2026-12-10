@@ -25,7 +25,7 @@ import {
   gitIn,
   gitQuietIn,
   unstagedPathsOutside,
-} from '../packages/core/update-system.mjs';
+} from '@career-ops/core/update-system.mjs';
 
 // One commit on main, no remote; each test sets origin/HEAD as needed.
 function makeRepo() {

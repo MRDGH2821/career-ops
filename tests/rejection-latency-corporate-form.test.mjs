@@ -11,9 +11,10 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'packages/core/rejection-latency.mjs');
+const SCRIPT = coreScript('rejection-latency.mjs');
 
 const TRACKER = [
   '# Applications Tracker',

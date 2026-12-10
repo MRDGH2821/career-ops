@@ -22,7 +22,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { pass, fail, warn, rmSync } from './helpers.mjs';
-import { SYSTEM_PATHS } from '../packages/core/lib/update-manifest.mjs';
+import { SYSTEM_PATHS } from '@career-ops/core/lib/update-manifest.mjs';
 import {
   MANIFEST_MODULE,
   REEXEC_FALLBACK_FILES,
@@ -32,7 +32,7 @@ import {
   legacyParentManifest,
   manifestSystemPathsAt,
   resolveReexecCheckout,
-} from '../packages/core/update-system.mjs';
+} from '@career-ops/core/update-system.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const read = (file) => readFileSync(join(ROOT, ...file.split('/')), 'utf8');

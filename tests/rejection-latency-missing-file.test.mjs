@@ -5,7 +5,14 @@
 // --file printed zero flags at exit 0: a clean result on data the script never
 // opened. process-quality.mjs had the same gap (#7781). The default paths may
 // still be absent: a new user with no interviews yet gets zero rows at exit 0.
-import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
 import assert from 'node:assert';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -31,7 +38,7 @@ try {
   const missing = join(dir, 'does-not-exist.md');
   // CAREER_OPS_ROOT points at the temp dir so the default paths never reach the
   // caller's real workspace.
-  const run = (args) => spawnSync(NODE, [join(ROOT, 'packages/core/rejection-latency.mjs'), ...args], {
+  const run = (args) => spawnSync(NODE, [coreScript('rejection-latency.mjs'), ...args], {
     encoding: 'utf-8', env: { ...process.env, CAREER_OPS_ROOT: dir },
   });
 
@@ -58,7 +65,7 @@ try {
   ok('absent default paths still report zero rows at exit 0', () => {
     const empty = mkdtempSync(join(tmpdir(), 'rejection-latency-empty-root-'));
     try {
-      const r = spawnSync(NODE, [join(ROOT, 'packages/core/rejection-latency.mjs')], {
+      const r = spawnSync(NODE, [coreScript('rejection-latency.mjs')], {
         encoding: 'utf-8', env: { ...process.env, CAREER_OPS_ROOT: empty },
       });
       assert.strictEqual(r.status, 0, r.stderr);

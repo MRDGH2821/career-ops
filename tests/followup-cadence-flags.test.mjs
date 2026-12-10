@@ -14,9 +14,10 @@ import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'packages/core/followup-cadence.mjs');
+const SCRIPT = coreScript('followup-cadence.mjs');
 
 function runCadence(...args) {
   const result = spawnSync(process.execPath, [SCRIPT, ...args], {

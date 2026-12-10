@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractJdSkills, extractJdSkillsByClass } from '../packages/core/jd-skill-gap.mjs';
+import { extractJdSkills, extractJdSkillsByClass } from '@career-ops/core/jd-skill-gap.mjs';
 
 const headings = [
   'Preferred technical skills:', 'Preferred tools:', 'Bonus skills:',

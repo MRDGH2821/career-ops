@@ -14,10 +14,11 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } fr
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { scaffoldNew } from '../packages/core/plugin-install.mjs';
+import { scaffoldNew } from '@career-ops/core/plugin-install.mjs';
+import { pluginAsset } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const TEMPLATE = join(ROOT, 'packages/plugins', '_template');
+const TEMPLATE = pluginAsset('_template');
 
 test('the plugin template ships no file a skill catalog would index', () => {
   const indexable = readdirSync(TEMPLATE).filter((f) => /^skill\.md$/i.test(f));

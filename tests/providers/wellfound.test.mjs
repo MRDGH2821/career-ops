@@ -6,19 +6,19 @@
 // JobListing (remoteConfig as a __ref), a board page links
 // ROOT_QUERY.talent.seoLandingPageJobSearchResults → StartupResult →
 // JobListingSearchResult (remoteConfig inline, full description).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — wellfound (company pages + filtered board, __NEXT_DATA__ Apollo cache)');
 
-const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/wellfound.mjs')).href);
+const mod = await import(pathToFileURL(coreScript('providers/wellfound.mjs')).href);
 const wf = mod.default;
 const {
   companySlugFromUrl, wellfoundListingIdentity, parseCompensation, formatLocation,
   extractApolloState, parseCompanyPage, parseBoardPage, resolveBoardConfig, workplaceTypeOf, isPastEndRedirect,
 } = mod;
-const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(coreScript('scan.mjs')).href);
 
 const check = (cond, okMsg, failMsg) => (cond ? pass(okMsg) : fail(failMsg));
 

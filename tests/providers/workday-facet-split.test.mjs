@@ -1,6 +1,6 @@
 // tests/providers/workday-facet-split.test.mjs — facet-split recovery for
 // Workday tenants whose CXS backend clamps `total` (and pagination) at 2,000.
-import { pass, fail, ROOT, captureConsoleErrors } from '../helpers.mjs';
+import { pass, fail, ROOT, captureConsoleErrors, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -111,7 +111,7 @@ const DSG_NESTED_FACETS = [
 ];
 
 try {
-  const workdayModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/workday.mjs')).href);
+  const workdayModule = await import(pathToFileURL(coreScript('providers/workday.mjs')).href);
   const workday = workdayModule.default;
   const { trueTotalFromFacets, chooseSplitFacet } = workdayModule;
 
@@ -279,7 +279,7 @@ try {
 // ── workday.fetch() integration ─────────────────────────────────────
 
 try {
-  const workdayModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/workday.mjs')).href);
+  const workdayModule = await import(pathToFileURL(coreScript('providers/workday.mjs')).href);
   const workday = workdayModule.default;
 
   const ENTRY = { name: 'Acme', careers_url: 'https://acme.wd1.myworkdayjobs.com/acme' };

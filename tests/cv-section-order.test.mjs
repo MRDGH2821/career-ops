@@ -7,7 +7,17 @@
 // Assertions run against rendered HTML rather than source patterns: the reorder
 // has to survive nested markup, comments, absent optional sections and a second
 // application, and none of that is observable from the source text.
-import { pass, fail, linkRepoPackage, ownRootEnv, ROOT, NODE, SANDBOX_DATA_ROOT } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  linkRepoPackage,
+  ownRootEnv,
+  ROOT,
+  NODE,
+  SANDBOX_DATA_ROOT,
+  coreScript,
+  templatePath,
+} from './helpers.mjs';
 import { spawnSync } from 'child_process';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
@@ -115,9 +125,9 @@ function captureWarnings(fn) {
 
 try {
   const { cvSectionOrderFrom, readCvSectionOrder } =
-    await import(pathToFileURL(join(ROOT, 'packages/core/theme-style.mjs')).href);
+    await import(pathToFileURL(coreScript('theme-style.mjs')).href);
   const { reorderCvSections, CV_SECTION_KEYS, validateCvSectionOrder, sectionKey } =
-    await import(pathToFileURL(join(ROOT, 'packages/core/generate-pdf.mjs')).href);
+    await import(pathToFileURL(coreScript('generate-pdf.mjs')).href);
 
   // ── Reading the config ────────────────────────────────────────────────────
 
@@ -644,7 +654,7 @@ try {
   // feature depends on (marker comment + .section-title per section) is guarded
   // against future template edits, not just against the fixture above.
   const renderTemplate = (file) => {
-    let html = readFileSync(join(ROOT, 'packages/core/templates', file), 'utf-8');
+    let html = readFileSync(templatePath(file), 'utf-8');
     for (const [placeholder, title] of Object.entries(RENDERED_TITLES)) {
       html = html.replaceAll(`{{${placeholder}}}`, title);
     }
@@ -1006,32 +1016,32 @@ ${sections.join('\n')}</div>
       'tracker-parse.mjs', 'tracker-aliases.json', 'pipeline-lock.mjs',
       'cv-sections-core.mjs',
     ]) {
-      copyFileSync(join(ROOT, 'packages/core', f), join(sandbox, f));
+      copyFileSync(coreScript(f), join(sandbox, f));
     }
     // generate-pdf.mjs resolves user-layer paths via path-resolver.mjs
     // (CAREER_OPS_ROOT), so the fixture carries that too.
-    copyFileSync(join(ROOT, 'packages/core/path-resolver.mjs'), join(sandbox, 'path-resolver.mjs'));
+    copyFileSync(coreScript('path-resolver.mjs'), join(sandbox, 'path-resolver.mjs'));
     // generate-pdf.mjs's main-guard now lives in lib/is-main-module.mjs (#3170),
     // so the copy needs it beside itself or it dies with ERR_MODULE_NOT_FOUND
     // before parsing an argument.
     mkdirSync(join(sandbox, 'lib'), { recursive: true });
-    copyFileSync(join(ROOT, 'packages/core/lib', 'is-main-module.mjs'), join(sandbox, 'lib', 'is-main-module.mjs'));
+    copyFileSync(coreScript('lib', 'is-main-module.mjs'), join(sandbox, 'lib', 'is-main-module.mjs'));
     // lib/page-format.mjs owns the paper size generate-pdf.mjs imports at
     // module scope, so the copy needs it for the same reason.
-    copyFileSync(join(ROOT, 'packages/core/lib', 'page-format.mjs'), join(sandbox, 'lib', 'page-format.mjs'));
+    copyFileSync(coreScript('lib', 'page-format.mjs'), join(sandbox, 'lib', 'page-format.mjs'));
     // lib/cv-section-aliases.mjs holds the section-title table generate-pdf.mjs imports.
-    copyFileSync(join(ROOT, 'packages/core/lib', 'cv-section-aliases.mjs'), join(sandbox, 'lib', 'cv-section-aliases.mjs'));
-    copyFileSync(join(ROOT, 'packages/core/lib', 'browser-launch.mjs'), join(sandbox, 'lib', 'browser-launch.mjs'));
+    copyFileSync(coreScript('lib', 'cv-section-aliases.mjs'), join(sandbox, 'lib', 'cv-section-aliases.mjs'));
+    copyFileSync(coreScript('lib', 'browser-launch.mjs'), join(sandbox, 'lib', 'browser-launch.mjs'));
     // pipeline-lock.mjs runs the shared lock protocol from lib/dir-lock.mjs (#5358).
-    copyFileSync(join(ROOT, 'packages/core/lib', 'dir-lock.mjs'), join(sandbox, 'lib', 'dir-lock.mjs'));
+    copyFileSync(coreScript('lib', 'dir-lock.mjs'), join(sandbox, 'lib', 'dir-lock.mjs'));
     // tracker-utils.mjs imports its rename retry from lib/rename-retry.mjs.
-    copyFileSync(join(ROOT, 'packages/core/lib', 'rename-retry.mjs'), join(sandbox, 'lib', 'rename-retry.mjs'));
+    copyFileSync(coreScript('lib', 'rename-retry.mjs'), join(sandbox, 'lib', 'rename-retry.mjs'));
     // ...and resolves the lock path through lib/lock-path.mjs, which it imports
     // itself, so the sandbox needs that module for the same reason.
-    copyFileSync(join(ROOT, 'packages/core/lib', 'lock-path.mjs'), join(sandbox, 'lib', 'lock-path.mjs'));
-    copyFileSync(join(ROOT, 'packages/core/lib', 'yaml-document.mjs'), join(sandbox, 'lib', 'yaml-document.mjs'));
+    copyFileSync(coreScript('lib', 'lock-path.mjs'), join(sandbox, 'lib', 'lock-path.mjs'));
+    copyFileSync(coreScript('lib', 'yaml-document.mjs'), join(sandbox, 'lib', 'yaml-document.mjs'));
     // generate-pdf.mjs dates its PDF index row with lib/local-today.mjs.
-    copyFileSync(join(ROOT, 'packages/core/lib', 'local-today.mjs'), join(sandbox, 'lib', 'local-today.mjs'));
+    copyFileSync(coreScript('lib', 'local-today.mjs'), join(sandbox, 'lib', 'local-today.mjs'));
 
     // theme-style.mjs and tracker-utils.mjs both `import * as yaml from
     // 'js-yaml'`, resolved by walking up into the repo's node_modules -- from
@@ -1163,32 +1173,32 @@ export const chromium = {
       'tracker-parse.mjs', 'tracker-aliases.json', 'pipeline-lock.mjs',
       'cv-sections-core.mjs',
     ]) {
-      copyFileSync(join(ROOT, 'packages/core', f), join(sandbox, f));
+      copyFileSync(coreScript(f), join(sandbox, f));
     }
     // generate-pdf.mjs resolves user-layer paths via path-resolver.mjs
     // (CAREER_OPS_ROOT), so the fixture carries that too.
-    copyFileSync(join(ROOT, 'packages/core/path-resolver.mjs'), join(sandbox, 'path-resolver.mjs'));
+    copyFileSync(coreScript('path-resolver.mjs'), join(sandbox, 'path-resolver.mjs'));
     // generate-pdf.mjs's main-guard now lives in lib/is-main-module.mjs (#3170),
     // so the copy needs it beside itself or it dies with ERR_MODULE_NOT_FOUND
     // before parsing an argument.
     mkdirSync(join(sandbox, 'lib'), { recursive: true });
-    copyFileSync(join(ROOT, 'packages/core/lib', 'is-main-module.mjs'), join(sandbox, 'lib', 'is-main-module.mjs'));
+    copyFileSync(coreScript('lib', 'is-main-module.mjs'), join(sandbox, 'lib', 'is-main-module.mjs'));
     // lib/page-format.mjs owns the paper size generate-pdf.mjs imports at
     // module scope, so the copy needs it for the same reason.
-    copyFileSync(join(ROOT, 'packages/core/lib', 'page-format.mjs'), join(sandbox, 'lib', 'page-format.mjs'));
+    copyFileSync(coreScript('lib', 'page-format.mjs'), join(sandbox, 'lib', 'page-format.mjs'));
     // lib/cv-section-aliases.mjs holds the section-title table generate-pdf.mjs imports.
-    copyFileSync(join(ROOT, 'packages/core/lib', 'cv-section-aliases.mjs'), join(sandbox, 'lib', 'cv-section-aliases.mjs'));
-    copyFileSync(join(ROOT, 'packages/core/lib', 'browser-launch.mjs'), join(sandbox, 'lib', 'browser-launch.mjs'));
+    copyFileSync(coreScript('lib', 'cv-section-aliases.mjs'), join(sandbox, 'lib', 'cv-section-aliases.mjs'));
+    copyFileSync(coreScript('lib', 'browser-launch.mjs'), join(sandbox, 'lib', 'browser-launch.mjs'));
     // pipeline-lock.mjs runs the shared lock protocol from lib/dir-lock.mjs (#5358).
-    copyFileSync(join(ROOT, 'packages/core/lib', 'dir-lock.mjs'), join(sandbox, 'lib', 'dir-lock.mjs'));
+    copyFileSync(coreScript('lib', 'dir-lock.mjs'), join(sandbox, 'lib', 'dir-lock.mjs'));
     // tracker-utils.mjs imports its rename retry from lib/rename-retry.mjs.
-    copyFileSync(join(ROOT, 'packages/core/lib', 'rename-retry.mjs'), join(sandbox, 'lib', 'rename-retry.mjs'));
+    copyFileSync(coreScript('lib', 'rename-retry.mjs'), join(sandbox, 'lib', 'rename-retry.mjs'));
     // ...and resolves the lock path through lib/lock-path.mjs, which it imports
     // itself, so the sandbox needs that module for the same reason.
-    copyFileSync(join(ROOT, 'packages/core/lib', 'lock-path.mjs'), join(sandbox, 'lib', 'lock-path.mjs'));
-    copyFileSync(join(ROOT, 'packages/core/lib', 'yaml-document.mjs'), join(sandbox, 'lib', 'yaml-document.mjs'));
+    copyFileSync(coreScript('lib', 'lock-path.mjs'), join(sandbox, 'lib', 'lock-path.mjs'));
+    copyFileSync(coreScript('lib', 'yaml-document.mjs'), join(sandbox, 'lib', 'yaml-document.mjs'));
     // generate-pdf.mjs dates its PDF index row with lib/local-today.mjs.
-    copyFileSync(join(ROOT, 'packages/core/lib', 'local-today.mjs'), join(sandbox, 'lib', 'local-today.mjs'));
+    copyFileSync(coreScript('lib', 'local-today.mjs'), join(sandbox, 'lib', 'local-today.mjs'));
 
     // theme-style.mjs and tracker-utils.mjs both `import * as yaml from
     // 'js-yaml'`, resolved by walking up into the repo's node_modules -- from
@@ -1317,7 +1327,7 @@ export const chromium = {
 //    this file stays safe to cat and safe to paste into a review.
 {
   const { reorderCvSections: reorder } =
-    await import(pathToFileURL(join(ROOT, 'packages/core/generate-pdf.mjs')).href);
+    await import(pathToFileURL(coreScript('generate-pdf.mjs')).href);
 
   const esc = String.fromCharCode(0x1b);
   const ESC = esc + '[31mFAKE-ERROR' + esc + '[0m';

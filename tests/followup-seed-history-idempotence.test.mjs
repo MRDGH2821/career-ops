@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { pass, fail, ROOT, NODE } from './helpers.mjs';
+import { pass, fail, ROOT, NODE, coreScript } from './helpers.mjs';
 
 const dir = mkdtempSync(join(tmpdir(), 'followup-history-'));
 try {
@@ -25,7 +25,7 @@ try {
   ];
   for (const item of cases) {
     writeFileSync(followups, item.content);
-    const result = spawnSync(NODE, [join(ROOT, 'packages/core/followup-seed.mjs'), ...item.args, '--json'], {
+    const result = spawnSync(NODE, [coreScript('followup-seed.mjs'), ...item.args, '--json'], {
       encoding: 'utf8', timeout: 10000,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: dir,
         CAREER_OPS_TRACKER: tracker, CAREER_OPS_FOLLOWUPS: followups, CAREER_OPS_PROFILE: profile },

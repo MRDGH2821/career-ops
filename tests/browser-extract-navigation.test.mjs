@@ -32,7 +32,14 @@
 // launch() would otherwise start the egress proxy, a loopback listener, before
 // the fake browser runs. So no case opens a browser, the network, or a socket,
 // and the child refuses to: net.Server#listen throws there.
-import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -145,7 +152,7 @@ function extract({
   redirectBeforeGotoResolves = false, replaceStateTo = null, noNavigationTiming = false, pushStateTo = null, reloadStatus = 0,
   reloadBeforeBaseline = 0,
 }) {
-  const r = spawnSync(NODE, ['--import', pathToFileURL(register).href, join(ROOT, 'packages/core/browser-extract.mjs'), url, ...args], {
+  const r = spawnSync(NODE, ['--import', pathToFileURL(register).href, coreScript('browser-extract.mjs'), url, ...args], {
     cwd: dir, encoding: 'utf8', timeout: 60000,
     env: {
       ...process.env,
@@ -375,7 +382,7 @@ try {
   }
 
   // ── the pure helpers ──
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/browser-extract.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('browser-extract.mjs')).href);
   const { leftPosting, sameDocumentUrl } = mod;
   const leftCases = [
     [URL_, CLOSED_URL, true, 'a new path without the id'],

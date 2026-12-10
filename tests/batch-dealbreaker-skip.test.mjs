@@ -8,7 +8,14 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
-import { ROOT, pass, fail, rmSync, getBash } from './helpers.mjs';
+import {
+  ROOT,
+  pass,
+  fail,
+  rmSync,
+  getBash,
+  coreScript,
+} from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 console.log('\nBatch dealbreaker skip');
@@ -264,7 +271,7 @@ print_summary
       writeFileSync(join(dir, 'batch', 'tracker-additions', '1.tsv'), row);
       const env = { ...process.env, CAREER_OPS_ROOT: dir };
       for (const k of ['CAREER_OPS_DATA_DIR', 'CAREER_OPS_PROFILE', 'CAREER_OPS_TRACKER']) delete env[k];
-      const res = spawnSync(process.execPath, [join(ROOT, 'packages/core/merge-tracker.mjs')], { cwd: dir, encoding: 'utf8', env });
+      const res = spawnSync(process.execPath, [coreScript('merge-tracker.mjs')], { cwd: dir, encoding: 'utf8', env });
       assert.equal(res.status, 0, describeSpawn(res));
       const merged = readFileSync(join(dir, 'data', 'applications.md'), 'utf8').trim().split('\n').at(-1);
       assert.match(merged, /\| Fabrikam \| Product Designer \| N\/A \| SKIP \|/);
@@ -286,7 +293,7 @@ print_summary
         + `1\t${URL}\tskipped\ts\te\t042\t-\tdealbreaker: "${RULE}"\t0\n`
         + `3\t${other}\tskipped\ts\te\t044\t2.0\tbelow-min-score\t0\n`);
       const env = { ...process.env, CAREER_OPS_ROOT: dir };
-      const res = spawnSync(process.execPath, [join(ROOT, 'packages/core/reconcile-pipeline.mjs'), '--state', join(dir, 'batch-state.tsv')], { cwd: dir, encoding: 'utf8', env });
+      const res = spawnSync(process.execPath, [coreScript('reconcile-pipeline.mjs'), '--state', join(dir, 'batch-state.tsv')], { cwd: dir, encoding: 'utf8', env });
       assert.equal(res.status, 0, describeSpawn(res));
       const text = readFileSync(join(dir, 'data', 'pipeline.md'), 'utf8');
       const [pending, processed] = text.split('## Processed');

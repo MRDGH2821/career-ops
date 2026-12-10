@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { NODE, ROOT, rmSync } from './helpers.mjs';
+import { NODE, ROOT, rmSync, coreScript } from './helpers.mjs';
 
 const OVERRIDES = ['CAREER_OPS_DATA_DIR', 'CAREER_OPS_TRACKER', 'CAREER_OPS_PIPELINE', 'CAREER_OPS_SCAN_HISTORY',
   'CAREER_OPS_PORTALS', 'CAREER_OPS_PROFILE', 'CAREER_OPS_FOLLOWUPS', 'CAREER_OPS_REPORTS', 'CAREER_OPS_CV',
@@ -27,7 +27,7 @@ function withRow(status, fn, notesCell = '') {
   ].join('\n'));
   const env = { ...process.env, CAREER_OPS_ROOT: root };
   for (const name of OVERRIDES) env[name] = '';
-  const run = (script, ...args) => spawnSync(NODE, [join(ROOT, 'packages/core', script), ...args], { encoding: 'utf8', env, cwd: root });
+  const run = (script, ...args) => spawnSync(NODE, [coreScript(script), ...args], { encoding: 'utf8', env, cwd: root });
   const ledger = () => readFileSync(join(root, 'data', 'status-log.tsv'), 'utf8').trim().split('\n').map((line) => line.split('\t'));
   const cells = () => readFileSync(tracker, 'utf8').split('\n').find((line) => line.startsWith('| 1 |')).split('|');
   const cell = () => cells()[6].trim();

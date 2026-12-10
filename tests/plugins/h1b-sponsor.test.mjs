@@ -15,7 +15,15 @@
 //
 // The plugin ships all of these files, so a missing one is a real failure, not
 // a skip.
-import { pass, fail, warn, run, NODE, ROOT } from '../helpers.mjs';
+import {
+  pass,
+  fail,
+  warn,
+  run,
+  NODE,
+  ROOT,
+  pluginAsset,
+} from '../helpers.mjs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { existsSync } from 'node:fs';
@@ -27,7 +35,7 @@ import { execFile } from 'node:child_process';
 
 console.log('\nPlugin: h1b-sponsor');
 
-const PLUGIN_DIR = join(ROOT, 'packages/plugins', 'h1b-sponsor');
+const PLUGIN_DIR = pluginAsset('h1b-sponsor');
 const MANIFEST_PATH = join(PLUGIN_DIR, 'manifest.json');
 const TIER_PATH = join(PLUGIN_DIR, 'lib', 'tier.mjs');
 const CLEAN_PATH = join(PLUGIN_DIR, 'lib', 'clean.mjs');
@@ -37,7 +45,7 @@ const INDEX_PATH = join(PLUGIN_DIR, 'lib', 'index.mjs');
 const CHECK_PATH = join(PLUGIN_DIR, 'check.mjs');
 const TOKEN_PATH = join(PLUGIN_DIR, 'token.mjs');
 const INSTALL_PATH = join(PLUGIN_DIR, 'install-h1b-index.mjs');
-const ENGINE_PATH = join(ROOT, 'packages/plugins', '_engine.mjs');
+const ENGINE_PATH = pluginAsset('_engine.mjs');
 
 // ---------- fixture index ----------
 // The shipped index is one gzipped NDJSON record per employer, sorted by name,

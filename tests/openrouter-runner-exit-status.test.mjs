@@ -6,7 +6,14 @@
 // Nothing here reaches the network: CAREER_OPS_MODEL pins a model, so the free
 // model list is never fetched, OPENROUTER_API_KEY is set empty, so a request
 // stops at the key check, and a preload replaces fetch() as a backstop.
-import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -32,7 +39,7 @@ env.OPENROUTER_API_KEY = '';
 env.CAREER_OPS_PROFILE = '';
 
 function run(...args) {
-  const r = spawnSync(NODE, ['--import', pathToFileURL(stub).href, join(ROOT, 'packages/core/openrouter-runner.mjs'), ...args], {
+  const r = spawnSync(NODE, ['--import', pathToFileURL(stub).href, coreScript('openrouter-runner.mjs'), ...args], {
     cwd, env, encoding: 'utf8', input: '', timeout: 60000,
   });
   return { status: r.status, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };

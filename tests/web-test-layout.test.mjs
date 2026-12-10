@@ -24,13 +24,13 @@
 //
 // It asserts PROPERTIES, not a frozen script string, so a legitimate
 // restructure is not blocked.
-import { pass, fail, ROOT, walkFiles } from './helpers.mjs';
+import { pass, fail, ROOT, walkFiles, WEB_ROOT } from './helpers.mjs';
 import { join, relative, sep } from 'path';
 import { readFileSync, existsSync } from 'fs';
 
 console.log('\nweb/ test discovery contract (#2360)');
 
-const WEB = join(ROOT, 'apps/web');
+const WEB = WEB_ROOT;
 const WEB_PKG = join(WEB, 'package.json');
 
 // `node --test` only expands CLI globs from Node 22 on: 18.19.1 and 20.11.1

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseAnnualCompensation, compensationPeriod } from '../packages/core/providers/_salary-text.mjs';
+import { parseAnnualCompensation, compensationPeriod } from '@career-ops/core/providers/_salary-text.mjs';
 
 const mid = (raw) => parseAnnualCompensation(raw)?.mid ?? null;
 

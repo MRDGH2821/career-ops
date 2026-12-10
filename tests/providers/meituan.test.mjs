@@ -1,14 +1,14 @@
 // tests/providers/meituan.test.mjs — Meituan careers provider (zhaopin.meituan.com
 // public JSON API). Added with the provider in the same PR; follows the
 // discovered-test layout from #1440.
-import { pass, fail, ROOT, captureConsoleErrors } from '../helpers.mjs';
+import { pass, fail, ROOT, captureConsoleErrors, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — meituan (zhaopin.meituan.com JSON API)');
 try {
-  const meituan = (await import(pathToFileURL(join(ROOT, 'packages/core/providers/meituan.mjs')).href)).default;
-  const { parseMeituanResponse } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/meituan.mjs')).href);
+  const meituan = (await import(pathToFileURL(coreScript('providers/meituan.mjs')).href)).default;
+  const { parseMeituanResponse } = await import(pathToFileURL(coreScript('providers/meituan.mjs')).href);
 
   if (meituan.id === 'meituan') pass('meituan.id is "meituan"');
   else fail(`meituan.id is ${JSON.stringify(meituan.id)}`);

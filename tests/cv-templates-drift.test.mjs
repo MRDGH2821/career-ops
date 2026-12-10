@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { auditUserTemplates } from '../packages/core/cv-templates.mjs';
+import { auditUserTemplates } from '@career-ops/core/cv-templates.mjs';
 
 const BASE = '{{NAME}}{{EXPERIENCE}}{{EDUCATION}}{{SKILLS}}{{INTERESTS}}';
 

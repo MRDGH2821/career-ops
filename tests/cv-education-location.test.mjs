@@ -10,8 +10,17 @@
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, cpSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
-import { pass, fail, run, NODE, ROOT, lastRunFailure } from './helpers.mjs';
-import { ENTRY_FIELD_SPECS } from '../packages/core/lib/cv-payload-schema.mjs';
+import {
+  pass,
+  fail,
+  run,
+  NODE,
+  ROOT,
+  lastRunFailure,
+  coreScript,
+  templatePath,
+} from './helpers.mjs';
+import { ENTRY_FIELD_SPECS } from '@career-ops/core/lib/cv-payload-schema.mjs';
 
 console.log('\nbuild-cv-html.mjs — education entry location renders (HTML)');
 
@@ -37,7 +46,7 @@ function build(label, payload, templateArg) {
   const input = join(dir, `${label}.json`);
   const output = join(dir, `${label}.html`);
   writeFileSync(input, JSON.stringify(payload));
-  const args = [join(ROOT, 'packages/core/build-cv-html.mjs'), input, output];
+  const args = [coreScript('build-cv-html.mjs'), input, output];
   if (templateArg) args.push(templateArg);
   const stdout = run(NODE, args);
   if (stdout === null) {
@@ -58,7 +67,7 @@ function templateWithoutPartials() {
   const noPartialDir = join(dir, 'no-partials');
   mkdirSync(noPartialDir, { recursive: true });
   const dest = join(noPartialDir, 'cv-template.html');
-  cpSync(join(ROOT, 'packages/core/templates', 'cv-template.html'), dest, { recursive: false });
+  cpSync(templatePath('cv-template.html'), dest, { recursive: false });
   return dest;
 }
 

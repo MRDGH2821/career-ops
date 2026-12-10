@@ -4,7 +4,14 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { pass, fail, NODE, ROOT, rmSync } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  NODE,
+  ROOT,
+  rmSync,
+  coreScript,
+} from './helpers.mjs';
 
 console.log('\nkeyword-match: URL / jd-text sources');
 
@@ -16,14 +23,14 @@ const {
   gateUrlJdResult,
   keywordsFromJdText,
   parseMatchArgs,
-} = await import(pathToFileURL(join(ROOT, 'packages/core/keyword-match.mjs')).href);
+} = await import(pathToFileURL(coreScript('keyword-match.mjs')).href);
 
 const dir = mkdtempSync(join(tmpdir(), 'kw-url-'));
 const cvPath = join(dir, 'cv.md');
 writeFileSync(cvPath, '# Candidate\n\nBuilt Python services and Docker images.\n');
 
 function runCli(extraArgs) {
-  return spawnSync(NODE, [join(ROOT, 'packages/core/keyword-match.mjs'), ...extraArgs], {
+  return spawnSync(NODE, [coreScript('keyword-match.mjs'), ...extraArgs], {
     encoding: 'utf-8',
     env: { ...process.env, CAREER_OPS_ROOT: dir },
   });

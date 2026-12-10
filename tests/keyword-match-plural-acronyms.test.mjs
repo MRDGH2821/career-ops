@@ -11,7 +11,7 @@
 // The guards below are the other half: they pass before and after the fix, and
 // fail if the plural rule is widened to two-letter tokens or to stripping.
 import assert from 'node:assert/strict';
-import { analyzeCoverage, expandTerms, variantForms } from '../packages/core/keyword-match.mjs';
+import { analyzeCoverage, expandTerms, variantForms } from '@career-ops/core/keyword-match.mjs';
 import { pass, fail } from './helpers.mjs';
 
 console.log('\nkeyword-match: plural acronyms and synonym groups');

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeHost, vetDestination } from '../packages/core/lib/egress-proxy.mjs';
+import { normalizeHost, vetDestination } from '@career-ops/core/lib/egress-proxy.mjs';
 
 test('normalizeHost strips every trailing root dot', () => {
   assert.equal(normalizeHost('LOCALHOST..'), 'localhost');

@@ -6,7 +6,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, realpathSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, pass, fail } from './helpers.mjs';
+import { ROOT, pass, fail, coreScript } from './helpers.mjs';
 
 const root = realpathSync(mkdtempSync(join(tmpdir(), 'career-ops-prune-race-')));
 try {
@@ -32,7 +32,7 @@ fs.readFileSync = (file, ...args) => {
   return read(file, ...args);
 };
 syncBuiltinESMExports();\n`);
-  const run = spawnSync(process.execPath, ['--import', pathToFileURL(hook).href, join(ROOT, 'packages/core/sync-batch-input.mjs'), '--prune', '--pipeline', pipeline, '--input', input, '--state', state], {
+  const run = spawnSync(process.execPath, ['--import', pathToFileURL(hook).href, coreScript('sync-batch-input.mjs'), '--prune', '--pipeline', pipeline, '--input', input, '--state', state], {
     env: { ...process.env, CAREER_OPS_ROOT: root, BATCH_INPUT: input, PIPELINE: pipeline }, encoding: 'utf-8',
   });
   try {

@@ -24,10 +24,10 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ROOT, rmSync } from './helpers.mjs';
+import { ROOT, rmSync, coreScript } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
-const SCRIPT = join(ROOT, 'packages/core/contacts.mjs');
+const SCRIPT = coreScript('contacts.mjs');
 
 const CONTACT = [
   'Jane Doe', 'Acme', 'recruiter', 'Talent Partner', '', 'jane@acme.example', '', '-', 'met at screen',

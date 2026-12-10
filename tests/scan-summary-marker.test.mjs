@@ -18,7 +18,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SCAN_SUMMARY_MARKER, scanSummaryHeaderLines, printScanSummaryHeader } from '../packages/core/lib/scan-summary-marker.mjs';
+import { SCAN_SUMMARY_MARKER, scanSummaryHeaderLines, printScanSummaryHeader } from '@career-ops/core/lib/scan-summary-marker.mjs';
 
 const RULE = '━'.repeat(45);
 

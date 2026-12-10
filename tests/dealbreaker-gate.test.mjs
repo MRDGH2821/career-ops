@@ -11,11 +11,11 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ROOT, ownRootEnv } from './helpers.mjs';
+import { ROOT, ownRootEnv, coreScript, modesPath } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
-const oferta = readFileSync(join(ROOT, 'packages/skills/modes', 'oferta.md'), 'utf8');
-const autoPipeline = readFileSync(join(ROOT, 'packages/skills/modes', 'auto-pipeline.md'), 'utf8');
+const oferta = readFileSync(modesPath('oferta.md'), 'utf8');
+const autoPipeline = readFileSync(modesPath('auto-pipeline.md'), 'utf8');
 
 function section(text, heading) {
   const start = text.indexOf(`\n${heading}`);
@@ -82,7 +82,7 @@ test('the headless SKIP row merges into the tracker with the rule and the JD lin
     .replace('{url}', 'https://example.test/jobs/7')
     .replaceAll('\\t', '\t');
   writeFileSync(join(dir, 'batch', 'tracker-additions', '7-adatum.tsv'), row);
-  const result = spawnSync(process.execPath, [join(ROOT, 'packages/core/merge-tracker.mjs')], { cwd: dir, encoding: 'utf8', env: ownRootEnv({ CAREER_OPS_ROOT: dir }) });
+  const result = spawnSync(process.execPath, [coreScript('merge-tracker.mjs')], { cwd: dir, encoding: 'utf8', env: ownRootEnv({ CAREER_OPS_ROOT: dir }) });
   assert.equal(result.status, 0, describeSpawn(result));
   const merged = readFileSync(join(dir, 'data', 'applications.md'), 'utf8').trim().split('\n').at(-1);
   assert.match(merged, /\| Adatum \| Staff Designer \| N\/A \| SKIP \|/);

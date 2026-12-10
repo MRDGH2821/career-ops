@@ -7,7 +7,7 @@
 // same two scopes templates/ats-rules.yml gives atsLint's rules apply here.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { auditAts } from '../packages/core/verify-ats.mjs';
+import { auditAts } from '@career-ops/core/verify-ats.mjs';
 
 const CLEAN = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><style>body{font-family:Arial}</style></head><body>
 <h1>Jane Doe</h1><p><a href="mailto:jane@example.com">jane@example.com</a> 555-010-0100</p>

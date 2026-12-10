@@ -14,6 +14,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const dir = mkdtempSync(join(tmpdir(), 'story-provenance-grouped-'));
@@ -32,7 +33,7 @@ function check(cvLine, result) {
   const bank = join(dir, `bank-${n}.md`);
   writeFileSync(cv, cvWith(cvLine));
   writeFileSync(bank, storyWith(result));
-  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/story-provenance-check.mjs'), '--story-bank', bank, '--cv', cv],
+  const r = spawnSync(process.execPath, [coreScript('story-provenance-check.mjs'), '--story-bank', bank, '--cv', cv],
     { cwd: dir, encoding: 'utf-8', timeout: 60_000 });
   assert.equal(r.error, undefined, describeSpawn(r));
   assert.equal(r.status, 0, describeSpawn(r));

@@ -21,7 +21,8 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readdirSync } from 'node
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { claimActivity } from '../packages/core/session-activity.mjs';
+import { claimActivity } from '@career-ops/core/session-activity.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const HEADER = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |';
@@ -39,7 +40,7 @@ function sandbox({ status = 'Evaluated', reportCell = '[7](../reports/007-acme-2
 }
 
 function setStatus(dir, args, { activityDir } = {}) {
-  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/set-status.mjs'), ...args], {
+  const r = spawnSync(process.execPath, [coreScript('set-status.mjs'), ...args], {
     cwd: ROOT,
     encoding: 'utf-8',
     timeout: 30_000,

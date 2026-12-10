@@ -4,7 +4,7 @@
 // The string checks always run; the layout check renders in headless Chromium
 // and is skipped with a warning where Chromium is not installed (a failure under
 // `test-all.mjs --needs browser`, which the tool-suites CI job runs).
-import { pass, fail, toolUnavailable, ROOT } from './helpers.mjs';
+import { pass, fail, toolUnavailable, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { mkdtempSync, rmSync, writeFileSync } from 'fs';
@@ -17,7 +17,7 @@ const doc = (head, body) => `<!DOCTYPE html><html><head>${head}</head><body>${bo
 
 let browser;
 try {
-  const { normalizeTextForATS } = await import(pathToFileURL(join(ROOT, 'packages/core/generate-pdf.mjs')).href);
+  const { normalizeTextForATS } = await import(pathToFileURL(coreScript('generate-pdf.mjs')).href);
   const norm = (html) => normalizeTextForATS(html);
 
   const body = norm(doc('', '<p>Led go-to-market and cross-functional work.</p>'));
@@ -56,7 +56,7 @@ try {
 
   // The fact gate reads the normalized HTML and turns tags into spaces; a span
   // edge inside "30-40%" would read as "40 %" and block a truthful CV.
-  const { verifyFacts } = await import(pathToFileURL(join(ROOT, 'packages/core/verify-cv-facts.mjs')).href);
+  const { verifyFacts } = await import(pathToFileURL(coreScript('verify-cv-facts.mjs')).href);
   const factDir = mkdtempSync(join(tmpdir(), 'career-ops-hyphen-facts-'));
   try {
     writeFileSync(join(factDir, 'cv.md'), '# Jordan Example\n\n- Cut costs 30-40% and grew ARR by $1-2M with cross-functional, data-driven teams.\n');

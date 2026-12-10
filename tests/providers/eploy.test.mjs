@@ -4,15 +4,15 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 
 console.log('\nProvider — eploy');
 
 const fixture = (name) => readFileSync(join(ROOT, 'tests', 'fixtures', name), 'utf8');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/eploy.mjs')).href);
-  const { resolveProvider } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_registry.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/eploy.mjs')).href);
+  const { resolveProvider } = await import(pathToFileURL(coreScript('providers/_registry.mjs')).href);
   const eploy = mod.default;
 
   if (eploy.id === 'eploy') pass('eploy.id is "eploy"');

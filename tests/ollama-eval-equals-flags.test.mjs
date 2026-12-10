@@ -13,7 +13,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { listenOnSafePort } from './helpers/listen-safe-port.mjs';
-import { ROOT, NODE } from './helpers.mjs';
+import { ROOT, NODE, coreScript } from './helpers.mjs';
 
 // The child gets its own empty data root, so it never reads a developer's real
 // cv.md or profile, and none of their CAREER_OPS_* or OLLAMA_* settings: an
@@ -47,7 +47,7 @@ async function runAgainstMock(argsFor) {
   const cwd = mkdtempSync(join(tmpdir(), 'ollama-eval-equals-'));
   try {
     const result = await new Promise((resolve) => {
-      execFile(NODE, [join(ROOT, 'packages/core/ollama-eval.mjs'), ...argsFor(`http://127.0.0.1:${server.address().port}`)],
+      execFile(NODE, [coreScript('ollama-eval.mjs'), ...argsFor(`http://127.0.0.1:${server.address().port}`)],
         { timeout: 30000, cwd, env: childEnv(cwd) },
         (err, stdout, stderr) => resolve({ code: err ? err.code : 0, stdout: stdout ?? '', stderr: stderr ?? '' }));
     });
@@ -105,7 +105,7 @@ test('an empty, blank or missing value is refused before the server is contacted
       // A repeated flag: the first copy has a value, the second does not.
       ['JD text', '--model=fixture-model', '--model'],
     ]) {
-      const r = spawnSync(NODE, [join(ROOT, 'packages/core/ollama-eval.mjs'), '--no-save', ...args], { cwd: dataRoot, encoding: 'utf-8', timeout: 30000, env: childEnv(dataRoot) });
+      const r = spawnSync(NODE, [coreScript('ollama-eval.mjs'), '--no-save', ...args], { cwd: dataRoot, encoding: 'utf-8', timeout: 30000, env: childEnv(dataRoot) });
       const flag = args.find((a) => a.startsWith('--') && a !== '--no-save').split('=')[0];
       assert.equal(r.status, 1, `${JSON.stringify(args)}: exit ${r.status}\n${r.stderr}`);
       assert.match(r.stderr, new RegExp(`${flag} requires a value`), r.stderr);

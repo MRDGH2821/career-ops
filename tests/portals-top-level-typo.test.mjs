@@ -9,6 +9,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const dir = mkdtempSync(join(tmpdir(), 'co-portal-typo-'));
@@ -33,7 +34,7 @@ writeFileSync(experienceGoodFile, `experience_filter:\n  enabled: true\n  stretc
 // data path at the temp dir so a developer's own files never feed the run.
 function run(script, args, extraEnv) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('CAREER_OPS_')));
-  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core', script), ...args], {
+  const r = spawnSync(process.execPath, [coreScript(script), ...args], {
     cwd: ROOT,
     encoding: 'utf-8',
     timeout: 30_000,

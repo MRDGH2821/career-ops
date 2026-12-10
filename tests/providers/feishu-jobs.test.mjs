@@ -2,17 +2,17 @@
 // provider. Covers the dedicated host and a fictional shared-platform tenant,
 // the UA header this provider always sends, and the
 // parse/fetch behaviors shared with the other China-market providers.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — feishu-jobs (Feishu Jobs / ATSX search/job/posts JSON API)');
 try {
-  const modUrl = pathToFileURL(join(ROOT, 'packages/core/providers/feishu-jobs.mjs')).href;
+  const modUrl = pathToFileURL(coreScript('providers/feishu-jobs.mjs')).href;
   const feishu = (await import(modUrl)).default;
   const { parseFeishuJobsResponse } = await import(modUrl);
   const { MACOS_BROWSER_LIKE_USER_AGENT } = await import(
-    pathToFileURL(join(ROOT, 'packages/core/providers/_http.mjs')).href
+    pathToFileURL(coreScript('providers/_http.mjs')).href
   );
 
   if (feishu.id === 'feishu-jobs') pass('feishu-jobs.id is "feishu-jobs"');

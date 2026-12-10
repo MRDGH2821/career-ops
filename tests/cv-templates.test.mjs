@@ -12,7 +12,7 @@ import {
   validateTemplate,
   resolveTemplate,
   loadProfileDefault,
-} from '../packages/core/cv-templates.mjs';
+} from '@career-ops/core/cv-templates.mjs';
 
 test('prettify: kebab to Title Case', () => {
   assert.equal(prettify('executive-authority'), 'Executive Authority');

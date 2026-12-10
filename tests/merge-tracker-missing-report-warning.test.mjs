@@ -8,6 +8,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const CODE_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const HEADER = [
@@ -37,7 +38,7 @@ function run(root, args = [], envExtra = { CAREER_OPS_ROOT: root }) {
   // The default batch-state.tsv is the checkout's, so a developer's own batch
   // history could decide whether a fixture row merges. Name the fixture's.
   env.CAREER_OPS_BATCH_STATE = join(root, 'batch', 'batch-state.tsv');
-  const r = spawnSync(process.execPath, [join(CODE_ROOT, 'packages/core/merge-tracker.mjs'), ...args], { cwd: CODE_ROOT, env, encoding: 'utf-8', timeout: 30_000 });
+  const r = spawnSync(process.execPath, [coreScript('merge-tracker.mjs'), ...args], { cwd: CODE_ROOT, env, encoding: 'utf-8', timeout: 30_000 });
   assert.equal(r.error, undefined);
   return { status: r.status, out: `${r.stdout ?? ''}${r.stderr ?? ''}` };
 }
@@ -95,7 +96,7 @@ test('a link to a directory is not a report: merge-tracker warns and verify-pipe
 
   const env = { ...process.env, CAREER_OPS_ROOT: root };
   for (const k of ['CAREER_OPS_DATA_DIR', 'CAREER_OPS_TRACKER']) delete env[k];
-  const v = spawnSync(process.execPath, [join(CODE_ROOT, 'packages/core/verify-pipeline.mjs')], { cwd: CODE_ROOT, env, encoding: 'utf-8', timeout: 30_000 });
+  const v = spawnSync(process.execPath, [coreScript('verify-pipeline.mjs')], { cwd: CODE_ROOT, env, encoding: 'utf-8', timeout: 30_000 });
   assert.equal(v.error, undefined);
   assert.match(`${v.stdout}${v.stderr}`, /Report not found: (?:\.\.\/)?reports\//, 'verify-pipeline must agree with the merge-time warning');
 }));

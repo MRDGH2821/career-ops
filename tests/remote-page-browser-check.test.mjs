@@ -9,8 +9,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { checkRemotePageBrowser } from '../packages/core/lib/remote-page-browser-check.mjs';
-import { SANDBOX_ENV } from '../packages/core/lib/browser-launch.mjs';
+import { checkRemotePageBrowser } from '@career-ops/core/lib/remote-page-browser-check.mjs';
+import { SANDBOX_ENV } from '@career-ops/core/lib/browser-launch.mjs';
 
 const MAC_CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const LINUX_CHROME = '/opt/google/chrome/chrome';

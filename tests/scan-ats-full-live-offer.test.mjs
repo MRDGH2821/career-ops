@@ -4,7 +4,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\nscan-ats-full — live offer stderr JSON (--json streaming)');
 
@@ -14,7 +14,7 @@ const {
   emitLiveOffer,
   filterBlacklistedOffers,
   keepAndMaybeEmit,
-} = await import(pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href);
+} = await import(pathToFileURL(coreScript('scan-ats-full.mjs')).href);
 
 const job = {
   company: 'Acme',
@@ -142,7 +142,7 @@ function captureStderr(fn) {
 }
 
 {
-  const src = readFileSync(join(ROOT, 'packages/core/scan-ats-full.mjs'), 'utf8');
+  const src = readFileSync(coreScript('scan-ats-full.mjs'), 'utf8');
   const seedCall = src.includes('keepAndMaybeEmit(job, sourceName, offers, opts.blacklist, opts)');
   const sweepCall = src.includes('keepAndMaybeEmit(job, `${sourceName}-full`, newOffers, blacklist, opts)');
   if (typeof keepAndMaybeEmit === 'function' && seedCall && sweepCall) {

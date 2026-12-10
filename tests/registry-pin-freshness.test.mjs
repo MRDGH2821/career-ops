@@ -24,7 +24,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { checkRegistryFreshness, fetchLatestRelease, fetchPinPosition } from '../packages/core/validate-plugin-registry.mjs';
+import { checkRegistryFreshness, fetchLatestRelease, fetchPinPosition } from '@career-ops/core/validate-plugin-registry.mjs';
 
 const SHA_A = 'a'.repeat(40);
 const SHA_B = 'b'.repeat(40);

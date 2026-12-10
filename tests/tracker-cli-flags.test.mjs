@@ -13,7 +13,14 @@
 //
 // HERMETIC: every run below points CAREER_OPS_TRACKER at a throwaway fixture
 // under tmpdir(); nothing reads or writes the developer's own tracker.
-import { pass, fail, ROOT, NODE, rmSync } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  NODE,
+  rmSync,
+  coreScript,
+} from './helpers.mjs';
 import { spawnSync } from 'child_process';
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
@@ -51,7 +58,7 @@ function runTracker(args, sandbox) {
     // own index from this fixture.
     CAREER_OPS_TRACKER_DB: join(sandbox.dir, 'data', 'applications.db'),
   };
-  const r = spawnSync(NODE, [join(ROOT, 'packages/core/tracker.mjs'), ...args], {
+  const r = spawnSync(NODE, [coreScript('tracker.mjs'), ...args], {
     cwd: ROOT, encoding: 'utf-8', timeout: 30_000, env,
   });
   return { status: r.status, all: `${r.stdout ?? ''}${r.stderr ?? ''}` };

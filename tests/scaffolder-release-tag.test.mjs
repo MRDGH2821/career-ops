@@ -7,9 +7,9 @@
 // not a career-ops release (the sibling `web-vX.Y.Z` component).
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { pass, fail, ROOT } from './helpers.mjs';
-import { resolveReleaseTag, RELEASE_TAG_RE, LATEST_RELEASE } from '../packages/core/scaffolder/bin/release-tag.mjs';
-import { RELEASE_TAG_RE as UPDATER_RELEASE_TAG_RE } from '../packages/core/update-system.mjs';
+import { pass, fail, ROOT, coreAsset } from './helpers.mjs';
+import { resolveReleaseTag, RELEASE_TAG_RE, LATEST_RELEASE } from '@career-ops/core/scaffolder/bin/release-tag.mjs';
+import { RELEASE_TAG_RE as UPDATER_RELEASE_TAG_RE } from '@career-ops/core/update-system.mjs';
 
 console.log('\nscaffolder — resolving the release tag to clone');
 
@@ -69,7 +69,7 @@ else fail(`unexpected release endpoint ${LATEST_RELEASE}`);
 // 5. cli.mjs prints the reason and names main on the fallback path, rather
 //    than only dropping " @ tag" from the Cloning line.
 {
-  const cli = readFileSync(join(ROOT, 'packages/core/scaffolder/bin/cli.mjs'), 'utf-8');
+  const cli = readFileSync(coreAsset('scaffolder/bin/cli.mjs'), 'utf-8');
   if (/resolveReleaseTag\(\)/.test(cli) && /\$\{reason\}/.test(cli)) pass('cli.mjs prints why it fell back');
   else fail('cli.mjs no longer prints the fallback reason from resolveReleaseTag()');
   if (/main \(unreleased\)/.test(cli)) pass('cli.mjs names main as unreleased when it falls back');

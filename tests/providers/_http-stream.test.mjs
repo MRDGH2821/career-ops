@@ -8,11 +8,11 @@ import { listenOnSafePort } from '../helpers/listen-safe-port.mjs';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT, withLocalServerAs } from '../helpers.mjs';
+import { pass, fail, ROOT, withLocalServerAs, coreScript } from '../helpers.mjs';
 
 console.log('\nProvider — _http fetchTextStream');
 
-const { fetchTextStream } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_http.mjs')).href);
+const { fetchTextStream } = await import(pathToFileURL(coreScript('providers/_http.mjs')).href);
 
 const check = (ok, label, detail) => (ok ? pass(label) : fail(detail ? `${label} — ${detail}` : label));
 

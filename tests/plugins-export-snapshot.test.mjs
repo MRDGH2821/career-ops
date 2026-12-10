@@ -14,8 +14,8 @@ import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from './helpers.mjs';
-import { canonicalizeTrackerPath } from '../packages/core/path-resolver.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
+import { canonicalizeTrackerPath } from '@career-ops/core/path-resolver.mjs';
 
 console.log('\nplugins — export snapshot reads the resolved tracker through tracker-parse');
 
@@ -46,7 +46,7 @@ async function snapshotWith(env) {
     for (const k of ENV_KEYS) delete process.env[k];
     Object.assign(process.env, env);
     const mod = await import(
-      pathToFileURL(join(ROOT, 'packages/core/plugins.mjs')).href + '?snapshot=' + Date.now() + Math.random()
+      pathToFileURL(coreScript('plugins.mjs')).href + '?snapshot=' + Date.now() + Math.random()
     );
     return { path: mod._testPaths.APPLICATIONS_PATH, snap: mod._testBuildSnapshot() };
   } finally {

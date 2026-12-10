@@ -13,7 +13,15 @@
 //
 // Driven through the CLI with the CAREER_OPS_TRACKER / CAREER_OPS_ADDITIONS
 // overrides, like merge-tracker-backfill-row-width.test.mjs.
-import { pass, fail, NODE, ROOT, isolatedBatchStatePath, rmSync } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  NODE,
+  ROOT,
+  isolatedBatchStatePath,
+  rmSync,
+  coreScript,
+} from './helpers.mjs';
 import assert from 'node:assert';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -33,7 +41,7 @@ function backfill(rows, reports) {
     for (const [name, body] of Object.entries(reports)) writeFileSync(join(dir, 'reports', name), body);
     const tracker = join(dir, 'applications.md');
     writeFileSync(tracker, ['# Applications Tracker', '', HEADER, SEP, ...rows, ''].join('\n'));
-    const output = execFileSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs'), '--backfill-urls'], {
+    const output = execFileSync(NODE, [coreScript('merge-tracker.mjs'), '--backfill-urls'], {
       cwd: dir, encoding: 'utf-8',
       env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: join(dir, 'none'), CAREER_OPS_BATCH_STATE: isolatedBatchStatePath(join(dir, 'none')) },
     });

@@ -7,7 +7,14 @@ import { mkdtempSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
 
 function childEnv(dir) {
   return {
@@ -35,7 +42,7 @@ function prepare(dir) {
   const preload = join(dir, 'preload.mjs');
   writeFileSync(preload, `
 import { appendFileSync } from 'node:fs';
-import provider from ${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/providers', 'greenhouse.mjs')).href)};
+import provider from ${JSON.stringify(pathToFileURL(coreScript('providers', 'greenhouse.mjs')).href)};
 provider.fetchListing = undefined;
 provider.fetch = async (entry, ctx) => {
   appendFileSync(${JSON.stringify(fetched)}, entry.name + '\\n');
@@ -54,7 +61,7 @@ function writeCheckpoint(dir, body) {
 function run(dir, preload, args) {
   return spawnSync(NODE, [
     '--import', pathToFileURL(preload).href,
-    join(ROOT, 'packages/core/scan-ats-full.mjs'),
+    coreScript('scan-ats-full.mjs'),
     '--ats', 'greenhouse', '--limit', '1', '--since', '7', '--json',
     ...args,
   ], { cwd: dir, encoding: 'utf-8', timeout: 30_000, env: childEnv(dir) });

@@ -2,8 +2,8 @@
 // request timeout for that entry's fetches.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applyEntryTimeout } from '../packages/core/lib/entry-timeout.mjs';
-import { fetchJsonWithRetry } from '../packages/core/providers/_http.mjs';
+import { applyEntryTimeout } from '@career-ops/core/lib/entry-timeout.mjs';
+import { fetchJsonWithRetry } from '@career-ops/core/providers/_http.mjs';
 
 // A ctx whose fetch methods record the options they were called with.
 function recordingCtx() {

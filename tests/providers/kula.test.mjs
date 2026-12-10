@@ -1,5 +1,5 @@
 // tests/providers/kula.test.mjs — Kula per-tenant RSS feed provider.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -55,7 +55,7 @@ const FEED_URL = 'https://careers.kula.ai/acme/feed';
 const ENTRY = { name: 'Acme', careers_url: 'https://careers.kula.ai/acme' };
 
 try {
-  const kulaModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/kula.mjs')).href);
+  const kulaModule = await import(pathToFileURL(coreScript('providers/kula.mjs')).href);
   const kula = kulaModule.default;
   const { parseKulaFeed, MAX_FEED_ITEMS } = kulaModule;
 

@@ -1,12 +1,12 @@
 // tests/providers/yourator.test.mjs — mirrors the remotli/arbeitnow board-wide provider tests.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — yourator');
 
 try {
-  const youratorModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/yourator.mjs')).href);
+  const youratorModule = await import(pathToFileURL(coreScript('providers/yourator.mjs')).href);
   const yourator = youratorModule.default;
   const { normalizeYouratorJob, resolveYouratorUrl } = youratorModule;
 

@@ -15,7 +15,14 @@
 // Runs the real scan.mjs with the builtin provider's fetch replaced by a
 // fixture, the preload technique scan-remote-title-fallback-e2e.test.mjs
 // uses. Any real network request fails the run.
-import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
 import assert from 'node:assert';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -48,14 +55,14 @@ function scan(jobs) {
     const preload = join(dir, 'preload.mjs');
     writeFileSync(preload, [
       "import { readFileSync } from 'node:fs';",
-      `import provider from ${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/providers', 'builtin.mjs')).href)};`,
+      `import provider from ${JSON.stringify(pathToFileURL(coreScript('providers', 'builtin.mjs')).href)};`,
       "const jobs = JSON.parse(readFileSync(new URL('./jobs.json', import.meta.url), 'utf-8'));",
       'provider.fetch = async () => jobs;',
       '// Fail closed if the fixture ever starts making real requests.',
       "globalThis.fetch = async () => { throw new Error('Unexpected network request'); };",
       '',
     ].join('\n'));
-    const r = spawnSync(NODE, ['--import', pathToFileURL(preload).href, join(ROOT, 'packages/core/scan.mjs')], {
+    const r = spawnSync(NODE, ['--import', pathToFileURL(preload).href, coreScript('scan.mjs')], {
       cwd: dir, encoding: 'utf-8', timeout: 30000,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '', CAREER_OPS_PORTALS: portals },
     });

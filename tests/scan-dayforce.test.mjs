@@ -35,7 +35,7 @@ import {
   detectChallenge,
   DayforceChallengeError,
   ALLOWED_HOST,
-} from '../packages/core/scan-dayforce.mjs';
+} from '@career-ops/core/scan-dayforce.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 test('importing the scanner ignores the caller argv', () => {

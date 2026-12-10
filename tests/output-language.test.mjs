@@ -8,13 +8,21 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { pass, fail, ROOT, NODE, rmSync } from './helpers.mjs';
-import { SCRATCH_PREFIX } from '../packages/core/lib/scratch-dirs.mjs';
-import { listTree } from '../packages/core/lib/walk-tree.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  NODE,
+  rmSync,
+  coreScript,
+  modesPath,
+} from './helpers.mjs';
+import { SCRATCH_PREFIX } from '@career-ops/core/lib/scratch-dirs.mjs';
+import { listTree } from '@career-ops/core/lib/walk-tree.mjs';
 import {
   outputLanguageInstruction,
   parseOutputLanguage,
-} from '../packages/core/profile-language.mjs';
+} from '@career-ops/core/profile-language.mjs';
 
 console.log('\noutput-language — headless engines honor language.output (#1897)');
 
@@ -55,7 +63,7 @@ for (const engine of engines) {
   );
 }
 
-const { buildSystemPrompt } = await import('../packages/core/openrouter-runner.mjs');
+const { buildSystemPrompt } = await import('@career-ops/core/openrouter-runner.mjs');
 const openrouterPrompt = buildSystemPrompt('MODE', {
   shared: 'SHARED',
   profileMode: 'PROFILE MODE',
@@ -64,7 +72,7 @@ const openrouterPrompt = buildSystemPrompt('MODE', {
 });
 check(openrouterPrompt.includes(outputLanguageInstruction('ja')), 'OpenRouter system prompt contains the resolved language instruction');
 
-const gemini = readFileSync(join(ROOT, 'packages/core/gemini-eval.mjs'), 'utf-8');
+const gemini = readFileSync(coreScript('gemini-eval.mjs'), 'utf-8');
 check(!gemini.includes('in English, unless the JD is in another language'), 'Gemini no longer lets JD language override profile output');
 
 // ── the modes follow language.output, not the JD's language ─────────────
@@ -75,7 +83,7 @@ check(!gemini.includes('in English, unless the JD is in another language'), 'Gem
 // `output: en` evaluating a Spanish posting got a Spanish report (#4727).
 // Every _shared.md must name the configured output language, and no mode may
 // bring back one of the old JD-language rules.
-const modesDir = join(ROOT, 'packages/skills/modes');
+const modesDir = modesPath();
 const rel = (path) => relative(ROOT, path).split(sep).join('/');
 const sharedFiles = listTree(modesDir, { match: /_shared\.md$/ })
   .filter((path) => /^(?:packages\/skills\/)?modes\/(?:[\w-]+\/)?_shared\.md$/.test(rel(path)));
@@ -125,7 +133,7 @@ function runGeminiEval(modesDirYaml) {
     const jdPath = join(tmp, 'mock-jd.txt');
     writeFileSync(jdPath, 'Job description text', 'utf-8');
 
-    const result = spawnSync(NODE, [join(ROOT, 'packages/core/gemini-eval.mjs'), '--file', jdPath, '--no-save', '--context-only'], {
+    const result = spawnSync(NODE, [coreScript('gemini-eval.mjs'), '--file', jdPath, '--no-save', '--context-only'], {
       cwd: tmp,
       env: { ...process.env, GEMINI_API_KEY: 'mock-api-key-12345', CAREER_OPS_ROOT: tmp },
       encoding: 'utf-8',
@@ -213,7 +221,7 @@ function readModeText(path) {
 function evaluationFingerprint(text) {
   return createHash('sha256').update(text).digest('hex').slice(0, 16);
 }
-const canonicalOfertaText = readModeText(join(ROOT, 'packages/skills/modes', 'oferta.md'));
+const canonicalOfertaText = readModeText(modesPath('oferta.md'));
 const canonicalOfertaFingerprint = evaluationFingerprint(canonicalOfertaText);
 
 // Absent modes_dir keeps the historical default (modes/, oferta.md) — a
@@ -291,8 +299,8 @@ const MARKET_EVAL_FILES = {
   zh: 'oferta.md',
   'zh-TW': 'oferta.md',
 };
-const marketDirs = readdirSync(join(ROOT, 'packages/skills/modes'), { withFileTypes: true })
-  .filter((entry) => entry.isDirectory() && existsSync(join(ROOT, 'packages/skills/modes', entry.name, '_shared.md')))
+const marketDirs = readdirSync(modesPath(), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory() && existsSync(modesPath(entry.name, '_shared.md')))
   .map((entry) => entry.name)
   .sort();
 const mappedMarkets = Object.keys(MARKET_EVAL_FILES).sort();
@@ -307,7 +315,7 @@ check(
 for (const [market, file] of Object.entries(MARKET_EVAL_FILES)) {
   const resolved = runGeminiEval(`  modes_dir: modes/${market}`);
   const marketRel = `modes/${market}/${file}`;
-  const marketFingerprint = evaluationFingerprint(readModeText(join(ROOT, 'packages/skills/modes', market, file)));
+  const marketFingerprint = evaluationFingerprint(readModeText(modesPath(market, file)));
   check(
     resolved.evalModeFile === marketRel
       && !resolved.stderr.includes('No matching evaluation file found'),

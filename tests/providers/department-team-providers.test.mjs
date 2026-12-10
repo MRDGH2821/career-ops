@@ -1,11 +1,11 @@
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { isDeepStrictEqual } from 'util';
 
 console.log('\nProviders — department and team');
 
-const load = (file) => import(pathToFileURL(join(ROOT, 'packages/core/providers', file)).href);
+const load = (file) => import(pathToFileURL(coreScript('providers', file)).href);
 const labels = (jobs) => jobs.map((j) => [
   'department' in j ? j.department : '<absent>',
   'team' in j ? j.team : '<absent>',

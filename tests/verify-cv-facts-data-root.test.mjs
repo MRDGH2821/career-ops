@@ -35,6 +35,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -64,7 +65,7 @@ const cleanup = (f) => {
 };
 
 function run(f, args = []) {
-  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/verify-cv-facts.mjs'), join(f.dataRoot, 'generated.md'), ...args], {
+  const r = spawnSync(process.execPath, [coreScript('verify-cv-facts.mjs'), join(f.dataRoot, 'generated.md'), ...args], {
     cwd: f.decoyCwd, encoding: 'utf-8', timeout: 60_000,
     env: { ...process.env, CAREER_OPS_ROOT: f.dataRoot, CAREER_OPS_DATA_DIR: '' },
   });
@@ -137,7 +138,7 @@ test('--source still overrides the default', () => {
 
 test('library calls resolve a relative source path against the data root, the CLI against its cwd', async () => {
   const f = fixture();
-  const { verifyFacts } = await import('../packages/core/verify-cv-facts.mjs');
+  const { verifyFacts } = await import('@career-ops/core/verify-cv-facts.mjs');
   const prevRoot = process.env.CAREER_OPS_ROOT;
   const prevCwd = process.cwd();
   try {
@@ -147,7 +148,7 @@ test('library calls resolve a relative source path against the data root, the CL
     assert.equal(lib.verdict, 'pass', `a relative source was looked up in the working directory:\n${JSON.stringify(lib).slice(0, 400)}`);
 
     writeFileSync(join(f.decoyCwd, 'cv.md'), CV);
-    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/verify-cv-facts.mjs'), join(f.dataRoot, 'generated.md'), '--source', 'cv.md', '--config', '/nonexistent'], {
+    const r = spawnSync(process.execPath, [coreScript('verify-cv-facts.mjs'), join(f.dataRoot, 'generated.md'), '--source', 'cv.md', '--config', '/nonexistent'], {
       cwd: f.decoyCwd, encoding: 'utf-8', timeout: 60_000,
       env: { ...process.env, CAREER_OPS_ROOT: f.dataRoot, CAREER_OPS_DATA_DIR: '' },
     });

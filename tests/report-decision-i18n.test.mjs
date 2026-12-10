@@ -1,4 +1,4 @@
-import { pass, fail, warn, ROOT } from './helpers.mjs';
+import { pass, fail, warn, ROOT, webPath } from './helpers.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -63,8 +63,8 @@ for (const { file, score: scoreLine, decision: decisionLine, lede, apply: applyW
   });
 }
 
-const headerMod = join(ROOT, 'apps/web', 'src', 'lib', 'report-header.mjs');
-if (!existsSync(join(ROOT, 'apps/web', 'src'))) {
+const headerMod = webPath('src', 'lib', 'report-header.mjs');
+if (!existsSync(webPath('src'))) {
   warn('web/ not present in this checkout — skipping localized decision parser checks');
 } else if (!existsSync(headerMod)) {
   fail('web/ exists but web/src/lib/report-header.mjs is missing — the decision parser cannot be checked (moved?)');

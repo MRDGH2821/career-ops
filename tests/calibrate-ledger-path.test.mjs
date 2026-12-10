@@ -15,7 +15,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { ROOT, NODE } from './helpers.mjs';
+import { ROOT, NODE, coreScript } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const dirs = [];
@@ -43,7 +43,7 @@ function topBand(tracker, { override = false } = {}) {
   for (const key of Object.keys(env)) if (key.toUpperCase().startsWith('CAREER_OPS_')) delete env[key];
   env.CAREER_OPS_ROOT = root;
   if (override) env.CAREER_OPS_TRACKER = trackerPath;
-  const r = spawnSync(NODE, [join(ROOT, 'packages/core/calibrate.mjs'), '--json', '--min-band-n', '1'], { cwd: root, env, encoding: 'utf-8', timeout: 30000 });
+  const r = spawnSync(NODE, [coreScript('calibrate.mjs'), '--json', '--min-band-n', '1'], { cwd: root, env, encoding: 'utf-8', timeout: 30000 });
   assert.equal(r.status, 0, describeSpawn(r));
   return JSON.parse(r.stdout).bands.find((b) => b.band === '>=4.5');
 }

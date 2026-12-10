@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { verifyFacts } from '../packages/core/verify-cv-facts.mjs';
+import { verifyFacts } from '@career-ops/core/verify-cv-facts.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'cv-skill-award-facts-'));
 process.on('exit', () => rmSync(tmp, { recursive: true, force: true }));

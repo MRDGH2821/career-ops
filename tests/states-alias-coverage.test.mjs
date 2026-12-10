@@ -15,7 +15,7 @@
 //
 // The vocabulary is read out of normalize-statuses.mjs rather than hardcoded, so
 // adding an alias there without adding it to states.yml fails here.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript, templatePath } from './helpers.mjs';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
@@ -24,11 +24,11 @@ console.log('\nstates.yml alias coverage — the engine and the source of truth 
 
 try {
   const { loadCanonicalStates, resolveCanonicalState, resolveCanonicalStateId } = await import(
-    pathToFileURL(join(ROOT, 'packages/core/tracker-utils.mjs')).href
+    pathToFileURL(coreScript('tracker-utils.mjs')).href
   );
-  const states = loadCanonicalStates(join(ROOT, 'packages/core/templates', 'states.yml'));
+  const states = loadCanonicalStates(templatePath('states.yml'));
 
-  const src = readFileSync(join(ROOT, 'packages/core/normalize-statuses.mjs'), 'utf-8');
+  const src = readFileSync(coreScript('normalize-statuses.mjs'), 'utf-8');
 
   // Rules of the shape:  if (/^<pattern>$/i.test(s)) return { status: 'Canonical' };
   // <pattern> may be a bare literal or a (a|b|c) alternation. Alternatives that
@@ -118,7 +118,7 @@ try {
   // it cannot be fooled by a rule shape the extractors above do not parse — which
   // is exactly how the rechazado rule escaped: its `?` is not in RULE_RE's class.
   const { normalizeStatus } = await import(
-    pathToFileURL(join(ROOT, 'packages/core/normalize-statuses.mjs')).href
+    pathToFileURL(coreScript('normalize-statuses.mjs')).href
   );
 
   const unaccepted = [];
@@ -154,7 +154,7 @@ try {
   // states.yml id and every alias reaches its rank through the shared resolver.
   // An alias copied into the table could carry a different rank from its
   // canonical state, and then a duplicate keeps the less advanced row.
-  const dedupSrc = readFileSync(join(ROOT, 'packages/core/dedup-tracker.mjs'), 'utf-8');
+  const dedupSrc = readFileSync(coreScript('dedup-tracker.mjs'), 'utf-8');
   const rankBody = dedupSrc.match(/const STATUS_RANK = \{([\s\S]*?)\n\};/)?.[1] ?? '';
   const ranks = new Map([...rankBody.matchAll(/'([^']+)'\s*:\s*(\d+)/g)].map((m) => [m[1], Number(m[2])]));
   const stateIds = states.map((s) => s.id.toLowerCase());

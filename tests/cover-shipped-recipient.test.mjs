@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildHtml } from '../packages/core/generate-cover-letter.mjs';
+import { buildHtml } from '@career-ops/core/generate-cover-letter.mjs';
 
 const SHIPPED = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages', 'core', 'templates', 'cover-letter-template.html');
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { redactKey } from '../packages/core/lib/redact-key.mjs';
+import { redactKey } from '@career-ops/core/lib/redact-key.mjs';
 
 test('replaces every occurrence of the key', () => {
   assert.equal(redactKey('bad sk-abc and sk-abc again', 'sk-abc'), 'bad [REDACTED] and [REDACTED] again');

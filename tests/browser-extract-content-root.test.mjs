@@ -4,7 +4,7 @@
 // warning when Chromium is not installed (the test job installs with
 // --ignore-scripts), and a failure under `test-all.mjs --needs browser`, which
 // the tool-suites CI job runs.
-import { pass, fail, toolUnavailable, ROOT } from './helpers.mjs';
+import { pass, fail, toolUnavailable, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -16,7 +16,7 @@ const JD = 'Example Corp is hiring a Platform Engineer to build and run the inte
 
 let browser;
 try {
-  const { readDom } = await import(pathToFileURL(join(ROOT, 'packages/core/browser-extract.mjs')).href);
+  const { readDom } = await import(pathToFileURL(coreScript('browser-extract.mjs')).href);
   const { chromium } = await import('playwright');
   try {
     browser = await chromium.launch({ headless: true });

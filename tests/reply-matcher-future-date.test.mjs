@@ -1,6 +1,6 @@
 import { pass, fail } from './helpers.mjs';
 import assert from 'node:assert/strict';
-import { matchCandidates } from '../packages/core/reply-matcher.mjs';
+import { matchCandidates } from '@career-ops/core/reply-matcher.mjs';
 
 function check(label, run) {
   try {

@@ -4,7 +4,7 @@
 // says it, and sent people to add a keyword they already had.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { auditAts } from '../packages/core/verify-ats.mjs';
+import { auditAts } from '@career-ops/core/verify-ats.mjs';
 
 const cv = (line) => `<!doctype html><html><head><title>CV</title></head><body><h1>Jane Doe</h1><h2>Education</h2><p>${line}</p></body></html>`;
 

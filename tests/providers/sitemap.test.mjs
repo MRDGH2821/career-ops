@@ -6,7 +6,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 
 console.log('\nProvider — sitemap');
 
@@ -29,8 +29,8 @@ async function captureWarnings(fn) {
 }
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/sitemap.mjs')).href);
-  const { resolveProvider } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_registry.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/sitemap.mjs')).href);
+  const { resolveProvider } = await import(pathToFileURL(coreScript('providers/_registry.mjs')).href);
   const sitemap = mod.default;
   const make = (robotsGate = allowAll) => mod.createSitemapProvider({ robotsGate });
 

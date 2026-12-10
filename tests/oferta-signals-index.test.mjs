@@ -1,14 +1,14 @@
 import { existsSync, readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, modesPath } from './helpers.mjs';
 
 function check(label, ok, detail) {
   if (ok) pass(label);
   else fail(`${label}: ${detail}`);
 }
 
-const oferta = readFileSync(join(ROOT, 'packages/skills/modes', 'oferta.md'), 'utf8');
-const dir = join(ROOT, 'packages/skills/modes', 'oferta-signals');
+const oferta = readFileSync(modesPath('oferta.md'), 'utf8');
+const dir = modesPath('oferta-signals');
 const files = existsSync(dir) ? readdirSync(dir).sort() : [];
 const indexed = [...oferta.matchAll(/^\*\*(\d+)\. .+?\*\*\. Read `modes\/oferta-signals\/([^`]+)` when .+\.$/gm)];
 

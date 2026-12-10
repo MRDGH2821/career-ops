@@ -20,7 +20,14 @@
 //     lets later labelled openings through;
 //   - a pipeline row whose scan-history write never landed keeps the
 //     duplicate, since its requisition id was lost rather than absent.
-import { pass, fail, ROOT, NODE, rmSync } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  NODE,
+  rmSync,
+  coreScript,
+} from './helpers.mjs';
 import { mkdtempSync, writeFileSync, readFileSync, existsSync, mkdirSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -36,7 +43,7 @@ import {
   matchesSeenCompanyRole,
   requisitionIdForDedup,
   requisitionIdsForDedup,
-} from '../packages/core/scan.mjs';
+} from '@career-ops/core/scan.mjs';
 
 console.log('\nscan.mjs — requisition-aware company+role dedupe');
 
@@ -262,7 +269,7 @@ tracked_companies:
     // the child away from this temp folder, so none of them pass through.
     const inherited = Object.fromEntries(Object.entries(process.env)
       .filter(([k]) => !k.toUpperCase().startsWith('CAREER_OPS_')));
-    const scan = () => execFileSync(NODE, [join(ROOT, 'packages/core/scan.mjs')], {
+    const scan = () => execFileSync(NODE, [coreScript('scan.mjs')], {
       cwd: dir,
       env: { ...inherited, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals },
       encoding: 'utf-8',

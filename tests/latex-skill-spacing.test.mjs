@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { applyPatches, buildManifest } from '../packages/core/lib/latex-content.mjs';
+import { applyPatches, buildManifest } from '@career-ops/core/lib/latex-content.mjs';
 
 test('spaced resume skill macros expose only the skill value for editing', () => {
   const tex = String.raw`\begin{document}

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { verifyFacts, metricClaims } from '../packages/core/verify-cv-facts.mjs';
+import { verifyFacts, metricClaims } from '@career-ops/core/verify-cv-facts.mjs';
 
 // The fictional 15-row counterexample supplied on #1411, exercised through
 // the real HTML builder. No model, personal data or policy defaults involved.

@@ -20,9 +20,10 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSyn
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { withJdArchiveSection, JD_ARCHIVE_HEADING } from '../packages/core/lib/jd-archive-section.mjs';
-import { hasEmbeddedJdArchive, extractStrippedJdSection } from '../packages/core/check-jd-archive.mjs';
+import { withJdArchiveSection, JD_ARCHIVE_HEADING } from '@career-ops/core/lib/jd-archive-section.mjs';
+import { hasEmbeddedJdArchive, extractStrippedJdSection } from '@career-ops/core/check-jd-archive.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -92,7 +93,7 @@ function onlyReport(dir, log) {
 
 // The validator itself, as CI and verify-pipeline run it, not just its export.
 function assertCheckPasses(dir) {
-  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/check-jd-archive.mjs'), '--no-tracker',
+  const r = spawnSync(process.execPath, [coreScript('check-jd-archive.mjs'), '--no-tracker',
     '--reports-dir', join(dir, 'reports'), '--jds-dir', join(dir, 'jds')], { encoding: 'utf-8', timeout: 30_000 });
   assert.equal(r.status, 0, describeSpawn(r, `check-jd-archive.mjs failed:\n`));
   assert.doesNotMatch(r.stdout, /missing-jd-archive/);
@@ -126,7 +127,7 @@ test('batch-evaluate-gemini writes the scraped JD into the report', (t) => {
   const dir = workdir(t);
   const driver = join(dir, 'driver.mjs');
   writeFileSync(driver, `
-const { processOffer, PATHS } = await import(${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/batch-evaluate-gemini.mjs')).href)});
+const { processOffer, PATHS } = await import(${JSON.stringify(pathToFileURL(coreScript('batch-evaluate-gemini.mjs')).href)});
 PATHS.reports = ${JSON.stringify(join(dir, 'reports'))};
 PATHS.trackerAdditions = ${JSON.stringify(join(dir, 'tracker-additions'))};
 const browser = { newPage: async () => ({
@@ -151,7 +152,7 @@ test('gemini-eval writes the JD it was given into the report', (t) => {
   const jdFile = join(dir, 'jd.txt');
   writeFileSync(jdFile, JD);
   const stub = writeFetchStub(dir, `${BLOCKS}\n\n${SUMMARY}`);
-  const r = spawnSync(process.execPath, ['--import', pathToFileURL(stub).href, join(ROOT, 'packages/core/gemini-eval.mjs'), '--file', jdFile], {
+  const r = spawnSync(process.execPath, ['--import', pathToFileURL(stub).href, coreScript('gemini-eval.mjs'), '--file', jdFile], {
     cwd: dir, encoding: 'utf-8', timeout: 90_000,
     env: envFor(dir, { GEMINI_API_KEY: 'test-key' }),
   });
@@ -166,7 +167,7 @@ test('openrouter-runner archives the pasted JD over a model-written paraphrase',
   // model that restates the posting there must not be what gets archived.
   const reply = `**Score:** 4.2/5\n\n${BLOCKS}\n\n## Job Description (archived verbatim)\n\nThis is a paraphrase of the posting, not the verbatim text.\n`;
   const stub = writeFetchStub(dir, reply);
-  const r = spawnSync(process.execPath, ['--import', pathToFileURL(stub).href, join(ROOT, 'packages/core/openrouter-runner.mjs'), 'evaluate', JD], {
+  const r = spawnSync(process.execPath, ['--import', pathToFileURL(stub).href, coreScript('openrouter-runner.mjs'), 'evaluate', JD], {
     cwd: dir, encoding: 'utf-8', timeout: 90_000,
     env: envFor(dir, { OPENROUTER_API_KEY: 'test-key', CAREER_OPS_MODEL: 'test/model' }),
   });

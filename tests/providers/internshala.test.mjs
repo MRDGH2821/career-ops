@@ -2,14 +2,14 @@
 // Covers the id/detect/fetch contract scan.mjs calls, and the pure parse
 // helpers (parseSalaryText, parseCard, parseJobsPayload, parseJobPostingLd)
 // on inline fixtures, so no network is needed for the unit path.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — internshala');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/internshala.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/internshala.mjs')).href);
   const internshala = mod.default;
 
   if (internshala.id === 'internshala') pass('internshala.id is "internshala"');

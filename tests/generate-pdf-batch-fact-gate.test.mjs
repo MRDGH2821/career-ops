@@ -15,7 +15,16 @@
 import { spawnSync } from 'child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, realpathSync, readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
-import { pass, fail, rmSync, linkRepoPackage, ROOT, NODE, SANDBOX_DATA_ROOT } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  linkRepoPackage,
+  ROOT,
+  NODE,
+  SANDBOX_DATA_ROOT,
+  coreScript,
+} from './helpers.mjs';
 
 // Under the suite's own data root, not the checkout's output/: that directory
 // is the developer's, and an interrupted run left this fixture in it (#5113).
@@ -33,10 +42,10 @@ for (const file of [
   'generate-pdf.mjs', 'verify-cv-facts.mjs', 'cv-voice.mjs', 'theme-style.mjs', 'cv-experience-order.mjs',
   'tracker-utils.mjs', 'tracker-parse.mjs', 'tracker-aliases.json', 'pipeline-lock.mjs',
   'cv-sections-core.mjs', 'path-resolver.mjs',
-]) copyFileSync(join(ROOT, 'packages/core', file), join(sandbox, file));
+]) copyFileSync(coreScript(file), join(sandbox, file));
 mkdirSync(join(sandbox, 'lib'), { recursive: true });
 for (const file of ['is-main-module.mjs', 'page-format.mjs', 'browser-launch.mjs', 'dir-lock.mjs', 'rename-retry.mjs', 'lock-path.mjs', 'yaml-document.mjs', 'local-today.mjs', 'cv-markdown.mjs', 'cv-section-aliases.mjs']) {
-  copyFileSync(join(ROOT, 'packages/core/lib', file), join(sandbox, 'lib', file));
+  copyFileSync(coreScript('lib', file), join(sandbox, 'lib', file));
 }
 mkdirSync(join(sandbox, 'data'), { recursive: true });
 writeFileSync(join(sandbox, 'data', 'pdf-index.tsv'), '', 'utf-8');

@@ -16,8 +16,8 @@ import {
   resolveArtifactKind,
   renderHtmlToPdf,
   ARTIFACT_KINDS,
-} from '../packages/core/generate-pdf.mjs';
-import { parsePdfIndex } from '../packages/core/find.mjs';
+} from '@career-ops/core/generate-pdf.mjs';
+import { parsePdfIndex } from '@career-ops/core/find.mjs';
 
 console.log('\nPDF manifest keys on report number and artifact kind (#3887)');
 
@@ -253,7 +253,7 @@ for (const [explicit, path, wantKind, wantSource, label] of kindCases) {
 // The inline standard-name reader in resolveArtifactKind must agree with the
 // shared builder for every name it can produce (#6667).
 {
-  const { buildOutputName } = await import('../packages/core/lib/output-names.mjs');
+  const { buildOutputName } = await import('@career-ops/core/lib/output-names.mjs');
   const bad = [];
   let built = 0;
   for (const kind of ['cv', 'cover']) {

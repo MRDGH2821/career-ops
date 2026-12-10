@@ -11,6 +11,7 @@ import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const CODE_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const TRACKER_HEADER = [
@@ -27,7 +28,7 @@ function runMergeTrackerCli(dataRoot, ...args) {
   delete env.CAREER_OPS_TRACKER;
   delete env.CAREER_OPS_ADDITIONS;
   delete env.CAREER_OPS_BATCH_STATE;
-  const result = spawnSync(process.execPath, [join(CODE_ROOT, 'packages/core/merge-tracker.mjs'), ...args], {
+  const result = spawnSync(process.execPath, [coreScript('merge-tracker.mjs'), ...args], {
     cwd: CODE_ROOT,
     env,
     encoding: 'utf-8',

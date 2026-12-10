@@ -6,7 +6,14 @@
 // company in the tracker" against a row stored as "Acme Inc.". set-status,
 // outcome and company-history (#7622) resolve the same name to that row through
 // normalizeCompany() and companiesMatchIgnoringCorporateForm().
-import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
 import assert from 'node:assert';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -27,7 +34,7 @@ function extract(args) {
     const env = { ...process.env };
     for (const key of Object.keys(env)) if (key.toUpperCase().startsWith('CAREER_OPS_')) delete env[key];
     env.CAREER_OPS_ROOT = root;
-    const r = spawnSync(NODE, [join(ROOT, 'packages/core/contact-extract.mjs'), '--file', email, '--yes', ...args], {
+    const r = spawnSync(NODE, [coreScript('contact-extract.mjs'), '--file', email, '--yes', ...args], {
       cwd: root, encoding: 'utf-8', env, timeout: 30000,
     });
     const contactsPath = join(root, 'data', 'contacts.tsv');

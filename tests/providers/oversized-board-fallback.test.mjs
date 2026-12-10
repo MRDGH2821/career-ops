@@ -2,8 +2,8 @@
 // list, Lever pages with limit/skip. Network is stubbed through the provider ctx.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import greenhouse from '../../packages/core/providers/greenhouse.mjs';
-import lever from '../../packages/core/providers/lever.mjs';
+import greenhouse from '@career-ops/core/providers/greenhouse.mjs';
+import lever from '@career-ops/core/providers/lever.mjs';
 
 const tooLarge = () => Object.assign(new Error('HTTP body exceeded maxBytes'), { code: 'response_too_large' });
 

@@ -24,7 +24,7 @@
 // filePath argument -- the exact call scan.mjs's own production path makes. The
 // row must land under the data root, not the cwd, and the script's own directory
 // must be provably untouched.
-import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import { pass, fail, NODE, ROOT, coreScript } from './helpers.mjs';
 import { spawnSync } from 'child_process';
 import { mkdtempSync, rmSync, existsSync, readFileSync } from 'fs';
 import { join } from 'path';
@@ -35,7 +35,7 @@ import { applyScriptDirGuard } from './portal-health-guard.mjs';
 
 console.log('\nscan.mjs — portal-health.tsv resolves against the data root, never the checkout');
 
-const scanUrl = JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+const scanUrl = JSON.stringify(pathToFileURL(coreScript('scan.mjs')).href);
 const sandboxCwd = mkdtempSync(join(tmpdir(), 'career-ops-portal-health-cwd-'));
 const sandboxRoot = mkdtempSync(join(tmpdir(), 'career-ops-portal-health-root-'));
 

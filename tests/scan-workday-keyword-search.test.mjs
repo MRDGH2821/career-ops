@@ -15,6 +15,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const CXS = 'https://acme.wd5.myworkdayjobs.com/wday/cxs/acme/acmecareers';
@@ -47,7 +48,7 @@ function runScan(portalsYml) {
     const env = { ...process.env };
     // Every inherited CAREER_OPS_* setting points at the developer's own data.
     for (const name of Object.keys(env)) if (name.startsWith('CAREER_OPS_')) delete env[name];
-    const run = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, join(ROOT, 'packages/core/scan.mjs'), '--dry-run'], {
+    const run = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, coreScript('scan.mjs'), '--dry-run'], {
       cwd: dir,
       encoding: 'utf-8',
       timeout: 60_000,

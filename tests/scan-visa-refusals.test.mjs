@@ -6,14 +6,14 @@
 // positive "visa sponsorship" inside it: no negative covered that wording.
 // The phrasings below are the ones measured in public postings, plus the
 // common variants of each.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nscan.mjs — visa_filter rejects refusals that contain a positive keyword');
 
 const { buildVisaFilter, DEFAULT_VISA_NEGATIVE, DEFAULT_VISA_POSITIVE } =
-  await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+  await import(pathToFileURL(coreScript('scan.mjs')).href);
 
 const strict = buildVisaFilter({ enabled: true, require_mention: true });
 const lenient = buildVisaFilter({ enabled: true });

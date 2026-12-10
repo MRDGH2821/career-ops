@@ -1,12 +1,12 @@
 // Direct, provider-independent coverage for providers/_cached-lookup.mjs.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — _cached-lookup (a looked-up value kept in ctx.idCache)');
 
 try {
-  const { cachedLookup, DEFAULT_RECHECK_MS } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/_cached-lookup.mjs')).href);
+  const { cachedLookup, DEFAULT_RECHECK_MS } = await import(pathToFileURL(coreScript('providers/_cached-lookup.mjs')).href);
 
   const memCache = (initial = {}) => {
     const values = new Map(Object.entries(initial));

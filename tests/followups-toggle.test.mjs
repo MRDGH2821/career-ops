@@ -13,7 +13,7 @@ import { execFileSync } from 'child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript, modesPath } from './helpers.mjs';
 
 console.log('\nfollow_ups.enabled: turning follow-ups off');
 
@@ -50,7 +50,7 @@ function run(script, args, dir) {
     CAREER_OPS_PROFILE: join(dir, 'config', 'profile.yml'),
   };
   try {
-    return { code: 0, stdout: execFileSync(NODE, [join(ROOT, 'packages/core', script), ...args], { cwd: ROOT, env, encoding: 'utf-8', timeout: 30000 }) };
+    return { code: 0, stdout: execFileSync(NODE, [coreScript(script), ...args], { cwd: ROOT, env, encoding: 'utf-8', timeout: 30000 }) };
   } catch (e) {
     return { code: e.status ?? 1, stdout: `${e.stdout || ''}${e.stderr || ''}` };
   }
@@ -115,7 +115,7 @@ for (const c of cases) {
 }
 
 {
-  const apply = readFileSync(join(ROOT, 'packages/skills/modes', 'apply.md'), 'utf-8');
+  const apply = readFileSync(modesPath('apply.md'), 'utf-8');
   const steps = apply.slice(apply.indexOf('If the candidate confirms that they submitted the application:')).split('\n\n')[0].split('\n').slice(1);
   const skipped = steps.map((s) => s.includes('follow_ups.enabled: false'));
   eq('apply.md: only the seeding step is skipped when follow-ups are off', skipped, [false, true, false, false]);

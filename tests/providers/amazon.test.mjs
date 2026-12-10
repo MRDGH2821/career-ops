@@ -1,12 +1,12 @@
 // tests/providers/amazon.test.mjs — moved verbatim from test-all.mjs (#1440).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — amazon (amazon.jobs search.json)');
 
 try {
-  const amazon = (await import(pathToFileURL(join(ROOT, 'packages/core/providers/amazon.mjs')).href)).default;
+  const amazon = (await import(pathToFileURL(coreScript('providers/amazon.mjs')).href)).default;
 
   if (amazon.id === 'amazon') pass('amazon.id is "amazon"');
   else fail(`amazon.id is ${JSON.stringify(amazon.id)}`);

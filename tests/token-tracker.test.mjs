@@ -3,8 +3,8 @@ import { readFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { pass, fail } from './helpers.mjs';
-import { estimateCost, normalizeOpenAIUsage, TokenAccumulator, formatBreakdown, formatK, RATES } from '../packages/core/utils/token-tracker.mjs';
-import { parseTokenVal } from '../packages/core/batch/aggregate-tokens.mjs';
+import { estimateCost, normalizeOpenAIUsage, TokenAccumulator, formatBreakdown, formatK, RATES } from '@career-ops/core/utils/token-tracker.mjs';
+import { parseTokenVal } from '@career-ops/core/batch/aggregate-tokens.mjs';
 
 console.log('\ntoken-tracker.mjs & aggregate-tokens.mjs unit tests');
 

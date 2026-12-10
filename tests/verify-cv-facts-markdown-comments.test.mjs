@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { verifyFacts } from '../packages/core/verify-cv-facts.mjs';
+import { verifyFacts } from '@career-ops/core/verify-cv-facts.mjs';
 
 for (const [name, example] of [
   ['inline code', ['- Documented the literal `<!--` marker.']],

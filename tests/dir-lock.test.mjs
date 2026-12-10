@@ -25,11 +25,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   acquireDirLock, tryAcquireDirLockSync, lockRecoveryVerdict, releaseOrWarn, DirLockTimeoutError, RECOVER_LIVE, RECOVER_STALE,
-} from '../packages/core/lib/dir-lock.mjs';
-import { acquirePortalHealthLock, LockTimeoutError as PortalLockTimeoutError } from '../packages/core/portal-health-lock.mjs';
-import { acquirePipelineLock } from '../packages/core/pipeline-lock.mjs';
-import { acquireTrackerLock } from '../packages/core/tracker-utils.mjs';
-import { withFollowupsLock } from '../packages/core/followup-seed.mjs';
+} from '@career-ops/core/lib/dir-lock.mjs';
+import { acquirePortalHealthLock, LockTimeoutError as PortalLockTimeoutError } from '@career-ops/core/portal-health-lock.mjs';
+import { acquirePipelineLock } from '@career-ops/core/pipeline-lock.mjs';
+import { acquireTrackerLock } from '@career-ops/core/tracker-utils.mjs';
+import { withFollowupsLock } from '@career-ops/core/followup-seed.mjs';
 
 const FAST = { timeoutMs: 300, retryMs: 10, staleMs: 60_000 };
 

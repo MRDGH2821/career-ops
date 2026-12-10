@@ -3,7 +3,14 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pass, fail, NODE, ROOT, rmSync } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  NODE,
+  ROOT,
+  rmSync,
+  coreScript,
+} from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 console.log('\nstats and funnel-velocity summaries while follow-ups are off');
@@ -29,7 +36,7 @@ function sandbox(followupsEnabled, followupsMd = '# Follow-ups\n') {
 }
 
 function summary(script, dir) {
-  const run = spawnSync(NODE, [join(ROOT, 'packages/core', script), '--summary'], {
+  const run = spawnSync(NODE, [coreScript(script), '--summary'], {
     encoding: 'utf-8',
     env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_PROFILE: '' },
   });

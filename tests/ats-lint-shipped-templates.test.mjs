@@ -38,14 +38,15 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { atsLint, listTemplates, DEFAULT_TEMPLATES_DIR } from '../packages/core/cv-templates.mjs';
+import { atsLint, listTemplates, DEFAULT_TEMPLATES_DIR } from '@career-ops/core/cv-templates.mjs';
+import { templatePath } from './repo-paths.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const templates = [
   ...listTemplates('cv', { dir: DEFAULT_TEMPLATES_DIR }).map((t) => ({ path: t.path, kind: 'cv' })),
   ...listTemplates('cover', { dir: DEFAULT_TEMPLATES_DIR }).map((t) => ({ path: t.path, kind: 'cover' })),
-  { path: join(ROOT, 'packages/core/templates', 'resume-template.html'), kind: 'cv' },
+  { path: templatePath('resume-template.html'), kind: 'cv' },
 ].filter((t) => existsSync(t.path));
 
 // Derived the way build-cv-html.mjs resolves them, from a sections/ directory

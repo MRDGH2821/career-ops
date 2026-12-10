@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseDraftAnswersBlockH } from '../packages/core/application-answers.mjs';
+import { parseDraftAnswersBlockH } from '@career-ops/core/application-answers.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 

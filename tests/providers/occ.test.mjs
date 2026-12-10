@@ -1,14 +1,14 @@
 // tests/providers/occ.test.mjs — OCC Mundial (occ.com.mx) provider.
 // Offline only: every assertion runs against a fixture of the real card markup,
 // so CI never depends on occ.com.mx being reachable.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — occ');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/occ.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/occ.mjs')).href);
   const occ = mod.default;
   const { buildSearchUrl, parseCards, isEmptyResultPage } = mod;
 

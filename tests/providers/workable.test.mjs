@@ -1,12 +1,12 @@
 // tests/providers/workable.test.mjs — moved verbatim from test-all.mjs (#1440).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — workable');
 
 try {
-  const workableModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/workable.mjs')).href);
+  const workableModule = await import(pathToFileURL(coreScript('providers/workable.mjs')).href);
   const workable = workableModule.default;
   const { parseWorkableMarkdown, parseWorkableWidget } = workableModule;
 
@@ -267,7 +267,7 @@ try {
 
   // The point of the fix: ask the real consumer, not a reimplementation of it.
   // This is the config shape that parked the posting — UK blocked, EU allowed.
-  const { buildLocationFilter } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+  const { buildLocationFilter } = await import(pathToFileURL(coreScript('scan.mjs')).href);
   const euFilter = buildLocationFilter({
     always_allow: ['Romania', 'Poland', 'Croatia'],
     allow: ['Remote', 'Europe'],
@@ -487,7 +487,7 @@ try {
   // it sits on the posting after location rows have been merged by URL.
   {
     const { workableListingIdentity } = workableModule;
-    const { isOfferSeen, markOfferSeen, listingIdentityToken, seenJobKey } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+    const { isOfferSeen, markOfferSeen, listingIdentityToken, seenJobKey } = await import(pathToFileURL(coreScript('scan.mjs')).href);
 
     const widgetCtx = (jobs) => ({
       transport: 'http',

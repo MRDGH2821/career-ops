@@ -5,15 +5,15 @@
 // GET provider passes redirect:'error' explicitly; these two were missing it.
 // (workday's redirect:'error' coverage lives in its own "Provider — workday"
 // section, checked across every paginated request, not just the first.)
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — SSRF redirect hardening (lever / ashby)');
 
 try {
-  const lever = (await import(pathToFileURL(join(ROOT, 'packages/core/providers/lever.mjs')).href)).default;
-  const ashby = (await import(pathToFileURL(join(ROOT, 'packages/core/providers/ashby.mjs')).href)).default;
+  const lever = (await import(pathToFileURL(coreScript('providers/lever.mjs')).href)).default;
+  const ashby = (await import(pathToFileURL(coreScript('providers/ashby.mjs')).href)).default;
 
   // Each instance must hit its own host with redirect:'error' — a wrong host
   // silently returns another tenant's (or no) postings instead of erroring.

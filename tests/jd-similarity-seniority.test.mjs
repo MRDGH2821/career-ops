@@ -14,7 +14,7 @@
 //
 // The gate must stay strict about REAL level differences, so every relaxation
 // below is paired with an assertion that a genuine mismatch still fires.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -22,7 +22,7 @@ console.log('\njd-similarity.mjs — the seniority gate only fires on real level
 
 try {
   const { recommendCvReuse, hardMismatch, jaccardSimilarity } = await import(
-    pathToFileURL(join(ROOT, 'packages/core/jd-similarity.mjs')).href
+    pathToFileURL(coreScript('jd-similarity.mjs')).href
   );
 
   const check = (label, actual, expected) => {

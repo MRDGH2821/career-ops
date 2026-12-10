@@ -5,8 +5,8 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { verifyFacts } from '../packages/core/verify-cv-facts.mjs';
-import { buildHtml } from '../packages/core/generate-cover-letter.mjs';
+import { verifyFacts } from '@career-ops/core/verify-cv-facts.mjs';
+import { buildHtml } from '@career-ops/core/generate-cover-letter.mjs';
 
 const CV = `## Experience
 

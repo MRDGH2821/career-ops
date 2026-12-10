@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractJdComp, scoreComp, profileFloor } from '../packages/core/prescore.mjs';
+import { extractJdComp, scoreComp, profileFloor } from '@career-ops/core/prescore.mjs';
 
 test('a figure followed by "a month", "a week" or "a day" is not an annual figure', () => {
   const floor = profileFloor({ compensation: { currency: 'EUR', minimum: 'EUR 20,000' } });

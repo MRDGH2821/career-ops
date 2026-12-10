@@ -17,8 +17,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { closeSync, existsSync, openSync, readFileSync, readSync } from 'node:fs';
 import { extname, join, relative, sep } from 'node:path';
-import { ROOT } from './helpers.mjs';
-import { walkTree } from '../packages/core/lib/walk-tree.mjs';
+import { ROOT, WEB_ROOT } from './helpers.mjs';
+import { walkTree } from '@career-ops/core/lib/walk-tree.mjs';
 
 /** Flags that hand a CLI blanket approval for write-capable tools. The web
  *  guard's list plus the Codex forms cli-fencing.mjs refuses. */
@@ -138,7 +138,7 @@ test('every KNOWN entry still passes a flag (the list cannot outlive the debt)',
   // web/ is its own release-please component and can be absent on an
   // upgraded install (#3269); its entry is then not stale, just not here.
   const stale = [...KNOWN.keys()].filter((file) => !hits.has(file)
-    && !(file.startsWith('web/') && !existsSync(join(ROOT, 'apps/web'))));
+    && !(file.startsWith('web/') && !existsSync(WEB_ROOT)));
   assert.deepEqual(stale, [],
     `KNOWN lists ${stale.join(', ')} but no flag was found there — remove the entry so the allowance does not outlive the fix`);
 });

@@ -1,5 +1,13 @@
 // tests/stats.test.mjs — moved verbatim from test-all.mjs (#1604).
-import { pass, fail, run, NODE, ROOT, lastRunFailure } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  run,
+  NODE,
+  ROOT,
+  lastRunFailure,
+  coreScript,
+} from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'fs';
@@ -8,7 +16,7 @@ import assert from 'node:assert/strict';
 
 console.log('\nstats.mjs — lifetime pipeline stats aggregator (#1604)');
 try {
-  const stats = await import(pathToFileURL(join(ROOT, 'packages/core/stats.mjs')).href);
+  const stats = await import(pathToFileURL(coreScript('stats.mjs')).href);
   const states = [...Array(10).fill('Applied'), ...Array(5).fill('Responded'), ...Array(2).fill('Interview'), ...Array(12).fill('Rejected')];
   const numbered = new Map(states.map((s,i) => [i+1,s]));
   const transitions = [18,19,20].map(n => `${n}\t2026-09-01\tInterview\tRejected\tset-status\t`).join('\n');
@@ -287,7 +295,7 @@ try {
 
   // CLI smoke — must emit the full contract with null sections in a checkout
   // with no user data (exactly the CI environment).
-  const cliOut = run(NODE, [join(ROOT, 'packages/core/stats.mjs')]);
+  const cliOut = run(NODE, [coreScript('stats.mjs')]);
   const parsed = JSON.parse(cliOut);
   if (parsed && parsed.metadata && 'tracker' in parsed && 'scan' in parsed && 'portals' in parsed
       && 'followups' in parsed && 'funnel' in parsed && 'runs' in parsed) {
@@ -295,7 +303,7 @@ try {
   } else {
     fail(`stats.mjs CLI missing sections: ${parsed ? Object.keys(parsed).join(',') : cliOut}`);
   }
-  const summaryOut = run(NODE, [join(ROOT, 'packages/core/stats.mjs'), '--summary']);
+  const summaryOut = run(NODE, [coreScript('stats.mjs'), '--summary']);
   if (summaryOut && summaryOut.includes('Pipeline Stats')) {
     pass('stats.mjs --summary renders the human table');
   } else {
@@ -303,7 +311,7 @@ try {
   }
 
   // --help smoke: must print usage, exit 0, and not read any data file.
-  const helpOut = run(NODE, [join(ROOT, 'packages/core/stats.mjs'), '--help']);
+  const helpOut = run(NODE, [coreScript('stats.mjs'), '--help']);
   if (helpOut && helpOut.includes('Usage:') && helpOut.includes('--summary') && helpOut.includes('--help|-h')) {
     pass('stats.mjs --help prints the usage block and exits 0');
   } else {
@@ -311,7 +319,7 @@ try {
   }
 
   // -h alias smoke: same behavior as --help.
-  const hOut = run(NODE, [join(ROOT, 'packages/core/stats.mjs'), '-h']);
+  const hOut = run(NODE, [coreScript('stats.mjs'), '-h']);
   if (hOut && hOut.includes('Usage:') && hOut.includes('--help|-h')) {
     pass('stats.mjs -h prints the usage block and exits 0');
   } else {
@@ -319,7 +327,7 @@ try {
   }
 
   // Unknown flag smoke: must fail cleanly and report the invalid-flag message.
-  const bogusOut = run(NODE, [join(ROOT, 'packages/core/stats.mjs'), '--bogus']);
+  const bogusOut = run(NODE, [coreScript('stats.mjs'), '--bogus']);
   const bogusFailure = lastRunFailure();
   const bogusOutput = `${bogusFailure?.stdout ?? ''}\n${bogusFailure?.stderr ?? ''}`;
   if (bogusOut === null && bogusFailure?.status !== 0 && /invalid|unrecognized|unknown/i.test(bogusOutput)) {
@@ -339,7 +347,7 @@ try {
     mkdirSync(join(coldRoot, 'data'));
     writeFileSync(join(coldRoot, 'data', 'applications.md'), coldTrackerMd);
     writeFileSync(join(coldRoot, 'data', 'follow-ups.md'), coldFollowupsMd);
-    const coldSummaryOut = run(NODE, [join(ROOT, 'packages/core/stats.mjs'), '--summary'], {
+    const coldSummaryOut = run(NODE, [coreScript('stats.mjs'), '--summary'], {
       env: { ...process.env, CAREER_OPS_ROOT: coldRoot, CAREER_OPS_DATA_DIR: '' },
     });
     if (coldSummaryOut && coldSummaryOut.includes('3 active (2 live, 1 cold)')) {

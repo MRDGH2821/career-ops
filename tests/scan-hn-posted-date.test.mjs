@@ -9,7 +9,14 @@
 //
 // Keyword (no-AI) mode, with the HN provider's fetch replaced by fixtures; any
 // real network request fails the run.
-import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
 import assert from 'node:assert';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -37,14 +44,14 @@ ok('scan-history records the comment date the provider read, not the scan date',
     const preload = join(dir, 'preload.mjs');
     writeFileSync(preload, [
       "import { readFileSync } from 'node:fs';",
-      `import provider from ${JSON.stringify(pathToFileURL(join(ROOT, 'packages/core/providers', 'hackernews.mjs')).href)};`,
+      `import provider from ${JSON.stringify(pathToFileURL(coreScript('providers', 'hackernews.mjs')).href)};`,
       "const posts = JSON.parse(readFileSync(new URL('./posts.json', import.meta.url), 'utf-8'));",
       'provider.fetch = async () => posts;',
       "globalThis.fetch = async () => { throw new Error('Unexpected network request'); };",
       '',
     ].join('\n'));
     const { GEMINI_API_KEY: _key, ...env } = process.env;
-    const r = spawnSync(NODE, ['--import', pathToFileURL(preload).href, join(ROOT, 'packages/core/scan-hn.mjs')], {
+    const r = spawnSync(NODE, ['--import', pathToFileURL(preload).href, coreScript('scan-hn.mjs')], {
       cwd: dir, encoding: 'utf-8', timeout: 30000,
       env: { ...env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '', CAREER_OPS_PORTALS: portals },
     });

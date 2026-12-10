@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { scoreTitle } from '../packages/core/prescore.mjs';
+import { scoreTitle } from '@career-ops/core/prescore.mjs';
 
 const score = (title, primary) => scoreTitle(title, { primary, archetypes: [] }).score;
 

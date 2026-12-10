@@ -21,7 +21,7 @@ import {
   matchesDomainList,
   companyMatchesHostname,
   classifyTrustLevel,
-} from '../packages/core/providers/_trust-validator.mjs';
+} from '@career-ops/core/providers/_trust-validator.mjs';
 import { pass, fail } from './helpers.mjs';
 
 console.log('\ntrust validation (providers/_trust-validator.mjs)');

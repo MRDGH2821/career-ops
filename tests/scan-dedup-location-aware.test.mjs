@@ -34,12 +34,19 @@
 //     separators, and nothing pins their order — so a verbatim key turns a
 //     re-ordered list into a "new" posting. Sections 3b/3c and the 8b e2e pair
 //     gate that, including the control that a real second city is still added.
-import { pass, fail, ROOT, NODE, rmSync } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  NODE,
+  rmSync,
+  coreScript,
+} from './helpers.mjs';
 import { mkdtempSync, writeFileSync, readFileSync, existsSync, mkdirSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { execFileSync } from 'child_process';
-import { companyRoleDedupKey, collectSeenCompanyRoles, loadSeenCompanyRoles } from '../packages/core/scan.mjs';
+import { companyRoleDedupKey, collectSeenCompanyRoles, loadSeenCompanyRoles } from '@career-ops/core/scan.mjs';
 
 console.log('\nscan.mjs — opt-in location-aware company+role dedupe');
 
@@ -372,7 +379,7 @@ tracked_companies:
       script: tests/fixtures/three-city-board.mjs
 `);
 
-    const scan = () => execFileSync(NODE, [join(ROOT, 'packages/core/scan.mjs')], {
+    const scan = () => execFileSync(NODE, [coreScript('scan.mjs')], {
       cwd: dir,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals },
       encoding: 'utf-8',
@@ -443,7 +450,7 @@ tracked_companies:
       script: ${script}
 `);
 
-    const scan = (relist) => execFileSync(NODE, [join(ROOT, 'packages/core/scan.mjs')], {
+    const scan = (relist) => execFileSync(NODE, [coreScript('scan.mjs')], {
       cwd: dir,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_PORTALS: portals, FIXTURE_RELIST: relist },
       encoding: 'utf-8',

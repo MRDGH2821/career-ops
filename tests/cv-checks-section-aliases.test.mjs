@@ -19,13 +19,13 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ROOT, NODE } from './helpers.mjs';
+import { ROOT, NODE, coreScript } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
-import { SECTION_ALIAS_ENTRIES, aliasSectionKey } from '../packages/core/lib/cv-section-aliases.mjs';
-import { sectionKey } from '../packages/core/generate-pdf.mjs';
-import { findExperienceSections, isExperienceHeading } from '../packages/core/lib/cv-markdown.mjs';
-import { classifySkillGaps } from '../packages/core/jd-skill-gap.mjs';
-import { parseCvExperience, checkTitles } from '../packages/core/cv-title-check.mjs';
+import { SECTION_ALIAS_ENTRIES, aliasSectionKey } from '@career-ops/core/lib/cv-section-aliases.mjs';
+import { sectionKey } from '@career-ops/core/generate-pdf.mjs';
+import { findExperienceSections, isExperienceHeading } from '@career-ops/core/lib/cv-markdown.mjs';
+import { classifySkillGaps } from '@career-ops/core/jd-skill-gap.mjs';
+import { parseCvExperience, checkTitles } from '@career-ops/core/cv-title-check.mjs';
 
 const dirs = [];
 after(() => { for (const dir of dirs) rmSync(dir, { recursive: true, force: true, maxRetries: 10 }); });
@@ -120,7 +120,7 @@ test('doctor finds the Experience section of a German cv.md', () => {
   // environment names are case-insensitive on Windows.
   for (const key of Object.keys(env)) if (key.toUpperCase().startsWith('CAREER_OPS_')) delete env[key];
   env.CAREER_OPS_ROOT = dir;
-  const r = spawnSync(NODE, [join(ROOT, 'packages/core/doctor.mjs')], { cwd: dir, env, encoding: 'utf-8', timeout: 60000 });
+  const r = spawnSync(NODE, [coreScript('doctor.mjs')], { cwd: dir, env, encoding: 'utf-8', timeout: 60000 });
   assert.equal(r.error, undefined, describeSpawn(r));
   assert.doesNotMatch(r.stdout + r.stderr, /no Experience section the CV checks recognize/, describeSpawn(r));
   // The check ran and passed, not merely stayed silent: an early exit before

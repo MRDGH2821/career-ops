@@ -14,7 +14,7 @@
 //
 // Run:  node test-all.mjs --only fact-gate-missing-config
 
-import { pass, fail, ROOT, NODE } from './helpers.mjs';
+import { pass, fail, ROOT, NODE, coreScript } from './helpers.mjs';
 import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'fs';
 import { spawnSync } from 'child_process';
 import { join } from 'path';
@@ -22,7 +22,7 @@ import { tmpdir } from 'os';
 // Namespace import on purpose: a named import of a not-yet-existing export is a
 // SyntaxError at link time, which kills the whole suite before a single
 // assertion runs and reports one opaque failure instead of the real set.
-import * as factGate from '../packages/core/verify-cv-facts.mjs';
+import * as factGate from '@career-ops/core/verify-cv-facts.mjs';
 
 const { loadFactConfig, verifyFacts } = factGate;
 
@@ -95,7 +95,7 @@ try {
 
   // 4. The CLI render path says so out loud, and still exits 0.
   const cli = (configPath) => spawnSync(NODE, [
-    join(ROOT, 'packages/core/verify-cv-facts.mjs'), target, '--source', source, '--config', configPath,
+    coreScript('verify-cv-facts.mjs'), target, '--source', source, '--config', configPath,
   ], { cwd: tmp, encoding: 'utf-8', timeout: 30_000 });
 
   const cliMissing = cli(missingConfig);
@@ -116,7 +116,7 @@ try {
   }
 
   const cliJson = spawnSync(NODE, [
-    join(ROOT, 'packages/core/verify-cv-facts.mjs'), target, '--source', source, '--config', missingConfig, '--json',
+    coreScript('verify-cv-facts.mjs'), target, '--source', source, '--config', missingConfig, '--json',
   ], { cwd: tmp, encoding: 'utf-8', timeout: 30_000 });
   let parsed = null;
   try { parsed = JSON.parse(cliJson.stdout); } catch { /* reported below */ }
@@ -130,7 +130,7 @@ try {
   //    both gate calls sit behind a Playwright import, so exercising them here
   //    would mean rendering a real PDF to test one console line.
   for (const script of ['generate-pdf.mjs', 'generate-cover-letter.mjs']) {
-    const src = readFileSync(join(ROOT, 'packages/core', script), 'utf-8');
+    const src = readFileSync(coreScript(script), 'utf-8');
     if (/configMissing[\s\S]{0,200}?console\.(warn|error)/.test(src)) {
       pass(`${script} warns when the fact-gate config is missing`);
     } else {

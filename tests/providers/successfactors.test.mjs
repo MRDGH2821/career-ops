@@ -1,5 +1,5 @@
 // tests/providers/successfactors.test.mjs — moved verbatim from test-all.mjs (#1440).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -7,7 +7,7 @@ console.log('\nProvider — successfactors (SAP RMK tile parser)');
 
 
 try {
-  const successfactorsModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/successfactors.mjs')).href);
+  const successfactorsModule = await import(pathToFileURL(coreScript('providers/successfactors.mjs')).href);
   const sf = successfactorsModule.default;
   const { parseTiles, cityFromSlug, resolveConfig } = successfactorsModule;
 

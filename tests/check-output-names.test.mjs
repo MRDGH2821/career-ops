@@ -9,7 +9,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync, readdirSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkOutputNames } from '../packages/core/check-output-names.mjs';
+import { checkOutputNames } from '@career-ops/core/check-output-names.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 

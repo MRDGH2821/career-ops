@@ -17,7 +17,7 @@ import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, rmSync, existsSync
 import { join } from 'path';
 import { tmpdir } from 'os';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\nfollowup-seed.mjs — pinned first follow-up on Applied');
 const DEFAULT_CADENCE_PROFILE = join(ROOT, 'tests', 'fixtures', 'profile-default-cadence.yml');
@@ -49,7 +49,7 @@ process.env.CAREER_OPS_PROFILE = DEFAULT_CADENCE_PROFILE;
 
 let cadence;
 try {
-  cadence = await import('../packages/core/followup-cadence.mjs');
+  cadence = await import('@career-ops/core/followup-cadence.mjs');
 } finally {
   if (PRIOR_PROFILE === undefined) delete process.env.CAREER_OPS_PROFILE;
   else process.env.CAREER_OPS_PROFILE = PRIOR_PROFILE;
@@ -57,7 +57,7 @@ try {
 
 const { parseNextOverrides, resolveNextOverride, normalizeStatus, addDays, parseDate } = cadence;
 const NODE = process.execPath;
-const SCRIPT = join(ROOT, 'packages/core/followup-seed.mjs');
+const SCRIPT = coreScript('followup-seed.mjs');
 
 
 // Mirror of followup-seed.mjs's todayStr(): the LOCAL date, not the UTC one.

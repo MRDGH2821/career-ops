@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { latexPayloadFactHtml } from '../packages/core/lib/cv-payload-facts.mjs';
-import { structuredFieldClaims } from '../packages/core/verify-cv-facts.mjs';
+import { latexPayloadFactHtml } from '@career-ops/core/lib/cv-payload-facts.mjs';
+import { structuredFieldClaims } from '@career-ops/core/verify-cv-facts.mjs';
 
 const CV = `# Jane Doe
 ## Experience

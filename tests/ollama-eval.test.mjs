@@ -19,7 +19,14 @@ import { execFile } from 'child_process';
 import { mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { pass, fail, rmSync, NODE, ROOT } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  NODE,
+  ROOT,
+  coreScript,
+} from './helpers.mjs';
 
 console.log('\nollama-eval.mjs — OLLAMA_NUM_CTX drives the window, and the response streams');
 
@@ -71,7 +78,7 @@ async function run({ env = {}, trailingNewline = true, cleanCwd = false }) {
     const { stdout, stderr } = await new Promise((resolve) => {
       execFile(
         NODE,
-        [join(ROOT, 'packages/core/ollama-eval.mjs'), '--url', `http://127.0.0.1:${port}`, '--no-save',
+        [coreScript('ollama-eval.mjs'), '--url', `http://127.0.0.1:${port}`, '--no-save',
          'Some job description text.'],
         { timeout: 30000, cwd, env: childEnv },
         (err, out, errOut) => resolve({ stdout: out ?? '', stderr: errOut ?? '' }),

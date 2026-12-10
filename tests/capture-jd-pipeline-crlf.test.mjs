@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { appendPendingRow } from '../packages/core/capture-jd.mjs';
+import { appendPendingRow } from '@career-ops/core/capture-jd.mjs';
 
 const URL_ = 'https://example.test/jobs/engineer-1';
 const ROW = `- [ ] ${URL_} | Example | Engineer`;

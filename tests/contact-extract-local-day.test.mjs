@@ -12,7 +12,14 @@
 // Two zones 25 hours apart (the technique outcome-archive-local-dates.test.mjs
 // documents): no instant puts them on the same calendar day, so a UTC-derived
 // date fails one of the two runs at any hour, with no frozen clock.
-import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
 import assert from 'node:assert';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -44,7 +51,7 @@ function saveIn(tz) {
       + 'We would like to invite you to interview for the Backend Engineer role.\n');
     const { CAREER_OPS_DATA_DIR: _d, ...env } = process.env;
     const before = dayIn(tz);
-    execFileSync(NODE, [join(ROOT, 'packages/core/contact-extract.mjs'), '--file', email, '--yes'], {
+    execFileSync(NODE, [coreScript('contact-extract.mjs'), '--file', email, '--yes'], {
       cwd: ROOT, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'pipe'],
       env: { ...env, TZ: tz, CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: tracker },
     });

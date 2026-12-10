@@ -11,7 +11,7 @@ import {
   EXIT_EVERY_TARGET_FAILED,
   everyTargetFailed,
   exitIfEveryTargetFailed,
-} from '../packages/core/lib/scan-exit.mjs';
+} from '@career-ops/core/lib/scan-exit.mjs';
 
 function fakeIo() {
   const lines = [];

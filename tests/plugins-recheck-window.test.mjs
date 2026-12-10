@@ -12,11 +12,11 @@
 // day and handed to the gate, so no user file is read.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { admitPluginJobs } from '../packages/core/plugins.mjs';
+import { admitPluginJobs } from '@career-ops/core/plugins.mjs';
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { collectSeenUrls, appendToPipeline } from '../packages/core/scan.mjs';
+import { collectSeenUrls, appendToPipeline } from '@career-ops/core/scan.mjs';
 
 const DONE = 'https://jobs.example.com/acme/1';
 const PENDING = 'https://jobs.example.com/acme/2';

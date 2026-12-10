@@ -1,11 +1,11 @@
 // tests/providers/tkms.test.mjs — TKMS filter/query JSON API.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — tkms (filter/query JSON API)');
 try {
-  const tkmsModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/tkms.mjs')).href);
+  const tkmsModule = await import(pathToFileURL(coreScript('providers/tkms.mjs')).href);
   const tkms = tkmsModule.default;
   const { resolveConfig: tkConfig, slugify: tkSlug, parseTkmsDate, tkmsLocation, parseQuery } = tkmsModule;
 

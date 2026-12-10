@@ -10,13 +10,19 @@ import {
   copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync,
 } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
-import { listTree } from '../packages/core/lib/walk-tree.mjs';
-import { pass, fail, ownRootEnv, NODE, ROOT } from './helpers.mjs';
+import { listTree } from '@career-ops/core/lib/walk-tree.mjs';
+import {
+  pass,
+  fail,
+  ownRootEnv,
+  NODE,
+  ROOT,
+  CORE_ROOT,
+} from './helpers.mjs';
 
 console.log('\nollama-eval — includes profile.yml and _profile.md in model context (#2488)');
 
 const fixtureRoot = mkdtempSync(join(ROOT, '.tmp-script-test-ollama-profile-context-'));
-const CORE_ROOT = join(ROOT, 'packages', 'core');
 const copyIntoFixture = (relativePath) => {
   const destination = join(fixtureRoot, relativePath);
   mkdirSync(dirname(destination), { recursive: true });

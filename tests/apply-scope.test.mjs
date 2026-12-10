@@ -14,8 +14,9 @@ import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync, readFileSyn
 import { tmpdir } from 'node:os';
 import { join, dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listTree } from '../packages/core/lib/walk-tree.mjs';
+import { listTree } from '@career-ops/core/lib/walk-tree.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript, modesPath, webPath } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const NODE = process.execPath;
@@ -64,7 +65,7 @@ function danglingLink(target, path) {
 }
 
 test('resolveInsideProject accepts a file inside the root and rejects escapes', async (t) => {
-  const { resolveInsideProject, ApplyScopeError } = await import('../packages/core/apply-scope.mjs');
+  const { resolveInsideProject, ApplyScopeError } = await import('@career-ops/core/apply-scope.mjs');
   const root = scratch();
   const outside = scratch();
   try {
@@ -104,7 +105,7 @@ test('resolveInsideProject accepts a file inside the root and rejects escapes', 
 });
 
 test('allowed roots are this checkout and the configured data root only', async () => {
-  const { projectRoot, allowedRoots } = await import('../packages/core/apply-scope.mjs');
+  const { projectRoot, allowedRoots } = await import('@career-ops/core/apply-scope.mjs');
   assert.equal(projectRoot(), ROOT);
   const previous = process.env.CAREER_OPS_ROOT;
   const previousData = process.env.CAREER_OPS_DATA_DIR;
@@ -131,8 +132,8 @@ test('allowed roots are this checkout and the configured data root only', async 
 });
 
 test('freshLaunchOptions starts a new browser and refuses an attached one', async () => {
-  const { freshLaunchOptions, ApplyScopeError, HEADED_APPLY_LAUNCH, BUNDLED_HEADED_LAUNCH, defaultLaunchOptions } = await import('../packages/core/apply-scope.mjs');
-  const { chromiumSandboxStatus } = await import('../packages/core/lib/browser-launch.mjs');
+  const { freshLaunchOptions, ApplyScopeError, HEADED_APPLY_LAUNCH, BUNDLED_HEADED_LAUNCH, defaultLaunchOptions } = await import('@career-ops/core/apply-scope.mjs');
+  const { chromiumSandboxStatus } = await import('@career-ops/core/lib/browser-launch.mjs');
   const fresh = freshLaunchOptions({ headless: false });
   assert.deepEqual(fresh, { chromiumSandbox: chromiumSandboxStatus().enabled, headless: false });
   assert.equal(JSON.stringify(fresh).includes('remote-debugging'), false);
@@ -167,7 +168,7 @@ test('freshLaunchOptions starts a new browser and refuses an attached one', asyn
 });
 
 test('locateApplyReport reads a report inside the data root and refuses another install', async () => {
-  const { locateApplyReport, ApplyScopeError } = await import('../packages/core/apply-scope.mjs');
+  const { locateApplyReport, ApplyScopeError } = await import('@career-ops/core/apply-scope.mjs');
   const root = scratch();
   const other = scratch();
   try {
@@ -202,7 +203,7 @@ test('locateApplyReport reads a report inside the data root and refuses another 
 });
 
 test('locateApplyReport refuses a reports directory that escapes the data root', async () => {
-  const { locateApplyReport, ApplyScopeError } = await import('../packages/core/apply-scope.mjs');
+  const { locateApplyReport, ApplyScopeError } = await import('@career-ops/core/apply-scope.mjs');
   const root = scratch();
   const outside = scratch();
   try {
@@ -232,7 +233,7 @@ test('apply command refuses a report path outside the project', () => {
   const escaped = relative(ROOT, report);
   try {
     for (const ref of [report, escaped]) {
-      const result = spawnSync(NODE, [join(ROOT, 'packages/core/openrouter-runner.mjs'), 'apply', ref], {
+      const result = spawnSync(NODE, [coreScript('openrouter-runner.mjs'), 'apply', ref], {
         cwd: ROOT,
         env: {
           ...process.env,
@@ -257,7 +258,7 @@ test('apply command refuses a report path outside the project', () => {
 
 test('apply instructions name the scope guard and stop telling agents to attach to Chrome', () => {
   const agents = readFileSync(join(ROOT, 'AGENTS.md'), 'utf8');
-  const apply = readFileSync(join(ROOT, 'packages/skills/modes/apply.md'), 'utf8');
+  const apply = readFileSync(modesPath('apply.md'), 'utf8');
   for (const text of [agents, apply]) {
     assert.match(text, /apply-scope\.mjs/);
     assert.match(text, /DevToolsActivePort/);
@@ -265,7 +266,7 @@ test('apply instructions name the scope guard and stop telling agents to attach 
   assert.match(agents, /NEVER submit an application/);
   assert.equal(apply.includes('Read active Chrome tab'), false);
 
-  const session = readFileSync(join(ROOT, 'apps/web/src/lib/apply/session.ts'), 'utf8');
+  const session = readFileSync(webPath('src/lib/apply/session.ts'), 'utf8');
   assert.match(session, /HEADED_APPLY_LAUNCH/);
   assert.match(session, /resolveRootScript/);
   assert.equal(/from\s+['"][^'"]*apply-scope\.mjs['"]/.test(session), false);
@@ -273,7 +274,7 @@ test('apply instructions name the scope guard and stop telling agents to attach 
   assert.equal(session.includes('connectOverCDP'), false);
   assert.equal(session.includes('DevToolsActivePort'), false);
 
-  const modeText = listTree(join(ROOT, 'packages/skills/modes'), { match: /\.md$/ })
+  const modeText = listTree(modesPath(), { match: /\.md$/ })
     .map((path) => `${relative(ROOT, path)}\n${readFileSync(path, 'utf8')}`)
     .join('\n');
   for (const phrase of FORBIDDEN_DETECT) {
@@ -282,7 +283,7 @@ test('apply instructions name the scope guard and stop telling agents to attach 
 });
 
 test('check-path and launch-options stay inside the project browser', () => {
-  const rootRun = spawnSync(NODE, [join(ROOT, 'packages/core/apply-scope.mjs'), 'root'], {
+  const rootRun = spawnSync(NODE, [coreScript('apply-scope.mjs'), 'root'], {
     cwd: ROOT,
     // The data root is named for the same reason as in the allowedRoots test above.
     env: { ...process.env, CAREER_OPS_ROOT: '', CAREER_OPS_DATA_DIR: ROOT },
@@ -291,7 +292,7 @@ test('check-path and launch-options stay inside the project browser', () => {
   assert.equal(rootRun.status, 0, describeSpawn(rootRun));
   assert.equal(rootRun.stdout.trim(), ROOT);
 
-  const launch = spawnSync(NODE, [join(ROOT, 'packages/core/apply-scope.mjs'), 'launch-options'], {
+  const launch = spawnSync(NODE, [coreScript('apply-scope.mjs'), 'launch-options'], {
     cwd: ROOT,
     encoding: 'utf8',
   });
@@ -301,7 +302,7 @@ test('check-path and launch-options stay inside the project browser', () => {
   assert.equal(Object.hasOwn(options, 'channel'), false);
   assert.equal(JSON.stringify(options).includes('remote-debugging'), false);
 
-  const help = spawnSync(NODE, [join(ROOT, 'packages/core/apply-scope.mjs'), '--help'], {
+  const help = spawnSync(NODE, [coreScript('apply-scope.mjs'), '--help'], {
     cwd: ROOT,
     env: { ...process.env, CAREER_OPS_ROOT: '', CAREER_OPS_DATA_DIR: '' },
     encoding: 'utf8',
@@ -313,7 +314,7 @@ test('check-path and launch-options stay inside the project browser', () => {
   const outside = scratch();
   const data = scratch();
   try {
-    const checked = spawnSync(NODE, [join(ROOT, 'packages/core/apply-scope.mjs'), 'check-path', outside], {
+    const checked = spawnSync(NODE, [coreScript('apply-scope.mjs'), 'check-path', outside], {
       cwd: ROOT,
       env: { ...process.env, CAREER_OPS_ROOT: '', CAREER_OPS_DATA_DIR: '' },
       encoding: 'utf8',
@@ -323,7 +324,7 @@ test('check-path and launch-options stay inside the project browser', () => {
 
     const link = join(data, 'link');
     symlinkSync(outside, link, process.platform === 'win32' ? 'junction' : 'dir');
-    const escaped = spawnSync(NODE, [join(ROOT, 'packages/core/apply-scope.mjs'), 'check-path', join(link, 'new.md')], {
+    const escaped = spawnSync(NODE, [coreScript('apply-scope.mjs'), 'check-path', join(link, 'new.md')], {
       cwd: ROOT,
       env: { ...process.env, CAREER_OPS_ROOT: '', CAREER_OPS_DATA_DIR: data },
       encoding: 'utf8',
@@ -333,7 +334,7 @@ test('check-path and launch-options stay inside the project browser', () => {
 
     const dangling = join(data, 'dangling');
     danglingLink(join(outside, 'not-yet'), dangling);
-    const danglingCheck = spawnSync(NODE, [join(ROOT, 'packages/core/apply-scope.mjs'), 'check-path', dangling], {
+    const danglingCheck = spawnSync(NODE, [coreScript('apply-scope.mjs'), 'check-path', dangling], {
       cwd: ROOT,
       env: { ...process.env, CAREER_OPS_ROOT: '', CAREER_OPS_DATA_DIR: data },
       encoding: 'utf8',

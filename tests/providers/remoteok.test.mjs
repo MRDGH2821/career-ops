@@ -3,14 +3,14 @@
 // an API quirk — index 0 of the returned array is a {last_updated, legal}
 // metadata object, not a job. These tests pin the id/fetch contract that
 // scan.mjs relies on, with a deterministic mock ctx (no network).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — remoteok');
 
 try {
-  const remoteokModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/remoteok.mjs')).href);
+  const remoteokModule = await import(pathToFileURL(coreScript('providers/remoteok.mjs')).href);
   const remoteok = remoteokModule.default;
 
   if (remoteok.id === 'remoteok') pass('remoteok.id is "remoteok"');

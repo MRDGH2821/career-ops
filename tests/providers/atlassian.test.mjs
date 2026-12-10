@@ -1,5 +1,5 @@
 // tests/providers/atlassian.test.mjs — atlassian provider contract.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { readFileSync } from 'fs';
 import { pathToFileURL } from 'url';
@@ -7,7 +7,7 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — atlassian');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/atlassian.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/atlassian.mjs')).href);
   const provider = mod.default;
 
   if (provider.id === 'atlassian') pass('atlassian.id is "atlassian"');

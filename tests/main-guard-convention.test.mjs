@@ -28,9 +28,10 @@ import { mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { isMainModule } from '../packages/core/lib/is-main-module.mjs';
-import { trackedFiles } from '../packages/core/lib/mjs-files.mjs';
+import { isMainModule } from '@career-ops/core/lib/is-main-module.mjs';
+import { trackedFiles } from '@career-ops/core/lib/mjs-files.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -76,7 +77,7 @@ test('a CLI reached through a symlinked directory still runs', (t) => {
   if (!linked) return t.skip('directory symlinks unavailable on this machine');
   const { link, cleanup } = linked;
   try {
-    const direct = spawnSync(process.execPath, [join(ROOT, 'packages/core/generate-pdf.mjs'), '--help'], {
+    const direct = spawnSync(process.execPath, [coreScript('generate-pdf.mjs'), '--help'], {
       encoding: 'utf-8', timeout: 30_000,
     });
     const viaLink = spawnSync(process.execPath, [join(link, 'packages/core/generate-pdf.mjs'), '--help'], {
@@ -103,7 +104,7 @@ test('isMainModule is false for a module that is not the entry', () => {
   // The whole point of the guard: importing a module must not fire its CLI.
   // Under `node --test` THIS file is the entry, so the negative case has to be
   // asked about a different file — any real entrypoint will do.
-  const other = pathToFileURL(join(ROOT, 'packages/core/check-table-freshness.mjs')).href;
+  const other = pathToFileURL(coreScript('check-table-freshness.mjs')).href;
   assert.equal(isMainModule(other), false);
   // A non-file scheme is a legitimate "not the entry", not a bad call.
   assert.equal(isMainModule('data:text/javascript,export default 1'), false);
@@ -113,7 +114,7 @@ test('isMainModule refuses a filesystem path instead of quietly returning false'
   // The footgun that would reintroduce #3170 one call site at a time:
   // isMainModule(import.meta.filename) resolves, compares false, and suppresses
   // the CLI in silence. It must crash and name the mistake instead.
-  assert.throws(() => isMainModule(join(ROOT, 'packages/core/check-table-freshness.mjs')), /filesystem path/,
+  assert.throws(() => isMainModule(coreScript('check-table-freshness.mjs')), /filesystem path/,
     'a path must throw, not return false');
   assert.throws(() => isMainModule('C:\\repo\\pdf.mjs'), /filesystem path/, 'a Windows path must throw too');
   // Drive-RELATIVE, no separator: still a path, and it parses as a one-letter
@@ -379,7 +380,7 @@ test("update-system.mjs's inlined guard realpaths both sides", (t) => {
   // The #1706 self-loading rule buys it an exemption from the import, not from
   // being correct. Asserted on BEHAVIOUR, not on source text: a source-shape
   // check passes on a rewrite that keeps the words and loses the realpath.
-  const src = readFileSync(join(ROOT, 'packages/core/update-system.mjs'), 'utf-8');
+  const src = readFileSync(coreScript('update-system.mjs'), 'utf-8');
   assert.ok(
     !STATIC_RELATIVE_IMPORT.test(src),
     'update-system.mjs grew a static relative import — that breaks the old→new re-exec (#1706)',

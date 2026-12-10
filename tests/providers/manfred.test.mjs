@@ -6,14 +6,14 @@
 // entries, a symbol-not-ISO currency (with a narrow-no-break-space variant),
 // placeless offers whose only place signal is remotePercentage, and updatedAt
 // as the sole timestamp.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — manfred');
 
 try {
-  const manfredModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/manfred.mjs')).href);
+  const manfredModule = await import(pathToFileURL(coreScript('providers/manfred.mjs')).href);
   const manfred = manfredModule.default;
   const { normalizeManfredOffer, normalizeCurrency, parseCompensation, resolveLocation, resolveLang } = manfredModule;
 

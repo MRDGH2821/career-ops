@@ -28,12 +28,13 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
+import { coreScript, skillAsset } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SCRIPT = join(ROOT, 'packages/core/salary-gap.mjs');
+const SCRIPT = coreScript('salary-gap.mjs');
 const readFile = (rel) => {
-  const target = rel.startsWith('modes/') ? join(ROOT, 'packages/skills', rel)
-    : (rel.startsWith('templates/') || rel.startsWith('batch/') || rel.startsWith('lib/')) ? join(ROOT, 'packages/core', rel)
+  const target = rel.startsWith('modes/') ? skillAsset(rel)
+    : (rel.startsWith('templates/') || rel.startsWith('batch/') || rel.startsWith('lib/')) ? coreScript(rel)
     : join(ROOT, rel);
   return readFileSync(target, 'utf-8');
 };

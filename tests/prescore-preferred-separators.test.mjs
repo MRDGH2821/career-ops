@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import * as skillGap from '../packages/core/jd-skill-gap.mjs';
+import * as skillGap from '@career-ops/core/jd-skill-gap.mjs';
 const { extractJdSkills, extractJdSkillsByClass, diagnoseCoverage } = skillGap;
-import { prescore, scoreRequirements } from '../packages/core/prescore.mjs';
+import { prescore, scoreRequirements } from '@career-ops/core/prescore.mjs';
 
 for (const separator of ['Bonus points:', '**Bonus points:**', '## Bonus points', 'Plus:', 'Nice to have:', '加分项', '【加分项】', '【加分條件】']) {
   test('preferred separator keeps optional skills out of coverage: ' + separator, () => {

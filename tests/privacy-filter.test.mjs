@@ -5,7 +5,7 @@ import { pass, fail, ROOT } from './helpers.mjs';
 import {
   PLACEHOLDERS, isRedactionEnabled, redactCandidatePII, restoreCandidatePII,
   redactIfEnabled, restoreIfEnabled, anonymizeContext,
-} from '../packages/core/utils/privacy-filter.mjs';
+} from '@career-ops/core/utils/privacy-filter.mjs';
 
 console.log('\nprivacy-filter.mjs unit tests');
 

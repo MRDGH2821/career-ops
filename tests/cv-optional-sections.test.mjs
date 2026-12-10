@@ -48,8 +48,8 @@
 // and a template with none is left alone.
 import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
-import { pass, fail, ROOT } from './helpers.mjs';
-import { stripEmptySections, isEmptySection, isEmptyRenderedSection, stripEmptyRenderedSections } from '../packages/core/cv-sections-core.mjs';
+import { pass, fail, ROOT, templatePath } from './helpers.mjs';
+import { stripEmptySections, isEmptySection, isEmptyRenderedSection, stripEmptyRenderedSections } from '@career-ops/core/cv-sections-core.mjs';
 
 console.log('\ncv-sections-core.mjs — optional sections leave no bare header');
 
@@ -105,9 +105,9 @@ const TEMPLATES = [
 // cv-templates.mjs requires of every one (see `required` there), which is why
 // cover-letter-template.html is correctly not swept up. Adding a template
 // without adding it here fails loudly, right here, naming the file.
-const shippedCvTemplates = readdirSync(join(ROOT, 'packages/core/templates'))
+const shippedCvTemplates = readdirSync(templatePath())
   .filter((f) => /\.(html|tex)$/.test(f))
-  .filter((f) => readFileSync(join(ROOT, 'packages/core/templates', f), 'utf-8').includes('{{EXPERIENCE}}'))
+  .filter((f) => readFileSync(templatePath(f), 'utf-8').includes('{{EXPERIENCE}}'))
   .map((f) => `packages/core/templates/${f}`)
   .sort();
 const covered = new Set(TEMPLATES.map((t) => t.file));
@@ -603,7 +603,7 @@ const AGENT_FILLED = {
   INTERESTS: '',
   SKILLS: '<div class="skill">Languages: Rust, Go</div>',
 };
-const agentHtml = readFileSync(join(ROOT, 'packages/core/templates/cv-template.html'), 'utf-8')
+const agentHtml = readFileSync(templatePath('cv-template.html'), 'utf-8')
   .replace(/\{\{([A-Z_]+)\}\}/g, (whole, key) => {
     if (Object.hasOwn(AGENT_FILLED, key)) return AGENT_FILLED[key];
     // Every other placeholder is a scalar (name, title, a section heading);

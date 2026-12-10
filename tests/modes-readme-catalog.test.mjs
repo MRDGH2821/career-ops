@@ -14,9 +14,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { modesPath } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const MODES = join(ROOT, 'packages/skills/modes');
+const MODES = modesPath();
 const README = readFileSync(join(MODES, 'README.md'), 'utf-8').replace(/\r\n/g, '\n');
 const SKILL = readFileSync(join(ROOT, '.agents', 'skills', 'career-ops', 'SKILL.md'), 'utf-8').replace(/\r\n/g, '\n');
 

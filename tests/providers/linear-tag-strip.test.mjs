@@ -24,13 +24,13 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseHnComment, replaceAnchorsWithHref } from '../../packages/core/providers/hackernews.mjs';
-import { visibleText, replaceScriptStyleBlocks } from '../../packages/core/providers/_html-to-text.mjs';
-import { stripHtml as agenticStripHtml } from '../../packages/core/providers/agentic-jobs.mjs';
-import { parseWorkableWidget } from '../../packages/core/providers/workable.mjs';
-import { parsePersonioHtml } from '../../packages/core/providers/personio.mjs';
-import { parseJobBankFeed } from '../../packages/core/providers/jobbankca.mjs';
-import { parseSearchPage } from '../../packages/core/providers/themuse.mjs';
+import { parseHnComment, replaceAnchorsWithHref } from '@career-ops/core/providers/hackernews.mjs';
+import { visibleText, replaceScriptStyleBlocks } from '@career-ops/core/providers/_html-to-text.mjs';
+import { stripHtml as agenticStripHtml } from '@career-ops/core/providers/agentic-jobs.mjs';
+import { parseWorkableWidget } from '@career-ops/core/providers/workable.mjs';
+import { parsePersonioHtml } from '@career-ops/core/providers/personio.mjs';
+import { parseJobBankFeed } from '@career-ops/core/providers/jobbankca.mjs';
+import { parseSearchPage } from '@career-ops/core/providers/themuse.mjs';
 
 const PROVIDERS = join(dirname(dirname(dirname(fileURLToPath(import.meta.url)))), 'packages', 'core', 'providers');
 

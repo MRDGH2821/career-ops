@@ -20,7 +20,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync 
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import { pass, fail, NODE, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\nopenai-tailor.mjs — caps the completion with max_tokens (CAREER_OPS_MAX_TOKENS)');
 
@@ -75,7 +75,7 @@ function run({ env = {}, url = base, preload = null } = {}) {
   const before = requests.length;
   const argv = [
     ...(preload ? ['--import', pathToFileURL(preload).href] : []),
-    join(ROOT, 'packages/core/openai-tailor.mjs'),
+    coreScript('openai-tailor.mjs'),
     '--url', url, '--model', 'test/model',
     '--jd', join(scratch, 'jd.txt'), '--report', join(scratch, 'report.md'),
   ];

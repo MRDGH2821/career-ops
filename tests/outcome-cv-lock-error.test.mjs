@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { ROOT, pass, fail } from './helpers.mjs';
+import { ROOT, pass, fail, coreScript } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const initial = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |\n|---|---|---|---|---|---|---|---|---|\n| 1 | 2026-01-05 | Fictional | Engineer | 4/5 | Applied | — | — | notes |\n';
@@ -39,7 +39,7 @@ Date.now = () => now() + (${timeout} && attempted ? 61_000 : 0);
 syncBuiltinESMExports();
 `);
   try {
-    const result = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, join(ROOT, 'packages/core/outcome.mjs'), '1', 'hired', ...(explicit ? ['--cv', source] : []), ...(json ? ['--json'] : [])], {
+    const result = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, coreScript('outcome.mjs'), '1', 'hired', ...(explicit ? ['--cv', source] : []), ...(json ? ['--json'] : [])], {
       cwd: root, env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: tracker }, encoding: 'utf8', timeout: 15000,
     });
     assert.equal(result.status, 1, result.error?.message || result.stderr);

@@ -5,8 +5,8 @@
 // them, so salary-gap.mjs listed a Chinese report's advertised pay, and a
 // Chinese profile target, under "unparseable (excluded from all math)".
 import { pass, fail } from './helpers.mjs';
-import { parseAmount, compensationPeriod, parseAnnualCompensation } from '../packages/core/providers/_salary-text.mjs';
-import { reportToObservation, fold } from '../packages/core/salary-gap.mjs';
+import { parseAmount, compensationPeriod, parseAnnualCompensation } from '@career-ops/core/providers/_salary-text.mjs';
+import { reportToObservation, fold } from '@career-ops/core/salary-gap.mjs';
 
 console.log('\n_salary-text — Chinese salary spellings');
 

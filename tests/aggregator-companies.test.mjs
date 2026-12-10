@@ -15,10 +15,10 @@ import { tmpdir } from 'os';
 import { pass, fail } from './helpers.mjs';
 import {
   parseScanHistory, detectReposts, loadAggregatorCompanies, companyKey,
-} from '../packages/core/detect-reposts.mjs';
+} from '@career-ops/core/detect-reposts.mjs';
 import {
   computePostingChurn, buildCompanyCards, isAggregatorCompany,
-} from '../packages/core/company-history.mjs';
+} from '@career-ops/core/company-history.mjs';
 
 console.log('\naggregator companies — skipped, and visibly skipped');
 

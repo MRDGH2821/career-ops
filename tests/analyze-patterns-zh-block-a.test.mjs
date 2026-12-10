@@ -7,7 +7,14 @@
 // `language.output: zh-CN` labels the rows the way modes/zh/oferta.md glosses
 // them (工作模式, 资深程度, 团队规模), so every Chinese report landed in the
 // "unknown" remote-policy bucket and the remote recommendation never saw it.
-import { pass, fail, ROOT, NODE, rmSync } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  NODE,
+  rmSync,
+  coreScript,
+} from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
@@ -57,7 +64,7 @@ try {
     ...rows, '',
   ].join('\n'));
 
-  const result = JSON.parse(execFileSync(NODE, [join(ROOT, 'packages/core/analyze-patterns.mjs'), '--min-threshold', '1'], {
+  const result = JSON.parse(execFileSync(NODE, [coreScript('analyze-patterns.mjs'), '--min-threshold', '1'], {
     encoding: 'utf-8',
     timeout: 60000,
     env: { ...process.env, CAREER_OPS_TRACKER: '', CAREER_OPS_ROOT: '', CAREER_OPS_DATA_DIR: work },

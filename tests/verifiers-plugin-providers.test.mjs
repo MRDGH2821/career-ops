@@ -19,7 +19,17 @@ import { execFileSync } from 'child_process';
 import { tmpdir } from 'os';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { pass, fail, warn, linkNodeModules, stripJsComments, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  warn,
+  linkNodeModules,
+  stripJsComments,
+  NODE,
+  CORE_ROOT,
+  PLUGINS_ROOT,
+  coreScript,
+} from './helpers.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -33,7 +43,7 @@ console.log('\nverifiers resolve provider plugins like the scanner (#4026)');
 // is symlinked.
 function prepareFixtureCodeRoot(tmp) {
   const codeRoot = join(tmp, 'code-root');
-  const coreSrc = join(ROOT, 'packages/core');
+  const coreSrc = CORE_ROOT;
   const coreDst = join(codeRoot, 'packages/core');
   mkdirSync(coreDst, { recursive: true });
   cpSync(join(ROOT, 'package.json'), join(codeRoot, 'package.json'));
@@ -45,8 +55,8 @@ function prepareFixtureCodeRoot(tmp) {
   for (const dir of ['providers', 'templates', 'lib', 'batch', 'scaffolder']) {
     if (existsSync(join(coreSrc, dir))) cpSync(join(coreSrc, dir), join(coreDst, dir), { recursive: true });
   }
-  if (existsSync(join(ROOT, 'packages/plugins'))) {
-    cpSync(join(ROOT, 'packages/plugins'), join(codeRoot, 'packages/plugins'), { recursive: true });
+  if (existsSync(PLUGINS_ROOT)) {
+    cpSync(PLUGINS_ROOT, join(codeRoot, 'packages/plugins'), { recursive: true });
   }
   // Through the shared helper, so this site and the one in test-all.mjs cannot
   // drift again: each had half of the pair (a guard here, the Windows junction
@@ -78,7 +88,7 @@ const MINIMAL_TRACKER =
     'audit-portals.mjs', 'coverage-check.mjs', 'doctor.mjs',
   ];
   const missing = callers.filter(
-    (f) => !/\bmergeProviderPlugins\s*\(/.test(stripJsComments(readFileSync(join(ROOT, 'packages/core', f), 'utf8'))),
+    (f) => !/\bmergeProviderPlugins\s*\(/.test(stripJsComments(readFileSync(coreScript(f), 'utf8'))),
   );
   if (missing.length === 0) {
     pass(`${callers.join(', ')} all run mergeProviderPlugins()`);

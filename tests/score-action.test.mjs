@@ -19,7 +19,7 @@ import {
   pdfGateAllows,
   recommendationFor,
   triageVerdict,
-} from '../packages/core/lib/score-action.mjs';
+} from '@career-ops/core/lib/score-action.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');

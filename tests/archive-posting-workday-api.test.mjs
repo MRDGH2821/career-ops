@@ -13,7 +13,7 @@ import { join } from 'node:path';
 const tmp = mkdtempSync(join(tmpdir(), 'career-ops-archive-wd-'));
 process.env.CAREER_OPS_ROOT = tmp;
 
-const { archiveUrl } = await import('../packages/core/archive-posting.mjs');
+const { archiveUrl } = await import('@career-ops/core/archive-posting.mjs');
 
 const WORKDAY_URL = 'https://nshs.wd1.myworkdayjobs.com/en-US/nshs-careers/job/Manhasset-NY/Clinical-Research-Coordinator_R-12345';
 const TITLE = 'Clinical Research Coordinator';

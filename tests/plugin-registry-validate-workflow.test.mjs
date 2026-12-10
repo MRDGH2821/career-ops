@@ -28,7 +28,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { load } from 'js-yaml';
-import { ROOT } from './helpers.mjs';
+import { ROOT, coreScript, pluginAsset, PLUGINS_ROOT } from './helpers.mjs';
 
 const WORKFLOW = join(ROOT, '.github/workflows/plugin-registry-validate.yml');
 const text = readFileSync(WORKFLOW, 'utf8');
@@ -90,15 +90,15 @@ test('pins every action to a full commit SHA', () => {
 
 // ── 2. The validator behaves as the workflow assumes ─────────────────────
 
-const VALIDATOR = join(ROOT, 'packages/core/validate-plugin-registry.mjs');
+const VALIDATOR = coreScript('validate-plugin-registry.mjs');
 
 /** A stand-in for the PR checkout: the real registry, plus whatever the case adds. */
 function prCheckout(mutate) {
   const dir = mkdtempSync(join(tmpdir(), 'co-registry-pr-'));
-  cpSync(join(ROOT, 'packages/plugins/plugins-registry'), join(dir, 'plugins-registry'), { recursive: true });
+  cpSync(pluginAsset('plugins-registry'), join(dir, 'plugins-registry'), { recursive: true });
   // The PR checkout also carries the bundled plugins, which a supersedesBundled
   // entry is checked against.
-  cpSync(join(ROOT, 'packages/plugins'), join(dir, 'plugins'), { recursive: true });
+  cpSync(PLUGINS_ROOT, join(dir, 'plugins'), { recursive: true });
   if (mutate) mutate(dir);
   return dir;
 }

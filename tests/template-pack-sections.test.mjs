@@ -20,9 +20,17 @@
 import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, existsSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { pass, fail, run, NODE, ROOT, lastRunFailure } from './helpers.mjs';
 import {
-  PARTIAL_SECTIONS, parseMeta, declaredSections, checkDeclaredSections, listTemplates, resolveTemplate, DEFAULT_TEMPLATES_DIR } from '../packages/core/cv-templates.mjs';
+  pass,
+  fail,
+  run,
+  NODE,
+  ROOT,
+  lastRunFailure,
+  coreScript,
+} from './helpers.mjs';
+import {
+  PARTIAL_SECTIONS, parseMeta, declaredSections, checkDeclaredSections, listTemplates, resolveTemplate, DEFAULT_TEMPLATES_DIR } from '@career-ops/core/cv-templates.mjs';
 
 console.log('\nCV template packs — declared sections and completeness (#3852)');
 
@@ -91,7 +99,7 @@ function build(dir, template, payload = PAYLOAD) {
   const input = join(dir, 'payload.json');
   const output = join(dir, 'out.html');
   writeFileSync(input, JSON.stringify(payload));
-  if (run(NODE, [join(ROOT, 'packages/core/build-cv-html.mjs'), input, output, template]) === null) {
+  if (run(NODE, [coreScript('build-cv-html.mjs'), input, output, template]) === null) {
     const f = lastRunFailure();
     return { status: f?.status ?? null, stderr: f?.stderr || '' };
   }

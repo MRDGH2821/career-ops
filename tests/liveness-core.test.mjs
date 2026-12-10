@@ -10,7 +10,7 @@
 // generalized pattern requires any job noun within 60 chars of "has been
 // filled" and rejects "filled out" (a candidate completing a form).
 import { pass, fail } from './helpers.mjs';
-import { classifyLiveness } from '../packages/core/liveness-core.mjs';
+import { classifyLiveness } from '@career-ops/core/liveness-core.mjs';
 
 console.log('\nliveness-core — "filled" reqs (incl. Phenom/ICF phrasing) classify as expired');
 
@@ -913,7 +913,7 @@ classifyLiveness({
   : fail('an unrelated control read as Apply');
 
 // ── isUnreadableVerdict: "body could not be read" is not "closed" (#5408) ────
-import { isUnreadableVerdict } from '../packages/core/liveness-core.mjs';
+import { isUnreadableVerdict } from '@career-ops/core/liveness-core.mjs';
 
 const unreadableProbe = classifyLiveness({
   status: 200,
@@ -940,7 +940,7 @@ isUnreadableVerdict({ result: 'expired', code: 'hard_expired' }) === false
 // Evaluated row whose posting was merely slow to render was closed out with the
 // note "posting closed". The two other callers already excluded it by copying
 // the rule; the destructive one never did. One predicate now serves all three.
-import { isClosureEvidence, discardableExpiredUrls } from '../packages/core/liveness-core.mjs';
+import { isClosureEvidence, discardableExpiredUrls } from '@career-ops/core/liveness-core.mjs';
 import { readFileSync as readLivenessSource } from 'node:fs';
 import { fileURLToPath as toLivenessPath } from 'node:url';
 

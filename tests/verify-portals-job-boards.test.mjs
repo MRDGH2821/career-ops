@@ -22,12 +22,12 @@ import { mkdtempSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT, rmSync } from './helpers.mjs';
+import { pass, fail, ROOT, rmSync, coreScript } from './helpers.mjs';
 
 console.log('\nverify-portals — job_boards are swept alongside tracked_companies');
 
 const { verifyPortalsFile } = await import(
-  pathToFileURL(join(ROOT, 'packages/core/verify-portals.mjs')).href
+  pathToFileURL(coreScript('verify-portals.mjs')).href
 );
 
 // tracked_companies control: a real ATS slug, probed via tier 1. Greenhouse/Ashby

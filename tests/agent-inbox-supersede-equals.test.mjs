@@ -12,7 +12,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { ROOT, NODE } from './helpers.mjs';
+import { ROOT, NODE, coreScript } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 // A queue holding one pending alert.
@@ -22,7 +22,7 @@ function withAlert(fn) {
   // Only the temp queue: an inherited CAREER_OPS_* setting could point the CLI
   // at the developer's own inbox.
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('CAREER_OPS_')));
-  const run = (...args) => spawnSync(NODE, [join(ROOT, 'packages/core/agent-inbox.mjs'), ...args], {
+  const run = (...args) => spawnSync(NODE, [coreScript('agent-inbox.mjs'), ...args], {
     cwd: dir, encoding: 'utf-8', timeout: 30000,
     env: { ...env, CAREER_OPS_ROOT: dir, CAREER_OPS_INBOX: inbox },
   });

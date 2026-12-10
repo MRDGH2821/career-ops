@@ -2,7 +2,7 @@
 // left in the cleaned posting, and joiners that are spelling, not tampering.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { guard } from '../packages/core/posting-guard.mjs';
+import { guard } from '@career-ops/core/posting-guard.mjs';
 
 test('invisible fillers, deprecated format controls and annotation marks are removed and counted', () => {
   const codes = [0x180E, 0x034F, 0x115F, 0x1160, 0x3164, 0xFFA0, 0x17B4, 0x17B5, 0x2800, 0x061C, 0x2065,

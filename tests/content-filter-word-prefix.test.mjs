@@ -16,7 +16,7 @@
 // Section 3 pins that difference directly.
 
 import { pass, fail, ROOT } from './helpers.mjs';
-import { buildContentFilter, compileContentKeyword } from '../packages/core/scan.mjs';
+import { buildContentFilter, compileContentKeyword } from '@career-ops/core/scan.mjs';
 
 console.log('\ncontent filter — `word:` / `stem:` prefixes (#3274)');
 

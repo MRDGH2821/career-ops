@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { formatApplicationAnswersSection, parseApplicationAnswersSection, upsertApplicationAnswersSection } from '../packages/core/application-answers.mjs';
+import { formatApplicationAnswersSection, parseApplicationAnswersSection, upsertApplicationAnswersSection } from '@career-ops/core/application-answers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 function check(label, run) {

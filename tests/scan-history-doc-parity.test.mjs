@@ -12,10 +12,10 @@
 // that step 8b no longer carries the short literal that can drift again.
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { pass, fail, ROOT } from './helpers.mjs';
-import { SCAN_HISTORY_COLUMNS } from '../packages/core/lib/scan-history-columns.mjs';
+import { pass, fail, ROOT, modesPath } from './helpers.mjs';
+import { SCAN_HISTORY_COLUMNS } from '@career-ops/core/lib/scan-history-columns.mjs';
 
-const scanMode = readFileSync(join(ROOT, 'packages/skills/modes/scan.md'), 'utf-8');
+const scanMode = readFileSync(modesPath('scan.md'), 'utf-8');
 
 const writerCols = [...SCAN_HISTORY_COLUMNS];
 // Scope to the "## Scan History" section only (up to the next `##`/`###`

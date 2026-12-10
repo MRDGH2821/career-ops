@@ -17,6 +17,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const QUESTION = 'Tell me about a time you improved how your team worked';
@@ -48,7 +49,7 @@ function run(args) {
     mkdirSync(join(dir, 'jds'));
     writeFileSync(join(dir, 'interview-prep', 'story-bank.md'), STORY_BANK);
     writeFileSync(join(dir, 'jds', 'acme.md'), 'We are moving our Postgres databases. Migration experience required.\n');
-    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/match-star.mjs'), ...args], {
+    const r = spawnSync(process.execPath, [coreScript('match-star.mjs'), ...args], {
       cwd: dir, encoding: 'utf-8', timeout: 60_000,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '' },
     });

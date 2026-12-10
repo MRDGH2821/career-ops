@@ -17,7 +17,16 @@
 import { spawnSync } from 'child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync as fsRmSync, writeFileSync } from 'fs';
 import { join } from 'path';
-import { pass, fail, rmSync, linkRepoPackage, ROOT, NODE, SANDBOX_DATA_ROOT } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  linkRepoPackage,
+  ROOT,
+  NODE,
+  SANDBOX_DATA_ROOT,
+  coreScript,
+} from './helpers.mjs';
 
 // Under the suite's own data root, not the checkout's output/ (#5113).
 const outputRoot = join(SANDBOX_DATA_ROOT, 'output');
@@ -31,10 +40,10 @@ for (const file of [
   'generate-pdf.mjs', 'verify-cv-facts.mjs', 'cv-voice.mjs', 'theme-style.mjs', 'cv-experience-order.mjs',
   'tracker-utils.mjs', 'tracker-parse.mjs', 'tracker-aliases.json', 'pipeline-lock.mjs',
   'cv-sections-core.mjs', 'path-resolver.mjs',
-]) copyFileSync(join(ROOT, 'packages/core', file), join(code, file));
+]) copyFileSync(coreScript(file), join(code, file));
 mkdirSync(join(code, 'lib'), { recursive: true });
 for (const file of ['is-main-module.mjs', 'page-format.mjs', 'browser-launch.mjs', 'dir-lock.mjs', 'rename-retry.mjs', 'lock-path.mjs', 'yaml-document.mjs', 'local-today.mjs', 'cv-markdown.mjs', 'cv-section-aliases.mjs']) {
-  copyFileSync(join(ROOT, 'packages/core/lib', file), join(code, 'lib', file));
+  copyFileSync(coreScript('lib', file), join(code, 'lib', file));
 }
 linkRepoPackage(code, 'js-yaml');
 const playwrightStub = join(code, 'node_modules', 'playwright');

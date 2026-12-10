@@ -17,6 +17,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -57,7 +58,7 @@ async function withRunner(label, { pinned = null, maxTokens, fetchImpl }, body) 
     process.env.CAREER_OPS_ROOT = dataRoot;
     process.env.CAREER_OPS_BATCH_STATE = join(dataRoot, 'batch-state.tsv');
     process.env.OPENROUTER_API_KEY = 'test-key';
-    const runner = await import(`${pathToFileURL(join(ROOT, 'packages/core/openrouter-runner.mjs')).href}?max-tokens=${label}`);
+    const runner = await import(`${pathToFileURL(coreScript('openrouter-runner.mjs')).href}?max-tokens=${label}`);
     // Set after the import: the runner loads .env after its own import, so the
     // cap has to be read on each call, not once at module load.
     if (pinned) process.env.CAREER_OPS_MODEL = pinned;

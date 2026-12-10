@@ -17,7 +17,7 @@
 import { mkdirSync, writeFileSync, rmSync, existsSync, readdirSync, readFileSync } from 'fs';
 import { join, resolve } from 'path';
 import { pass, fail, makeUpdaterRepo } from './helpers.mjs';
-import { locallyModifiedSystemFiles, commitPathspecs, updateCommitCommand } from '../packages/core/update-system.mjs';
+import { locallyModifiedSystemFiles, commitPathspecs, updateCommitCommand } from '@career-ops/core/update-system.mjs';
 
 const WINDOWS_ARGV_LIMIT = 32767;
 

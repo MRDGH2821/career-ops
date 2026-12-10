@@ -1,14 +1,14 @@
 // tests/providers/redrover.test.mjs — Red Rover K12 provider.
 // One GraphQL POST to a fixed API host; covers detect() host/path gating, the response
 // parser (public-only, closed rows, GraphQL errors, hasMoreData) and the request guards.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — redrover');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/redrover.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/redrover.mjs')).href);
   const redrover = mod.default;
   const { parseRedRoverResponse } = mod;
 

@@ -3,14 +3,14 @@
 // The endpoint is public and unauthenticated, so this file is entirely offline:
 // the payloads are the shapes observed live on 2026-09-23 (1,279 live postings,
 // `company` an object, `google_location.address_components` carrying the city).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — kalibrr');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/kalibrr.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/kalibrr.mjs')).href);
   const kalibrr = mod.default;
   const { normalizeKalibrrJob } = mod;
 

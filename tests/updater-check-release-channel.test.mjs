@@ -26,8 +26,8 @@
 import { existsSync, mkdtempSync, readFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { pass, fail, rmSync, ROOT } from './helpers.mjs';
-import { checkStatus, dismiss, parseDismissMarker, dismissalCovers } from '../packages/core/update-system.mjs';
+import { pass, fail, rmSync, ROOT, WEB_ROOT } from './helpers.mjs';
+import { checkStatus, dismiss, parseDismissMarker, dismissalCovers } from '@career-ops/core/update-system.mjs';
 
 console.log('\n🧪 Testing update check on the release channel (version-only prompt, per-release dismiss)...');
 
@@ -54,7 +54,7 @@ const run = (argv, { release, local = '1.33.0', marker = null }) => {
   // Besides the release, the only read is web/package.json at that release tag
   // (#3269; none when the checkout has no web/). Nothing from main.
   const webAtTag = (u) => u.endsWith('/refs/tags/career-ops-v1.33.0/web/package.json');
-  const expected = existsSync(join(ROOT, 'apps/web')) ? 2 : 1;
+  const expected = existsSync(WEB_ROOT) ? 2 : 1;
   if (urls.length === expected && urls[0]?.includes('/releases/latest') && urls.slice(1).every(webAtTag) && !urls.some((u) => /\/main\/|heads\/main/.test(u))) {
     pass("the default channel never reads main's VERSION or main's tip");
   } else {

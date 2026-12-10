@@ -2,12 +2,12 @@
 // must not truncate report paths that contain parentheses in the filename.
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\ntracker-links — parentheses in report filenames');
 
 const { normalizeReportLink } = await import(
-  pathToFileURL(join(ROOT, 'packages/core/tracker-links.mjs')).href
+  pathToFileURL(coreScript('tracker-links.mjs')).href
 );
 
 const trackerDir = join(ROOT, 'data');

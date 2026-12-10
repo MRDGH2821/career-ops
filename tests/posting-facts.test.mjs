@@ -6,8 +6,8 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SCAN_HISTORY_COLUMNS } from '../packages/core/lib/scan-history-columns.mjs';
-import { postingFactsIndex, postingFactsForUrl, mergeLivenessLog, parseLivenessLog } from '../packages/core/lib/posting-facts.mjs';
+import { SCAN_HISTORY_COLUMNS } from '@career-ops/core/lib/scan-history-columns.mjs';
+import { postingFactsIndex, postingFactsForUrl, mergeLivenessLog, parseLivenessLog } from '@career-ops/core/lib/posting-facts.mjs';
 
 const row = (fields) => SCAN_HISTORY_COLUMNS.map((c) => fields[c] ?? '').join('\t');
 const HEADER = SCAN_HISTORY_COLUMNS.join('\t');

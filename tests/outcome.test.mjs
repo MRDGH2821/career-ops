@@ -1,12 +1,12 @@
 // tests/outcome.test.mjs — Unit test suite for outcome.mjs (#1722).
-import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import { pass, fail, NODE, ROOT, coreScript } from './helpers.mjs';
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, mkdtempSync, realpathSync, symlinkSync, utimesSync } from 'fs';
 import { join, win32 as win32Path, posix as posixPath } from 'path';
 import { tmpdir } from 'os';
 import { execFileSync } from 'child_process';
-import { pathIsInside } from '../packages/core/tracker-utils.mjs';
+import { pathIsInside } from '@career-ops/core/tracker-utils.mjs';
 
-const OUTCOME_SCRIPT = join(ROOT, 'packages/core/outcome.mjs');
+const OUTCOME_SCRIPT = coreScript('outcome.mjs');
 
 console.log('\noutcome.mjs — outcome recording & archiving');
 

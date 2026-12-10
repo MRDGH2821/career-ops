@@ -4,11 +4,11 @@
 // "careers-" produced careers-careers-* hosts that do not exist.
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\nscan-ats-full — iCIMS host candidates');
 
-const { SOURCES, icimsHostCandidates } = await import(pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href);
+const { SOURCES, icimsHostCandidates } = await import(pathToFileURL(coreScript('scan-ats-full.mjs')).href);
 const url = (host) => `https://${host}/jobs/search?ss=1&in_iframe=1`;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 

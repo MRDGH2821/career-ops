@@ -8,7 +8,7 @@ import { pass, fail } from './helpers.mjs';
 const root = mkdtempSync(join(tmpdir(), 'career-ops-capture-no-role-'));
 const previousRoot = process.env.CAREER_OPS_ROOT;
 process.env.CAREER_OPS_ROOT = root;
-const { archiveUrl } = await import('../packages/core/archive-posting.mjs?archive-posting-no-role');
+const { archiveUrl } = await import('@career-ops/core/archive-posting.mjs?archive-posting-no-role');
 const pdf = readFileSync(new URL('./fixtures/saved-posting.pdf', import.meta.url));
 function browser() {
   return { async newContext() {

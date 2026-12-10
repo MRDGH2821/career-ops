@@ -3,7 +3,7 @@
 // tests/doctor-cli-resolution.test.mjs; this file owns the resolution × MCP
 // coupling. See plan/opencode-json-ignore.md for context.
 // Each scenario uses a fresh --target dir so no MCP config leaks across cases.
-import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import { pass, fail, NODE, ROOT, coreScript } from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync } from 'fs';
 import { tmpdir } from 'os';
@@ -11,7 +11,7 @@ import { join } from 'path';
 
 console.log('\ndoctor.mjs — CLI-aware Playwright MCP detection');
 
-const DOCTOR = join(ROOT, 'packages/core/doctor.mjs');
+const DOCTOR = coreScript('doctor.mjs');
 
 // Claude Code can supply an MCP server from an installed plugin, which lives
 // under the user's config dir rather than the project root (#2752). Every

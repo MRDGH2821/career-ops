@@ -23,7 +23,7 @@ import {
   companyTokens, matchCompany, parseCsv, findHeaderRow, parseConnectedOn,
   parseConnections, parseTrackerTargets, joinConnections, parseKnownContacts,
   secondDegreeSearchUrl,
-} from '../packages/core/linkedin-join.mjs';
+} from '@career-ops/core/linkedin-join.mjs';
 
 const tier = (a, b) => matchCompany(companyTokens(a), companyTokens(b));
 

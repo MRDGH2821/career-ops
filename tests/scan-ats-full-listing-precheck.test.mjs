@@ -4,12 +4,12 @@
 // processJobs() could have kept.
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\nscan-ats-full — cheap listing pre-check');
 
-const { listingMayMatch, undatedInListing } = await import(pathToFileURL(join(ROOT, 'packages/core/scan-ats-full.mjs')).href);
-const greenhouse = (await import(pathToFileURL(join(ROOT, 'packages/core/providers/greenhouse.mjs')).href)).default;
+const { listingMayMatch, undatedInListing } = await import(pathToFileURL(coreScript('scan-ats-full.mjs')).href);
+const greenhouse = (await import(pathToFileURL(coreScript('providers/greenhouse.mjs')).href)).default;
 
 const check = (ok, msg) => (ok ? pass(msg) : fail(msg));
 const cutoff = Date.parse('2026-10-01T00:00:00Z');

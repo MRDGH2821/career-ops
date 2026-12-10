@@ -24,7 +24,7 @@ import { mkdtempSync, mkdirSync, chmodSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pass, fail } from './helpers.mjs';
-import { acquirePipelineLock, LockTimeoutError } from '../packages/core/pipeline-lock.mjs';
+import { acquirePipelineLock, LockTimeoutError } from '@career-ops/core/pipeline-lock.mjs';
 
 console.log('\n🔒 pipeline-lock: a non-EEXIST mkdir refusal is contention, not fatal');
 

@@ -15,7 +15,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { findMatches } from '../packages/core/find.mjs';
+import { findMatches } from '@career-ops/core/find.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const NFD = (s) => s.normalize('NFD');
@@ -58,7 +59,7 @@ function ids(...args) {
   const env = { ...process.env };
   for (const key of Object.keys(env)) if (key.toUpperCase().startsWith('CAREER_OPS_')) delete env[key];
   env.CAREER_OPS_ROOT = root;
-  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/tracker.mjs'), 'query', '--json', ...args], { cwd: root, encoding: 'utf-8', env, timeout: 60_000 });
+  const r = spawnSync(process.execPath, [coreScript('tracker.mjs'), 'query', '--json', ...args], { cwd: root, encoding: 'utf-8', env, timeout: 60_000 });
   assert.equal(r.status, 0, r.stderr);
   return JSON.parse(r.stdout).map((x) => x.id).sort();
 }

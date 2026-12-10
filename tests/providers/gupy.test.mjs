@@ -1,5 +1,5 @@
 // tests/providers/gupy.test.mjs
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -8,7 +8,7 @@ import { pathToFileURL } from 'url';
 console.log('\nProvider — gupy');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/gupy.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/gupy.mjs')).href);
   const provider = mod.default;
   const { normalizeGupyApiJob, buildGupyLocation, extractGupyRows } = mod;
   // Every fetch() below runs with a no-op clock, so the inter-request delay

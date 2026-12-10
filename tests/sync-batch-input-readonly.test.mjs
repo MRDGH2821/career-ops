@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, symlinkSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { ROOT } from './helpers.mjs';
+import { ROOT, coreScript } from './helpers.mjs';
 
 for (const kind of ['direct', 'file', 'directory']) {
   test(`batch sync appends through a ${kind} path when the target parent is read-only`, { skip: process.platform === 'win32' || process.getuid?.() === 0 }, () => {
@@ -23,7 +23,7 @@ for (const kind of ['direct', 'file', 'directory']) {
       chmodSync(directory, 0o555);
       assert.throws(() => mkdirSync(join(directory, 'permission-probe')), { code: 'EACCES' });
       const path = kind === 'direct' ? input : kind === 'file' ? alias : join(alias, 'input.tsv');
-      const run = () => spawnSync(process.execPath, [join(ROOT, 'packages/core/sync-batch-input.mjs'), '--pipeline', pipeline, '--input', path, '--state', join(root, 'state.tsv')], {
+      const run = () => spawnSync(process.execPath, [coreScript('sync-batch-input.mjs'), '--pipeline', pipeline, '--input', path, '--state', join(root, 'state.tsv')], {
         env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_PIPELINE_LOCK_TIMEOUT_MS: '200', CAREER_OPS_PIPELINE_LOCK_MAX_WAIT_MS: '400' }, encoding: 'utf8', timeout: 10000,
       });
       const result = run();

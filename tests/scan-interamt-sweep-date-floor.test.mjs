@@ -15,7 +15,7 @@
 // Runs in a child process: scan-interamt.mjs reads getCareerOpsRoot() and
 // SCAN_HISTORY_PATH at import time, and other suites in the same process may
 // already have those baked in from a different fixture root.
-import { pass, fail, NODE, ROOT } from './helpers.mjs';
+import { pass, fail, NODE, ROOT, coreScript } from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
@@ -50,7 +50,7 @@ try {
   for (const name of ['CAREER_OPS_DATA_DIR', 'CAREER_OPS_SCAN_HISTORY']) delete env[name];
   const out = JSON.parse(execFileSync(NODE, [
     '--input-type=module', '-e', probeSource,
-    pathToFileURL(join(ROOT, 'packages/core/scan-interamt.mjs')).href,
+    pathToFileURL(coreScript('scan-interamt.mjs')).href,
   ], { env, encoding: 'utf8' }));
 
   if (out.lastScanDate === LAST_SWEEP) {
@@ -68,7 +68,7 @@ try {
   `;
   const out2 = JSON.parse(execFileSync(NODE, [
     '--input-type=module', '-e', fullSweepSource,
-    pathToFileURL(join(ROOT, 'packages/core/scan-interamt.mjs')).href,
+    pathToFileURL(coreScript('scan-interamt.mjs')).href,
   ], { env, encoding: 'utf8' }));
 
   if (out2.lastScanDate === PARTIAL_RUN_DATE) {
@@ -90,7 +90,7 @@ try {
   `;
   const out3 = JSON.parse(execFileSync(NODE, [
     '--input-type=module', '-e', keywordRunSource,
-    pathToFileURL(join(ROOT, 'packages/core/scan-interamt.mjs')).href,
+    pathToFileURL(coreScript('scan-interamt.mjs')).href,
   ], { env, encoding: 'utf8' }));
 
   if (out3.fullSweep === true && out3.keywordRun === false && out3.dryRun === false) {

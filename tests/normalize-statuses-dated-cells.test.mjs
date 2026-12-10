@@ -12,17 +12,24 @@
 //
 // The census runs over every label and alias in templates/states.yml, so a
 // state added later is covered without editing this file.
-import { pass, fail, rmSync, ROOT } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  coreScript,
+  templatePath,
+} from './helpers.mjs';
 import assert from 'node:assert';
 import { mkdirSync, mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { loadCanonicalStates, resolveCanonicalStateId, stripStatusDecoration } from '../packages/core/tracker-utils.mjs';
-import { normalizeStatus } from '../packages/core/normalize-statuses.mjs';
+import { loadCanonicalStates, resolveCanonicalStateId, stripStatusDecoration } from '@career-ops/core/tracker-utils.mjs';
+import { normalizeStatus } from '@career-ops/core/normalize-statuses.mjs';
 
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
-const STATES = loadCanonicalStates(join(ROOT, 'packages/core/templates', 'states.yml'));
+const STATES = loadCanonicalStates(templatePath('states.yml'));
 const labelOf = (id) => STATES.find(s => s.id.toLowerCase() === id).label;
 
 console.log('\nnormalize-statuses — a dated status cell normalizes to its state');
@@ -110,7 +117,7 @@ ok('the CLI rewrites dated cells and reports no unknown statuses', () => {
       '| 3 | 2026-01-04 | Initech | Analyst | 3.5/5 | Applied 2026-01-04 via referral | ❌ | — |  |',
       '',
     ].join('\n'));
-    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/normalize-statuses.mjs')], {
+    const r = spawnSync(process.execPath, [coreScript('normalize-statuses.mjs')], {
       encoding: 'utf-8',
       env: { ...process.env, CAREER_OPS_TRACKER: tracker },
     });
@@ -138,7 +145,7 @@ ok('without a Notes column, a cell with words after its date is left as it is', 
       '| 3 | 2026-01-04 | Initech | Analyst | 3.5/5 | Aplicado 2026-01-04 via referral | ❌ | — |',
       '',
     ].join('\n'));
-    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/normalize-statuses.mjs')], {
+    const r = spawnSync(process.execPath, [coreScript('normalize-statuses.mjs')], {
       encoding: 'utf-8',
       env: { ...process.env, CAREER_OPS_TRACKER: tracker },
     });
@@ -163,7 +170,7 @@ ok('every cell verify-pipeline flags as dated comes out clean after normalizing'
   const env = { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '', CAREER_OPS_TRACKER: '', CAREER_OPS_PIPELINE: '',
     CAREER_OPS_SCAN_HISTORY: '', CAREER_OPS_PORTALS: '', CAREER_OPS_PROFILE: '', CAREER_OPS_FOLLOWUPS: '', CAREER_OPS_REPORTS: '',
     CAREER_OPS_CV: '', CAREER_OPS_JDS: '', CAREER_OPS_ADDITIONS: '', CAREER_OPS_ACTIVITY_DIR: '' };
-  const run = (script) => spawnSync(process.execPath, [join(ROOT, 'packages/core', script)], { encoding: 'utf-8', env, cwd: dir });
+  const run = (script) => spawnSync(process.execPath, [coreScript(script)], { encoding: 'utf-8', env, cwd: dir });
   const dated = (out) => (out.match(/Status contains date/g) ?? []).length;
   try {
     mkdirSync(join(dir, 'data'));
@@ -194,7 +201,7 @@ ok('moved text is its own Notes entry, and a "—" placeholder gives way to it',
   const dir = mkdtempSync(join(tmpdir(), 'normalize-notes-test-'));
   const env = { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '', CAREER_OPS_TRACKER: '', CAREER_OPS_FOLLOWUPS: '',
     CAREER_OPS_ACTIVITY_DIR: '' };
-  const run = (script, ...args) => spawnSync(process.execPath, [join(ROOT, 'packages/core', script), ...args], { encoding: 'utf-8', env, cwd: dir });
+  const run = (script, ...args) => spawnSync(process.execPath, [coreScript(script), ...args], { encoding: 'utf-8', env, cwd: dir });
   try {
     mkdirSync(join(dir, 'data'));
     const tracker = join(dir, 'data', 'applications.md');

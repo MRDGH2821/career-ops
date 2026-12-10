@@ -15,14 +15,14 @@
 // The fixture under tests/fixtures/ is a real Indeed alert (Traditional Chinese,
 // which is why the multi-byte path is covered) with every account-identifying
 // token replaced. Nothing here reads a live mailbox.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, pluginAsset } from '../helpers.mjs';
 import { pathToFileURL } from 'node:url';
 import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import {
   getMessageBody, extractUrls, isCleanUrl, isAuthenticEmail, decodeQuotedPrintable,
-} from '../../packages/plugins/gmail/_helpers.mjs';
+} from '@career-ops/plugins/gmail/_helpers.mjs';
 
 const INDEED_FIXTURE = readFileSync(join(ROOT, 'tests', 'fixtures', 'indeed-job-alert.txt'), 'utf-8');
 const INDEED_JK = 'c3626a655de4a873';
@@ -184,7 +184,7 @@ try {
 
 console.log('\ngmail — ingest() end to end, with its state isolated');
 try {
-  const gmail = (await import(pathToFileURL(join(ROOT, 'packages/plugins/gmail/index.mjs')).href)).default;
+  const gmail = (await import(pathToFileURL(pluginAsset('gmail/index.mjs')).href)).default;
   const message = (id, authResults, part) => ({
     id,
     payload: {

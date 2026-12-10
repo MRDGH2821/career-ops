@@ -23,7 +23,7 @@ import {
   snapshotBrowserProcessEnv,
   SANDBOX_ENV,
   __resetBrowserLaunchCacheForTest,
-} from '../packages/core/lib/browser-launch.mjs';
+} from '@career-ops/core/lib/browser-launch.mjs';
 
 console.log('\nlib/browser-launch.mjs — browser executable resolution');
 

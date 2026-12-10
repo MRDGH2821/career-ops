@@ -15,7 +15,7 @@
 // run it through the same bash the runner would use, with a stub `opencode`
 // on PATH, so the test and the implementation cannot drift apart. The static
 // check guards the idiom on platforms whose bash would not reproduce the bug.
-import { pass, fail, rmSync, getBash } from './helpers.mjs';
+import { pass, fail, rmSync, getBash, coreAsset } from './helpers.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, chmodSync, existsSync } from 'node:fs';
 import { join, dirname, delimiter } from 'node:path';
@@ -23,7 +23,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = readFileSync(join(ROOT, 'packages/core/batch/batch-runner.sh'), 'utf-8').replace(/\r\n/g, '\n');
+const SRC = readFileSync(coreAsset('batch/batch-runner.sh'), 'utf-8').replace(/\r\n/g, '\n');
 
 console.log('\nbatch-runner.sh — --cli worker dispatch (PR #738)');
 

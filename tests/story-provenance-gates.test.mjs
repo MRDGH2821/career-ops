@@ -24,10 +24,11 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { classifyStoryBank } from '../packages/core/story-provenance-check.mjs';
-import { analyze, verifyClaim } from '../packages/core/negotiation-roi.mjs';
-import { formatAts, parseStories } from '../packages/core/match-star.mjs';
+import { classifyStoryBank } from '@career-ops/core/story-provenance-check.mjs';
+import { analyze, verifyClaim } from '@career-ops/core/negotiation-roi.mjs';
+import { formatAts, parseStories } from '@career-ops/core/match-star.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -177,7 +178,7 @@ test('npm run star reads the marker from the story bank on disk', () => {
     mkdirSync(join(dir, 'interview-prep'));
     writeFileSync(join(dir, 'interview-prep', 'story-bank.md'), `# Story Bank\n\n${SCALING}\n${REPORTING}`);
     writeFileSync(join(dir, 'cv.md'), CV);
-    const run = spawnSync(process.execPath, [join(ROOT, 'packages/core/match-star.mjs'), 'Tell me about an automation you built'], {
+    const run = spawnSync(process.execPath, [coreScript('match-star.mjs'), 'Tell me about an automation you built'], {
       cwd: dir, encoding: 'utf-8', env: { ...process.env, CAREER_OPS_ROOT: dir },
     });
     assert.equal(run.status, 0, describeSpawn(run));

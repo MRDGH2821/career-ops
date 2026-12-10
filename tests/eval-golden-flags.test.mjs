@@ -10,9 +10,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
-import { ROOT, NODE } from './helpers.mjs';
+import { ROOT, NODE, coreScript } from './helpers.mjs';
 
-const run = (...args) => spawnSync(NODE, [join(ROOT, 'packages/core/eval-golden.mjs'), ...args], {
+const run = (...args) => spawnSync(NODE, [coreScript('eval-golden.mjs'), ...args], {
   cwd: ROOT, encoding: 'utf-8', timeout: 60000,
 });
 

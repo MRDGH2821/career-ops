@@ -8,7 +8,15 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
-import { fail, linkRepoPackage, NODE, pass, rmSync, ROOT } from './helpers.mjs';
+import {
+  fail,
+  linkRepoPackage,
+  NODE,
+  pass,
+  rmSync,
+  ROOT,
+  coreScript,
+} from './helpers.mjs';
 
 const exec = promisify(execFile);
 const evaluation = `Synthetic evaluation.
@@ -38,7 +46,7 @@ function prepareCode(codeRoot, engine) {
   // Shared evaluator dependencies now include privacy/outbound guards and
   // tracker-addition helpers. Match the existing evaluator fixture pattern:
   // copy lib/ together so newly shared imports do not silently stale this test.
-  cpSync(join(ROOT, 'packages/core/lib'), join(codeRoot, 'lib'), { recursive: true });
+  cpSync(coreScript('lib'), join(codeRoot, 'lib'), { recursive: true });
   const files = [
     `${engine}-eval.mjs`, 'path-resolver.mjs', 'profile-language.mjs',
     'reserve-report-num.mjs', 'tracker-parse.mjs', 'tracker-aliases.json',

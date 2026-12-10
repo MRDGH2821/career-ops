@@ -13,14 +13,14 @@
 //
 // A model-authored reason string is untrusted input: it reaches a pipe-delimited
 // markdown row, so `|` and newlines must not survive it into the file.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nrank-pipeline — annotate-never-drop, bounded cost');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/rank-pipeline.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('rank-pipeline.mjs')).href);
   const {
     formatRankSegment,
     parsePendingEntries,

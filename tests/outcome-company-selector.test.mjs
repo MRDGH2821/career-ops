@@ -14,7 +14,7 @@
 // The fallback is now the corporate-form rule dedup-tracker and merge-tracker
 // use, an empty selector key is refused as set-status refuses it, and a near
 // miss is offered in the error rather than selected.
-import { pass, fail, rmSync, ROOT } from './helpers.mjs';
+import { pass, fail, rmSync, ROOT, coreScript } from './helpers.mjs';
 import assert from 'node:assert';
 import { existsSync, mkdirSync, mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -40,7 +40,7 @@ function outcome(...args) {
     mkdirSync(join(root, 'data'), { recursive: true });
     const tracker = join(root, 'data', 'applications.md');
     writeFileSync(tracker, TRACKER);
-    const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/outcome.mjs'), ...args, '--json'], {
+    const r = spawnSync(process.execPath, [coreScript('outcome.mjs'), ...args, '--json'], {
       cwd: root,
       encoding: 'utf-8',
       env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: tracker, CAREER_OPS_DATA_DIR: '' },

@@ -11,7 +11,15 @@
 // build-cv-latex.mjs exports nothing. Field names are the ones THIS builder
 // reads (education uses `dates`, awards use `year`) — they differ from the HTML
 // builder's in places, which is a schema question this test does not touch.
-import { pass, fail, ROOT, NODE, run, lastRunFailure } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  NODE,
+  run,
+  lastRunFailure,
+  coreScript,
+} from './helpers.mjs';
 import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
@@ -37,7 +45,7 @@ try {
   const output = join(dir, 'num.tex');
   writeFileSync(input, JSON.stringify(PAYLOAD));
 
-  if (run(NODE, [join(ROOT, 'packages/core/build-cv-latex.mjs'), input, output]) === null) {
+  if (run(NODE, [coreScript('build-cv-latex.mjs'), input, output]) === null) {
     const f = lastRunFailure();
     fail(`build-cv-latex.mjs crashed (exit ${f?.status}) - ${(f?.stderr || '').trim().split('\n').pop()}`);
   } else if (!existsSync(output)) {

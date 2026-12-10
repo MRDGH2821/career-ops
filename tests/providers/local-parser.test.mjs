@@ -1,11 +1,11 @@
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — local-parser');
 
 try {
-  const localParserModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/local-parser.mjs')).href);
+  const localParserModule = await import(pathToFileURL(coreScript('providers/local-parser.mjs')).href);
   const localParser = localParserModule.default;
 
   // 1. Identity

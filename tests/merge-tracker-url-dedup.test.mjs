@@ -14,7 +14,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 // The written cell is a markdown link since #3516; the KEY is its href, so the
 // assertions below read the href and check the rendering separately.
-import { extractCellUrl, extractReqNumber } from '../packages/core/tracker-parse.mjs';
+import { extractCellUrl, extractReqNumber } from '@career-ops/core/tracker-parse.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MERGE = join(HERE, '..', 'packages/core/merge-tracker.mjs');

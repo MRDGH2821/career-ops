@@ -8,8 +8,16 @@
 //    and the template used to add its own mailto: on top, producing a broken
 //    \href{mailto:mailto:...} link in every generated PDF. The contract is that
 //    sanitizeUrl's output already carries its scheme.
-import { pass, fail, run, ROOT, NODE, formatRunFailure } from './helpers.mjs';
-import { escapeLatex, sanitizeUrl } from '../packages/core/lib/latex-escape.mjs';
+import {
+  pass,
+  fail,
+  run,
+  ROOT,
+  NODE,
+  formatRunFailure,
+  coreScript,
+} from './helpers.mjs';
+import { escapeLatex, sanitizeUrl } from '@career-ops/core/lib/latex-escape.mjs';
 
 console.log('\nlatex-escape — OT1-unsafe glyphs and mailto scheme handling');
 
@@ -85,7 +93,7 @@ function renderWithEmail(emailUrl, overrides = {}) {
     const inPath = join(dir, 'cv.json');
     const outPath = join(dir, 'cv.tex');
     writeFileSync(inPath, JSON.stringify({ ...CV_JSON, email: { url: emailUrl, display: 'test@example.com' }, ...overrides }), 'utf-8');
-    if (run(NODE, [join(ROOT, 'packages/core/build-cv-latex.mjs'), inPath, outPath]) === null) return null;
+    if (run(NODE, [coreScript('build-cv-latex.mjs'), inPath, outPath]) === null) return null;
     return readFileSync(outPath, 'utf-8');
   } finally {
     rmSync(dir, { recursive: true, force: true });

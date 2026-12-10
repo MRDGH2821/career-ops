@@ -11,7 +11,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ROOT, NODE } from './helpers.mjs';
+import { ROOT, NODE, coreScript } from './helpers.mjs';
 
 function withRoot(fn) {
   const root = mkdtempSync(join(tmpdir(), 'calibrate-min-band-'));
@@ -23,7 +23,7 @@ function withRoot(fn) {
       '| 1 | 2026-11-01 | Acme | Data Engineer | 4.0/5 | Evaluated | ❌ | — | |',
       '',
     ].join('\n'));
-    const run = (...args) => spawnSync(NODE, [join(ROOT, 'packages/core/calibrate.mjs'), ...args], {
+    const run = (...args) => spawnSync(NODE, [coreScript('calibrate.mjs'), ...args], {
       cwd: root, encoding: 'utf-8', timeout: 30000,
       env: { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_DATA_DIR: '', CAREER_OPS_TRACKER: '' },
     });

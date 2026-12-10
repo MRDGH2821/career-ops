@@ -6,7 +6,14 @@
 // matches, so the company landed in "enterprise". A team size with no number
 // but a comma ("Not disclosed, small team") skipped the keyword rules the same
 // way.
-import { pass, fail, ROOT, NODE, rmSync } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  NODE,
+  rmSync,
+  coreScript,
+} from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
@@ -52,7 +59,7 @@ try {
     ...rows, '',
   ].join('\n'));
 
-  const result = JSON.parse(execFileSync(NODE, [join(ROOT, 'packages/core/analyze-patterns.mjs'), '--min-threshold', '1'], {
+  const result = JSON.parse(execFileSync(NODE, [coreScript('analyze-patterns.mjs'), '--min-threshold', '1'], {
     encoding: 'utf-8',
     timeout: 60000,
     env: { ...process.env, CAREER_OPS_TRACKER: '', CAREER_OPS_ROOT: '', CAREER_OPS_DATA_DIR: work },

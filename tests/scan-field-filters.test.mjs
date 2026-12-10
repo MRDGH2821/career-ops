@@ -5,13 +5,13 @@
 // counted as rejected for the reason that actually applied.
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\nscan — declared-field whitelists (filter_on / field_filters)');
 
-const scan = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+const scan = await import(pathToFileURL(coreScript('scan.mjs')).href);
 const { normalizeFilterOn, buildTitleFilter } = scan;
-const titleKeywords = await import(pathToFileURL(join(ROOT, 'packages/core/title-keywords.mjs')).href);
+const titleKeywords = await import(pathToFileURL(coreScript('title-keywords.mjs')).href);
 
 // ── normalizeFilterOn ──────────────────────────────────────────────
 // The default is the whole backward-compatibility guarantee: every existing

@@ -4,6 +4,10 @@
   "description": "Shared core runtime scripts, libraries, providers, and templates for career-ops",
   "type": "module",
   "private": true,
+  "exports": {
+    "./package.json": "./package.json",
+    "./*": "./*"
+  },
   "engines": {
     "node": "^22.13.0 || >=23.4.0"
   },

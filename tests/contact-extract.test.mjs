@@ -30,11 +30,11 @@ import { join, dirname } from 'path';
 import { tmpdir } from 'os';
 import { pathToFileURL } from 'url';
 
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\ncontact-extract.mjs — pasted reply to a saved contact');
 const NODE = process.execPath;
-const CLI = join(ROOT, 'packages/core/contact-extract.mjs');
+const CLI = coreScript('contact-extract.mjs');
 
 function check(name, cond, detail = '') {
   if (cond) pass(name);
@@ -185,7 +185,7 @@ console.log('2. appendContact — direct unit import');
   await mod.appendContact({ name: '=Formula Name', company: '@Acme', type: 'recruiter', email: 'safe@example.com', tracker: '12' }, formulaPath);
   await mod.appendContact({ name: '=Formula Name', company: '@Acme', type: 'interviewer', email: 'updated@example.com', tracker: '12' }, formulaPath);
   const formulaContent = readFileSync(formulaPath, 'utf8');
-  const contactsMod = await import(pathToFileURL(join(ROOT, 'packages/core/contacts.mjs')).href);
+  const contactsMod = await import(pathToFileURL(coreScript('contacts.mjs')).href);
   const parsedFormula = contactsMod.parseContacts(formulaContent);
   check('appendContact: formula-leading cells are escaped on disk', formulaContent.includes("'=Formula Name\t'@Acme\t"), formulaContent);
   check('appendContact: escaped and raw identity forms update one row', parsedFormula.contacts.length === 1, formulaContent);
@@ -199,7 +199,7 @@ console.log('2. appendContact — direct unit import');
   check('contacts reader preserves literal apostrophes before formula characters', parsedLiteral.contacts[0]?.name === "'=Literal Name" && parsedLiteral.contacts[0]?.company === "'@Literal Co", JSON.stringify(parsedLiteral.contacts[0]));
   check('formula and literal-apostrophe values remain distinct identities', parsedLiteral.contacts[0]?.name !== parsedFormula.contacts[0]?.name);
 
-  const formulaEscape = await import(pathToFileURL(join(ROOT, 'packages/core/lib/tsv-formula-escape.mjs')).href);
+  const formulaEscape = await import(pathToFileURL(coreScript('lib/tsv-formula-escape.mjs')).href);
   for (const value of ['=Alex', "'=Alex", "''=Alex", "'''=Alex"]) {
     check(`formula-cell codec round-trips ${JSON.stringify(value)}`, formulaEscape.unescapeFormulaCell(formulaEscape.escapeFormulaCell(value)) === value);
   }

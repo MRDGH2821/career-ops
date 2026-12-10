@@ -9,11 +9,21 @@ import { chmodSync, existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSyn
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, warn, run, lastRunFailure, NODE, ROOT } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  warn,
+  run,
+  lastRunFailure,
+  NODE,
+  ROOT,
+  coreScript,
+  modesPath,
+} from './helpers.mjs';
 
 console.log('\nintake.mjs — multi-source profile intake (#1723)');
 
-const intake = await import(pathToFileURL(join(ROOT, 'packages/core/intake.mjs')).href);
+const intake = await import(pathToFileURL(coreScript('intake.mjs')).href);
 
 // ── classification ──────────────────────────────────────────────────────
 {
@@ -92,7 +102,7 @@ const intake = await import(pathToFileURL(join(ROOT, 'packages/core/intake.mjs')
     } else {
       fail('docs/INTAKE_AI_EXPORT.md is missing the prompt or the folder');
     }
-    const mode = readFileSync(join(ROOT, 'packages/skills/modes', 'intake.md'), 'utf-8');
+    const mode = readFileSync(modesPath('intake.md'), 'utf-8');
     if (mode.includes('ai-export/') && /lead, not a fact/.test(mode)) pass('modes/intake.md maps an AI export as leads to confirm');
     else fail('modes/intake.md does not describe the ai-export source');
   } finally {
@@ -455,7 +465,7 @@ if (process.platform !== 'win32' && process.getuid?.() !== 0) {
 // said "each new source", so an agent following the heading never read an
 // edited document (#1843 review follow-up).
 {
-  const modeDoc = readFileSync(join(ROOT, 'packages/skills/modes', 'intake.md'), 'utf-8');
+  const modeDoc = readFileSync(modesPath('intake.md'), 'utf-8');
   const step2 = modeDoc.split(/\r?\n/).find((l) => l.startsWith('## Step 2'));
   if (step2 && /changed/.test(step2)) pass('modes/intake.md Step 2 tells the agent to read changed sources too');
   else fail(`Step 2 heading skips changed sources: ${JSON.stringify(step2)}`);
@@ -469,8 +479,8 @@ if (process.platform !== 'win32' && process.getuid?.() !== 0) {
 {
   const dataContractDoc = readFileSync(join(ROOT, 'DATA_CONTRACT.md'), 'utf-8');
   const gitignoreDoc = readFileSync(join(ROOT, '.gitignore'), 'utf-8');
-  const updaterSrc = readFileSync(join(ROOT, 'packages/core/update-system.mjs'), 'utf-8');
-  const manifestSrc = readFileSync(join(ROOT, 'packages/core/lib', 'update-manifest.mjs'), 'utf-8');
+  const updaterSrc = readFileSync(coreScript('update-system.mjs'), 'utf-8');
+  const manifestSrc = readFileSync(coreScript('lib', 'update-manifest.mjs'), 'utf-8');
   const agentsDoc = readFileSync(join(ROOT, 'AGENTS.md'), 'utf-8');
   if (
     dataContractDoc.includes('documents/*')

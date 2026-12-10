@@ -9,7 +9,7 @@
  * repo, through the `readAt` seam.
  */
 import { pass, fail } from './helpers.mjs';
-import { resolveReexecCheckout, REEXEC_FALLBACK_FILES } from '../packages/core/update-system.mjs';
+import { resolveReexecCheckout, REEXEC_FALLBACK_FILES } from '@career-ops/core/update-system.mjs';
 
 const TREE = {
   'packages/core/update-system.mjs': "import { helper } from './lib/updater-helper.mjs';\n",

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { nodeFloor } from '../packages/core/lib/node-floor.mjs';
+import { nodeFloor } from '@career-ops/core/lib/node-floor.mjs';
 
 test('a pre-release at or below the stable floor does not pass', () => {
   for (const version of ['22.13.0-rc.1', 'v22.13.0-rc.1', '23.4.0-rc.1']) {

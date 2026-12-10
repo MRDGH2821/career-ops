@@ -14,8 +14,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 
-import { defaultCacheDir } from '../../packages/plugins/h1b-sponsor/lib/cache.mjs';
-import { defaultIndexPath, preferredIndexPath } from '../../packages/plugins/h1b-sponsor/lib/index.mjs';
+import { defaultCacheDir } from '@career-ops/plugins/h1b-sponsor/lib/cache.mjs';
+import { defaultIndexPath, preferredIndexPath } from '@career-ops/plugins/h1b-sponsor/lib/index.mjs';
 
 function withEnv(values, run) {
   const previous = new Map();

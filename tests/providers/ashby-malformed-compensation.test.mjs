@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import ashby, { parseCompensation } from '../../packages/core/providers/ashby.mjs';
+import ashby, { parseCompensation } from '@career-ops/core/providers/ashby.mjs';
 
 test('a malformed Ashby compensation component does not lose jobs on the board', async () => {
   const entry = { name: 'Example', careers_url: 'https://jobs.ashbyhq.com/example' };

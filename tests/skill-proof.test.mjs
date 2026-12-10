@@ -9,10 +9,10 @@ import {
   LEVELS, buildProofReport, classifySkill, configSignals, coverageComplete, fileRole, isDetectable,
   isIgnoredPath, isWeakPath, manifestSignals, normalizeTargetSkills, pathSignals, readmeSignals,
   renderProofMarkdown, selectCandidateFiles, cleanDetail,
-} from '../packages/core/skill-proof-core.mjs';
+} from '@career-ops/core/skill-proof-core.mjs';
 import {
   collectRepoSignals, discoverRepos, parseRepoList, runCli, EXIT_GH_UNAVAILABLE, EXIT_GH_QUERY_FAILED,
-} from '../packages/core/skill-proof.mjs';
+} from '@career-ops/core/skill-proof.mjs';
 
 console.log('\nskill-proof.mjs — skill → GitHub repository evidence (#7221)');
 

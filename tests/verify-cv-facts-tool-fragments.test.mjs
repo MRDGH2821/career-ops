@@ -1,5 +1,5 @@
 import { pass, fail } from './helpers.mjs';
-import { factClaims, metricClaims, stripMarkup, verifyFacts } from '../packages/core/verify-cv-facts.mjs';
+import { factClaims, metricClaims, stripMarkup, verifyFacts } from '@career-ops/core/verify-cv-facts.mjs';
 import { mkdtempSync, writeFileSync, rmSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';

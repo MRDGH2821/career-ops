@@ -15,9 +15,9 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { finishPipelineBatch, mergeProcessedLines } from '../packages/core/batch-evaluate-gemini.mjs';
-import { lockDirFor, withPipelineLock } from '../packages/core/pipeline-lock.mjs';
-import { appendToPipeline } from '../packages/core/scan.mjs';
+import { finishPipelineBatch, mergeProcessedLines } from '@career-ops/core/batch-evaluate-gemini.mjs';
+import { lockDirFor, withPipelineLock } from '@career-ops/core/pipeline-lock.mjs';
+import { appendToPipeline } from '@career-ops/core/scan.mjs';
 
 const PENDING = [
   '- [ ] https://example.test/job/1 | Co1 | Role 1',

@@ -18,6 +18,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -64,7 +65,7 @@ async function loadRunner(dataRoot, label) {
   delete process.env.CAREER_OPS_MODEL;
   process.env.OPENROUTER_API_KEY = 'test-key';
   try {
-    const url = `${pathToFileURL(join(ROOT, 'packages/core/openrouter-runner.mjs')).href}?429-reset=${label}`;
+    const url = `${pathToFileURL(coreScript('openrouter-runner.mjs')).href}?429-reset=${label}`;
     return await import(url);
   } finally {
     for (const n of names) {

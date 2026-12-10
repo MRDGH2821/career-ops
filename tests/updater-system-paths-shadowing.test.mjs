@@ -19,8 +19,8 @@
 // directory entry, so they do not trip this.
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { extractArrayFromSource } from '../packages/core/update-system.mjs';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { extractArrayFromSource } from '@career-ops/core/update-system.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 
 console.log('\nupdate-system.mjs — no shadowed SYSTEM_PATHS entries');
 
@@ -44,7 +44,7 @@ console.log('\nupdate-system.mjs — no shadowed SYSTEM_PATHS entries');
 // expects", which is the actionable half.
 let src = null;
 try {
-  src = readFileSync(join(ROOT, 'packages/core/lib', 'update-manifest.mjs'), 'utf-8');
+  src = readFileSync(coreScript('lib', 'update-manifest.mjs'), 'utf-8');
 } catch (err) {
   fail(`lib/update-manifest.mjs is unreadable at ${ROOT} (${err.code || err.message}) — the manifest was never parsed, so this is not a clean result`);
 }

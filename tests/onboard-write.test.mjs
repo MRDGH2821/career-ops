@@ -7,10 +7,11 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import * as yaml from 'js-yaml';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript, modesPath, templatePath } from './repo-paths.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SCRIPT = join(ROOT, 'packages/core/onboard-write.mjs');
-const TEMPLATE = yaml.load(readFileSync(join(ROOT, 'packages/core/templates', 'portals.example.yml'), 'utf8'));
+const SCRIPT = coreScript('onboard-write.mjs');
+const TEMPLATE = yaml.load(readFileSync(templatePath('portals.example.yml'), 'utf8'));
 
 const FICTIONAL_EMAIL = ['avery.quinn', 'example.test'].join('@');
 
@@ -186,7 +187,7 @@ test('an accented negative rejects the same title without accents', () => {
 });
 
 // The onboarding steps moved from AGENTS.md to modes/_onboarding.md (#6693).
-const readOnboarding = () => readFileSync(join(ROOT, 'packages/skills/modes', '_onboarding.md'), 'utf8');
+const readOnboarding = () => readFileSync(modesPath('_onboarding.md'), 'utf8');
 
 test('the onboarding steps state remote-only location labels will not match a country allow-list', () => {
   const agents = readOnboarding();

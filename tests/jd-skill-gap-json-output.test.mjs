@@ -14,7 +14,15 @@
 import { mkdtempSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { pass, fail, run, formatRunFailure, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  run,
+  formatRunFailure,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
 
 console.log('\njd-skill-gap.mjs — JSON output branch');
 
@@ -39,7 +47,7 @@ try {
     // resolved from the data root rather than the working directory, so the
     // fixture has to be pointed at as the data root for the CLI to find it.
     // cwd is kept so the rest of this test's behaviour is unchanged.
-    const out = run(NODE, [join(ROOT, 'packages/core/jd-skill-gap.mjs'), fixture], {
+    const out = run(NODE, [coreScript('jd-skill-gap.mjs'), fixture], {
       cwd: dir,
       env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '' },
     });

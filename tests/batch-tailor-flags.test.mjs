@@ -17,7 +17,7 @@
 // sandbox instead of the developer's real batch run. Every case below picks a
 // threshold that matches NO job, so the script always exits before spawning a
 // worker.
-import { pass, fail, rmSync, ROOT } from './helpers.mjs';
+import { pass, fail, rmSync, ROOT, coreScript } from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { mkdtempSync, writeFileSync, readFileSync } from 'fs';
 import { join } from 'path';
@@ -26,7 +26,7 @@ import { tmpdir } from 'os';
 console.log('\nbatch-tailor.mjs — flag parsing and worker paths');
 
 const NODE = process.execPath;
-const SCRIPT = join(ROOT, 'packages/core/batch-tailor.mjs');
+const SCRIPT = coreScript('batch-tailor.mjs');
 
 function makeStateFile() {
   const dir = mkdtempSync(join(tmpdir(), 'co-batch-tailor-'));

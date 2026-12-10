@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import greenhouse from '../packages/core/providers/greenhouse.mjs';
+import greenhouse from '@career-ops/core/providers/greenhouse.mjs';
 
 const script = fileURLToPath(new URL('../packages/core/prepare-application.mjs', import.meta.url));
 function prepare(url) {

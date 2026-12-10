@@ -9,10 +9,11 @@ import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const scan = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
-const stats = await import(pathToFileURL(join(ROOT, 'packages/core/stats.mjs')).href);
+const scan = await import(pathToFileURL(coreScript('scan.mjs')).href);
+const stats = await import(pathToFileURL(coreScript('stats.mjs')).href);
 
 const COUNTERS = {
   timestamp: '2026-08-09T10:00:00Z',

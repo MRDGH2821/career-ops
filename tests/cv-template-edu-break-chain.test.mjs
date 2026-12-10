@@ -20,9 +20,10 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { templatePath } from './repo-paths.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const TEMPLATES = join(ROOT, 'packages/core/templates');
+const TEMPLATES = templatePath();
 
 const shipped = readdirSync(TEMPLATES)
   .filter((f) => /^(cv-template(\.[\w-]+)?|resume-template)\.html$/.test(f));

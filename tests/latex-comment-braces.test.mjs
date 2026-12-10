@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildManifest, findMatchingBrace } from '../packages/core/lib/latex-content.mjs';
+import { buildManifest, findMatchingBrace } from '@career-ops/core/lib/latex-content.mjs';
 
 test('an unmatched brace in a LaTeX comment does not truncate an editable bullet', () => {
   const tex = String.raw`\begin{document}

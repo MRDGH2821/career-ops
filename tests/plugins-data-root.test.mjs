@@ -12,8 +12,8 @@ import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, ROOT } from './helpers.mjs';
-import { canonicalizeTrackerPath } from '../packages/core/path-resolver.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
+import { canonicalizeTrackerPath } from '@career-ops/core/path-resolver.mjs';
 
 console.log('\nplugins — data-root path resolution and buildSnapshot pipeline parser');
 
@@ -43,7 +43,7 @@ try {
   // earlier test in the same test-all.mjs process already imported it (or a
   // module that transitively imports it) without that env var set.
   const { _testPaths, _testBuildSnapshot } = await import(
-    pathToFileURL(join(ROOT, 'packages/core/plugins.mjs')).href + '?root=' + Date.now()
+    pathToFileURL(coreScript('plugins.mjs')).href + '?root=' + Date.now()
   );
 
   // --- Bug 2: APPLICATIONS_PATH and PIPELINE_PATH must be rooted in DATA_ROOT ---

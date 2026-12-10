@@ -14,17 +14,17 @@
 //
 // The bash block is extracted from batch-runner.sh and run against a stub
 // fetch-jd.mjs, so the test and the implementation cannot drift apart.
-import { pass, fail, rmSync, getBash } from './helpers.mjs';
+import { pass, fail, rmSync, getBash, coreAsset } from './helpers.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { TRUNCATION_NOTICE, capJdText, markCappedAtsText } from '../packages/core/lib/jd-page-fetch.mjs';
+import { TRUNCATION_NOTICE, capJdText, markCappedAtsText } from '@career-ops/core/lib/jd-page-fetch.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = readFileSync(join(ROOT, 'packages/core/batch/batch-runner.sh'), 'utf-8').replace(/\r\n/g, '\n');
-const PROMPT = readFileSync(join(ROOT, 'packages/core/batch/batch-prompt.md'), 'utf-8');
+const SRC = readFileSync(coreAsset('batch/batch-runner.sh'), 'utf-8').replace(/\r\n/g, '\n');
+const PROMPT = readFileSync(coreAsset('batch/batch-prompt.md'), 'utf-8');
 
 console.log('\nbatch-runner.sh — ATS API fallback for the JD file (#4246)');
 

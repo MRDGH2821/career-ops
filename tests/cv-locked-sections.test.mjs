@@ -1,12 +1,12 @@
 // tests/cv-locked-sections.test.mjs — unit coverage for cv.locked_sections enforcement (#2053)
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\ncv-locked-sections (#2053)');
 
 try {
-  const { validateLockedSections, lockedSectionExcerpts } = await import(pathToFileURL(join(ROOT, 'packages/core/generate-pdf.mjs')).href);
+  const { validateLockedSections, lockedSectionExcerpts } = await import(pathToFileURL(coreScript('generate-pdf.mjs')).href);
 
   // validateLockedSections tests
   const cvMarkdown = '# Education\n* Bachelor of Science\n* Foo University\n\n# Work Experience\n* Software Engineer\n';

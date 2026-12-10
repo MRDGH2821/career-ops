@@ -4,10 +4,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { load } from 'js-yaml';
+import { webPath } from './repo-paths.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const hasWeb = existsSync(join(ROOT, 'apps/web', 'src'));
-const { computeTrackerStats } = await import('../packages/core/stats.mjs');
+const hasWeb = existsSync(webPath('src'));
+const { computeTrackerStats } = await import('@career-ops/core/stats.mjs');
 const { computeProgressMetrics } = hasWeb ? await import('../apps/web/src/lib/analytics-metrics.mjs') : {};
 
 const states = load(readFileSync(new URL('../packages/core/templates/states.yml', import.meta.url), 'utf8')).states;

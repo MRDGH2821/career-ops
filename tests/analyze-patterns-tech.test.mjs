@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractBlockerType, extractTechMentions } from '../packages/core/analyze-patterns.mjs';
+import { extractBlockerType, extractTechMentions } from '@career-ops/core/analyze-patterns.mjs';
 
 test('ignores lowercase and idiom Go prose in gap descriptions', () => {
   for (const prose of [

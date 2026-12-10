@@ -18,7 +18,7 @@
 // rewrite of one opening ("Engineer" vs "Senior Engineer"), not evidence of
 // two. Roman and arabic forms fold onto one number. Nothing about the
 // tokenizer changes, so every existing behaviour is asserted unchanged below.
-import { pass, fail, ROOT, rmSync } from './helpers.mjs';
+import { pass, fail, ROOT, rmSync, coreScript } from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
@@ -29,7 +29,7 @@ console.log('\nrole-matcher.mjs — a level stated on both sides must agree');
 
 try {
   const { roleFuzzyMatch, extractLevels } = await import(
-    pathToFileURL(join(ROOT, 'packages/core/role-matcher.mjs')).href
+    pathToFileURL(coreScript('role-matcher.mjs')).href
   );
 
   const same = (label, a, b) => {
@@ -138,7 +138,7 @@ try {
       '',
     ].join('\n'));
 
-    execFileSync(process.execPath, [join(ROOT, 'packages/core/merge-tracker.mjs')], {
+    execFileSync(process.execPath, [coreScript('merge-tracker.mjs')], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
       env: {

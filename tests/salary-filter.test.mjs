@@ -11,8 +11,8 @@
  *   - parseCompensation (Ashby): interval normalization, malformed data, ordering
  */
 
-import { parseCompensation } from '../packages/core/providers/ashby.mjs';
-import { buildSalaryFilter } from '../packages/core/scan.mjs';
+import { parseCompensation } from '@career-ops/core/providers/ashby.mjs';
+import { buildSalaryFilter } from '@career-ops/core/scan.mjs';
 import { pass, fail } from './helpers.mjs';
 
 console.log('\nsalary filter + Ashby compensation parsing');

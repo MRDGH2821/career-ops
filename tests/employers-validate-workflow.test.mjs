@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { load } from 'js-yaml';
-import { ROOT } from './helpers.mjs';
+import { ROOT, employersPath, coreAsset } from './helpers.mjs';
 
 const WORKFLOW = join(ROOT, '.github/workflows/employers-validate.yml');
 const text = readFileSync(WORKFLOW, 'utf8');
@@ -96,7 +96,7 @@ test('pins every action to a full commit SHA', () => {
 
 // ── The validator behaves as the workflow assumes ─────────────────────────
 
-const VALIDATOR = join(ROOT, 'packages/core/seeds', 'employers-validate.mjs');
+const VALIDATOR = coreAsset('seeds', 'employers-validate.mjs');
 // Plain output whatever runs the suite: in GitHub Actions the validator prints
 // workflow commands instead (tests/employers-registry.test.mjs covers those).
 const { GITHUB_ACTIONS: _ga, GITHUB_STEP_SUMMARY: _gss, ...PLAIN_ENV } = process.env;
@@ -105,7 +105,7 @@ const run = (cwd, script = VALIDATOR, args = []) => spawnSync(process.execPath, 
 /** A stand-in for the PR checkout: the real registry plus whatever the case adds. */
 function prCheckout(mutate) {
   const dir = mkdtempSync(join(tmpdir(), 'co-employers-pr-'));
-  cpSync(join(ROOT, 'packages/core/employers'), join(dir, 'employers'), { recursive: true });
+  cpSync(employersPath(), join(dir, 'employers'), { recursive: true });
   if (mutate) mutate(dir);
   return dir;
 }

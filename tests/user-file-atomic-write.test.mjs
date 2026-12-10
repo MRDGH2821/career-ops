@@ -13,8 +13,17 @@ import {
 import { execFileSync } from 'child_process';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { pass, fail, warn, rmSync, stripJsComments, ROOT, NODE } from './helpers.mjs';
-import { replaceUserFile } from '../packages/core/tracker-utils.mjs';
+import {
+  pass,
+  fail,
+  warn,
+  rmSync,
+  stripJsComments,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
+import { replaceUserFile } from '@career-ops/core/tracker-utils.mjs';
 
 console.log('\nuser files (cv.md, article-digest.md, portals.yml) are replaced atomically');
 
@@ -107,7 +116,7 @@ try {
       const realBefore = statSync(realCv);
       let out = '';
       try {
-        out = execFileSync(NODE, [join(ROOT, 'packages/core/add-entry.mjs'), payload], {
+        out = execFileSync(NODE, [coreScript('add-entry.mjs'), payload], {
           encoding: 'utf8', timeout: 30000,
           env: { ...process.env, CAREER_OPS_ROOT: dataRoot, CAREER_OPS_CV: linkCv, CAREER_OPS_ARTICLE_DIGEST: digest },
         });
@@ -129,7 +138,7 @@ try {
   //    --fix path needs live board probes, so it is pinned here rather than run.
   {
     const inPlace = ['add-entry.mjs', 'fix-slugs.mjs'].filter((f) => {
-      const src = stripJsComments(readFileSync(join(ROOT, 'packages/core', f), 'utf8'));
+      const src = stripJsComments(readFileSync(coreScript(f), 'utf8'));
       return /\bwriteFileSync\s*\(/.test(src) || !/\breplaceUserFile\s*\(/.test(src);
     });
     if (inPlace.length === 0) pass('add-entry.mjs and fix-slugs.mjs write user files only through replaceUserFile()');

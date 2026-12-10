@@ -30,9 +30,16 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import * as yaml from 'js-yaml';
-import { pass, fail, warn, ROOT } from '../helpers.mjs';
-import { loadProviders } from '../../packages/core/providers/_registry.mjs';
-import { findUnclaimedEntries } from '../../packages/core/audit-portals.mjs';
+import {
+  pass,
+  fail,
+  warn,
+  ROOT,
+  coreScript,
+  templatePath,
+} from '../helpers.mjs';
+import { loadProviders } from '@career-ops/core/providers/_registry.mjs';
+import { findUnclaimedEntries } from '@career-ops/core/audit-portals.mjs';
 
 console.log('\nProvider — every enabled entry in portals.example.yml is reachable');
 
@@ -46,7 +53,7 @@ console.log('\nProvider — every enabled entry in portals.example.yml is reacha
 // entry like that needs one of the three to be reachable at all.
 const KNOWN_SILENT = new Set([]);
 
-const TEMPLATE = join(ROOT, 'packages/core/templates', 'portals.example.yml');
+const TEMPLATE = templatePath('portals.example.yml');
 const config = yaml.load(readFileSync(TEMPLATE, 'utf-8'));
 const entries = [...(config?.tracked_companies ?? []), ...(config?.job_boards ?? [])];
 
@@ -57,7 +64,7 @@ const realError = console.error;
 console.error = () => {};
 let providers;
 try {
-  providers = await loadProviders(join(ROOT, 'packages/core/providers'));
+  providers = await loadProviders(coreScript('providers'));
 } finally {
   console.error = realError;
 }

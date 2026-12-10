@@ -2,15 +2,15 @@ import assert from 'assert/strict';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { atsVendorOf } from '../packages/core/ats-vendor.mjs';
-import { knownAtsVendorOf } from '../packages/core/analyze-patterns.mjs';
+import { atsVendorOf } from '@career-ops/core/ats-vendor.mjs';
+import { knownAtsVendorOf } from '@career-ops/core/analyze-patterns.mjs';
 import {
   atsBoardUrlOf,
   loadHistoryAtsSeeds,
   parseScanHistoryAtsSeeds,
   parseTrackerAtsSeeds,
-} from '../packages/core/history-ats-seeds.mjs';
-import { parseArgs, runHistorySeedScan } from '../packages/core/scan-ats-full.mjs';
+} from '@career-ops/core/history-ats-seeds.mjs';
+import { parseArgs, runHistorySeedScan } from '@career-ops/core/scan-ats-full.mjs';
 import { pass, fail } from './helpers.mjs';
 
 console.log('\nATS vendor + user-history reverse-scan seeds (#3697)');
@@ -245,7 +245,7 @@ try {
   for (const [vendor, first, second, board] of sharedBoards) {
     assert.equal(atsBoardUrlOf(first), board, first);
     assert.equal(atsBoardUrlOf(second), board, second);
-    const { default: provider } = await import(`../packages/core/providers/${vendor}.mjs`);
+    const { default: provider } = await import(`@career-ops/core/providers/${vendor}.mjs`);
     assert.equal(provider.id, vendor);
     assert.ok(provider.detect({ name: 'Acme', careers_url: board, provider: vendor }), `${vendor} detect() accepts ${board}`);
   }

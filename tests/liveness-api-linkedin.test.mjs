@@ -19,13 +19,13 @@
 // delete the apply-control signal from the implementation and they redden; delete
 // the closed-marker signal and the expired assertions redden. Neither direction can
 // go green on its own.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { readFileSync } from 'fs';
 import { pathToFileURL } from 'url';
 
 const { resolveAtsApi, classifyLinkedInPosting, checkLivenessViaApi, throttleProviderRequest } =
-  await import(pathToFileURL(join(ROOT, 'packages/core/liveness-api.mjs')).href);
+  await import(pathToFileURL(coreScript('liveness-api.mjs')).href);
 
 console.log('\nLinkedIn liveness rung');
 
@@ -226,7 +226,7 @@ const API = `https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/${ID}`;
 // browser rung is the thing being avoided here, so assert the caller checks the
 // API first rather than trusting the ordering to stay put.
 {
-  const src = readFileSync(join(ROOT, 'packages/core/check-liveness.mjs'), 'utf-8');
+  const src = readFileSync(coreScript('check-liveness.mjs'), 'utf-8');
   const apiAt = src.indexOf('checkLivenessViaApi(');
   const browserAt = src.indexOf('checkUrlLivenessWithFallback(');
   check('check-liveness.mjs consults the API rung before the browser rung',

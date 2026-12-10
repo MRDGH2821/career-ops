@@ -1,15 +1,15 @@
 // tests/providers/inhire.test.mjs
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — inhire');
 
 try {
-  const inhireModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/inhire.mjs')).href);
+  const inhireModule = await import(pathToFileURL(coreScript('providers/inhire.mjs')).href);
   const inhire = inhireModule.default;
   const { parseInhireResponse, resolveInhireTenant } = inhireModule;
-  const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+  const { isOfferSeen, markOfferSeen, listingIdentityToken } = await import(pathToFileURL(coreScript('scan.mjs')).href);
 
   const entry = { name: 'Acme', careers_url: 'https://acme.inhire.app' };
   // The list shape InHire returns (fictional tenant and ids).

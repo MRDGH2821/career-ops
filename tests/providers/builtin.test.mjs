@@ -4,7 +4,7 @@
 //
 // Every fixture here is synthetic. Nothing in this file touches the network.
 
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -41,7 +41,7 @@ function mockCtx(pages) {
 }
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/builtin.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/builtin.mjs')).href);
   const bi = mod.default;
   const { parseListPage, readConfig } = mod;
 

@@ -1,4 +1,4 @@
-import { hardMismatch, jaccardSimilarity, recommendCvReuse, tokenize } from '../packages/core/jd-similarity.mjs';
+import { hardMismatch, jaccardSimilarity, recommendCvReuse, tokenize } from '@career-ops/core/jd-similarity.mjs';
 import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { mkdtempSync, rmSync, writeFileSync } from 'fs';

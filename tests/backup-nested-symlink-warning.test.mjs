@@ -22,9 +22,10 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync 
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const { runBackup } = await import(pathToFileURL(join(ROOT, 'packages/core/backup.mjs')).href);
+const { runBackup } = await import(pathToFileURL(coreScript('backup.mjs')).href);
 
 test('a link nested inside a copied directory is reported, not swallowed', async () => {
   const dataRoot = mkdtempSync(join(tmpdir(), 'co-backup-nested-'));

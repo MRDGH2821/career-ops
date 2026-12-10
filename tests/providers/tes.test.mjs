@@ -1,7 +1,7 @@
 // tests/providers/tes.test.mjs — offline contract coverage for the Tes
 // provider (#6685). Fictional schools and postings only, in the shape the
 // live tRPC search endpoint returned on 2026-11-09.
-import { pass, fail, ROOT, captureConsoleErrors } from '../helpers.mjs';
+import { pass, fail, ROOT, captureConsoleErrors, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -64,7 +64,7 @@ function pagedCtx(pages, extra = {}) {
 const inputOf = (url) => JSON.parse(new URL(url).searchParams.get('input'))['0'].json;
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/tes.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/tes.mjs')).href);
   const tes = mod.default;
   const entry = { name: 'Tes', provider: 'tes' };
 

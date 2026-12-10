@@ -12,7 +12,8 @@ import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { checkLivenessViaApi } from '../packages/core/liveness-api.mjs';
+import { checkLivenessViaApi } from '@career-ops/core/liveness-api.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const LIVE = '11111111-1111-4111-8111-111111111111';
@@ -95,7 +96,7 @@ test('check-liveness fetches a shared Ashby board once per run', () => {
     ].join('\n'));
     const out = execFileSync(process.execPath, [
       '--import', pathToFileURL(preload).href,
-      join(ROOT, 'packages/core/check-liveness.mjs'), '--no-record',
+      coreScript('check-liveness.mjs'), '--no-record',
       `https://jobs.ashbyhq.com/acme/${LIVE}`,
       `https://jobs.ashbyhq.com/acme/${GONE}`,
       `https://jobs.ashbyhq.com/acme/${OTHER}`,

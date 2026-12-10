@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { compensationCurrency, compensationPeriod, parseAmount } from '../packages/core/providers/_salary-text.mjs';
-import { fold, parseObservations, reportToObservation } from '../packages/core/salary-gap.mjs';
+import { compensationCurrency, compensationPeriod, parseAmount } from '@career-ops/core/providers/_salary-text.mjs';
+import { fold, parseObservations, reportToObservation } from '@career-ops/core/salary-gap.mjs';
 
 test('non-English monthly labels classify as monthly and return null from parseAmount', () => {
   for (const label of [

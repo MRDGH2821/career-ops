@@ -24,7 +24,8 @@ import { readFileSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync
 import { dirname, join, relative } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { listTree } from '../packages/core/lib/walk-tree.mjs';
+import { listTree } from '@career-ops/core/lib/walk-tree.mjs';
+import { modesPath } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -35,7 +36,7 @@ const AGENT_DOCS = [
   'AGENTS.md', 'CLAUDE.md', 'CODEX.md', 'OPENCODE.md',
   'GEMINI.md', 'KIMI.md', 'DATA_CONTRACT.md',
   'batch/batch-prompt.md',
-  ...listTree(join(ROOT, 'packages/skills/modes'), { match: /\.md$/ })
+  ...listTree(modesPath(), { match: /\.md$/ })
     .map((path) => relative(ROOT, path))
     .sort(),
 ];

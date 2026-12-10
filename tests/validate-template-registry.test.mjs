@@ -8,8 +8,9 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { validateRegistry } from '../packages/core/validate-template-registry.mjs';
-import { expandKinds, loadRegistry, loadRegistryFiles, validateRegistryEntry } from '../packages/core/lib/templates-registry.mjs';
+import { validateRegistry } from '@career-ops/core/validate-template-registry.mjs';
+import { expandKinds, loadRegistry, loadRegistryFiles, validateRegistryEntry } from '@career-ops/core/lib/templates-registry.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
@@ -154,13 +155,13 @@ test('the CLI exits 0 on a valid registry and 1 with problems on a bad one', () 
   const ok = spawnSync('node', ['packages/core/validate-template-registry.mjs'], { cwd: ROOT, encoding: 'utf-8' });
   assert.equal(ok.status, 0, ok.stderr);
   assert.match(ok.stdout, /template registry is valid/);
-  const bad = spawnSync('node', [join(ROOT, 'packages/core/validate-template-registry.mjs'), '--root', root({ 'x.json': good({ sha: 'no' }) })], { encoding: 'utf-8' });
+  const bad = spawnSync('node', [coreScript('validate-template-registry.mjs'), '--root', root({ 'x.json': good({ sha: 'no' }) })], { encoding: 'utf-8' });
   assert.equal(bad.status, 1);
   assert.match(bad.stderr, /sha must be a 40-hex/);
 });
 
 test('--root=<dir> reads the same directory as --root <dir>', () => {
-  const bad = spawnSync('node', [join(ROOT, 'packages/core/validate-template-registry.mjs'), `--root=${root({ 'x.json': good({ sha: 'no' }) })}`], { encoding: 'utf-8' });
+  const bad = spawnSync('node', [coreScript('validate-template-registry.mjs'), `--root=${root({ 'x.json': good({ sha: 'no' }) })}`], { encoding: 'utf-8' });
   assert.equal(bad.status, 1, bad.stdout);
   assert.match(bad.stderr, /sha must be a 40-hex/);
 });

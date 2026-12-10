@@ -11,8 +11,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT, NODE } from './helpers.mjs';
-import { validateLatexContent } from '../packages/core/generate-latex.mjs';
+import { ROOT, NODE, coreScript } from './helpers.mjs';
+import { validateLatexContent } from '@career-ops/core/generate-latex.mjs';
 
 const payload = {
   name: 'Alex Example',
@@ -29,7 +29,7 @@ function build(data) {
     const input = join(dir, 'cv.json');
     const output = join(dir, 'cv.tex');
     writeFileSync(input, JSON.stringify(data));
-    const run = spawnSync(NODE, [join(ROOT, 'packages/core/build-cv-latex.mjs'), input, output], { encoding: 'utf8', env: { ...process.env, CAREER_OPS_ROOT: dir } });
+    const run = spawnSync(NODE, [coreScript('build-cv-latex.mjs'), input, output], { encoding: 'utf8', env: { ...process.env, CAREER_OPS_ROOT: dir } });
     assert.equal(run.status, 0, run.stderr);
     return readFileSync(output, 'utf8');
   } finally {

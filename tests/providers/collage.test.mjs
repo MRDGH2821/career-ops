@@ -1,10 +1,10 @@
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — collage');
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/collage.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/collage.mjs')).href);
   const p = mod.default;
   if (p.id === 'collage') pass('collage.id is "collage"'); else fail('wrong provider id');
   const hit = p.detect({ name: 'Example Collage Co', api: 'https://api.collage.co/v1/positions/exampleco' });

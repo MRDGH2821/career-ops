@@ -13,9 +13,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { coreScript } from '../repo-paths.mjs';
 
 const ROOT = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
-const { default: greenhouse } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/greenhouse.mjs')).href);
+const { default: greenhouse } = await import(pathToFileURL(coreScript('providers/greenhouse.mjs')).href);
 
 const BASE = 'https://boards-api.greenhouse.io/v1/boards/acme';
 const OFFICES_URL = `${BASE}/offices`;

@@ -27,7 +27,7 @@ const inheritedDomainsPath = process.env.CAREER_OPS_AGGREGATOR_DOMAINS;
 process.env.CAREER_OPS_AGGREGATOR_DOMAINS =
   fileURLToPath(new URL('../packages/core/data-static/aggregator-domains.txt', import.meta.url));
 const { normalizeUrl, isAggregatorUrl, aggregatorDomain, aggregatorPostingId, postingLanguageKey, postingUrlRelation, canonicalJobKey } =
-  await import('../packages/core/url-key.mjs?shipped-aggregator-list');
+  await import('@career-ops/core/url-key.mjs?shipped-aggregator-list');
 // Put the environment back: the suites after this one share the process.
 if (inheritedDomainsPath === undefined) delete process.env.CAREER_OPS_AGGREGATOR_DOMAINS;
 else process.env.CAREER_OPS_AGGREGATOR_DOMAINS = inheritedDomainsPath;

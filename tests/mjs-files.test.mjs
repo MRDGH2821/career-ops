@@ -27,8 +27,8 @@ import { existsSync, lstatSync, mkdtempSync, mkdirSync, readFileSync, rmSync, sy
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { collectMjsFiles, isNestedCheckout, trackedFiles, SKIP_DIRS } from '../packages/core/lib/mjs-files.mjs';
-import { hermeticGitEnv } from './helpers.mjs';
+import { collectMjsFiles, isNestedCheckout, trackedFiles, SKIP_DIRS } from '@career-ops/core/lib/mjs-files.mjs';
+import { hermeticGitEnv, WEB_ROOT } from './helpers.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -170,7 +170,7 @@ test('the syntax gate reaches past the repository root', () => {
   // has no web/ on disk. Assert it's inside the gate when it exists; when it
   // doesn't, the invariant is vacuously true — the same conditional the adjacent
   // 'web/ test discovery contract' check already uses instead of hardcoding it.
-  if (existsSync(join(ROOT, 'apps/web'))) {
+  if (existsSync(WEB_ROOT)) {
     assert.ok(files.some((f) => f.startsWith('apps/web/')), 'apps/web/ must be inside the gate when present');
   }
 });
@@ -593,7 +593,7 @@ test('every repo-scanning guard enumerates through the shared definition', () =>
     const src = readFileSync(join(ROOT, caller), 'utf-8');
     assert.match(
       src,
-      /import\s*\{[^}]*\btrackedFiles\b[^}]*\}\s*from\s*'\.{1,2}\/(?:packages\/core\/)?lib\/mjs-files\.mjs'/,
+      /import\s*\{[^}]*\btrackedFiles\b[^}]*\}\s*from\s*'(?:\.{1,2}\/(?:packages\/core\/)?|@career-ops\/core\/)lib\/mjs-files\.mjs'/,
       `${caller} must enumerate through lib/mjs-files.mjs, not its own walk (#3890)`,
     );
     assert.match(src, /trackedFiles\(/, `${caller} must actually call trackedFiles (#3890)`);

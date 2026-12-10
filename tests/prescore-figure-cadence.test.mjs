@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { prescore, extractJdComp } from '../packages/core/prescore.mjs';
+import { prescore, extractJdComp } from '@career-ops/core/prescore.mjs';
 
 const profile = { target_roles: { primary: ['AI Developer'] }, pipeline: { prescore: { enabled: true, gate_threshold: 3.5 } }, compensation: { currency: 'USD', minimum: '$120k' } };
 const jd = (salary) => 'Title: AI Engineer\n## Requirements\n- Python\n- Docker\n- Kubernetes\n\n## Compensation\n' + salary;

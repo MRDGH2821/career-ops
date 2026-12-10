@@ -1,5 +1,5 @@
 // tests/providers/personio.test.mjs — moved verbatim from test-all.mjs (#1440).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -7,7 +7,7 @@ console.log('\nProvider — personio');
 
 
 try {
-  const personioModule = await import(pathToFileURL(join(ROOT, 'packages/core/providers/personio.mjs')).href);
+  const personioModule = await import(pathToFileURL(coreScript('providers/personio.mjs')).href);
   const personio = personioModule.default;
   const { parsePersonioXml, parsePersonioHtml, parsePersonioListing } = personioModule;
 

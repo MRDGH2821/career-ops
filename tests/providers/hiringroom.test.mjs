@@ -1,12 +1,12 @@
 // tests/providers/hiringroom.test.mjs — HiringRoom per-company HTML microsite provider.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — hiringroom');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/hiringroom.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/hiringroom.mjs')).href);
   const hiringroom = mod.default;
   const { parseHiringRoomJobs } = mod;
 

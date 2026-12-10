@@ -20,6 +20,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -58,7 +59,7 @@ function sandbox() {
 }
 
 function run(sb, script, args) {
-  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core', script), ...args], {
+  const r = spawnSync(process.execPath, [coreScript(script), ...args], {
     cwd: sb.dir, encoding: 'utf-8', timeout: 60_000,
     env: {
       ...process.env,

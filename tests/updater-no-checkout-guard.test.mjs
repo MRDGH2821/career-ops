@@ -19,13 +19,21 @@ import { mkdtempSync, copyFileSync, existsSync, realpathSync } from 'fs';
 import { spawnSync } from 'child_process';
 import { tmpdir } from 'os';
 import { dirname, join } from 'path';
-import { pass, fail, NODE, ROOT, rmSync, hermeticGitEnv } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  NODE,
+  ROOT,
+  rmSync,
+  hermeticGitEnv,
+  coreScript,
+} from './helpers.mjs';
 
 console.log('\n🧪 Testing updater on an install that is not a git checkout...');
 
 function makeFixture() {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'co-nogit-')));
-  copyFileSync(join(ROOT, 'packages/core/update-system.mjs'), join(dir, 'update-system.mjs'));
+  copyFileSync(coreScript('update-system.mjs'), join(dir, 'update-system.mjs'));
   copyFileSync(join(ROOT, 'VERSION'), join(dir, 'VERSION'));
   return dir;
 }

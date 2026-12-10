@@ -9,8 +9,8 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveAtsApi, checkLivenessViaApi, classifyHireHivePosting, isAtsPosting, JD_TEXT_API_ATS } from '../packages/core/liveness-api.mjs';
-import { fetchJdViaKnownApi, normalizeHireHiveJob } from '../packages/core/browser-extract.mjs';
+import { resolveAtsApi, checkLivenessViaApi, classifyHireHivePosting, isAtsPosting, JD_TEXT_API_ATS } from '@career-ops/core/liveness-api.mjs';
+import { fetchJdViaKnownApi, normalizeHireHiveJob } from '@career-ops/core/browser-extract.mjs';
 
 const POSTING = 'https://acme.hirehive.com/backend-engineer-berlin-Ab12Cd';
 const V2 = 'https://acme.hirehive.com/api/v2/jobs/job_Ab12Cd';

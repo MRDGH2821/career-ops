@@ -13,11 +13,11 @@
 
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, modesPath } from './helpers.mjs';
 
 console.log('\napply mode: tailored-CV source and the pre-action sweep');
 
-const flat = readFileSync(join(ROOT, 'packages/skills/modes/apply.md'), 'utf-8').replace(/\s+/g, ' ');
+const flat = readFileSync(modesPath('apply.md'), 'utf-8').replace(/\s+/g, ' ');
 const has = (probe) => flat.includes(probe.replace(/\s+/g, ' '));
 const count = (probe) => flat.split(probe.replace(/\s+/g, ' ')).length - 1;
 

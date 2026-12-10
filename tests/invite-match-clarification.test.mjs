@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'child_process';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { analyzeInvite, buildClarificationDraft } from '../packages/core/invite-match.mjs';
+import { analyzeInvite, buildClarificationDraft } from '@career-ops/core/invite-match.mjs';
 
 console.log('\ninvite-match.mjs — pre-interview clarification draft (#6092)');
 

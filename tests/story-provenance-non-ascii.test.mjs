@@ -24,7 +24,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classifyStoryBank } from '../packages/core/story-provenance-check.mjs';
+import { classifyStoryBank } from '@career-ops/core/story-provenance-check.mjs';
 
 /** Bucket name a single-claim classification landed in. */
 function verdict(storyBank, cv) {

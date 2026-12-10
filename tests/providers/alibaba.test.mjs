@@ -1,14 +1,14 @@
 // tests/providers/alibaba.test.mjs — Alibaba Group careers provider
 // (talent.alibaba.com public JSON API). Added with the provider in the same
 // PR; follows the discovered-test layout from #1440.
-import { pass, fail, ROOT, captureConsoleErrors } from '../helpers.mjs';
+import { pass, fail, ROOT, captureConsoleErrors, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — alibaba (talent.alibaba.com JSON API)');
 try {
-  const alibaba = (await import(pathToFileURL(join(ROOT, 'packages/core/providers/alibaba.mjs')).href)).default;
-  const { parseAlibabaResponse } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/alibaba.mjs')).href);
+  const alibaba = (await import(pathToFileURL(coreScript('providers/alibaba.mjs')).href)).default;
+  const { parseAlibabaResponse } = await import(pathToFileURL(coreScript('providers/alibaba.mjs')).href);
 
   if (alibaba.id === 'alibaba') pass('alibaba.id is "alibaba"');
   else fail(`alibaba.id is ${JSON.stringify(alibaba.id)}`);

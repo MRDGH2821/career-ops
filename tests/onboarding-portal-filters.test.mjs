@@ -4,11 +4,12 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { load } from 'js-yaml';
-import { buildLocationFilter, buildPostingAgeFilter } from '../packages/core/scan.mjs';
+import { buildLocationFilter, buildPostingAgeFilter } from '@career-ops/core/scan.mjs';
+import { modesPath } from './repo-paths.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // The onboarding steps moved from AGENTS.md to modes/_onboarding.md (#6693).
-const onboarding = readFileSync(join(ROOT, 'packages/skills/modes/_onboarding.md'), 'utf8');
+const onboarding = readFileSync(modesPath('_onboarding.md'), 'utf8');
 const step3 = onboarding.split('#### Step 3: Portals')[1]?.split('#### Step 4')[0] ?? '';
 const block = step3.match(/```yaml\n([\s\S]*?)```/)?.[1];
 const example = block ? load(block) : null;

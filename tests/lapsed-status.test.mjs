@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT, describeSpawn } from './helpers.mjs';
+import { ROOT, describeSpawn, coreScript } from './helpers.mjs';
 
 const TRACKER = [
   '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |',
@@ -26,7 +26,7 @@ function run(root, script, args) {
   // rewrite that index with the synthetic Lapsed row.
   delete env.CAREER_OPS_TRACKER;
   delete env.CAREER_OPS_TRACKER_DB;
-  return spawnSync(process.execPath, [join(ROOT, 'packages/core', script), ...args], {
+  return spawnSync(process.execPath, [coreScript(script), ...args], {
     env,
     encoding: 'utf8',
     timeout: 20_000,

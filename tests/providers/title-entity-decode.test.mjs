@@ -11,11 +11,10 @@
 // #2487 fixed this shape in softgarden and radancy; these five were the
 // remainder. Numeric entities matter as much as &amp; here: beesite and tkms
 // point at DACH postings where "Syst&#232;mes" and "&#8211;" are routine.
-import { pass, fail, ROOT } from '../helpers.mjs';
-import { join } from 'path';
+import { pass, fail, coreScript } from '../helpers.mjs';
 import { pathToFileURL } from 'url';
 
-const load = (f) => import(pathToFileURL(join(ROOT, `packages/core/providers/${f}`)).href);
+const load = (f) => import(pathToFileURL(coreScript('providers', f)).href);
 
 console.log('\nProviders — title entity decoding (#2921)');
 try {

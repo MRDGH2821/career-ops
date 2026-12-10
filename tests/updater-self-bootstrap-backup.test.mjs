@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { backupSystemFiles } from '../packages/core/update-system.mjs';
+import { backupSystemFiles } from '@career-ops/core/update-system.mjs';
 import { pass, fail } from './helpers.mjs';
 
 const dir = mkdtempSync(join(tmpdir(), 'co-bootstrap-backup-'));

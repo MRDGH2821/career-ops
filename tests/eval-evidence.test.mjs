@@ -13,7 +13,7 @@ import {
   normalizeEvaluationText,
   postingStatesPay,
   readGlobalScore,
-} from '../packages/core/lib/eval-evidence.mjs';
+} from '@career-ops/core/lib/eval-evidence.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');

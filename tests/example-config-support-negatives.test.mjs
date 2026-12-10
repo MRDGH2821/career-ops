@@ -15,12 +15,12 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import * as yaml from 'js-yaml';
-import { pass, fail, ROOT } from './helpers.mjs';
-import { buildTitleFilter } from '../packages/core/scan.mjs';
+import { pass, fail, ROOT, templatePath } from './helpers.mjs';
+import { buildTitleFilter } from '@career-ops/core/scan.mjs';
 
 console.log('\nexample config — support negatives name the role, not the domain');
 
-const cfg = yaml.load(readFileSync(join(ROOT, 'packages/core/templates/portals.example.yml'), 'utf-8'));
+const cfg = yaml.load(readFileSync(templatePath('portals.example.yml'), 'utf-8'));
 const matches = buildTitleFilter(cfg.title_filter);
 
 const mustReject = ['Customer Care Agent', 'Senior Customer Care Agent'];

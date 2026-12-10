@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import provider, {
   SITES, buildQueryBody, formatLocation, parseQueryResponse, resolveConfig, resolveMaxPages, resolveSiteHost,
-} from '../../packages/core/providers/aldi-nord.mjs';
+} from '@career-ops/core/providers/aldi-nord.mjs';
 
 const DE = 'https://www.aldi-nord.de/karriere/jobs.html';
 

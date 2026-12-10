@@ -15,7 +15,14 @@
 // test-all.mjs pin both). The deliberate skip, an unscoreable re-eval that
 // keeps the existing score, is still archived: there is nothing in it to
 // retry.
-import { pass, fail, rmSync, NODE, ROOT } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  NODE,
+  ROOT,
+  coreScript,
+} from './helpers.mjs';
 import assert from 'node:assert';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -53,7 +60,7 @@ function workspace(rows = '') {
       if (stateRows) {
         writeFileSync(state, ['id\turl\tstatus\tstarted_at\tcompleted_at\treport_num\tscore\terror\tretries', ...stateRows, ''].join('\n'));
       }
-      const r = spawnSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs')], {
+      const r = spawnSync(NODE, [coreScript('merge-tracker.mjs')], {
         encoding: 'utf-8', timeout: 30000,
         env: { ...process.env, CAREER_OPS_TRACKER: join(work, 'applications.md'), CAREER_OPS_ADDITIONS: adds, CAREER_OPS_BATCH_STATE: state },
       });

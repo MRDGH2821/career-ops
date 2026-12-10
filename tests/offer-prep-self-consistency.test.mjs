@@ -27,12 +27,12 @@
 import { readFileSync } from 'fs';
 import { join, resolve } from 'path';
 import { fileURLToPath } from 'url';
-import { pass, fail } from './helpers.mjs';
+import { pass, fail, modesPath } from './helpers.mjs';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const MODE_PATH = process.env.OFFER_PREP_MODE_PATH
   ? resolve(process.env.OFFER_PREP_MODE_PATH)
-  : join(ROOT, 'packages/skills/modes', 'offer-prep.md');
+  : modesPath('offer-prep.md');
 const FIXTURES = process.env.OFFER_PREP_SELF_FIXTURES
   ? resolve(process.env.OFFER_PREP_SELF_FIXTURES)
   : join(ROOT, 'tests', 'fixtures', 'offer-prep-self-consistency');

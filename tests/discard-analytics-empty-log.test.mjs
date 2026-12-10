@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const root = mkdtempSync(join(tmpdir(), 'discard-analytics-empty-'));
@@ -25,7 +26,7 @@ function run(...args) {
   const env = { ...process.env };
   for (const key of Object.keys(env)) if (key.toUpperCase().startsWith('CAREER_OPS_')) delete env[key];
   env.CAREER_OPS_ROOT = root;
-  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/discard-analytics.mjs'), ...args], { cwd: root, encoding: 'utf-8', env, timeout: 60_000 });
+  const r = spawnSync(process.execPath, [coreScript('discard-analytics.mjs'), ...args], { cwd: root, encoding: 'utf-8', env, timeout: 60_000 });
   assert.equal(r.error, undefined, describeSpawn(r));
   return r;
 }

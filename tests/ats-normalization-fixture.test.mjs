@@ -4,7 +4,7 @@
 // non-breaking space into ASCII, so two rows no longer held the character they
 // named, and ten of the normalizer's seventeen rules had no row at all. This
 // reads the table and holds it to the code.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
@@ -12,9 +12,9 @@ import { pathToFileURL } from 'url';
 console.log('\nATS normalization fixture — examples/ats-normalization-test.md');
 
 try {
-  const { normalizeTextForATS } = await import(pathToFileURL(join(ROOT, 'packages/core/generate-pdf.mjs')).href);
+  const { normalizeTextForATS } = await import(pathToFileURL(coreScript('generate-pdf.mjs')).href);
   const fixture = readFileSync(join(ROOT, 'examples/ats-normalization-test.md'), 'utf8');
-  const source = readFileSync(join(ROOT, 'packages/core/generate-pdf.mjs'), 'utf8');
+  const source = readFileSync(coreScript('generate-pdf.mjs'), 'utf8');
 
   // Table rows under "What the normalizer converts". A `\|` in a cell is a
   // literal pipe, escaped for the markdown table.

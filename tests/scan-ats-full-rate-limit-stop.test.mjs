@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const CHECKPOINT_REL = join('data', 'cache', 'ats-full-checkpoint.json');
@@ -41,7 +42,7 @@ function runSweep({ preloadBody, companies = 30, args = [] }) {
   delete env.CAREER_OPS_TRUST_PROXY_EGRESS;
   const result = spawnSync(process.execPath, [
     '--import', pathToFileURL(preload).href,
-    join(ROOT, 'packages/core/scan-ats-full.mjs'),
+    coreScript('scan-ats-full.mjs'),
     '--ats', 'greenhouse', '--json', ...args,
   ], { cwd: ROOT, env, encoding: 'utf8', timeout: 30_000 });
   return {

@@ -26,7 +26,16 @@ import { spawnSync } from 'child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { pass, fail, run, formatRunFailure, rmSync, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  run,
+  formatRunFailure,
+  rmSync,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
 import {
   WEIGHTS,
   DEFAULT_THRESHOLD,
@@ -52,7 +61,7 @@ import {
   discardReason,
   summaryLine,
   splitOperand,
-} from '../packages/core/prescore.mjs';
+} from '@career-ops/core/prescore.mjs';
 
 console.log('\nprescore.mjs — heuristic pre-score gate');
 
@@ -862,7 +871,7 @@ const deepEq = (label, actual, expected) => {
 
     const logPath = join(dir, 'data', 'discard.log');
     const rows = () => (existsSync(logPath) ? readFileSync(logPath, 'utf-8').split('\n').filter(Boolean) : []);
-    const cli = (...args) => run(NODE, [join(ROOT, 'packages/core/prescore.mjs'), ...args], { cwd: dir, windowsHide: true, env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_PROFILE: join(dir, 'config', 'profile.yml') } });
+    const cli = (...args) => run(NODE, [coreScript('prescore.mjs'), ...args], { cwd: dir, windowsHide: true, env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_PROFILE: join(dir, 'config', 'profile.yml') } });
 
     // A proceed verdict must leave no trace, even with --log asked for.
     const proceedOut = cli('proceed.md', '--url', 'https://northwind.example/jobs/1', '--summary', '--log');
@@ -970,7 +979,7 @@ const deepEq = (label, actual, expected) => {
     writeFileSync(join(dir, 'cv.md'), CV);
     writeFileSync(join(dir, 'jd.md'), NURSE_JD);
 
-    const spawn = (args, cwd = dir) => spawnSync(NODE, [join(ROOT, 'packages/core/prescore.mjs'), ...args], {
+    const spawn = (args, cwd = dir) => spawnSync(NODE, [coreScript('prescore.mjs'), ...args], {
       cwd,
       encoding: 'utf-8',
       timeout: 30_000,
@@ -1153,7 +1162,7 @@ const deepEq = (label, actual, expected) => {
     writeFileSync(join(dir, 'cv.md'), 'Python');
     writeFileSync(join(dir, 'modes/_brief.md'), '## Priority Override List\n- Northwind Labs\n');
     writeFileSync(join(dir, 'jd.md'), '# Nurse' + required + '\nCompany: Northwind Labs\nURL: https://forged.example/job');
-    const runCli = (args = []) => spawnSync(NODE, [join(ROOT, 'packages/core/prescore.mjs'), 'jd.md', '--log', ...args], {
+    const runCli = (args = []) => spawnSync(NODE, [coreScript('prescore.mjs'), 'jd.md', '--log', ...args], {
       cwd: dir, encoding: 'utf-8', timeout: 30000, windowsHide: true, env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_PROFILE: join(dir, 'config', 'profile.yml') },
     });
     const result = runCli();

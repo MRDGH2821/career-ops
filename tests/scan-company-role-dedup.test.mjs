@@ -15,12 +15,12 @@
 // wired in, not in how any one source is parsed. The last check is end-to-end —
 // two real `scan.mjs` runs over a fixture board — because the defect is in the
 // wiring between the loader and main(), which no unit test observes.
-import { pass, fail, ROOT, NODE } from './helpers.mjs';
+import { pass, fail, ROOT, NODE, coreScript } from './helpers.mjs';
 import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync, mkdirSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { execFileSync } from 'child_process';
-import { loadSeenCompanyRoles, companyRoleDedupKey } from '../packages/core/scan.mjs';
+import { loadSeenCompanyRoles, companyRoleDedupKey } from '@career-ops/core/scan.mjs';
 
 console.log('\nscan.mjs — company+role dedupe survives between runs');
 
@@ -280,7 +280,7 @@ tracked_companies:
       script: tests/fixtures/three-city-board.mjs
 `);
 
-    const scan = () => execFileSync(NODE, [join(ROOT, 'packages/core/scan.mjs')], {
+    const scan = () => execFileSync(NODE, [coreScript('scan.mjs')], {
       cwd: dir,
       // The sandbox is the lane's data root: scan's output defaults are
       // anchored to CAREER_OPS_ROOT, not to the child's cwd.

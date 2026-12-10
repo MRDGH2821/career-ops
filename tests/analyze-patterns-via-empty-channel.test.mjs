@@ -6,7 +6,14 @@
 // the summary printed it: a user who only applies through agencies saw
 // "direct    0 apps    0% advance", a direct channel apparently tried and
 // failed. A rate over no submissions is absent.
-import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
+import {
+  pass,
+  fail,
+  rmSync,
+  ROOT,
+  NODE,
+  coreScript,
+} from './helpers.mjs';
 import assert from 'node:assert';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -26,7 +33,7 @@ function analyze(via) {
       '| # | Date | Company | Role | Score | Status | PDF | Report | Notes | Via |',
       '|---|---|---|---|---|---|---|---|---|---|', ...rows, ''].join('\n'));
     const env = { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: '', CAREER_OPS_DATA_DIR: '' };
-    const run = (extra) => execFileSync(NODE, [join(ROOT, 'packages/core/analyze-patterns.mjs'), '--min-threshold', '1', ...extra], { encoding: 'utf-8', env, timeout: 60000 });
+    const run = (extra) => execFileSync(NODE, [coreScript('analyze-patterns.mjs'), '--min-threshold', '1', ...extra], { encoding: 'utf-8', env, timeout: 60000 });
     return { json: JSON.parse(run([])).viaChannelAnalysis, summary: run(['--summary']) };
   } finally {
     rmSync(root, { recursive: true, force: true });

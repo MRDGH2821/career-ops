@@ -21,9 +21,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const RUNNER = join(ROOT, 'packages/core/lib', 'run-bounded.mjs');
+const RUNNER = coreScript('lib', 'run-bounded.mjs');
 
 const RECORDER = [
   "import childProcess from 'node:child_process';",

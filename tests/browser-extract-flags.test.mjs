@@ -19,7 +19,7 @@
 // in what the CLI does end to end, not only in what parseArgs returns. The
 // error paths must all exit BEFORE Playwright launches, so none of them needs a
 // browser or a network — a case that hung would be a regression in itself.
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
@@ -28,7 +28,7 @@ import { tmpdir } from 'os';
 console.log('\nbrowser-extract.mjs — flag validation and value forms');
 
 const NODE = process.execPath;
-const SCRIPT = join(ROOT, 'packages/core/browser-extract.mjs');
+const SCRIPT = coreScript('browser-extract.mjs');
 
 // cwd is deliberately not the project root: the script resolves its own paths
 // through import.meta.url, and a cwd-relative read would show up here.

@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseJobicyResponse } from '../../packages/core/providers/jobicy.mjs';
-import { buildLocationFilter } from '../../packages/core/scan.mjs';
-import { captureWorkplaceEvidence, buildWorkplacePolicy } from '../../packages/core/providers/_country.mjs';
+import { parseJobicyResponse } from '@career-ops/core/providers/jobicy.mjs';
+import { buildLocationFilter } from '@career-ops/core/scan.mjs';
+import { captureWorkplaceEvidence, buildWorkplacePolicy } from '@career-ops/core/providers/_country.mjs';
 const workplace_policy = { onsite_locations: ['Barcelona'], remote_countries: ['Spain'], remote_regions: ['Europe', 'EU', 'EMEA', 'Worldwide', 'Anywhere'] };
 const filter = buildLocationFilter({ allow: ['Barcelona', 'Spain', 'Europe', 'EU', 'EMEA', 'Worldwide', 'Anywhere', 'Remote'], workplace_policy });
 const parse = (geo, description) => parseJobicyResponse({ jobs: [{ jobTitle: 'Sales Engineer', companyName: 'Fixture', jobGeo: geo, jobDescription: description, url: 'https://jobicy.com/jobs/fixture' }] })[0];

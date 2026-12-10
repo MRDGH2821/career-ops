@@ -34,7 +34,7 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 import { execFileSync } from 'child_process';
 import { pass, fail, rmSync } from './helpers.mjs';
-import { gitIn, systemTreeDiffers } from '../packages/core/update-system.mjs';
+import { gitIn, systemTreeDiffers } from '@career-ops/core/update-system.mjs';
 
 // System paths the fixtures pretend this install manages. Small and stable:
 // one root-level script, one modes/ file (exercises a directory-style

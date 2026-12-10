@@ -9,6 +9,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const COVER_PDF_REGISTER = pathToFileURL(join(ROOT, 'tests', 'fixtures', 'cover-pdf-register.mjs')).href;
@@ -25,7 +26,7 @@ function runCover(env) {
   }));
   const result = spawnSync(process.execPath, [
     '--import', COVER_PDF_REGISTER,
-    join(ROOT, 'packages/core/generate-cover-letter.mjs'),
+    coreScript('generate-cover-letter.mjs'),
     '--payload', payloadPath,
   ], {
     cwd: dir,

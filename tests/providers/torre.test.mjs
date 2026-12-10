@@ -1,12 +1,12 @@
 // tests/providers/torre.test.mjs — the retired Torre provider shim (#4859).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — torre');
 
 try {
-  const torre = (await import(pathToFileURL(join(ROOT, 'packages/core/providers/torre.mjs')).href)).default;
+  const torre = (await import(pathToFileURL(coreScript('providers/torre.mjs')).href)).default;
 
   if (torre.id === 'torre') pass('torre.id is "torre"');
   else fail(`torre.id is ${JSON.stringify(torre.id)}`);

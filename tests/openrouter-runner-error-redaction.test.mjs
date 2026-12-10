@@ -22,6 +22,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const KEY = 'sk-or-v1-secret-from-gateway-0123456789';
@@ -44,7 +45,7 @@ after(() => {
 });
 
 async function loadRunner(label) {
-  const url = `${pathToFileURL(join(ROOT, 'packages/core/openrouter-runner.mjs')).href}?redact=${label}`;
+  const url = `${pathToFileURL(coreScript('openrouter-runner.mjs')).href}?redact=${label}`;
   return await import(url);
 }
 

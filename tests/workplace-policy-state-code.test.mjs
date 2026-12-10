@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildWorkplacePolicy } from '../packages/core/providers/_country.mjs';
+import { buildWorkplacePolicy } from '@career-ops/core/providers/_country.mjs';
 
 // Two-letter USPS codes that Intl also resolves as ISO countries.
 // IN and ME are in the prose-word skip too. The state shape still has to win.

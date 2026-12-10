@@ -5,8 +5,9 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseScanHistoryLine } from '../packages/core/lib/scan-history-columns.mjs';
+import { parseScanHistoryLine } from '@career-ops/core/lib/scan-history-columns.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const URL = 'https://boards.example.com/fixture/close-date';
@@ -49,7 +50,7 @@ function childEnv(dir, closesAt) {
 }
 
 function runScan(dir, closesAt) {
-  return spawnSync(process.execPath, [join(ROOT, 'packages/core/scan.mjs')], {
+  return spawnSync(process.execPath, [coreScript('scan.mjs')], {
     cwd: dir,
     encoding: 'utf-8',
     env: childEnv(dir, closesAt),

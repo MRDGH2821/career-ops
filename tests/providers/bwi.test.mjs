@@ -2,14 +2,14 @@
 // scraper. Covers id/detect/fetch, the two JSON-LD parsers, the SSRF guard on
 // detail URLs (they come out of remote page content), and the detail-fetch
 // budget that keeps a 270+ posting board to a bounded number of requests.
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
 console.log('\nProvider — bwi');
 
 try {
-  const mod = await import(pathToFileURL(join(ROOT, 'packages/core/providers/bwi.mjs')).href);
+  const mod = await import(pathToFileURL(coreScript('providers/bwi.mjs')).href);
   const bwi = mod.default;
   const { assertBwiUrl, collectJobUrls, parseJobPosting, slugToTitle } = mod;
 

@@ -6,6 +6,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const OVERRIDES = ['CAREER_OPS_DATA_DIR', 'CAREER_OPS_TRACKER', 'CAREER_OPS_PIPELINE', 'CAREER_OPS_SCAN_HISTORY', 'CAREER_OPS_PORTALS', 'CAREER_OPS_PROFILE', 'CAREER_OPS_FOLLOWUPS', 'CAREER_OPS_REPORTS', 'CAREER_OPS_CV', 'CAREER_OPS_JDS', 'CAREER_OPS_ADDITIONS'];
@@ -16,7 +17,7 @@ function scan(...args) {
   delete env.FORCE_COLOR;
   for (const key of OVERRIDES) env[key] = '';
   try {
-    return spawnSync(process.execPath, [join(ROOT, 'packages/core/scan.mjs'), ...args], {
+    return spawnSync(process.execPath, [coreScript('scan.mjs'), ...args], {
       cwd: root, encoding: 'utf8', timeout: 30000, env,
     });
   } finally {

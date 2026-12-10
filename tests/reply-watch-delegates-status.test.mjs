@@ -15,9 +15,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT } from './helpers.mjs';
+import { ROOT, coreScript } from './helpers.mjs';
 
-const source = readFileSync(join(ROOT, 'packages/core/reply-watch.mjs'), 'utf8');
+const source = readFileSync(coreScript('reply-watch.mjs'), 'utf8');
 
 test('reply-watch hands its writes to set-status.mjs with the row-scoped review guard', () => {
   assert.ok(source.includes("'set-status.mjs'"), 'reply-watch.mjs no longer spawns set-status.mjs');

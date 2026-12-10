@@ -1,5 +1,5 @@
 // tests/aggregator-domains.test.mjs — tests for aggregator domain parsing and detection (#3577).
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, coreScript } from './helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -10,7 +10,7 @@ try {
     parseAggregatorDomains,
     checkAggregatorRepost,
     loadAggregatorDomains,
-  } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+  } = await import(pathToFileURL(coreScript('scan.mjs')).href);
 
   // 1. Test parsing function
   const sample = [

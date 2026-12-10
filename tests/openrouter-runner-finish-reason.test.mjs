@@ -17,6 +17,7 @@ import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -103,7 +104,7 @@ async function withRunner(label, { pinned = null, fetchImpl }, body) {
     // scratch root, the same isolation #4742 and #4846 gave the merge-tracker and reserve fixtures.
     process.env.CAREER_OPS_BATCH_STATE = join(dataRoot, 'batch-state.tsv');
     process.env.OPENROUTER_API_KEY = 'test-key';
-    const runner = await import(`${pathToFileURL(join(ROOT, 'packages/core/openrouter-runner.mjs')).href}?finish-reason=${label}`);
+    const runner = await import(`${pathToFileURL(coreScript('openrouter-runner.mjs')).href}?finish-reason=${label}`);
     if (pinned) process.env.CAREER_OPS_MODEL = pinned;
     globalThis.fetch = fetchImpl;
     await body(runner, dataRoot);

@@ -11,9 +11,9 @@
 // scanHistoryDataLines(), now reads line 0 the #4807 way for all of them.
 import { pass, fail } from './helpers.mjs';
 import assert from 'node:assert';
-import { scanHistoryDataLines, SCAN_HISTORY_COLUMNS } from '../packages/core/lib/scan-history-columns.mjs';
-import { unrecordedOffers, collectSeenCompanyRoles, collectPostingAttributes, normalizeUrlForDedup } from '../packages/core/scan.mjs';
-import { planExpiredHistoryRows } from '../packages/core/liveness-core.mjs';
+import { scanHistoryDataLines, SCAN_HISTORY_COLUMNS } from '@career-ops/core/lib/scan-history-columns.mjs';
+import { unrecordedOffers, collectSeenCompanyRoles, collectPostingAttributes, normalizeUrlForDedup } from '@career-ops/core/scan.mjs';
+import { planExpiredHistoryRows } from '@career-ops/core/liveness-core.mjs';
 
 const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} — ${e.message}`); } };
 

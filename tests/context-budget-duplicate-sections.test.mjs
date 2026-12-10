@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { compressSharedContext } from '../packages/core/lib/context-budget.mjs';
+import { compressSharedContext } from '@career-ops/core/lib/context-budget.mjs';
 
 test('compressSharedContext removes one occurrence per selected duplicate section', () => {
   const shared = [

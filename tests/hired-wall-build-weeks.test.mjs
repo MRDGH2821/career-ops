@@ -17,6 +17,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
+import { coreScript } from './repo-paths.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const tmp = mkdtempSync(join(tmpdir(), 'hired-wall-build-weeks-'));
@@ -32,7 +33,7 @@ function freshRoot() {
 }
 
 function run(root, ...args) {
-  const r = spawnSync(process.execPath, [join(ROOT, 'packages/core/hired-wall-build.mjs'), '--root', root, ...args], { encoding: 'utf-8', timeout: 60_000 });
+  const r = spawnSync(process.execPath, [coreScript('hired-wall-build.mjs'), '--root', root, ...args], { encoding: 'utf-8', timeout: 60_000 });
   assert.equal(r.error, undefined, describeSpawn(r));
   return r;
 }

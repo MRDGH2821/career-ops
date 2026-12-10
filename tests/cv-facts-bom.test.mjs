@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { loadFactConfig, verifyFacts } from '../packages/core/verify-cv-facts.mjs';
-import { candidateOwnWords, voiceIssues } from '../packages/core/cv-voice.mjs';
+import { loadFactConfig, verifyFacts } from '@career-ops/core/verify-cv-facts.mjs';
+import { candidateOwnWords, voiceIssues } from '@career-ops/core/cv-voice.mjs';
 
 const CONFIG = JSON.stringify({
   allow_metrics: ['10 users'],

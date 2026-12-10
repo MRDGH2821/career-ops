@@ -6,7 +6,15 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fail, NODE, pass, rmSync, ROOT } from './helpers.mjs';
+import {
+  fail,
+  NODE,
+  pass,
+  rmSync,
+  ROOT,
+  coreScript,
+  modesPath,
+} from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 console.log('\nretro mode drives learn.mjs');
@@ -25,7 +33,7 @@ function assert(ok, message) {
   if (!ok) throw new Error(message);
 }
 
-const MODE = join(ROOT, 'packages/skills/modes', 'retro.md');
+const MODE = modesPath('retro.md');
 const mode = existsSync(MODE) ? readFileSync(MODE, 'utf8').replace(/\r\n/g, '\n') : '';
 const blocks = (lang) => [...mode.matchAll(new RegExp('```' + lang + '\\n([\\s\\S]*?)```', 'g'))].map((m) => m[1]);
 const commands = blocks('bash').flatMap((b) => b.split('\n')).filter((line) => line.startsWith('node learn.mjs'));
@@ -65,7 +73,7 @@ function run(root, args, extraEnv = {}) {
   for (const key of ['CAREER_OPS_HEADLESS', 'CAREER_OPS_BATCH_STATE']) {
     if (!(key in extraEnv)) delete env[key];
   }
-  return spawnSync(NODE, [join(ROOT, 'packages/core/learn.mjs'), ...args], { cwd: ROOT, env, encoding: 'utf8', timeout: 60_000 });
+  return spawnSync(NODE, [coreScript('learn.mjs'), ...args], { cwd: ROOT, env, encoding: 'utf8', timeout: 60_000 });
 }
 
 function writeExample(root) {

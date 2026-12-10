@@ -1,6 +1,6 @@
 // tests/providers/workday-posted-age-bound.test.mjs — "Posted 30+ Days Ago"
 // is a known lower bound on a posting's age, not a missing date (#7514).
-import { pass, fail, ROOT } from '../helpers.mjs';
+import { pass, fail, ROOT, coreScript } from '../helpers.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -9,8 +9,8 @@ console.log('\nProvider — workday posted-age lower bound');
 const DAY = 86_400_000;
 
 try {
-  const { parseWorkdayResponse } = await import(pathToFileURL(join(ROOT, 'packages/core/providers/workday.mjs')).href);
-  const { buildPostingAgeFilter, buildPostedDateFilter, resolveEffectiveAfter } = await import(pathToFileURL(join(ROOT, 'packages/core/scan.mjs')).href);
+  const { parseWorkdayResponse } = await import(pathToFileURL(coreScript('providers/workday.mjs')).href);
+  const { buildPostingAgeFilter, buildPostedDateFilter, resolveEffectiveAfter } = await import(pathToFileURL(coreScript('scan.mjs')).href);
 
   const entry = { name: 'Example Co', careers_url: 'https://example.wd3.myworkdayjobs.com/careers' };
   const jobs = parseWorkdayResponse({

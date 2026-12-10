@@ -21,9 +21,16 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'fs'
 import { join } from 'path';
 import { tmpdir } from 'os';
 import { execFileSync } from 'child_process';
-import { pass, fail, NODE, ROOT, isolatedBatchStatePath } from './helpers.mjs';
-import { looksLikeScoreCell } from '../packages/core/tracker-parse.mjs';
-import { normalizedTrackerScore } from '../packages/core/lib/tracker-addition.mjs';
+import {
+  pass,
+  fail,
+  NODE,
+  ROOT,
+  isolatedBatchStatePath,
+  coreScript,
+} from './helpers.mjs';
+import { looksLikeScoreCell } from '@career-ops/core/tracker-parse.mjs';
+import { normalizedTrackerScore } from '@career-ops/core/lib/tracker-addition.mjs';
 
 console.log('\nopenrouter-runner.mjs — tracker-addition TSV merges (headed and headerless)');
 
@@ -83,7 +90,7 @@ try {
 
   let output = '';
   try {
-    output = execFileSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs'), '--allow-headerless'], {
+    output = execFileSync(NODE, [coreScript('merge-tracker.mjs'), '--allow-headerless'], {
       encoding: 'utf-8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'],
       env: { ...process.env, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: addsDir, CAREER_OPS_BATCH_STATE: isolatedBatchStatePath(addsDir) },
     });
@@ -110,7 +117,7 @@ try {
     writeFileSync(join(a2, `or-0${num}-${slug}.tsv`), `num\tdate\tcompany\trole\tstatus\tscore\tpdf\treport\tnotes\n${dataLine}`);
     let out2 = '';
     try {
-      out2 = execFileSync(NODE, [join(ROOT, 'packages/core/merge-tracker.mjs'), '--allow-headerless'], {
+      out2 = execFileSync(NODE, [coreScript('merge-tracker.mjs'), '--allow-headerless'], {
         encoding: 'utf-8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'],
         env: { ...process.env, CAREER_OPS_TRACKER: t2, CAREER_OPS_ADDITIONS: a2, CAREER_OPS_BATCH_STATE: isolatedBatchStatePath(a2) },
       });
@@ -144,7 +151,7 @@ try {
   // guard searched for the literal `num\tdate\tcompany\trole\tstatus` in the
   // source and would now pass vacuously either way, since the labels live in
   // tracker-parse.mjs's TSV_ADDITION_HEADER rather than in a string here.
-  const src = readFileSync(join(ROOT, 'packages/core/openrouter-runner.mjs'), 'utf-8');
+  const src = readFileSync(coreScript('openrouter-runner.mjs'), 'utf-8');
   const importsHeader = /import\s*\{[^}]*\bTSV_ADDITION_HEADER\b[^}]*\}\s*from\s*'\.\/tracker-parse\.mjs'/.test(src);
   const writesHeader = /writeFile\(\s*tsvFile\s*,\s*`\$\{TSV_ADDITION_HEADER\}/.test(src);
   if (importsHeader && writesHeader) {

@@ -19,7 +19,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, exist
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { execFileSync } from 'child_process';
-import { pass, fail, ROOT, NODE } from './helpers.mjs';
+import { pass, fail, ROOT, NODE, coreScript } from './helpers.mjs';
 
 console.log('\nState files — an unreadable file is not a first run');
 
@@ -42,7 +42,7 @@ function env(root) {
 
 function runScript(script, args, root) {
   try {
-    const stdout = execFileSync(NODE, [join(ROOT, 'packages/core', script), ...args], {
+    const stdout = execFileSync(NODE, [coreScript(script), ...args], {
       env: env(root), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 30_000,
     });
     return { code: 0, stdout, stderr: '' };

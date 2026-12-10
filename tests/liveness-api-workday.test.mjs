@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkLivenessViaApi, classifyWorkday403, resolveAtsApi } from '../packages/core/liveness-api.mjs';
-import { workdayCxsUrl } from '../packages/core/browser-extract.mjs';
+import { checkLivenessViaApi, classifyWorkday403, resolveAtsApi } from '@career-ops/core/liveness-api.mjs';
+import { workdayCxsUrl } from '@career-ops/core/browser-extract.mjs';
 
 const posting = 'https://acme.wd3.myworkdayjobs.com/en-US/External/job/Berlin/QA-Engineer_R0419758-1';
 

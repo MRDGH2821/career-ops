@@ -12,7 +12,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateCvSectionOrder, reorderCvSections, sectionKey } from '../packages/core/generate-pdf.mjs';
+import { validateCvSectionOrder, reorderCvSections, sectionKey } from '@career-ops/core/generate-pdf.mjs';
 
 const html = titles => titles.map(t => `<div class="section-title">${t}</div>`).join('\n');
 // The template's section markers are English (<!-- EDUCATION -->) whatever

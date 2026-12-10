@@ -1,8 +1,16 @@
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import * as yaml from 'js-yaml';
-import { pass, fail, ROOT } from './helpers.mjs';
-import { extractRows, checkFreshness } from '../packages/core/check-table-freshness.mjs';
+import {
+  pass,
+  fail,
+  ROOT,
+  CORE_ROOT,
+  SKILLS_ROOT,
+  templatePath,
+  modesPath,
+} from './helpers.mjs';
+import { extractRows, checkFreshness } from '@career-ops/core/check-table-freshness.mjs';
 
 console.log('\nAccommodation-notice signal (#5449, jurisdiction lens #2026)');
 
@@ -12,13 +20,13 @@ function check(label, ok, detail) {
 }
 
 const read = (...p) => {
-  const base = (p[0] === 'templates' || p[0] === 'batch') ? join(ROOT, 'packages/core')
-    : p[0] === 'modes' ? join(ROOT, 'packages/skills')
+  const base = (p[0] === 'templates' || p[0] === 'batch') ? CORE_ROOT
+    : p[0] === 'modes' ? SKILLS_ROOT
     : ROOT;
   return readFileSync(join(base, ...p), 'utf8');
 };
-const tablePath = join(ROOT, 'packages/core/templates', 'jurisdiction-accommodation-notice.yml');
-const signalPath = join(ROOT, 'packages/skills/modes', 'oferta-signals', '22-accommodation-notice.md');
+const tablePath = templatePath('jurisdiction-accommodation-notice.yml');
+const signalPath = modesPath('oferta-signals', '22-accommodation-notice.md');
 check('table and signal files exist', existsSync(tablePath) && existsSync(signalPath), 'missing table or signal file');
 
 const raw = read('templates', 'jurisdiction-accommodation-notice.yml');
